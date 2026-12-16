@@ -36,18 +36,28 @@ AL.render = () => {
   main().innerHTML = v();
   if (r === 'letters' || r === 'library') setupPad();
   if (r === 'me') drawHist();
+  if (r === 'path') document.querySelectorAll('.rail').forEach(rl => { const n = rl.querySelector('.node.cur') || [...rl.querySelectorAll('.node.done')].pop(); if (n) rl.scrollLeft = Math.max(0, n.parentElement.offsetLeft - 24); });
 };
 window.addEventListener('hashchange', () => { AL.render(); window.scrollTo(0, 0); });
 
 /* ---------- Path ---------- */
 const ring = (p, c) => `<svg class="rg" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" stroke="${c}" stroke-dasharray="${(188.5 * p).toFixed(1)} 200"/></svg>`;
+const LOCK = '<svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const node = u => {
   const open = E.unlocked(u.id), done = E.passed(u.id), nu = E.nextUnit(); const cur = nu && nu.id === u.id;
   const pr = E.unitProgress(u.id);
   const cls = done ? 'done' : cur ? 'cur' : open ? 'open' : 'lock';
-  const req = u.req && !open ? `Pass “${esc(E.unit(u.req).title)}” to unlock` : esc(u.goal);
-  return `<li><button class="node ${cls}" data-a="unit" data-u="${u.id}"><span class="dot">${!done && open && pr.seen ? ring(pr.seen / pr.total, 'var(--gold)') : ''}${done ? I('ok') : open ? esc(u.n) : '<svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'}</span>
-    <span class="nt"><b>${esc(u.title)}</b><small>${req}</small>${open && !done ? `<div class="bar"><i style="width:${Math.round(100 * pr.seen / Math.max(1, pr.total))}%"></i></div>` : ''}</span></button></li>`;
+  const tip = u.req && !open ? `Pass “${E.unit(u.req).title}” to unlock` : u.goal;
+  const status = done ? 'Passed' : cur ? 'Up next' : open ? `${pr.seen} of ${pr.total} met` : 'Locked';
+  return `<li><button class="node ${cls}" data-a="unit" data-u="${u.id}" title="${esc(tip)}" aria-label="${esc(u.title)}: ${esc(status)}"><span class="dot">${!done && open && pr.seen ? ring(pr.seen / pr.total, 'var(--gold)') : ''}${done ? I('ok') : open ? esc(u.n) : LOCK}</span>
+    <span class="nt"><b>${esc(u.title)}</b><small>${esc(status)}</small></span></button></li>`;
+};
+/* One horizontal track: a heading, how far along it is, and its units left to right. */
+const track = (title, tag, units, note) => {
+  const done = units.filter(u => E.passed(u.id)).length, open = units.some(u => E.unlocked(u.id));
+  const first = units[0], gate = !open && first.req ? `Opens after “${E.unit(first.req).title}”` : '';
+  return `<section class="track${open ? '' : ' shut'}"><header><div><h3>${esc(title)}</h3>${tag ? `<span class="tag">${esc(tag)}</span>` : ''}</div><span class="mut">${gate || `${done} of ${units.length} passed`}</span></header>
+    ${note ? `<p class="mut tnote">${esc(note)}</p>` : ''}<div class="rail"><ol class="nodes">${units.map(node).join('')}</ol></div></section>`;
 };
 function welcome() {
   return `<section class="hero" style="text-align:center"><div class="ar" style="font-size:clamp(54px,9vw,88px);line-height:1.4">أَهْلًا وَسَهْلًا</div><p class="over" style="margin-top:6px">Your daily journey</p><h1 style="margin:0 0 8px">Make Arabic part of your <em>everyday.</em></h1>
@@ -70,14 +80,17 @@ function path() {
       <div class="row" style="margin-top:18px">${cta}${due ? `<button class="btn ghost" data-a="daily">Daily 5 · ${due} due</button>` : ''}</div>
       <div class="stats"><div class="stat"><b>${tp}<small style="font-size:14px;font-weight:600;color:#c9d7ee"> / ${goal}</small></b><span>points today</span></div><div class="stat"><b>${E.streak()}</b><span>day streak${S().freezes ? ` · ${S().freezes} rest day${S().freezes > 1 ? 's' : ''}` : ''}</span></div><div class="stat"><b>${due}</b><span>reviews due</span></div></div>
       <div class="lvl"><b class="ar" style="font-size:20px">${esc(r.ar)}</b> ${esc(r.en)} · ${S().points.toLocaleString()} points${r.next ? ` · ${(r.next[0] - S().points).toLocaleString()} to ${esc(r.next[2])}` : ''}<div class="bar"><i style="width:${pct}%"></i></div></div>
-    </div><div class="big-ar" aria-hidden="true">${esc(hero)}<small>${nu ? esc(nu.title) : 'Well done'}</small></div></div></section>${wordOfDay(nu)}${storyNudge()}
-    <div class="path">
-      <div class="lane"><h3>The trunk <span class="tag">Fuṣḥā · everyone</span></h3><ol class="nodes">${trunk.map(node).join('')}</ol></div>
-      <div><div class="lane"><h3>Branch A <span class="tag">Prayer and Qur’an</span></h3><ol class="nodes">${A.map(node).join('')}</ol></div>
-      <div class="lane" style="margin-top:22px"><h3>Branch B <span class="tag">Speaking · Egyptian</span></h3><ol class="nodes">${B.map(node).join('')}</ol></div>
-      <div class="lane" style="margin-top:22px"><h3>Branch C <span class="tag">Speaking · Levantine</span></h3><ol class="nodes">${C.map(node).join('')}</ol></div>
-      <div class="lane" style="margin-top:22px"><h3>Branch D <span class="tag">Body and clinic · physiotherapy</span></h3><ol class="nodes">${Dd.map(node).join('')}</ol></div>
-      <div class="card" style="margin-top:22px"><h3>How this works</h3><p class="mut">Each unit: meet the items, hear them, read and spell them, say them aloud, then pass a checkpoint at 80% to unlock the next. Right answers earn points; wrong ones cost 5 and come back later. Answers given too fast to have read the question score nothing.</p><a href="${RESEARCH}" target="_blank" rel="noopener">The research behind the design</a></div></div>
+    </div><div class="big-ar" aria-hidden="true">${esc(hero)}<small>${nu ? esc(nu.title) : 'Well done'}</small></div></div></section>
+    <div class="today">${wordOfDay(nu)}${storyNudge()}</div>
+    <div class="paths"><div class="paths-h"><h2>Your path</h2><p class="mut">The trunk is Fuṣḥā, for everyone. Branches open as you go: take them in any order.</p></div>
+      ${track('Stage 1 · Script and sounds', 'Fuṣḥā', trunk.slice(0, 5))}
+      ${track('Stage 2 · Foundations', 'Fuṣḥā · A1', trunk.slice(5, 18))}
+      ${track('Stage 3 · Towards independence', 'Fuṣḥā · A2–B1', trunk.slice(18))}
+      ${track('Branch A · Prayer and Qur’an', 'Qur’anic', A)}
+      ${track('Branch B · Speaking Egyptian', 'Main dialect', B)}
+      ${track('Branch C · Speaking Levantine', 'Second dialect', C)}
+      ${track('Branch D · The body and the clinic', 'Physiotherapy', Dd)}
+      <div class="card how"><h3>How this works</h3><p class="mut">Each unit: meet the items, hear them, read and spell them, say them aloud, then pass a checkpoint at 80% to unlock the next. Right answers earn points; wrong ones cost 5 and come back later. Answers given too fast to have read the question score nothing.</p><a href="${RESEARCH}" target="_blank" rel="noopener">The research behind the design</a></div>
     </div>`;
 }
 /* Word of the day: one item a day from what you have learned (or are about to), with how it's used and the reply. */
