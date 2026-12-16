@@ -332,6 +332,16 @@ input[type=text].dictin{display:block;width:100%;max-width:520px;margin:14px aut
 .track .node:hover .nt{background:var(--pan)}
 .how{margin-top:36px;padding:24px 26px}
 @media(max-width:720px){.today{margin-bottom:36px}.track{padding:16px 14px 4px;border-radius:16px}.track .node{width:118px}.track .nodes:before{left:59px;right:59px}}
+
+/* ---- Breathing room ---- */
+.grid{gap:20px}.card{padding:24px}.sec{margin-top:52px}h1{margin-bottom:14px}.lead{margin-bottom:28px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+nav.sub{display:flex;flex-wrap:wrap;gap:14px 30px;margin:0 0 34px;overflow:visible;padding:0}
+nav.sub .sg{display:flex;flex-direction:column;gap:6px}nav.sub .sg>span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+nav.sub .sg>div{display:flex;gap:6px;flex-wrap:wrap}nav.sub a{padding:8px 14px;font-size:14px}
+.paths-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+table.stack td{white-space:normal}table.stack td:nth-child(4){white-space:nowrap}
+@media(max-width:720px){nav.sub{flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none;margin-bottom:24px}nav.sub .sg{flex-direction:row}nav.sub .sg>span{display:none}nav.sub .sg>div{flex-wrap:nowrap}nav.sub a{flex:none}.card{padding:18px}.sec{margin-top:40px}}
 </style>
 </head>
 <body>
