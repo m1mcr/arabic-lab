@@ -1,0 +1,274 @@
+/* Arabic lab: the engine. Items, spaced repetition, points, streaks, unlocks, audio, speech and saving. */
+(function (AL) {
+const D = AL.D;
+const E = AL.E = {};
+
+/* ---------- small helpers ---------- */
+E.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+E.shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+E.pick = (a, n) => E.shuffle(a).slice(0, n);
+E.today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+E.addDays = (key, n) => { const [y, m, d] = key.split('-').map(Number); return E.today(new Date(y, m - 1, d + n)); };
+const DAY = 864e5;
+
+/* Arabic text tools: strip vowel marks, normalise letter variants for comparing. */
+const HARAKAT = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
+E.bare = s => String(s || '').replace(HARAKAT, '');
+E.norm = s => E.bare(s).replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[ؤئ]/g, 'ء').replace(/[^ء-ي\s]/g, '').replace(/\s+/g, ' ').trim();
+E.lev = (a, b) => { const m = a.length, n = b.length; if (!m) return n; if (!n) return m; let p = Array.from({ length: n + 1 }, (_, i) => i); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; };
+E.similar = (said, target) => { const a = E.norm(said).replace(/\s/g, ''), b = E.norm(target).replace(/\s/g, ''); if (!b) return 0; return Math.max(0, 1 - E.lev(a, b) / Math.max(a.length, b.length)); };
+/* The base letters of a word, in order, for the spelling tiles. */
+E.letters = s => [...E.bare(s).replace(/[\s؟،.!?]/g, '')];
+
+/* ---------- the item registry ---------- */
+const ITEMS = E.ITEMS = {};
+const add = (it, unit) => { if (!ITEMS[it.id]) ITEMS[it.id] = Object.assign({ unit }, it); return ITEMS[it.id]; };
+const letterItem = (ch, unit) => { const L = D.LETTERS[ch] || D.EXTRAS[ch]; return add({ id: 'L' + ch, kind: 'letter', ar: ch, tr: L.tr, en: L.name, name: L.name, sound: L.sound, tip: L.tip, tag: 'fusha' }, unit); };
+E.unitItems = {};
+E.buildUnit = (u, settings) => {
+  let list = [];
+  if (u.letters) list = list.concat(u.letters.map(ch => letterItem(ch, u.id)));
+  if (u.extras) list = list.concat(u.extras.map(ch => letterItem(ch, u.id)));
+  if (u.marks) list = list.concat(D.MARKS.map(m => add({ id: m.id, kind: 'mark', ar: m.ar, tr: m.tr, en: m.name, note: m.meaning, tag: 'fusha' }, u.id)));
+  if (u.words) list = list.concat(D.VOCAB[u.words].map(x => add(Object.assign({ kind: 'word' }, x), u.id)));
+  if (u.pairs) list = list.concat(u.pairs.map(pid => { const p = D.PAIRS.find(x => x.id === pid); return add({ id: p.id, kind: 'pair', ar: p.a.ar + ' · ' + p.b.ar, tr: p.a.tr + ' · ' + p.b.tr, en: p.what, a: p.a, b: p.b, tag: 'fusha' }, u.id); }));
+  if (u.roots) u.roots.forEach(rid => { const r = D.ROOTS.find(x => x.id === rid); r.words.forEach(x => list.push(add(Object.assign({ kind: 'root', rootId: r.id, root: r.root, core: r.core }, x), u.id))); });
+  if (u.items === 'prayer') list = list.concat(D.PRAYER.map(x => add(Object.assign({ kind: 'word' }, x), u.id)));
+  if (u.items === 'qwords') list = list.concat(D.QWORDS.map(x => add(Object.assign({ kind: 'word' }, x), u.id)));
+  if (u.sura) { const s = D.SURAS[u.sura]; const seen = new Set(); s.ayat.forEach((ay, ai) => ay.forEach((wd, wi) => { const key = E.norm(wd[0]); if (seen.has(key)) return; seen.add(key); list.push(add({ id: `${u.sura}-${ai + 1}-${wi + 1}`, kind: 'qword', ar: wd[0], tr: wd[1], en: wd[2], root: wd[3], sura: u.sura, ayah: ai, word: wi, tag: 'quran' }, u.id)); })); }
+  E.unitItems[u.id] = list;
+  return list;
+};
+E.unit = id => D.UNITS.find(u => u.id === id);
+/* "Make it yours": phrases that use the learner's own name, once it is set in Settings. */
+E.personalize = () => {
+  const st = S.settings, it = ITEMS['p-ismi']; if (!it) return;
+  if (!it.base) it.base = { ar: it.ar, tr: it.tr, en: it.en };
+  const ar = (st.nameAr || '').trim(), tr = (st.nameTr || '').trim();
+  if (ar) Object.assign(it, { ar: 'اسْمِي ' + ar, tr: 'ismī ' + (tr || ar), en: 'my name is ' + (tr || ar) });
+  else Object.assign(it, it.base);
+};
+
+/* ---------- state ---------- */
+const KEY = 'arabic-lab-v1';
+const fresh = () => ({ app: 'arabic-lab', v: 1, t: 0, points: 0, earned: 0, lost: 0, items: {}, units: {}, days: {}, freezes: 0, usedFreezes: [], badges: {}, log: [], speakPasses: 0, pairStats: { n: 0, ok: 0 }, skills: {}, stories: {},
+  settings: { translit: 'auto', voice: 'auto', rate: 0.85, goal: 60, ai: true } });
+let S = fresh();
+E.S = () => S;
+const LS = { get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { } } };
+const load0 = LS.get(); if (load0 && load0.app === 'arabic-lab') S = Object.assign(fresh(), load0, { settings: Object.assign(fresh().settings, load0.settings || {}) });
+
+let saveT = null;
+E.save = () => { S.t = Date.now(); LS.set(S); clearTimeout(saveT); saveT = setTimeout(remoteSave, 2500); document.dispatchEvent(new Event('al-save')); };
+
+/* Merge another copy of the progress (another device) into this one. Safe in any order. */
+E.merge = o => {
+  if (!o || o.app !== 'arabic-lab') return 0; let n = 0;
+  for (const [id, r] of Object.entries(o.items || {})) { const m = S.items[id]; if (!m || (r.reps || 0) > (m.reps || 0) || ((r.reps || 0) === (m.reps || 0) && (r.last || 0) > (m.last || 0))) { S.items[id] = r; n++; } }
+  for (const [id, r] of Object.entries(o.units || {})) { const m = S.units[id] || {}; const merged = { unlocked: m.unlocked || r.unlocked, passed: m.passed || r.passed, best: Math.max(m.best || 0, r.best || 0), tries: Math.max(m.tries || 0, r.tries || 0) }; if (JSON.stringify(merged) !== JSON.stringify(m)) { S.units[id] = merged; n++; } }
+  for (const [d, v] of Object.entries(o.days || {})) { if ((S.days[d] || 0) < v) { S.days[d] = v; n++; } }
+  for (const [b, v] of Object.entries(o.badges || {})) if (!S.badges[b]) { S.badges[b] = v; n++; }
+  if ((o.earned || 0) > (S.earned || 0)) { S.earned = o.earned; S.lost = o.lost || 0; S.points = o.points; n++; }
+  S.speakPasses = Math.max(S.speakPasses || 0, o.speakPasses || 0);
+  S.skills = S.skills || {}; S.stories = S.stories || {};
+  for (const [k, v] of Object.entries(o.skills || {})) if (!S.skills[k] || (v.n || 0) > (S.skills[k].n || 0)) { S.skills[k] = v; n++; }
+  for (const [k, v] of Object.entries(o.stories || {})) { const m = S.stories[k] || {}; const r = { read: Math.max(m.read || 0, v.read || 0), listen: Math.max(m.listen || 0, v.listen || 0) }; if (JSON.stringify(r) !== JSON.stringify({ read: m.read || 0, listen: m.listen || 0 })) { S.stories[k] = r; n++; } }
+  S.freezes = Math.max(S.freezes || 0, o.freezes || 0);
+  if (o.t > S.t && o.settings) S.settings = Object.assign(S.settings, o.settings);
+  return n;
+};
+E.snapshot = () => JSON.parse(JSON.stringify(S));
+E.reset = () => { S = fresh(); E.save(); };
+
+/* Saving to the Claude account, so progress follows you between devices. */
+let db = null, uid = null, remoteDoc = null, remoteVer = null;
+E.sync = { mode: 'device', at: 0, err: '' };
+const remoteSave = async () => {
+  if (!db || !uid) return;
+  try { await db.doc(remoteDoc).set(JSON.parse(JSON.stringify(S))); E.sync.at = Date.now(); E.sync.err = ''; }
+  catch (e) { E.sync.err = 'Couldn’t save to your account just now. Your progress is safe on this device.'; }
+};
+E.initSync = async () => {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [d, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!d || !u) return;
+    uid = await u.id(); if (!uid) return;
+    db = d; remoteDoc = 'data/users/' + uid + '/progress';
+    const snap = await db.doc(remoteDoc).get();
+    if (snap && snap.exists) { const n = E.merge(snap.data()); if (n) { LS.set(S); document.dispatchEvent(new Event('al-remote')); } }
+    E.sync.mode = 'account'; remoteSave();
+  } catch (e) { E.sync.err = ''; }
+};
+
+/* ---------- spaced repetition ---------- */
+const STEPS = [0, 1, 3, 7, 16, 35, 90, 180];
+E.rec = id => S.items[id] || null;
+E.seen = id => !!S.items[id];
+E.isDue = id => { const r = S.items[id]; return r && r.due <= E.today(); };
+E.grade = (id, ok) => {
+  const t = E.today(); const r = S.items[id] || { lvl: 0, reps: 0, lapses: 0, due: t, first: Date.now() };
+  r.reps = (r.reps || 0) + 1; r.last = Date.now();
+  /* A level is earned at most once a day: answering the same item five times in one sitting is not five days of memory. */
+  if (ok) { if (r.upDay !== t || !r.lvl) { r.lvl = Math.min(STEPS.length - 1, (r.lvl || 0) + 1); r.upDay = t; } r.due = E.addDays(t, STEPS[r.lvl]); }
+  else { r.lapses = (r.lapses || 0) + 1; r.lvl = Math.max(0, (r.lvl || 0) - 2); r.due = t; }
+  S.items[id] = r;
+};
+/* Placement: mark units passed and put their items in review at an easy level, spread over the next week. */
+E.applyPlacement = unitIds => {
+  const t = E.today();
+  unitIds.forEach((uid, k) => {
+    const st = S.units[uid] = S.units[uid] || {}; if (!st.passed) { st.passed = Date.now(); st.placed = true; st.best = st.best || 80; }
+    (E.unitItems[uid] || []).forEach((it, i) => { if (!S.items[it.id]) S.items[it.id] = { lvl: 2, reps: 1, lapses: 0, first: Date.now(), placed: true, due: E.addDays(t, 1 + ((i + k) % 7)) }; });
+  });
+};
+E.learn = id => { if (!S.items[id]) S.items[id] = { lvl: 0, reps: 0, lapses: 0, due: E.today(), first: Date.now() }; };
+E.dueItems = () => Object.keys(S.items).filter(id => ITEMS[id] && E.isDue(id)).sort((a, b) => (S.items[a].due > S.items[b].due ? 1 : -1));
+E.strength = id => { const r = S.items[id]; return r ? Math.min(1, (r.lvl || 0) / 5) : 0; };
+
+/* ---------- points, streaks, badges ---------- */
+E.RANKS = [[0, 'مُبْتَدِئ', 'Beginner'], [300, 'طَالِب', 'Student'], [1000, 'قَارِئ', 'Reader'], [2500, 'مُتَكَلِّم', 'Speaker'], [5000, 'فَاهِم', 'Understander'], [10000, 'مُتْقِن', 'Master']];
+E.rank = (p = S.points) => { let r = E.RANKS[0], next = null; for (let i = 0; i < E.RANKS.length; i++) { if (p >= E.RANKS[i][0]) { r = E.RANKS[i]; next = E.RANKS[i + 1] || null; } } return { ar: r[1], en: r[2], from: r[0], next }; };
+E.award = (n, why) => {
+  const t = E.today();
+  if (n > 0) { S.earned = (S.earned || 0) + n; S.days[t] = (S.days[t] || 0) + n; }
+  if (n < 0) S.lost = (S.lost || 0) - n;
+  S.points = Math.max(0, (S.points || 0) + n);
+  S.log.push([Date.now(), n, why]); if (S.log.length > 400) S.log = S.log.slice(-400);
+  E.checkFreeze();
+  document.dispatchEvent(new CustomEvent('al-points', { detail: { n, why } }));
+};
+/* The streak counts days with any points. A missed single day is covered by a rest day if you have one. */
+E.streak = () => {
+  let n = 0, d = E.today(); if (!S.days[d]) d = E.addDays(d, -1);
+  const used = new Set(S.usedFreezes || []);
+  for (let i = 0; i < 2000; i++) { if (S.days[d]) { n++; d = E.addDays(d, -1); continue; } if (used.has(d)) { d = E.addDays(d, -1); continue; } break; }
+  return n;
+};
+E.checkFreeze = () => {
+  /* Apply a rest day to yesterday if it was missed and the day before kept the streak. */
+  const t = E.today(), y = E.addDays(t, -1), y2 = E.addDays(t, -2);
+  if (S.days[t] && !S.days[y] && S.days[y2] && S.freezes > 0 && !(S.usedFreezes || []).includes(y)) { S.freezes--; (S.usedFreezes = S.usedFreezes || []).push(y); }
+  const s = E.streak(); const key = 'fz' + Math.floor(s / 7);
+  if (s >= 7 && s % 7 === 0 && !S.badges[key]) { S.badges[key] = Date.now(); S.freezes = Math.min(2, (S.freezes || 0) + 1); }
+};
+E.todayPts = () => S.days[E.today()] || 0;
+
+E.BADGES = [
+  { id: 'first-word', t: 'First word', d: 'Read a real Arabic word', test: () => !!(S.units.u1 && S.units.u1.passed) },
+  { id: 'all-letters', t: 'All 28 letters', d: 'Passed the Unit 4 checkpoint', test: () => !!(S.units.u4 && S.units.u4.passed) },
+  { id: 'vowels', t: 'Fully vowelled', d: 'Reads vowel marks and al-', test: () => !!(S.units.u5 && S.units.u5.passed) },
+  { id: 'first-chat', t: 'First conversation', d: 'Passed First conversations', test: () => !!(S.units.u6 && S.units.u6.passed) },
+  { id: 'roots', t: 'Root reader', d: 'Passed the roots unit', test: () => !!(S.units.u7 && S.units.u7.passed) },
+  { id: 'prayer', t: 'Prayer understood', d: 'Knows every phrase of ṣalāh', test: () => !!(S.units.a1 && S.units.a1.passed) },
+  { id: 'fatiha', t: 'Al-Fātiḥa', d: 'Understands every word of al-Fātiḥa', test: () => !!(S.units.a2 && S.units.a2.passed) },
+  { id: 'w50', t: '50 words', d: 'Learned 50 items', test: () => Object.keys(S.items).length >= 50 },
+  { id: 'w150', t: '150 words', d: 'Learned 150 items', test: () => Object.keys(S.items).length >= 150 },
+  { id: 'speak10', t: 'Speaks up', d: '10 phrases said and recognised', test: () => (S.speakPasses || 0) >= 10 },
+  { id: 'ear', t: 'Trained ear', d: '20 sound pairs heard right', test: () => (S.pairStats.ok || 0) >= 20 },
+  { id: 's7', t: 'One week', d: 'A 7-day streak', test: () => E.streak() >= 7 },
+  { id: 's30', t: 'One month', d: 'A 30-day streak', test: () => E.streak() >= 30 },
+];
+E.checkBadges = () => { const got = []; for (const b of E.BADGES) if (!S.badges[b.id] && b.test()) { S.badges[b.id] = Date.now(); got.push(b); } return got; };
+
+/* ---------- unlocks ---------- */
+E.unlocked = id => { const u = E.unit(id); if (!u) return false; if (!u.req) return true; return !!(S.units[u.req] && S.units[u.req].passed); };
+E.passed = id => !!(S.units[id] && S.units[id].passed);
+E.unitProgress = id => { const list = E.unitItems[id] || []; const seen = list.filter(x => S.items[x.id]).length; const strong = list.filter(x => E.strength(x.id) >= 0.4).length; return { total: list.length, seen, strong }; };
+E.allLearned = id => { const p = E.unitProgress(id); return p.total > 0 && p.seen >= p.total; };
+E.nextUnit = () => D.UNITS.find(u => !u.branch && E.unlocked(u.id) && !E.passed(u.id)) || D.UNITS.find(u => E.unlocked(u.id) && !E.passed(u.id));
+E.knownWords = () => Object.keys(S.items).map(id => ITEMS[id]).filter(x => x && x.kind !== 'letter' && x.kind !== 'mark' && x.kind !== 'pair');
+
+/* Transliteration fades: shown before Unit 4 passes, then hidden until asked (unless set always/never). */
+/* Vowel marks: full while the script is new, then light (only the marks a reader needs), or none like real-world text.
+   Qur'anic text, letters and marks are never touched. */
+E.vowMode = () => { const m = S.settings.vowels || 'auto'; return m === 'auto' ? (E.passed('u9') ? 'light' : 'full') : m; };
+const MK = /[ً-ْٰ]/, LET = /[ء-ي]/;
+const lighten = s => s.split(/(\s+)/).map(word => {
+  const cl = []; for (const ch of word) { if (MK.test(ch) && cl.length) cl[cl.length - 1].m.push(ch); else cl.push({ c: ch, m: [] }); }
+  const idx = cl.map((x, i) => LET.test(x.c) ? i : -1).filter(i => i >= 0); if (!idx.length) return word;
+  idx.forEach((i, k) => {
+    const x = cl[i], nx = k < idx.length - 1 ? cl[idx[k + 1]] : null; let m = x.m.filter(c => c !== 'ْ');
+    if (!nx) m = m.filter(c => c === 'ّ' || c === 'ٰ');
+    else { const nm = nx.m.filter(c => c !== 'ْ'); if (nx.c === 'ا' || nx.c === 'ى') m = m.filter(c => c !== 'َ'); if (nx.c === 'ي' && !nm.length) m = m.filter(c => c !== 'ِ'); if (nx.c === 'و' && !nm.length) m = m.filter(c => c !== 'ُ'); }
+    if (k === 0 && x.c === 'ا') m = [];
+    x.m = m;
+  });
+  return cl.map(x => x.c + x.m.join('')).join('');
+}).join('');
+E.vow = (ar, it) => {
+  if (!ar || (it && (it.tag === 'quran' || ['letter', 'mark', 'pair'].includes(it.kind)))) return ar;
+  const m = E.vowMode(); return m === 'full' ? ar : m === 'none' ? String(ar).replace(/[ً-ْٰ]/g, '') : lighten(String(ar));
+};
+/* Skills: every graded answer counts toward one of six skills. h keeps the last 40 answers (1 right, 0 wrong). */
+E.SKILLS = [['script', 'Script'], ['vocab', 'Vocabulary'], ['reading', 'Reading'], ['listening', 'Listening'], ['speaking', 'Speaking'], ['writing', 'Writing']];
+E.skill = (k, ok) => { S.skills = S.skills || {}; const s = S.skills[k] || (S.skills[k] = { n: 0, ok: 0, h: '' }); s.n++; if (ok) s.ok++; s.h = (s.h + (ok ? '1' : '0')).slice(-40); s.last = Date.now(); };
+E.skillAcc = k => { const s = (S.skills || {})[k]; if (!s || s.h.length < 5) return null; return [...s.h].filter(c => c === '1').length / s.h.length; };
+/* Stories: tap-to-define pieces, cached per story. */
+let lookFn = null; const pieceCache = {};
+E.pieces = st => { if (!lookFn) lookFn = D.mkLookup(D, E.norm); return pieceCache[st.id] || (pieceCache[st.id] = st.lines.map(l => lookFn(l[1], st.g))); };
+E.storyOpen = st => E.passed(st.req);
+E.storyDone = (id, mode, pct) => { S.stories = S.stories || {}; const r = S.stories[id] || (S.stories[id] = {}); const prev = r[mode] || 0; r[mode] = Math.max(prev, pct); return prev; };
+E.showTr = () => { const m = S.settings.translit; if (m === 'always') return true; if (m === 'never') return false; return !E.passed('u4'); };
+
+/* ---------- audio ---------- */
+let tts = null, ttsTried = false, arVoice = null;
+const pickVoice = () => { try { const vs = speechSynthesis.getVoices(); arVoice = vs.find(v => /^ar/i.test(v.lang) && /Maged|Majed|Tarik|Laila|Mariam/i.test(v.name)) || vs.find(v => /^ar/i.test(v.lang)) || null; } catch (e) { arVoice = null; } };
+try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { }
+E.audio = { ok: () => !!arVoice || !!tts, name: () => arVoice ? arVoice.name + ' (device voice)' : tts ? 'Claude voice' : 'none found' };
+E.initTTS = async () => { if (ttsTried) return; ttsTried = true; try { if (window.claude && window.claude.use) tts = await window.claude.use('tts'); } catch (e) { tts = null; } document.dispatchEvent(new Event('al-audio')); };
+E.say = async (text, slow) => {
+  const rate = (slow ? 0.6 : 1) * (S.settings.rate || 0.85);
+  const useDevice = S.settings.voice === 'device' || (S.settings.voice === 'auto' && arVoice);
+  if (useDevice && arVoice) {
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = arVoice; u.lang = arVoice.lang; u.rate = rate; speechSynthesis.speak(u); return true; } catch (e) { }
+  }
+  if (tts) { try { await tts.speak(text, { language: 'ar', rate: Math.max(0.7, Math.min(1.5, rate)) }); return true; } catch (e) { if (e && e.code === 'not_granted') tts = null; return false; } }
+  if (arVoice) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = arVoice; u.rate = rate; speechSynthesis.speak(u); return true; } catch (e) { } }
+  return false;
+};
+
+/* ---------- speech to text ---------- */
+let dict = null, dictTried = false, cur = null;
+/* The dictation handlers are attached once and routed to whichever listen() is running. */
+E.initDictation = async () => {
+  if (dictTried) return dict; dictTried = true;
+  try { if (window.claude && window.claude.use) dict = await window.claude.use('dictation'); } catch (e) { dict = null; }
+  if (dict) {
+    dict.onPartial(({ text }) => cur && cur.partial(text));
+    dict.onFinal(({ text }) => cur && cur.final(text));
+    dict.onState(({ state, reason }) => cur && cur.state(state, reason));
+  }
+  document.dispatchEvent(new Event('al-audio')); return dict;
+};
+E.canDictate = () => !!dict;
+E.stopListening = () => { if (cur) cur.finish(); };
+/* Listen once. Calls back with the text so far; resolves with the final text. Must be called from a click. */
+E.listen = (onPartial, onState) => new Promise((resolve, reject) => {
+  if (!dict) return reject({ code: 'unavailable' });
+  if (cur) cur.finish();
+  let text = '', done = false, timer = null;
+  const me = {
+    partial: t => { if (!done) onPartial && onPartial((text + ' ' + t).trim()); },
+    final: t => { if (done) return; text += ' ' + t; onPartial && onPartial(text.trim()); clearTimeout(timer); timer = setTimeout(me.finish, 1500); },
+    state: (st, reason) => { onState && onState(st, reason); if (st === 'idle' && !done) setTimeout(me.finish, 250); },
+    finish: () => { if (done) return; done = true; clearTimeout(timer); if (cur === me) cur = null; try { dict.stop().catch(() => { }); } catch (e) { } resolve(text.trim()); },
+  };
+  cur = me;
+  let p; try { p = dict.start(); } catch (e) { cur = null; return reject(e); }
+  Promise.resolve(p).catch(e => { if (!done) { done = true; cur = null; reject(e || { code: 'failed' }); } });
+  timer = setTimeout(me.finish, 10000);
+});
+
+/* ---------- Claude as tutor and conversation partner ---------- */
+let sample = null, sampleTried = false;
+E.initAI = async () => { if (sampleTried) return sample; sampleTried = true; try { if (window.claude && window.claude.use) sample = await window.claude.use('sample'); } catch (e) { sample = null; } document.dispatchEvent(new Event('al-audio')); return sample; };
+E.canAI = () => !!sample && S.settings.ai !== false;
+E.ask = async (input, opts = {}) => { if (!sample) throw { code: 'unavailable' }; return sample(input, Object.assign({ cache: false }, opts)); };
+E.levelSummary = () => {
+  const passed = D.UNITS.filter(u => E.passed(u.id)).map(u => u.title);
+  const words = E.knownWords().slice(0, 160).map(x => `${E.bare(x.ar)} (${x.en})`).join(', ');
+  return `Units passed: ${passed.join('; ') || 'none yet'}. Words and phrases the learner has met: ${words || 'only the alphabet so far'}.`;
+};
+
+})(window.AL = window.AL || {});

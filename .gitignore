@@ -1,0 +1,7 @@
+.DS_Store
+.claude/settings.local.json
+books/
+*.pdf
+*.mp4
+*.mp3
+*.m4a

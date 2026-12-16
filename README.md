@@ -1,0 +1,33 @@
+# Arabic lab
+
+An Arabic course for English speakers that goes from the alphabet to early B1. You learn a unit to unlock the next one. Plain HTML and JavaScript, no build step.
+
+## Run it
+
+- **In a browser:** `python3 -m http.server 8765` in this folder, then open http://localhost:8765. Progress is kept in the browser (localStorage).
+
+## What's in it
+
+- **Placement test** (10 levels) or start from zero.
+- **Trunk, 28 units (Fuṣḥā):** script and sounds (1–5), first conversations, roots, the order the textbooks share (6–18), then A2–B1 (19–28: time, plans, kāna/lam, linking, verb forms II–X, signs, work and study, news, conversation, verbal nouns).
+- **Branches:** A prayer and Qur'an, B Egyptian (main dialect, 5 units), C Levantine (2 units), D the body and the clinic.
+- **Question types:** read, listen, letter shapes, spell with tiles, build the sentence, dictation (on-screen Arabic keyboard), say it aloud, checkpoints at 80%.
+- **Review:** spaced repetition (1, 3, 7, 16, 35, 90 days), Daily 5, dictation drill, ear training on sound pairs.
+- **Library:** my words, 18 graded stories (tap any word, listen-first mode), letters with tracing, word builder, sounds with how-to-say guides, roots and root builder, grammar (19 topics with quick checks), verb table (13 persons), verb forms I–X and weak verbs, top 10,000 news words, prayer and Qur'an reader, phrasebook (three varieties, formal-to-street ladder), textbooks.
+- **Talk:** Claude as a conversation partner in Fuṣḥā, Egyptian or Levantine, 30 scenes (everyday, healthcare, university, longer stories), using only words you've unlocked.
+- **Me:** skills dashboard (script, vocabulary, reading, listening, speaking, writing), CEFR band, can-do list, settings.
+
+## Layout
+
+| File | What it holds |
+|---|---|
+| `index.html` | Page shell and all CSS (cream hybrid theme, dark mode) |
+| `js/data.js` | All course content: letters, vocab by unit (`VOCAB`), `UNITS`, `PLACEMENT`, stories, grammar, verb tables, roots, sound pairs, phrasebook, register ladder, weak verbs |
+| `js/freq.js` | `AL_FREQ`: 10,000 news words by frequency (see `FREQUENCY-SOURCES.md` for licences) |
+| `js/engine.js` | State, storage and sync, spaced repetition, points, skills, audio and speech helpers |
+| `js/lesson.js` | Lessons, practice, checkpoints, placement test, every question type and grading |
+| `js/app.js` | Views (Path, Review, Library pages, Talk, Me) and actions; boots the app |
+
+## Content checks
+
+Standard Arabic was checked against nine textbooks (Gateway to Arabic 1–3, Alif Baa, Al-Kitaab 1, Mastering Arabic 1 activity book, Mastering Arabic Vocabulary ×2, Levantine Arabic for Non-Natives) by OCR. The books themselves are not in this repo. Egyptian has no book to check against, and Qur'anic text was typed by hand: both need a native speaker or teacher to review.

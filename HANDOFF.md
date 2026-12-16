@@ -1,0 +1,21 @@
+# Handoff
+
+For the next Claude session. Read README.md first.
+
+## Who it's for
+An English speaker learning Arabic from zero.
+
+## Decisions already made
+- Trunk is Fuṣḥā; Egyptian is the main dialect, Levantine second. Follow the textbooks listed in README.md where they disagree with other sources (for example Levantine *biddi*).
+- Content from other AIs (ChatGPT "Rihla", Gemini "Qalam" up to 8.5) was merged only after checking. Not taken: Qalam's 13k generated lexicon (non-words), picture scenes, offline service worker.
+- Explanations and exercises are original; words, spellings and topic order follow the books.
+
+## Open items
+- Native audio: all audio is synthetic. Recordings by native speakers would be the biggest upgrade.
+- Review by a native speaker: Egyptian units and phrases, the register ladder's dialect lines, Qur'anic text against a printed muṣḥaf, and ~110 Fuṣḥā forms not printed in any of the books.
+- Possible next: a Mac app wrapper (`macapp/` + GitHub Actions DMG).
+
+## Conventions
+- Plain UK English, sentence case. Arabic fully vowelled in Fuṣḥā; the vowel setting (`E.vow`) thins marks after Unit 13.
+- New progress fields must be added to the merge in `engine.js`.
+- After changing Standard Arabic, check it against the books' OCR before publishing.
