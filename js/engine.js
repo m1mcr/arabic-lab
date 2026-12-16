@@ -97,7 +97,7 @@ E.initSync = async () => {
     db = d; remoteDoc = 'data/users/' + uid + '/progress';
     const snap = await db.doc(remoteDoc).get();
     if (snap && snap.exists) { const n = E.merge(snap.data()); if (n) { LS.set(S); document.dispatchEvent(new Event('al-remote')); } }
-    E.sync.mode = 'account'; remoteSave();
+    E.sync.mode = window.claude.native ? 'folder' : 'account'; remoteSave();
   } catch (e) { E.sync.err = ''; }
 };
 

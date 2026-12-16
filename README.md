@@ -5,6 +5,11 @@ An Arabic course for English speakers that goes from the alphabet to early B1. Y
 ## Run it
 
 - **In a browser:** `python3 -m http.server 8765` in this folder, then open http://localhost:8765. Progress is kept in the browser (localStorage).
+- **Mac app (easiest):** every push to `main` that changes the app is built by GitHub Actions (`.github/workflows/mac-app.yml`) and published as `Arabic-lab.dmg` on the [Releases page](https://github.com/m1mcr/arabic-lab/releases/latest). Open the DMG and drag the app into Applications (replacing the old one keeps your progress). The first time each version opens, macOS may block it because it isn't signed with a paid Apple developer certificate: System Settings → Privacy & Security → Open Anyway.
+  - **Talk partner:** runs on Claude with your own Anthropic API key (AI menu → Set Anthropic API Key; stored in Keychain), or with no key on Apple's on-device model (macOS 26+ with Apple Intelligence on). The on-device model's Arabic is noticeably weaker.
+  - **Speaking:** macOS Arabic speech recognition (asks for microphone and speech permission the first time). Audio uses the Mac's Arabic voice.
+  - **Sync between Macs:** Sync → Choose Sync Folder… and pick the same iCloud Drive folder on each Mac. The app keeps `Arabic lab progress.json` there and merges it when it opens or comes to the front.
+  - **Build it yourself:** `./macapp/build.sh`, then `./macapp/dmg.sh` for a disk image (needs Apple's command line tools).
 
 ## What's in it
 
@@ -27,6 +32,7 @@ An Arabic course for English speakers that goes from the alphabet to early B1. Y
 | `js/engine.js` | State, storage and sync, spaced repetition, points, skills, audio and speech helpers |
 | `js/lesson.js` | Lessons, practice, checkpoints, placement test, every question type and grading |
 | `js/app.js` | Views (Path, Review, Library pages, Talk, Me) and actions; boots the app |
+| `macapp/` | Mac app: `main.swift` (window, menus, updates, sync folder), `Shared.swift` (Claude or on-device AI, Arabic speech, the `window.claude` shim), build and DMG scripts, icon |
 
 ## Content checks
 

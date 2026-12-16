@@ -1,0 +1,43 @@
+# Builds the Mac app on GitHub's Macs whenever the app changes on main, and publishes Arabic-lab.dmg on the
+# repository's Releases page: https://github.com/m1mcr/arabic-lab/releases/latest
+name: Build Mac app
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'js/**', 'macapp/**', '.github/workflows/mac-app.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mac-app
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use the newest Xcode (for Apple's on-device AI)
+        run: |
+          X=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          swiftc --version
+      - name: Build the app
+        env:
+          BUILD_NUM: ${{ github.run_number }}
+        run: ./macapp/build.sh
+      - name: Make the disk image
+        run: ./macapp/dmg.sh
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.run_number }}
+        run: |
+          MSG=$(git log -1 --pretty=%s)
+          gh release create "build-$N" macapp/build/Arabic-lab.dmg \
+            --title "Arabic lab, build $N" \
+            --notes "$MSG
+
+          Download Arabic-lab.dmg below, open it and drag the app into Applications (replace the old one; your progress is kept). First time only: System Settings > Privacy & Security > Open Anyway." \
+            --latest
+          # keep the five newest builds
+          gh release list --limit 100 --json tagName --jq '.[].tagName' | grep '^build-' | sort -t- -k2 -n -r | tail -n +6 | while read t; do gh release delete "$t" --yes --cleanup-tag; done
