@@ -175,6 +175,12 @@ E.checkBadges = () => { const got = []; for (const b of E.BADGES) if (!S.badges[
 E.unlocked = id => { const u = E.unit(id); if (!u) return false; if (!u.req) return true; return !!(S.units[u.req] && S.units[u.req].passed); };
 E.passed = id => !!(S.units[id] && S.units[id].passed);
 E.unitProgress = id => { const list = E.unitItems[id] || []; const seen = list.filter(x => S.items[x.id]).length; const strong = list.filter(x => E.strength(x.id) >= 0.4).length; return { total: list.length, seen, strong }; };
+/* Honesty rules. A failed checkpoint locks for 15 minutes unless you practise the unit first, so it can't be retaken
+   until a guess sticks. Retention checks: once a week, a mixed recall test on units passed 7+ days ago (placed ones too). */
+const WAIT = 15 * 60 * 1000;
+E.checkWait = id => { const st = S.units[id] || {}; if (!st.failAt || (st.practisedAt || 0) > st.failAt) return 0; return Math.max(0, st.failAt + WAIT - Date.now()); };
+E.retainPool = () => { const old = Date.now() - 7 * 864e5; return D.UNITS.filter(u => { const st = S.units[u.id]; return st && st.passed && st.passed <= old; }); };
+E.retainDue = () => { const units = E.retainPool(); if (units.length < 2) return false; const last = (S.retention || []).slice(-1)[0]; return !last || Date.now() - last.at >= 7 * 864e5; };
 E.allLearned = id => { const p = E.unitProgress(id); return p.total > 0 && p.seen >= p.total; };
 E.nextUnit = () => D.UNITS.find(u => !u.branch && E.unlocked(u.id) && !E.passed(u.id)) || D.UNITS.find(u => E.unlocked(u.id) && !E.passed(u.id));
 E.knownWords = () => Object.keys(S.items).map(id => ITEMS[id]).filter(x => x && x.kind !== 'letter' && x.kind !== 'mark' && x.kind !== 'pair');

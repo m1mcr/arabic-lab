@@ -93,6 +93,14 @@ L.review = (limit = 15) => {
   const due = E.dueItems().slice(0, limit).map(id => E.ITEMS[id]);
   return { title: limit <= 5 ? 'Daily 5' : 'Review', mode: 'review', steps: E.shuffle(due).map(it => L.question(it, null, 'review')) };
 };
+L.retention = () => {
+  const units = E.retainPool().map(u => u.id);
+  const pool = [].concat(...units.map(id => (E.unitItems[id] || []).filter(x => ['word', 'letter', 'root', 'qword'].includes(x.kind))));
+  const pickd = E.shuffle(pool).sort((a, b) => ((S().items[a.id] || {}).last || 0) - ((S().items[b.id] || {}).last || 0)).slice(0, 14);
+  const recall = it => it.kind === 'letter' ? 'hear-letter' : L.canDict(it) && Math.random() < .35 ? 'dict' : E.pick(['en-ar', 'hear', 'en-ar'], 1)[0];
+  return { title: 'Retention check', mode: 'check', retain: true, steps: E.shuffle(pickd).map(it => L.question(it, recall(it), 'check')) };
+};
+const S = () => E.S();
 L.pairs = () => {
   const ps = D.PAIRS.filter(p => { const it = E.ITEMS[p.id]; return it && E.unlocked(it.unit); });
   const its = (ps.length ? ps : D.PAIRS.slice(0, 3)).map(p => E.ITEMS[p.id]).filter(Boolean);
@@ -248,7 +256,7 @@ function foot(st) {
     if (st.type === 'spell' || st.type === 'order') return `<div class="runin"><span></span><button class="btn p" data-a="check" ${st.built && st.built.length ? '' : 'disabled'}>Check</button></div>`;
     if (st.type === 'speak') return `<div class="runin"><button class="btn" data-a="skipspeak">I can’t speak now</button>${E.canDictate() ? `<button class="btn" data-a="selfok" ${R.tries ? '' : 'disabled'} title="After one try">I said it right</button>` : `<button class="btn p" data-a="selfok">I said it aloud</button>`}</div>`;
     if (R.mode === 'place') return `<div class="runin"><span class="mut">Level ${R.place.li + 1} of ${D.PLACEMENT.length}: ${esc(D.PLACEMENT[R.place.li].label)}</span><button class="btn" data-a="dunno">I don’t know</button></div>`;
-    return `<div class="runin"><span class="mut">${R.mode === 'check' ? 'Checkpoint: no hints, 80% to pass' : ''}</span><span></span></div>`;
+    return `<div class="runin"><span class="mut">${R.retain ? 'Retention check: no hints, from units passed a week or more ago' : R.mode === 'check' ? 'Checkpoint: no hints, 80% to pass' : ''}</span><span></span></div>`;
   }
   if (st.kind === 'pintro') return `<div class="runin"><button class="btn" data-a="quit">Not now</button><button class="btn p" data-a="next">Start the test</button></div>`;
   if (st.kind !== 'q') return `<div class="runin"><span></span><button class="btn p" data-a="next">${st.kind === 'intro' ? 'Start' : 'Got it'}</button></div>`;
@@ -278,7 +286,7 @@ const SKILL_OF = { 'letter-sound': 'script', form: 'script', 'in-word': 'script'
 function grade(ok, extra = 0) {
   const st = cur(); if (!st || st.answered) return; const it = st.it;
   if (R.mode === 'place') { st.answered = true; if (ok) { R.right++; R.place.got[st.lvl] = (R.place.got[st.lvl] || 0) + 1; } else R.wrong++; R.answer = ok; R.state = 'shown'; R.lastPts = 0; placeAdvance(); return draw(); } const fast = Date.now() - st.shownAt < 700 && !['speak', 'spell'].includes(st.type);
-  if (fast && R.mode !== 'review') { R.answer = 'fast'; R.lastPts = 0; R.state = 'shown'; R.wrong++; return draw(); }
+  if (fast && R.mode !== 'review') { E.S().fast = (E.S().fast || 0) + 1; R.answer = 'fast'; R.lastPts = 0; R.state = 'shown'; R.wrong++; return draw(); }
   R.answer = ok; R.state = 'shown'; R.graded++;
   let p = 0;
   if (R.mode === 'check') { if (ok) R.right++; else { R.wrong++; R.mistakes.push(it); } }
@@ -371,15 +379,29 @@ function finish() {
   const total = r.right + r.wrong; const pct = total ? Math.round(100 * r.right / total) : 0;
   const S = E.S(); let extra = '';
   if (r.mode === 'place') return finishPlace(r);
+  if (r.mode === 'practice' && r.unit) { const st = S.units[r.unit] = S.units[r.unit] || {}; st.practisedAt = Date.now(); }
+  if (r.retain) {
+    const byUnit = {}; r.steps.filter(x => x.kind === 'q').forEach(x => { const u = x.it.unit; byUnit[u] = byUnit[u] || { n: 0, miss: 0 }; byUnit[u].n++; });
+    r.mistakes.forEach(x => { if (byUnit[x.unit]) byUnit[x.unit].miss++; });
+    const flagged = Object.entries(byUnit).filter(([, v]) => v.miss / v.n >= 0.4).map(([k]) => k);
+    flagged.forEach(id => { const st = S.units[id]; st.refresh = Date.now(); (E.unitItems[id] || []).forEach(it => { const rec = S.items[it.id]; if (rec) { rec.due = E.today(); rec.lvl = Math.min(rec.lvl || 0, 1); } }); });
+    S.retention = (S.retention || []).concat([{ at: Date.now(), pct, n: total, flagged }]).slice(-20);
+    if (pct >= 80) { E.award(20, 'Retention check passed'); r.pts += 20; }
+    extra = pct >= 80 ? `<div class="note gold" style="margin-top:12px"><b>${pct}%: it stuck.</b> +20 points. The next check is in a week.</div>`
+      : `<div class="note" style="margin-top:12px"><b>${pct}%: some of it has faded.</b> ${flagged.length ? `${flagged.map(id => '“' + esc(E.unit(id).title) + '”').join(', ')} ${flagged.length > 1 ? 'are' : 'is'} marked <b>needs a refresh</b>: their words are due today, and the mark clears when you pass that checkpoint again.` : 'The words you missed are due today.'}</div>`;
+    const badges = E.checkBadges(); E.save();
+    AL.modal(pct >= 80 ? 'Retention check passed' : 'Time for a refresh', `<div class="grid sum" style="margin:6px 0 4px"><div class="card"><b style="font-size:28px">${pct}%</b><div class="mut">remembered</div></div><div class="card"><b style="font-size:28px">${r.pts >= 0 ? '+' : ''}${r.pts}</b><div class="mut">points</div></div><div class="card"><b style="font-size:28px">${total}</b><div class="mut">questions</div></div></div>${extra}`, [{ l: 'Done', c: 'p', fn: () => AL.render() }]);
+    return draw();
+  }
   if (r.mode === 'check') {
     const u = E.unit(r.unit); const st = S.units[r.unit] = S.units[r.unit] || {};
     st.tries = (st.tries || 0) + 1; st.best = Math.max(st.best || 0, pct);
-    if (pct >= 80) {
+    if (pct >= 80) { delete st.refresh; delete st.failAt;
       const first = !st.passed; st.passed = Date.now();
       if (first) { E.award(50, 'Passed checkpoint: ' + u.title); r.pts += 50; if (pct === 100) { E.award(25, 'Perfect checkpoint'); r.pts += 25; } }
       const opened = D.UNITS.filter(x => x.req === r.unit).map(x => x.title);
       extra = `<div class="note gold" style="margin-top:12px"><b>Passed at ${pct}%.</b> ${first ? '+50 points' + (pct === 100 ? ', +25 for a perfect score' : '') + '.' : 'You had already passed this one.'} ${opened.length ? 'Unlocked: ' + opened.map(esc).join(', ') + '.' : ''}</div>`;
-    } else extra = `<div class="note" style="margin-top:12px"><b>${pct}%: you need 80% to pass.</b> The items you missed are now due for review. Practise them, then try again: the questions are drawn fresh each time.</div>`;
+    } else { st.failAt = Date.now(); extra = `<div class="note" style="margin-top:12px"><b>${pct}%: you need 80% to pass.</b> The items you missed are now due for review. The checkpoint opens again after a practice round on this unit, or in 15 minutes. The questions are drawn fresh each time.</div>`; }
   } else if (r.mode === 'lesson' && total) { E.award(5, 'Finished a lesson'); r.pts += 5; }
   const badges = E.checkBadges(); E.save();
   const miss = [...new Map(r.mistakes.map(x => [x.id, x])).values()].slice(0, 8);

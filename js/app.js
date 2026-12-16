@@ -48,7 +48,7 @@ const node = u => {
   const pr = E.unitProgress(u.id);
   const cls = done ? 'done' : cur ? 'cur' : open ? 'open' : 'lock';
   const tip = u.req && !open ? `Pass “${E.unit(u.req).title}” to unlock` : u.goal;
-  const status = done ? 'Passed' : cur ? 'Up next' : open ? `${pr.seen} of ${pr.total} met` : 'Locked';
+  const status = done && (S().units[u.id] || {}).refresh ? 'Needs a refresh' : done ? 'Passed' : cur ? 'Up next' : open ? `${pr.seen} of ${pr.total} met` : 'Locked';
   return `<li><button class="node ${cls}" data-a="unit" data-u="${u.id}" title="${esc(tip)}" aria-label="${esc(u.title)}: ${esc(status)}"><span class="dot">${!done && open && pr.seen ? ring(pr.seen / pr.total, 'var(--gold)') : ''}${done ? I('ok') : open ? esc(u.n) : LOCK}</span>
     <span class="nt"><b>${esc(u.title)}</b><small>${esc(status)}</small></span></button></li>`;
 };
@@ -81,7 +81,7 @@ function path() {
       <div class="stats"><div class="stat"><b>${tp}<small style="font-size:14px;font-weight:600;color:#c9d7ee"> / ${goal}</small></b><span>points today</span></div><div class="stat"><b>${E.streak()}</b><span>day streak${S().freezes ? ` · ${S().freezes} rest day${S().freezes > 1 ? 's' : ''}` : ''}</span></div><div class="stat"><b>${due}</b><span>reviews due</span></div></div>
       <div class="lvl"><b class="ar" style="font-size:20px">${esc(r.ar)}</b> ${esc(r.en)} · ${S().points.toLocaleString()} points${r.next ? ` · ${(r.next[0] - S().points).toLocaleString()} to ${esc(r.next[2])}` : ''}<div class="bar"><i style="width:${pct}%"></i></div></div>
     </div><div class="big-ar" aria-hidden="true">${esc(hero)}<small>${nu ? esc(nu.title) : 'Well done'}</small></div></div></section>
-    <div class="today">${wordOfDay(nu)}${storyNudge()}</div>
+    <div class="today">${E.retainDue() ? `<div class="card nudge retain"><div><p class="over">Weekly retention check</p><h3 style="margin:2px 0">Is it still there?</h3><p class="mut" style="margin:0">14 questions from units you passed a week or more ago. No hints. Anything that has faded gets marked for a refresh.</p></div><button class="btn p" data-a="retain">Start the check</button></div>` : ''}${wordOfDay(nu)}${storyNudge()}</div>
     <div class="paths"><div class="paths-h"><div><h2>Your path</h2><p class="mut">The trunk is Fuṣḥā, for everyone. Branches open as you go: take them in any order.</p></div><button class="btn sm" data-a="place">Retake the level test</button></div>
       ${track('Stage 1 · Script and sounds', 'Fuṣḥā', trunk.slice(0, 5))}
       ${track('Stage 2 · Foundations', 'Fuṣḥā · A1', trunk.slice(5, 18))}
@@ -114,7 +114,7 @@ function unitSheet(id) {
   if (open) {
     if (!E.allLearned(id)) btns.push({ l: pr.seen ? 'Next lesson' : 'Start lesson', c: 'p', fn: () => L.start(L.lesson(id)) });
     if (pr.seen) btns.push({ l: 'Practise', c: E.allLearned(id) ? '' : '', fn: () => L.start(L.practice(id)) });
-    if (E.allLearned(id)) btns.push({ l: st.passed ? 'Retake checkpoint' : 'Take the checkpoint', c: 'p', fn: () => L.start(L.checkpoint(id)) });
+    if (E.allLearned(id)) { const w = E.checkWait(id); btns.push(w ? { l: `Checkpoint in ${Math.ceil(w / 60000)} min, or practise first`, fn: () => L.start(L.practice(id)) } : { l: st.passed ? 'Retake checkpoint' : 'Take the checkpoint', c: 'p', fn: () => L.start(L.checkpoint(id)) }); }
   }
   AL.modal(`Unit ${u.n}: ${u.title}`, `<p>${esc(u.intro)}</p>
     <div class="note gold"><b>Goal:</b> ${esc(u.goal)}${open ? '' : `<br><b>Locked:</b> pass “${esc(E.unit(u.req).title)}” first.`}</div>
@@ -522,6 +522,16 @@ function me() {
   <div class="sec"><h2>Your progress on other devices</h2><div class="card">${E.sync.mode === 'folder' ? `<p><b>Syncing through your sync folder.</b> Your other Macs pick it up when they open Arabic lab, as long as they use the same folder (Sync → Choose Sync Folder…).${E.sync.err ? ' ' + esc(E.sync.err) : ''}</p>` : E.sync.mode === 'account' ? `<p><b>Saved to your Claude account.</b> Open this page anywhere you’re signed in and your progress is there.${E.sync.err ? ' ' + esc(E.sync.err) : ''}</p>` : `<p>Saved on this device. To move it, copy your progress here and paste it on the other device.${window.claude && window.claude.native ? ' In the Mac app you can also sync automatically: Sync → Choose Sync Folder… and pick a folder in iCloud Drive.' : ''}</p>`}
     <div class="row"><button class="btn sm" data-a="copyprog">Copy my progress</button><button class="btn sm" data-a="pasteprog">Paste progress from another device</button></div>
     <textarea id="progin" hidden placeholder="Paste the copied progress here, then press Merge" aria-label="Progress to merge"></textarea><button class="btn sm b" data-a="mergeprog" id="mergebtn" hidden style="margin-top:8px">Merge</button></div></div>
+  <div class="sec"><h2>Is it sticking?</h2><div class="grid g2">
+    <div class="card"><h3>Retention checks</h3>${(s.retention || []).length ? `<div class="chips" style="margin-bottom:10px">${s.retention.slice(-8).map(x => `<span class="pill${x.pct >= 80 ? ' s' : ''}">${new Date(x.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}: ${x.pct}%</span>`).join('')}</div>` : '<p class="mut">No check yet. The first one appears on the Path a week after you pass two units.</p>'}
+      ${D.UNITS.filter(u => (s.units[u.id] || {}).refresh).length ? `<p><b>Needs a refresh:</b> ${D.UNITS.filter(u => (s.units[u.id] || {}).refresh).map(u => esc(u.title)).join(', ')}. Pass that checkpoint again to clear it.</p>` : ''}
+      <p class="mut" style="margin:0">Placed units from the level test are checked too, so a lucky placement shows up here.</p>${E.retainPool().length >= 2 ? '<button class="btn sm" data-a="retain" style="margin-top:12px">Take a check now</button>' : ''}</div>
+    <div class="card"><h3>Honesty</h3><ul class="plain" style="margin:0;padding-left:18px;line-height:1.7">
+      <li>Answers too fast to have read the question: <b>${s.fast || 0}</b> (no points)</li>
+      <li>Speaking marked “I said it right” by you: <b>${s.selfSpeak || 0}</b>${s.selfSpeak ? ' (on trust: checkpoints give these no points)' : ''}</li>
+      <li>Checkpoints failed then locked: <b>${Object.values(s.units).filter(x => x.failAt).length}</b> currently waiting for practice</li>
+      <li>Checkpoints passed: <b>${D.UNITS.filter(u => (s.units[u.id] || {}).passed && !(s.units[u.id] || {}).placed).length}</b> by test, <b>${D.UNITS.filter(u => (s.units[u.id] || {}).placed).length}</b> by placement</li></ul></div></div></div>
+  <div class="sec"><h2>Points history</h2><div class="card scroll" style="max-height:340px;overflow-y:auto">${(s.log || []).length ? `<table class="plog"><tbody>${s.log.slice(-60).reverse().map(([t, n, why]) => `<tr><td class="mut">${new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td><td>${esc(why || '')}</td><td style="text-align:right;font-weight:700;color:${n >= 0 ? 'var(--ok)' : 'var(--bad)'}">${n >= 0 ? '+' : ''}${n}</td></tr>`).join('')}</tbody></table>` : '<p class="mut">Nothing yet.</p>'}</div></div>
   <div class="sec"><h2>Your level</h2><div class="card row" style="justify-content:space-between;gap:16px;flex-wrap:wrap"><p style="margin:0;max-width:56ch">${S().placement ? `Last level test: ${new Date(S().placement.at).toLocaleDateString()}, ${esc(S().placement.score)} right.` : 'You haven’t taken the level test.'} Retaking it can skip units you already know; it never takes progress away.</p><button class="btn p" data-a="place">Take the level test</button></div></div>
   <div class="sec"><h2>About this course</h2><div class="card"><p>Built from a review of Duolingo, Busuu, Pimsleur, Rosetta Stone, Memrise, Kaleela, Qur’an-word apps and dialect apps. <a href="${RESEARCH}" target="_blank" rel="noopener">Read the research</a>.</p><p class="mut">Audio comes from your device’s Arabic voice or Claude’s, not a native recording. Qur’anic text was typed for study: check it against a printed muṣḥaf.</p><button class="btn sm" data-a="place">${S().placement ? 'Retake the placement test' : 'Take the placement test'}</button> <button class="btn sm" data-a="reset">Start again from zero</button>${S().placement ? `<p class="mut" style="margin-top:8px">Last placement: ${S().placement.level ? esc((D.PLACEMENT.find(x => x.id === S().placement.level) || {}).label || '') : 'start from zero'} (${esc(S().placement.score)} right).</p>` : ''}</div></div>`;
 }
@@ -538,7 +548,7 @@ document.addEventListener('click', async e => {
   const a = b.dataset.a;
   if (a === 'say') { E.initTTS(); const ok = await E.say(b.dataset.t); if (!ok) AL.toast('No Arabic voice found. Try another voice in Me → Settings.'); }
   else if (a === 'unit') unitSheet(b.dataset.u);
-  else if (a === 'go') { const k = b.dataset.k, u = b.dataset.u; L.start(k === 'check' ? L.checkpoint(u) : k === 'practice' ? L.practice(u) : L.lesson(u)); }
+  else if (a === 'go') { const k = b.dataset.k, u = b.dataset.u; if (k === 'check' && E.checkWait(u)) { AL.toast(`Practise this unit first, or wait ${Math.ceil(E.checkWait(u) / 60000)} min.`); return; } L.start(k === 'check' ? L.checkpoint(u) : k === 'practice' ? L.practice(u) : L.lesson(u)); }
   else if (a === 'place') L.start(L.placement());
   else if (a === 'learnword') { E.learn(b.dataset.id); E.save(); AL.toast('Added: it comes back in your next review.'); AL.render(); }
   else if (a === 'wf') { wordF = b.dataset.f; AL.render(); }
@@ -546,6 +556,7 @@ document.addEventListener('click', async e => {
   else if (a === 'daily') L.start(L.review(5));
   else if (a === 'fullrev') L.start(L.review(15));
   else if (a === 'ear') L.start(L.pairs());
+  else if (a === 'retain') { const s = L.retention(); if (s.steps.length >= 5) L.start(s); else AL.toast('Pass a few units first: the check uses units passed a week or more ago.'); }
   else if (a === 'dict') { const s = L.dictation(); if (s.steps.length) L.start(s); else AL.toast('Learn a few words first, then come back.'); }
   else if (a === 'letter') { curLetter = b.dataset.c; AL.render(); E.say(curLetter); }
   else if (a === 'vow') { S().settings.vowels = b.dataset.v; E.save(); AL.render(); }
