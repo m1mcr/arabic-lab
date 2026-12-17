@@ -5,11 +5,12 @@ An Arabic course for English speakers that goes from the alphabet to early B1. Y
 ## Run it
 
 - **In a browser:** `python3 -m http.server 8765` in this folder, then open http://localhost:8765. Progress is kept in the browser (localStorage).
-- **Mac app (easiest):** every push to `main` that changes the app is built by GitHub Actions (`.github/workflows/mac-app.yml`) and published as `Arabic-lab.dmg` on the [Releases page](https://github.com/m1mcr/arabic-lab/releases/latest). Open the DMG and drag the app into Applications (replacing the old one keeps your progress). The first time each version opens, macOS may block it because it isn't signed with a paid Apple developer certificate: System Settings → Privacy & Security → Open Anyway.
+- **Mac app (easiest):** download `Arabic-lab.dmg` from the [Releases page](https://github.com/m1mcr/arabic-lab/releases/latest). Open the DMG and drag the app into Applications (replacing the old one keeps your progress). The first time each version opens, macOS may block it because it isn't signed with a paid Apple developer certificate: System Settings → Privacy & Security → Open Anyway.
   - **Talk partner:** runs on Claude with your own Anthropic API key (AI menu → Set Anthropic API Key; stored in Keychain), or with no key on Apple's on-device model (macOS 26+ with Apple Intelligence on). The on-device model's Arabic is noticeably weaker.
   - **Speaking:** macOS Arabic speech recognition (asks for microphone and speech permission the first time). Audio uses the Mac's Arabic voice.
   - **Sync between Macs:** Sync → Choose Sync Folder… and pick the same iCloud Drive folder on each Mac. The app keeps `Arabic lab progress.json` there and merges it when it opens or comes to the front.
-  - **Build it yourself:** `./macapp/build.sh`, then `./macapp/dmg.sh` for a disk image (needs Apple's command line tools).
+  - **Releasing:** `./macapp/release.sh` builds the app and DMG on a Mac, publishes the next `build-N` release and installs it locally (needs Apple's command line tools and the `gh` CLI). GitHub Actions doesn't start Mac runners for this account, so `.github/workflows/mac-app.yml` only runs when started by hand.
+  - **Build it yourself:** `./macapp/build.sh`, then `./macapp/dmg.sh` for a disk image.
 
 ## What's in it
 

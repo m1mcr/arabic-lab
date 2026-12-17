@@ -13,7 +13,7 @@ An English speaker learning Arabic from zero.
 ## Open items
 - Native audio: all audio is synthetic. Recordings by native speakers would be the biggest upgrade.
 - Review by a native speaker: Egyptian units and phrases, the register ladder's dialect lines, Qur'anic text against a printed muṣḥaf, and ~110 Fuṣḥā forms not printed in any of the books.
-- Mac app: built from `macapp/` by GitHub Actions on each push. The page uses the same `window.claude.use()` capabilities in the app (shimmed natively) as on claude.ai, so web code needs no app-specific branches beyond `E.sync.mode === 'folder'`.
+- Mac app: built and released locally with `./macapp/release.sh` after each change (GitHub never assigns Mac runners to this account; Linux works). The page uses the same `window.claude.use()` capabilities in the app (shimmed natively) as on claude.ai, so web code needs no app-specific branches beyond `E.sync.mode === 'folder'`.
 
 ## Conventions
 - Plain UK English, sentence case. Arabic fully vowelled in Fuṣḥā; the vowel setting (`E.vow`) thins marks after Unit 13.

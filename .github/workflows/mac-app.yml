@@ -1,10 +1,8 @@
 # Builds the Mac app on GitHub's Macs whenever the app changes on main, and publishes Arabic-lab.dmg on the
 # repository's Releases page: https://github.com/m1mcr/arabic-lab/releases/latest
 name: Build Mac app
+# Manual only: GitHub doesn't start Mac runners for this account, so releases are made with ./macapp/release.sh.
 on:
-  push:
-    branches: [main]
-    paths: ['index.html', 'js/**', 'macapp/**', '.github/workflows/mac-app.yml']
   workflow_dispatch:
 permissions:
   contents: write
