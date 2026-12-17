@@ -89,7 +89,7 @@ function path() {
       ${track('Branch A · Prayer and Qur’an', 'Qur’anic', A)}
       ${track('Branch B · Speaking Egyptian', 'Main dialect', B)}
       ${track('Branch C · Speaking Levantine', 'Second dialect', C)}
-      ${track('Branch D · The body and the clinic', 'Physiotherapy', Dd)}
+      ${track('Branch D · The body and the clinic', 'Health', Dd)}
       <div class="card how"><h3>How this works</h3><p class="mut">Each unit: meet the items, hear them, read and spell them, say them aloud, then pass a checkpoint at 80% to unlock the next. Right answers earn points; wrong ones cost 5 and come back later. Answers given too fast to have read the question score nothing.</p><a href="${RESEARCH}" target="_blank" rel="noopener">The research behind the design</a></div>
     </div>`;
 }

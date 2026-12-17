@@ -133,7 +133,7 @@ const VOCAB = {
     w('p-bikhayr', 'بِخَيْر، الْحَمْدُ لِلّٰهِ', 'bi-khayr, al-ḥamdu lillāh', 'fine, praise be to God', { speak: true }),
     w('p-ismuk', 'مَا اسْمُك؟', 'mā smuk?', 'what is your name?', { speak: true }),
     w('p-ismi', 'اسْمِي مُحَمَّد', 'ismī Muḥammad', 'my name is Muhammad (use your own name)', { speak: true, note: 'Put your own name in Me → Settings and this phrase becomes yours.' }),
-    w('p-min', 'أَنَا مِنْ بَرِيطَانِيَا', 'anā min Barīṭāniyā', 'I am from Britain', { speak: true }),
+    w('p-min', 'أَنَا مِنْ كَنَدَا', 'anā min Kanadā', 'I am from Canada', { speak: true }),
     w('p-tasharrafna', 'تَشَرَّفْنَا', 'tasharrafnā', 'pleased to meet you', { speak: true }),
     w('p-shukran', 'شُكْرًا جَزِيلًا', 'shukran jazīlan', 'thank you very much', { speak: true, reply: 'p-afwan' }),
     w('p-afwan', 'عَفْوًا', 'ʿafwan', 'you’re welcome; excuse me', { speak: true }),
@@ -255,9 +255,9 @@ Object.assign(VOCAB, {
     w('fam-abi', 'أَبِي طَبِيبٌ', 'abī ṭabībun', 'my father is a doctor'),
     w('fam-mudarrisa', 'أُمِّي مُدَرِّسَةٌ', 'ummī mudarrisatun', 'my mother is a teacher'),
     w('fam-min-ayna', 'مِنْ أَيْنَ أَنْتَ؟', 'min ayna anta?', 'where are you from? (to a man)', { speak: true }),
-    w('fam-barit', 'أَنَا بِرِيطَانِيٌّ', 'anā barīṭāniyyun', 'I am British (man)', { note: 'Add -iyy to a place to make a nationality; -iyya for a woman.', speak: true }),
+    w('fam-barit', 'أَنَا كَنَدِيٌّ', 'anā kanadiyyun', 'I am Canadian (man)', { note: 'Add -iyy to a place to make a nationality; -iyya for a woman.', speak: true }),
     w('fam-masri', 'مِصْرِيٌّ', 'miṣriyyun', 'Egyptian (man)', { note: 'مِصْر Egypt + -iyy.' }),
-    w('fam-physio', 'أَدْرُسُ الْعِلَاجَ الطَّبِيعِيَّ', 'adrusu l-ʿilāja ṭ-ṭabīʿiyya', 'I study physiotherapy', { speak: true }),
+    w('fam-physio', 'أَدْرُسُ الطِّبَّ', 'adrusu ṭ-ṭibba', 'I study medicine', { speak: true }),
   ],
   u14: [
     w('n1', 'وَاحِدٌ', 'wāḥidun', 'one · ١'), w('n2', 'اِثْنَانِ', 'ithnāni', 'two · ٢'), w('n3', 'ثَلَاثَةٌ', 'thalāthatun', 'three · ٣'),
@@ -317,7 +317,7 @@ Object.assign(VOCAB, {
     w('cmp-atwal', 'أَطْوَلُ', 'aṭwalu', 'taller, longer'),
     w('cmp-ahsan', 'أَحْسَنُ', 'aḥsanu', 'better, best'),
     w('cmp-ashal', 'أَسْهَلُ', 'ashalu', 'easier'),
-    w('cmp-min', 'الْقَاهِرَةُ أَكْبَرُ مِنْ لَنْدَن', 'al-qāhiratu akbaru min landan', 'Cairo is bigger than London', { note: 'min = than.' }),
+    w('cmp-min', 'الْقَاهِرَةُ أَكْبَرُ مِنْ تُورُنْتُو', 'al-qāhiratu akbaru min tūrūntū', 'Cairo is bigger than Toronto', { note: 'min = than.' }),
     w('cmp-sup', 'أَكْبَرُ مَدِينَةٍ', 'akbaru madīnatin', 'the biggest city', { note: 'afʿal + an indefinite noun = the …-est.' }),
     w('cmp-allahu', 'اللّٰهُ أَكْبَرُ', 'allāhu akbaru', 'God is greatest', { note: 'The same pattern you say in every prayer.' }),
     w('ord-1', 'الْأَوَّلُ', 'al-awwalu', 'the first'),
@@ -494,7 +494,7 @@ const DIALECT = {
     E_('e-bilhana', 'بِالهَنَا وِالشِّفَا', 'bi-l-hana wi-sh-shifa', 'enjoy your meal'),
   ],
   egy4: [
-    E_('e-ana-min', 'أَنَا مِن إِنْجِلْتِرَا', 'ana min ingiltira', 'I’m from England'), E_('e-badris', 'أَنَا بَدْرِس عِلَاج طَبِيعِي', 'ana badris ʿilāg ṭabīʿi', 'I study physiotherapy', { note: 'The b- prefix marks the present: badris = I study. ج is g even here: ʿilāg.' }),
+    E_('e-ana-min', 'أَنَا مِن كَنَدَا', 'ana min kanada', 'I’m from Canada'), E_('e-badris', 'أَنَا بَدْرِس طِبّ', 'ana badris ṭibb', 'I study medicine', { note: 'The b- prefix marks the present: badris = I study.' }),
     E_('e-bat3allim', 'أَنَا بَتْعَلِّم عَرَبِي', 'ana batʿallim ʿarabi', 'I’m learning Arabic'), E_('e-shwayya', 'شُوَيَّة شُوَيَّة', 'shwayya shwayya', 'little by little'),
     E_('e-mish-fahim', 'مِش فَاهِم', 'mish fāhim', 'I don’t understand (man; mish fahma woman)', { note: 'mish makes it negative.' }),
     E_('e-biraha', 'مُمْكِن تِتْكَلِّم بِرَاحَة؟', 'mumkin titkallim bi-rāḥa?', 'could you speak slowly?'), E_('e-ya3ni', 'يَعْنِي إِيه؟', 'yaʿni ēh?', 'what does it mean?'),
@@ -628,7 +628,7 @@ const UNITS = [
   { id: 'c2', n: 'C2', branch: 'C', title: 'Levantine: everyday talk', goal: 'Handle the questions people actually ask', words: 'lev2', req: 'c1',
     intro: 'Question words and fillers you will hear constantly: shū, lēsh, ēmta, khalaṣ.' },
   { id: 'd1', n: 'D1', branch: 'D', title: 'The body and the clinic', goal: 'Name the body and talk about pain and treatment', words: 'd1', req: 'u13', speakFocus: true,
-    intro: 'Body parts from Gateway to Arabic and clinical words from Mastering Arabic Vocabulary, for physiotherapy: the joints, the muscles, where it hurts, and what to do about it.' },
+    intro: 'Body parts from Gateway to Arabic and clinical words from Mastering Arabic Vocabulary: the joints, the muscles, where it hurts, and what to do about it.' },
 ];
 
 /* Trunk units are numbered in the order they appear. */
@@ -762,7 +762,7 @@ const THREE = [
 ];
 
 /* Common words the stories use that the units teach only inside phrases. */
-const GLOSS = { 'جِدًّا': 'very', 'مَعًا': 'together', 'كَانَتْ': 'she/it was', 'مِائَة': 'a hundred', 'الْعَامَ': 'the year', 'وَ': 'and', 'فِي': 'in', 'مِنْ': 'from', 'مِنَ': 'from', 'مِن': 'from', 'هَلْ': 'question word: is…? does…?', 'مَا': 'what (before a verb: not)', 'مَعَ': 'with', 'إِلَى': 'to', 'لَمْ': 'did not (before a verb)', 'اللّٰهُ': 'God', 'اللّٰهِ': 'God', 'الله': 'God', 'لِلّٰهِ': 'to God', 'لِلّٰه': 'to God', 'شَاءَ': 'willed', 'شَاء': 'willed', 'الْيَوْمُ': 'the day; today', 'الْعَرَبِيَّةَ': 'Arabic (the language)', 'قَلِيلًا': 'a little', 'جَزِيلًا': 'very much (after thank you)', 'اللِّقَاءِ': 'the meeting', 'عَلَيْكُمْ': 'upon you', 'وَعَلَيْكُمُ': 'and upon you', 'أَهْلًا': 'welcome', 'وَسَهْلًا': '(part of “welcome”)', 'بِخَيْرٍ': 'fine, well', 'اسْمِي': 'my name (is)', 'بَرِيطَانِيَا': 'Britain', 'أَتَكَلَّمُ': 'I speak', 'قَلَمٌ': 'a pen', 'حَقِيبَةٌ': 'a bag', 'الْقِطَّةُ': 'the cat', 'الطَّاوِلَةِ': 'the table', 'الْكُرْسِيِّ': 'the chair', 'الْحَقِيبَةِ': 'the bag', 'طَبِيبٌ': 'a doctor', 'أُمِّي': 'my mother', 'جَمِيلَةٌ': 'beautiful (feminine)', 'جَدَّتِي': 'my grandmother', 'أَدْرُسُ': 'I study', 'الْعِلَاجَ': 'the treatment', 'الطَّبِيعِيَّ': 'natural (al-ʿilāj aṭ-ṭabīʿī: physiotherapy)', 'يُؤْلِمُنِي': 'it hurts me', 'ظَهْرِي': 'my back', 'اِرْفَعْ': 'raise! (to a man)', 'فَضْلِكَ': 'your kindness (min faḍlik: please)', 'جَامِعَةِ': 'university of', 'الْقَاهِرَةِ': 'Cairo', 'أَرُوح': 'I go', 'الْمَحَطَّة': 'the station', 'المَحَطَّة': 'the station', 'طُول': 'length (ʿala ṭūl: straight on)', 'وَقَّف': 'stop!', 'غَالِي': 'expensive', 'مَفِيش': 'there isn’t', 'مُشْكِلَة': 'problem', 'الْخِير': 'the good (ṣabāḥ il-khēr: good morning)', 'المِنْيُو': 'the menu', 'لَوْ': 'if', 'سَمَحْت': 'you allow (law samaḥt: please)', 'شَاي': 'tea', 'غِير': 'without', 'سُكَّر': 'sugar', 'بِالهَنَا': 'with enjoyment', 'وِالشِّفَا': 'and good health', 'الحِسَاب': 'the bill', 'مَسَا': 'evening', 'اسْمَك': 'your name (to a man)', 'إِيه': 'what', 'إِنْجِلْتِرَا': 'England', 'بِتِشْتَغَل': 'you work (to a man)', 'عِلَاج': 'treatment', 'طَبِيعِي': 'natural (ʿilāg ṭabīʿi: physiotherapy)', 'شُوَيَّة': 'a little', 'تَعْبَان': 'tired (man)', 'إِن': 'if', 'نِتْقَابِل': 'we meet', 'شُو': 'what', 'بِدَّك': 'you want (to a man)', 'مِش': 'not', 'مَهْلَك': 'your slowness (ʿala mahlak: slow down)', 'عَن': 'about (ʿan jadd: seriously)', 'جَدّ': 'seriousness' };
+const GLOSS = { 'جِدًّا': 'very', 'مَعًا': 'together', 'كَانَتْ': 'she/it was', 'مِائَة': 'a hundred', 'الْعَامَ': 'the year', 'وَ': 'and', 'فِي': 'in', 'مِنْ': 'from', 'مِنَ': 'from', 'مِن': 'from', 'هَلْ': 'question word: is…? does…?', 'مَا': 'what (before a verb: not)', 'مَعَ': 'with', 'إِلَى': 'to', 'لَمْ': 'did not (before a verb)', 'اللّٰهُ': 'God', 'اللّٰهِ': 'God', 'الله': 'God', 'لِلّٰهِ': 'to God', 'لِلّٰه': 'to God', 'شَاءَ': 'willed', 'شَاء': 'willed', 'الْيَوْمُ': 'the day; today', 'الْعَرَبِيَّةَ': 'Arabic (the language)', 'قَلِيلًا': 'a little', 'جَزِيلًا': 'very much (after thank you)', 'اللِّقَاءِ': 'the meeting', 'عَلَيْكُمْ': 'upon you', 'وَعَلَيْكُمُ': 'and upon you', 'أَهْلًا': 'welcome', 'وَسَهْلًا': '(part of “welcome”)', 'بِخَيْرٍ': 'fine, well', 'اسْمِي': 'my name (is)', 'كَنَدَا': 'Canada', 'أَتَكَلَّمُ': 'I speak', 'قَلَمٌ': 'a pen', 'حَقِيبَةٌ': 'a bag', 'الْقِطَّةُ': 'the cat', 'الطَّاوِلَةِ': 'the table', 'الْكُرْسِيِّ': 'the chair', 'الْحَقِيبَةِ': 'the bag', 'طَبِيبٌ': 'a doctor', 'أُمِّي': 'my mother', 'جَمِيلَةٌ': 'beautiful (feminine)', 'جَدَّتِي': 'my grandmother', 'أَدْرُسُ': 'I study', 'الطِّبَّ': 'medicine', 'الْعِلَاجَ': 'the treatment', 'الطَّبِيعِيَّ': 'natural (al-ʿilāj aṭ-ṭabīʿī: physiotherapy)', 'يُؤْلِمُنِي': 'it hurts me', 'ظَهْرِي': 'my back', 'اِرْفَعْ': 'raise! (to a man)', 'فَضْلِكَ': 'your kindness (min faḍlik: please)', 'جَامِعَةِ': 'university of', 'الْقَاهِرَةِ': 'Cairo', 'أَرُوح': 'I go', 'الْمَحَطَّة': 'the station', 'المَحَطَّة': 'the station', 'طُول': 'length (ʿala ṭūl: straight on)', 'وَقَّف': 'stop!', 'غَالِي': 'expensive', 'مَفِيش': 'there isn’t', 'مُشْكِلَة': 'problem', 'الْخِير': 'the good (ṣabāḥ il-khēr: good morning)', 'المِنْيُو': 'the menu', 'لَوْ': 'if', 'سَمَحْت': 'you allow (law samaḥt: please)', 'شَاي': 'tea', 'غِير': 'without', 'سُكَّر': 'sugar', 'بِالهَنَا': 'with enjoyment', 'وِالشِّفَا': 'and good health', 'الحِسَاب': 'the bill', 'مَسَا': 'evening', 'اسْمَك': 'your name (to a man)', 'إِيه': 'what', 'كَنَدَا': 'Canada', 'بِتِشْتَغَل': 'you work (to a man)', 'عِلَاج': 'treatment', 'طَبِيعِي': 'natural (ʿilāg ṭabīʿi: physiotherapy)', 'شُوَيَّة': 'a little', 'تَعْبَان': 'tired (man)', 'إِن': 'if', 'نِتْقَابِل': 'we meet', 'شُو': 'what', 'بِدَّك': 'you want (to a man)', 'مِش': 'not', 'مَهْلَك': 'your slowness (ʿala mahlak: slow down)', 'عَن': 'about (ʿan jadd: seriously)', 'جَدّ': 'seriousness' };
 
 
 /* Graded stories: written only with words from the units before them. New words are glossed in g. Lines: [speaker, Arabic, transliteration, English]. */
@@ -774,14 +774,14 @@ const STORIES = [
       ['سَارَة', 'وَعَلَيْكُمُ السَّلَامُ. أَهْلًا وَسَهْلًا.', 'wa-ʿalaykumu s-salām. ahlan wa sahlan.', 'And upon you be peace. Welcome.'],
       ['أَحْمَد', 'أَهْلًا بِكِ. كَيْفَ حَالُكِ؟', 'ahlan biki. kayfa ḥāluki?', 'Welcome to you. How are you?'],
       ['سَارَة', 'بِخَيْرٍ، الْحَمْدُ لِلّٰهِ. مَا اسْمُكَ؟', 'bi-khayr, al-ḥamdu lillāh. mā smuka?', 'Fine, praise be to God. What is your name?'],
-      ['أَحْمَد', 'اسْمِي أَحْمَد. أَنَا مِنْ بَرِيطَانِيَا.', 'ismī aḥmad. anā min barīṭāniyā.', 'My name is Ahmad. I am from Britain.'],
+      ['أَحْمَد', 'اسْمِي أَحْمَد. أَنَا مِنْ كَنَدَا.', 'ismī aḥmad. anā min kanadā.', 'My name is Ahmad. I am from Canada.'],
       ['سَارَة', 'تَشَرَّفْنَا. اسْمِي سَارَة.', 'tasharrafnā. ismī sāra.', 'Pleased to meet you. My name is Sara.'],
       ['أَحْمَد', 'أَتَكَلَّمُ الْعَرَبِيَّةَ قَلِيلًا.', 'atakallamu l-ʿarabiyyata qalīlan.', 'I speak a little Arabic.'],
       ['سَارَة', 'مَا شَاءَ اللّٰهُ!', 'mā shāʾa llāh!', 'How wonderful!'],
       ['أَحْمَد', 'شُكْرًا جَزِيلًا. مَعَ السَّلَامَةِ.', 'shukran jazīlan. maʿa s-salāma.', 'Thank you very much. Goodbye.'],
       ['سَارَة', 'عَفْوًا. إِلَى اللِّقَاءِ.', 'ʿafwan. ilā l-liqāʾ.', 'You’re welcome. See you.'],
     ],
-    qs: [['What is the man’s name?', ['Ahmad', 'Sara', 'Muhammad']], ['Where is Ahmad from?', ['Britain', 'Egypt', 'Jordan']], ['How much Arabic does Ahmad speak?', ['A little', 'A lot', 'None']], ['What does Sara say when she hears him speak Arabic?', ['How wonderful!', 'Goodbye', 'Sorry']]] },
+    qs: [['What is the man’s name?', ['Ahmad', 'Sara', 'Muhammad']], ['Where is Ahmad from?', ['Canada', 'Egypt', 'Jordan']], ['How much Arabic does Ahmad speak?', ['A little', 'A lot', 'None']], ['What does Sara say when she hears him speak Arabic?', ['How wonderful!', 'Goodbye', 'Sorry']]] },
 
   { id: 's-house', t: 'Layla’s house', ar: 'بَيْتُ لَيْلَى', tag: 'fusha', req: 'u11',
     g: { 'لَيْلَى': 'Layla (a name)', 'عُمَر': 'Omar (a name)', 'بَيْتِي': 'my house', 'لٰكِنَّهُ': 'but it', 'كِتَابُكِ': 'your book (to a woman)', 'صَغِيرَةٌ': 'small (feminine)' },
@@ -815,18 +815,18 @@ const STORIES = [
     qs: [['What is on the table?', ['A book and a pen', 'The cat', 'A bag']], ['Is the cat under the chair?', ['No', 'Yes', 'We aren’t told']], ['Where is the cat in the end?', ['Between the bag and the door', 'On the table', 'Under the chair']], ['What does بَيْنَ mean?', ['between', 'behind', 'next to']]] },
 
   { id: 's-family', t: 'Sara’s family', ar: 'عَائِلَةُ سَارَة', tag: 'fusha', req: 'u13',
-    g: { 'سَارَة': 'Sara (a name)', 'طَالِبَةٌ': 'a student (woman)', 'بِرِيطَانِيَّةٌ': 'British (woman)', 'أَبِي': 'my father', 'أُمِّي': 'my mother', 'أَخِي': 'my brother', 'أُخْتِي': 'my sister', 'جَدِّي': 'my grandfather', 'جَدَّتِي': 'my grandmother', 'أَيْضًا': 'also, too', 'عَائِلَتِي': 'my family', 'صَغِيرَةٌ': 'young (feminine)', 'جَمِيلَةٌ': 'beautiful (feminine)' },
+    g: { 'سَارَة': 'Sara (a name)', 'طَالِبَةٌ': 'a student (woman)', 'كَنَدِيَّةٌ': 'Canadian (woman)', 'أَبِي': 'my father', 'أُمِّي': 'my mother', 'أَخِي': 'my brother', 'أُخْتِي': 'my sister', 'جَدِّي': 'my grandfather', 'جَدَّتِي': 'my grandmother', 'أَيْضًا': 'also, too', 'عَائِلَتِي': 'my family', 'صَغِيرَةٌ': 'young (feminine)', 'جَمِيلَةٌ': 'beautiful (feminine)' },
     lines: [
       ['', 'أَنَا سَارَة. أَنَا طَالِبَةٌ.', 'anā sāra. anā ṭāliba.', 'I am Sara. I am a student.'],
-      ['', 'أَنَا بِرِيطَانِيَّةٌ، وَأَبِي مِصْرِيٌّ.', 'anā briṭāniyya, wa-abī miṣriyy.', 'I am British, and my father is Egyptian.'],
+      ['', 'أَنَا كَنَدِيَّةٌ، وَأَبِي مِصْرِيٌّ.', 'anā kanadiyya, wa-abī miṣriyy.', 'I am Canadian, and my father is Egyptian.'],
       ['', 'أَبِي طَبِيبٌ، وَأُمِّي مُدَرِّسَةٌ.', 'abī ṭabīb, wa-ummī mudarrisa.', 'My father is a doctor, and my mother is a teacher.'],
       ['', 'أَخِي طَالِبٌ أَيْضًا. هُوَ طَوِيلٌ وَكَبِيرٌ.', 'akhī ṭālibun ayḍan. huwa ṭawīlun wa-kabīr.', 'My brother is a student too. He is tall and older.'],
       ['', 'أُخْتِي صَغِيرَةٌ وَجَمِيلَةٌ.', 'ukhtī ṣaghīratun wa-jamīla.', 'My sister is young and beautiful.'],
       ['', 'جَدِّي وَجَدَّتِي مِنَ الْقَاهِرَةِ.', 'jaddī wa-jaddatī mina l-qāhira.', 'My grandfather and grandmother are from Cairo.'],
-      ['', 'أَنَا أَدْرُسُ الْعِلَاجَ الطَّبِيعِيَّ.', 'anā adrusu l-ʿilāja ṭ-ṭabīʿiyy.', 'I study physiotherapy.'],
+      ['', 'أَنَا أَدْرُسُ الطِّبَّ.', 'anā adrusu ṭ-ṭibb.', 'I study medicine.'],
       ['', 'هٰذِهِ عَائِلَتِي!', 'hādhihi ʿāʾilatī!', 'This is my family!'],
     ],
-    qs: [['What does Sara’s father do?', ['He’s a doctor', 'He’s a teacher', 'He’s a student']], ['Where is Sara’s father from?', ['Egypt', 'Britain', 'Jordan']], ['What does Sara study?', ['Physiotherapy', 'Medicine', 'Arabic']], ['أُخْتِي صَغِيرَةٌ means…', ['My sister is young', 'My brother is tall', 'My mother is a teacher']]] },
+    qs: [['What does Sara’s father do?', ['He’s a doctor', 'He’s a teacher', 'He’s a student']], ['Where is Sara’s father from?', ['Egypt', 'Canada', 'Jordan']], ['What does Sara study?', ['Medicine', 'Engineering', 'Arabic']], ['أُخْتِي صَغِيرَةٌ means…', ['My sister is young', 'My brother is tall', 'My mother is a teacher']]] },
 
   { id: 's-clinic', t: 'At the physio clinic', ar: 'فِي الْعِيَادَةِ', tag: 'fusha', req: 'd1',
     g: { 'الْمُعَالِجَةُ': 'the therapist (woman)', 'عُمَر': 'Omar (a name)', 'كَتِفِي': 'my shoulder', 'أَيْضًا': 'also, too', 'آه': 'ow!', 'فِيهَا': 'in it (feminine)', 'لِلظَّهْرِ': 'for the back', 'كُلَّ': 'every', 'يَوْمٍ': 'day', 'الْعِيَادَةِ': 'the clinic', 'ذِرَاعَكَ': 'your arm (to a man)' },
@@ -847,26 +847,26 @@ const STORIES = [
     lines: [
       ['', 'أَنَا طَالِبٌ فِي جَامِعَةِ الْقَاهِرَةِ.', 'anā ṭālibun fī jāmiʿati l-qāhira.', 'I am a student at Cairo University.'],
       ['', 'كُلَّ يَوْمٍ أَذْهَبُ إِلَى الْجَامِعَةِ.', 'kulla yawmin adhhabu ilā l-jāmiʿa.', 'Every day I go to the university.'],
-      ['', 'أَدْرُسُ الْعِلَاجَ الطَّبِيعِيَّ. هُوَ صَعْبٌ، وَلٰكِنْ جَمِيلٌ.', 'adrusu l-ʿilāja ṭ-ṭabīʿiyy. huwa ṣaʿbun, wa-lākin jamīl.', 'I study physiotherapy. It’s hard, but beautiful.'],
+      ['', 'أَدْرُسُ الطِّبَّ. هُوَ صَعْبٌ، وَلٰكِنْ جَمِيلٌ.', 'adrusu ṭ-ṭibb. huwa ṣaʿbun, wa-lākin jamīl.', 'I study medicine. It’s hard, but beautiful.'],
       ['', 'الْمُدَرِّسُ يَقُولُ: اِجْلِسْ! اِسْمَعْ! اُكْتُبْ!', 'al-mudarrisu yaqūl: ijlis! ismaʿ! uktub!', 'The teacher says: sit down! Listen! Write!'],
       ['', 'أَمْسِ لَمْ أَذْهَبْ إِلَى الْجَامِعَةِ.', 'amsi lam adhhab ilā l-jāmiʿa.', 'Yesterday I didn’t go to the university.'],
       ['', 'كَتَبْتُ فِي الْبَيْتِ.', 'katabtu fi l-bayt.', 'I wrote at home.'],
       ['', 'غَدًا سَأَذْهَبُ مَعَ أَخِي.', 'ghadan sa-adhhabu maʿa akhī.', 'Tomorrow I will go with my brother.'],
       ['', 'أَخِي لَا يَدْرُسُ. هُوَ طَبِيبٌ!', 'akhī lā yadrus. huwa ṭabīb!', 'My brother doesn’t study. He’s a doctor!'],
     ],
-    qs: [['Where does he study?', ['Cairo University', 'In London', 'At home']], ['What did he do yesterday?', ['He wrote at home', 'He went to university', 'He went with his brother']], ['سَأَذْهَبُ means…', ['I will go', 'I went', 'I didn’t go']], ['What does his brother do?', ['He’s a doctor', 'He’s a student', 'He’s a teacher']]] },
+    qs: [['Where does he study?', ['Cairo University', 'In Toronto', 'At home']], ['What did he do yesterday?', ['He wrote at home', 'He went to university', 'He went with his brother']], ['سَأَذْهَبُ means…', ['I will go', 'I went', 'I didn’t go']], ['What does his brother do?', ['He’s a doctor', 'He’s a student', 'He’s a teacher']]] },
 
-  { id: 's-cities', t: 'Cairo and London', ar: 'الْقَاهِرَةُ وَلَنْدَن', tag: 'fusha', req: 'u18',
-    g: { 'مَدِينَةٌ': 'a city', 'كَبِيرَةٌ': 'big (feminine)', 'جِدًّا': 'very', 'الْجَوُّ': 'the weather', 'النِّيلُ': 'the Nile', 'نَهْرٌ': 'a river', 'أُحِبُّ': 'I love', 'لِي': 'for me', 'وَلٰكِنَّ': 'but', 'لَنْدَن': 'London', 'الْقَاهِرَةُ': 'Cairo', 'الْقَاهِرَةَ': 'Cairo' },
+  { id: 's-cities', t: 'Cairo and Toronto', ar: 'الْقَاهِرَةُ وَتُورُنْتُو', tag: 'fusha', req: 'u18',
+    g: { 'مَدِينَةٌ': 'a city', 'كَبِيرَةٌ': 'big (feminine)', 'جِدًّا': 'very', 'الْجَوُّ': 'the weather', 'النِّيلُ': 'the Nile', 'نَهْرٌ': 'a river', 'أُحِبُّ': 'I love', 'لِي': 'for me', 'وَلٰكِنَّ': 'but', 'تُورُنْتُو': 'Toronto', 'الْقَاهِرَةُ': 'Cairo', 'الْقَاهِرَةَ': 'Cairo' },
     lines: [
       ['', 'الْقَاهِرَةُ مَدِينَةٌ كَبِيرَةٌ جِدًّا.', 'al-qāhiratu madīnatun kabīratun jiddan.', 'Cairo is a very big city.'],
-      ['', 'هِيَ أَكْبَرُ مِنْ لَنْدَن.', 'hiya akbaru min landan.', 'It is bigger than London.'],
-      ['', 'فِي الْقَاهِرَةِ الْجَوُّ حَارٌّ، وَفِي لَنْدَن الْجَوُّ بَارِدٌ.', 'fi l-qāhirati l-jawwu ḥārr, wa-fī landan al-jawwu bārid.', 'In Cairo the weather is hot, and in London the weather is cold.'],
+      ['', 'هِيَ أَكْبَرُ مِنْ تُورُنْتُو.', 'hiya akbaru min tūrūntū.', 'It is bigger than Toronto.'],
+      ['', 'فِي الْقَاهِرَةِ الْجَوُّ حَارٌّ، وَفِي تُورُنْتُو الْجَوُّ بَارِدٌ.', 'fi l-qāhirati l-jawwu ḥārr, wa-fī tūrūntū al-jawwu bārid.', 'In Cairo the weather is hot, and in Toronto the weather is cold.'],
       ['', 'النِّيلُ نَهْرٌ طَوِيلٌ جِدًّا.', 'an-nīlu nahrun ṭawīlun jiddan.', 'The Nile is a very long river.'],
-      ['', 'أَنَا أُحِبُّ الْقَاهِرَةَ، وَلٰكِنَّ لَنْدَن أَسْهَلُ لِي.', 'anā uḥibbu l-qāhira, wa-lākinna landan ashalu lī.', 'I love Cairo, but London is easier for me.'],
+      ['', 'أَنَا أُحِبُّ الْقَاهِرَةَ، وَلٰكِنَّ تُورُنْتُو أَسْهَلُ لِي.', 'anā uḥibbu l-qāhira, wa-lākinna tūrūntū ashalu lī.', 'I love Cairo, but Toronto is easier for me.'],
       ['', 'الْيَوْمُ الْأَوَّلُ فِي الْقَاهِرَةِ صَعْبٌ، وَالثَّانِي أَسْهَلُ، وَالثَّالِثُ أَحْسَنُ!', 'al-yawmu l-awwalu fi l-qāhirati ṣaʿb, wa-th-thānī ashal, wa-th-thālithu aḥsan!', 'The first day in Cairo is hard, the second is easier, and the third is the best!'],
     ],
-    qs: [['Which city is bigger?', ['Cairo', 'London', 'They are the same']], ['What is the weather like in London?', ['Cold', 'Hot', 'Beautiful']], ['Which day in Cairo is the best?', ['The third', 'The first', 'The second']], ['أَسْهَلُ means…', ['easier', 'bigger', 'better']]] },
+    qs: [['Which city is bigger?', ['Cairo', 'Toronto', 'They are the same']], ['What is the weather like in Toronto?', ['Cold', 'Hot', 'Beautiful']], ['Which day in Cairo is the best?', ['The third', 'The first', 'The second']], ['أَسْهَلُ means…', ['easier', 'bigger', 'better']]] },
 
   { id: 's-taxi', t: 'In the taxi', ar: 'فِي التَّاكْسِي', tag: 'egy', req: 'b2',
     g: { 'السَّوَّاق': 'the driver', 'التَّاكْسِي': 'the taxi', 'وِبَعْدِين': 'and then', 'مِيت': 'a hundred', 'جِنِيه': 'pound(s)', 'خَمْسِين': 'fifty', 'أَنَا': 'I, me' },
@@ -906,15 +906,15 @@ const STORIES = [
       ['عُمَر', 'مَسَا الْخِير! إِزَّيَّك؟', 'masa l-khēr! izzayyak?', 'Good evening! How are you?'],
       ['سَام', 'الْحَمْدُ لِلّٰه، تَمَام. وِإِنْتَ؟', 'il-ḥamdu lillāh, tamām. wi-inta?', 'Thank God, all good. And you?'],
       ['عُمَر', 'كُوَيِّس. اسْمَك إِيه؟', 'kwayyis. ismak ēh?', 'Good. What’s your name?'],
-      ['سَام', 'اسْمِي سَام. أَنَا مِن إِنْجِلْتِرَا.', 'ismi Sām. ana min ingiltira.', 'My name is Sam. I’m from England.'],
+      ['سَام', 'اسْمِي سَام. أَنَا مِن كَنَدَا.', 'ismi Sām. ana min kanada.', 'My name is Sam. I’m from Canada.'],
       ['عُمَر', 'أَهْلًا! بِتِشْتَغَل إِيه؟', 'ahlan! bitishtaghal ēh?', 'Welcome! What do you do for work?'],
-      ['سَام', 'أَنَا بَدْرِس عِلَاج طَبِيعِي، وِبَتْعَلِّم عَرَبِي.', 'ana badris ʿilāg ṭabīʿi, wi-batʿallim ʿarabi.', 'I study physiotherapy, and I’m learning Arabic.'],
+      ['سَام', 'أَنَا بَدْرِس طِبّ، وِبَتْعَلِّم عَرَبِي.', 'ana badris ṭibb, wi-batʿallim ʿarabi.', 'I study medicine, and I’m learning Arabic.'],
       ['عُمَر', 'مَا شَاء الله! الْعَرَبِي صَعْب؟', 'māshāʾ allāh! il-ʿarabi ṣaʿb?', 'How wonderful! Is Arabic hard?'],
       ['سَام', 'أَيْوَه، صَعْب، بَسّ بَحِبّ الْعَرَبِي. شُوَيَّة شُوَيَّة!', 'aywa, ṣaʿb, bass baḥibb il-ʿarabi. shwayya shwayya!', 'Yes, it’s hard, but I love Arabic. Little by little!'],
       ['عُمَر', 'أَكِيد! نِتْكَلِّم عَرَبِي دِلْوَقْتِي؟', 'akīd! nitkallim ʿarabi dilwaʾti?', 'Definitely! Shall we speak Arabic now?'],
       ['سَام', 'لَأ، أَنَا تَعْبَان النَّهَارْدَه. إِن شَاء الله نِتْقَابِل بُكْرَة!', 'laʾ, ana taʿbān innahārda. in shāʾ allāh nitʾābil bukra!', 'No, I’m tired today. Hope we meet tomorrow!'],
     ],
-    qs: [['What does Sam study?', ['Physiotherapy', 'Arabic only', 'Medicine']], ['Where is Sam from?', ['England', 'Egypt', 'Jordan']], ['What does Sam think of Arabic?', ['It’s hard, but he loves it', 'It’s easy', 'He doesn’t say']], ['When will they meet?', ['Tomorrow, God willing', 'Now', 'Yesterday']]] },
+    qs: [['What does Sam study?', ['Medicine', 'Arabic only', 'Engineering']], ['Where is Sam from?', ['Canada', 'Egypt', 'Jordan']], ['What does Sam think of Arabic?', ['It’s hard, but he loves it', 'It’s easy', 'He doesn’t say']], ['When will they meet?', ['Tomorrow, God willing', 'Now', 'Yesterday']]] },
 
   { id: 's-amman', t: 'Coffee in Amman', ar: 'قَهْوَة فِي عَمَّان', tag: 'lev', req: 'c2',
     g: { 'الْبَيَّاع': 'the seller', 'لَوْ': 'if', 'سَمَحْت': 'you allow (law samaḥt: please)', 'عَرَبِي': 'Arabic', 'مْنِيحَة': 'good (feminine)', 'دِينَار': 'a dinar (Jordan’s money)', 'بَقْعُد': 'I sit', 'بْجِيبْلَك': 'I’ll bring you', 'عَمَّان': 'Amman', 'أَنَا': 'I, me', 'الْقَهْوَة': 'the coffee' },
@@ -1406,7 +1406,7 @@ const GCHECK = {
   'g-future': ['I want to drink coffee: أُرِيدُ أَنْ ___ قَهْوَةً', ['أَشْرَبُ', 'أَشْرَبَ', 'شَرِبْتُ'], 1, 'After an, the verb ends in -a.'],
   'g-kana': ['The weather was beautiful: كَانَ الْجَوُّ ___', ['جَمِيلٌ', 'جَمِيلًا', 'جَمِيلَةٌ'], 1, 'The description after kāna ends in -an.'],
   'g-plural': ['two books', ['كِتَابَانِ', 'كُتُبٌ', 'كِتَابٌ'], 0, 'The dual adds -āni; kutub is three or more.'],
-  'g-compare': ['Cairo is bigger than London: الْقَاهِرَةُ ___ مِنْ لَنْدَن', ['كَبِيرَةٌ', 'أَكْبَرُ', 'الْكُبْرَى'], 1, 'afʿal + min = …-er than. It doesn’t change for feminine.'],
+  'g-compare': ['Cairo is bigger than Toronto: الْقَاهِرَةُ ___ مِنْ تُورُنْتُو', ['كَبِيرَةٌ', 'أَكْبَرُ', 'الْكُبْرَى'], 1, 'afʿal + min = …-er than. It doesn’t change for feminine.'],
   'g-relative': ['the city I live in: الْمَدِينَةُ ___ أَسْكُنُ فِيهَا', ['الَّذِي', 'الَّتِي', 'الَّذِينَ'], 1, 'madīna is feminine, so allatī.'],
   'g-roots': ['What is the root of مَكْتَبَة (library)?', ['م ك ت', 'ك ت ب', 'ت ب ة'], 1, 'ma- and -a are the pattern; k-t-b is writing.'],
   'g-forms': ['Which form is يُعَلِّمُ (he teaches)?', ['Form I', 'Form II', 'Form X'], 1, 'The doubled middle letter and yu- mark Form II.'],
