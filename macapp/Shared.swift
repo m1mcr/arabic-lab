@@ -150,7 +150,7 @@ let shim = """
   const L = { p: [], f: [], s: [] };
   window.__alSpeech = d => { if (d.text != null) (d.final ? L.f : L.p).forEach(cb => cb({ text: d.text })); if (d.ended) L.s.forEach(cb => cb({ state: 'idle' })); if (d.started) L.s.forEach(cb => cb({ state: 'listening' })); };
   const dictation = { start: async () => { const r = await H.speech.postMessage({ op: 'start' }); if (r !== true) { const e = new Error(r || 'failed'); e.code = 'not_granted'; throw e; } window.__alSpeech({ started: true }); },
-    stop: async () => { await H.speech.postMessage({ op: 'stop' }); }, onPartial: cb => L.p.push(cb), onFinal: cb => L.f.push(cb), onState: cb => L.s.push(cb) };
+    stop: async () => { await H.speech.postMessage({ op: 'stop' }); }, replay: () => H.speech.postMessage({ op: 'replay' }), onPartial: cb => L.p.push(cb), onFinal: cb => L.f.push(cb), onState: cb => L.s.push(cb) };
   const tts = { speak: async (text, o = {}) => { await H.speech.postMessage({ op: 'say', text: String(text), rate: o.rate || 1 }); } };
   const db = { doc: () => ({ get: async () => { const t = await H.sync.postMessage({ op: 'read' }); if (!t) return { exists: false, data: () => null }; let d = null; try { d = JSON.parse(t); } catch (_) {} return { exists: !!d, data: () => d }; },
     set: async (o) => { const ok = await H.sync.postMessage({ op: 'write', text: JSON.stringify(o) }); if (!ok) throw new Error('write failed'); } }) };
@@ -186,6 +186,11 @@ final class SpeechBridge: NSObject, WKScriptMessageHandlerWithReply {
     private var task: SFSpeechRecognitionTask?
     private let rec = SFSpeechRecognizer(locale: Locale(identifier: "ar-SA")) ?? SFSpeechRecognizer(locale: Locale(identifier: "ar"))
     private let synth = AVSpeechSynthesizer()
+    // The last attempt, kept so the learner can hear themselves. One temporary file, replaced each time.
+    private let take = FileManager.default.temporaryDirectory.appendingPathComponent("arabic-lab-take.caf")
+    private var takeFile: AVAudioFile?
+    private let takeLock = NSLock()   // written on the audio thread, closed on the main one
+    private var player: AVAudioPlayer?
 
     private func send(_ d: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: d), let s = String(data: data, encoding: .utf8) else { return }
@@ -200,6 +205,11 @@ final class SpeechBridge: NSObject, WKScriptMessageHandlerWithReply {
             u.rate = Float(min(1.5, max(0.5, (body["rate"] as? Double) ?? 1))) * AVSpeechUtteranceDefaultSpeechRate
             synth.stopSpeaking(at: .immediate); synth.speak(u)
             return replyHandler(true, nil)
+        }
+        if op == "replay" {
+            synth.stopSpeaking(at: .immediate)
+            player = try? AVAudioPlayer(contentsOf: take)
+            return replyHandler(player?.play() ?? false, nil)
         }
         if op == "stop" { finishAudio(); return replyHandler(true, nil) }
         guard op == "start" else { return replyHandler(nil, "unknown op") }
@@ -223,7 +233,15 @@ final class SpeechBridge: NSObject, WKScriptMessageHandlerWithReply {
         if rec.supportsOnDeviceRecognition { r.requiresOnDeviceRecognition = true }
         req = r
         let input = engine.inputNode
-        input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { b, _ in r.append(b) }
+        let format = input.outputFormat(forBus: 0)
+        synth.stopSpeaking(at: .immediate); player?.stop()
+        try? FileManager.default.removeItem(at: take)
+        takeFile = try? AVAudioFile(forWriting: take, settings: format.settings)
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] b, _ in
+            r.append(b)
+            guard let self = self else { return }
+            self.takeLock.lock(); try? self.takeFile?.write(from: b); self.takeLock.unlock()
+        }
         engine.prepare()
         try engine.start()
         task = rec.recognitionTask(with: r) { [weak self] res, err in
@@ -234,6 +252,7 @@ final class SpeechBridge: NSObject, WKScriptMessageHandlerWithReply {
     }
     private func finishAudio() {
         if engine.isRunning { engine.stop(); engine.inputNode.removeTap(onBus: 0) }
+        takeLock.lock(); takeFile = nil; takeLock.unlock()   // closes the file, so it can be played
         req?.endAudio()
     }
     private func cleanup() { finishAudio(); task?.cancel(); task = nil; req = nil }

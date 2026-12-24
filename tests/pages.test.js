@@ -254,3 +254,65 @@ test('the Mac app writes its answers back into the loaded file, and asks if the 
   }
   assert.deepEqual(errors(), []);
 });
+
+test('say it aloud: the app marks the attempt, and plays it back where the Mac app kept it', async t => {
+  const { page, errors } = await openApp(t);
+  /* A stand-in for the Mac app: it "hears" whatever window.hears says. */
+  await page.addInitScript(() => {
+    const on = {}; window.replays = 0;
+    const dictation = { start: async () => { setTimeout(() => { on.final({ text: window.hears }); on.state({ state: 'idle' }); }, 50); }, stop: async () => { },
+      replay: async () => { window.replays++; return true; }, onPartial: () => { }, onFinal: f => { on.final = f; }, onState: f => { on.state = f; } };
+    window.claude = { native: true, use: async cap => cap === 'dictation' ? dictation : null };
+  });
+  await page.reload();
+  await passEverything(page);
+  await page.waitForFunction(() => window.AL.E.canDictate());
+  await page.evaluate(() => { location.hash = 'review'; });
+  await page.click('[data-a=speaking]');
+  assert.equal(await page.evaluate(() => window.AL.L.peek().type), 'speak');
+  assert.equal(await page.locator('[data-a=replay]').count(), 0);
+  await page.evaluate(() => { window.hears = 'شيء آخر تماما'; });
+  await page.click('#mic');
+  await page.click('[data-a=replay]');
+  assert.equal(await page.evaluate(() => window.replays), 1);
+  await page.evaluate(() => { window.hears = window.AL.L.peek().it.ar; });
+  await page.click('#mic');
+  await page.waitForSelector('.runf.ok [data-a=next]');
+  await page.click('[data-a=replay]');
+  assert.equal(await page.evaluate(() => window.replays), 2);
+  await page.click('[data-a=next]');
+  assert.equal(await page.locator('[data-a=replay]').count(), 0, 'the last recording is offered for a new phrase');
+  assert.deepEqual(errors(), []);
+});
+
+test('say it aloud: with nothing to listen, you can record yourself, and checkpoints leave speaking out', async t => {
+  const { page, errors } = await openApp(t);
+  await passEverything(page);
+  const start = () => page.evaluate(() => { const { E, L } = window.AL; L.start({ title: 'Check', mode: 'practice', steps: [L.question(E.ITEMS['ps-market'], 'speak', 'practice')] }); });
+  assert.deepEqual(await page.evaluate(() => { const { E, L } = window.AL, it = E.ITEMS['ps-market']; return ['lesson', 'check'].map(m => L.typesFor(it, m).includes('speak')); }), [true, false]);
+  /* A tone in place of a microphone. */
+  await page.evaluate(() => {
+    window.tracks = [];
+    navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(), o = c.createOscillator(), d = c.createMediaStreamDestination(); o.connect(d); o.start(); window.tracks.push(...d.stream.getTracks()); return d.stream; };
+  });
+  const live = () => page.evaluate(() => window.tracks.filter(x => x.readyState === 'live').length);
+  await start();
+  await page.click('#mic'); await page.waitForTimeout(400);
+  assert.equal(await live(), 1);
+  await page.click('#mic'); await page.waitForSelector('[data-a=replay]');
+  assert.equal(await live(), 0, 'the microphone is still on after recording');
+  assert.equal(await page.evaluate(() => window.AL.E.replay()), true);
+  /* Leaving the question part-way turns the microphone off too. */
+  await start();
+  await page.click('#mic'); await page.waitForTimeout(200);
+  await page.click('[data-a=selfok]'); await page.waitForTimeout(200);
+  assert.equal(await live(), 0, 'the microphone is still on after moving on');
+  /* No microphone allowed: say so, and carry on. */
+  await page.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('no', 'NotAllowedError'); }; });
+  await start();
+  await page.click('#mic');
+  await page.waitForSelector('#speak-tip:has-text("isn’t available here")');
+  assert.equal(await page.locator('#mic').isVisible(), false);
+  await page.click('[data-a=selfok]');
+  assert.deepEqual(errors(), []);
+});
