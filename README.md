@@ -35,6 +35,10 @@ An Arabic course for English speakers that goes from the alphabet to early B1. Y
 | `js/app.js` | Views (Path, Review, Library pages, Talk, Me) and actions; boots the app |
 | `macapp/` | Mac app: `main.swift` (window, menus, updates, sync folder), `Shared.swift` (Claude or on-device AI, Arabic speech, the `window.claude` shim), build and DMG scripts, icon |
 
+## Tests
+
+`node --test` from this folder checks progress sync (`tests/sync.test.js`). It needs Node 20 or later and nothing to install.
+
 ## Content checks
 
 Standard Arabic was checked against nine textbooks (Gateway to Arabic 1–3, Alif Baa, Al-Kitaab 1, Mastering Arabic 1 activity book, Mastering Arabic Vocabulary ×2, Levantine Arabic for Non-Natives) by OCR. The books themselves are not in this repo. Egyptian has no book to check against, and Qur'anic text was typed by hand: both need a native speaker or teacher to review.
