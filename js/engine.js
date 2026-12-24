@@ -61,20 +61,56 @@ const load0 = LS.get(); if (load0 && load0.app === 'arabic-lab') S = Object.assi
 let saveT = null;
 E.save = () => { S.t = Date.now(); LS.set(S); clearTimeout(saveT); saveT = setTimeout(remoteSave, 2500); document.dispatchEvent(new Event('al-save')); };
 
-/* Merge another copy of the progress (another device) into this one. Safe in any order. */
+/* Merge another copy of the progress (another device) into this one. Safe in any order.
+   Every progress field needs a rule here and a sample in tests/sync.test.js, or it is lost between devices. */
+const LOG_MAX = 400, RETENTION_MAX = 20;
+/* Compare as saved: undefined fields and the order of keys don't count. */
+const canon = x => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(k => [k, canon(x[k])])) : x;
+const same = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+const newer = (a, b) => Math.max(a || 0, b || 0) || undefined;
+/* Both lists in time order, without repeats, keeping the latest. */
+const mergeList = (a, b, at, max) => [...new Map([...(a || []), ...(b || [])].map(x => [JSON.stringify(canon(x)), x])).entries()]
+  .sort(([ka, x], [kb, y]) => at(x) - at(y) || (ka < kb ? -1 : 1)).map(([, x]) => x).slice(-max);
+const mergeUnit = (m, r) => {
+  const passed = newer(m.passed, r.passed);
+  /* The lock and the "needs a refresh" mark clear on a pass, so a pass on either device after them wins. */
+  const open = at => at && at > (passed || 0) ? at : undefined;
+  const byTest = u => u.passed && !u.placed && u.tries;
+  return {
+    unlocked: m.unlocked || r.unlocked, passed, best: Math.max(m.best || 0, r.best || 0) || undefined, tries: newer(m.tries, r.tries),
+    placed: ((m.placed || r.placed) && !byTest(m) && !byTest(r)) || undefined,
+    refresh: open(newer(m.refresh, r.refresh)), failAt: open(newer(m.failAt, r.failAt)), practisedAt: newer(m.practisedAt, r.practisedAt),
+  };
+};
+/* The copy with more answers wins. With the same answers, a retention check may have made the word due sooner: keep that. */
+const itemWins = (r, m) => {
+  const d = (r.reps || 0) - (m.reps || 0) || (r.last || 0) - (m.last || 0) || (m.lvl || 0) - (r.lvl || 0);
+  return d ? d > 0 : (r.due || '') < (m.due || '');
+};
 E.merge = o => {
   if (!o || o.app !== 'arabic-lab') return 0; let n = 0;
-  for (const [id, r] of Object.entries(o.items || {})) { const m = S.items[id]; if (!m || (r.reps || 0) > (m.reps || 0) || ((r.reps || 0) === (m.reps || 0) && (r.last || 0) > (m.last || 0))) { S.items[id] = r; n++; } }
-  for (const [id, r] of Object.entries(o.units || {})) { const m = S.units[id] || {}; const merged = { unlocked: m.unlocked || r.unlocked, passed: m.passed || r.passed, best: Math.max(m.best || 0, r.best || 0), tries: Math.max(m.tries || 0, r.tries || 0) }; if (JSON.stringify(merged) !== JSON.stringify(m)) { S.units[id] = merged; n++; } }
+  const put = (box, k, v) => { if (v !== undefined && !same(box[k], v)) { box[k] = v; n++; } };
+  for (const [id, r] of Object.entries(o.items || {})) { const m = S.items[id]; if (!m || itemWins(r, m)) { S.items[id] = r; n++; } }
+  for (const [id, r] of Object.entries(o.units || {})) put(S.units, id, JSON.parse(JSON.stringify(mergeUnit(S.units[id] || {}, r))));
   for (const [d, v] of Object.entries(o.days || {})) { if ((S.days[d] || 0) < v) { S.days[d] = v; n++; } }
   for (const [b, v] of Object.entries(o.badges || {})) if (!S.badges[b]) { S.badges[b] = v; n++; }
-  if ((o.earned || 0) > (S.earned || 0)) { S.earned = o.earned; S.lost = o.lost || 0; S.points = o.points; n++; }
-  S.speakPasses = Math.max(S.speakPasses || 0, o.speakPasses || 0);
+  const ahead = (o.earned || 0) - (S.earned || 0) || (o.lost || 0) - (S.lost || 0);
+  if (ahead > 0) { S.earned = o.earned || 0; S.lost = o.lost || 0; S.points = o.points || 0; n++; }
+  put(S, 'log', mergeList(S.log, o.log, x => x[0], LOG_MAX));
+  if ((o.retention || []).length) put(S, 'retention', mergeList(S.retention, o.retention, x => x.at, RETENTION_MAX));
+  for (const k of ['speakPasses', 'selfSpeak', 'fast']) put(S, k, newer(S[k], o[k]));
   S.skills = S.skills || {}; S.stories = S.stories || {};
   for (const [k, v] of Object.entries(o.skills || {})) if (!S.skills[k] || (v.n || 0) > (S.skills[k].n || 0)) { S.skills[k] = v; n++; }
-  for (const [k, v] of Object.entries(o.stories || {})) { const m = S.stories[k] || {}; const r = { read: Math.max(m.read || 0, v.read || 0), listen: Math.max(m.listen || 0, v.listen || 0) }; if (JSON.stringify(r) !== JSON.stringify({ read: m.read || 0, listen: m.listen || 0 })) { S.stories[k] = r; n++; } }
-  S.freezes = Math.max(S.freezes || 0, o.freezes || 0);
-  if (o.t > S.t && o.settings) S.settings = Object.assign(S.settings, o.settings);
+  const ps = S.pairStats || { n: 0, ok: 0 }, op = o.pairStats || { n: 0, ok: 0 };
+  if ((op.n - ps.n || op.ok - ps.ok) > 0) put(S, 'pairStats', op);
+  for (const [k, v] of Object.entries(o.stories || {})) { const m = S.stories[k] || {}; const r = { read: Math.max(m.read || 0, v.read || 0), listen: Math.max(m.listen || 0, v.listen || 0) }; if (!same(r, { read: m.read || 0, listen: m.listen || 0 })) { S.stories[k] = r; n++; } }
+  /* A rest day used on one device is used up on both: take it off the count of a copy that hasn't heard about it. */
+  const mine = S.usedFreezes || [], theirs = o.usedFreezes || [], used = [...new Set([...mine, ...theirs])].sort();
+  put(S, 'freezes', Math.max(0, Math.max((S.freezes || 0) + mine.length, (o.freezes || 0) + theirs.length) - used.length));
+  put(S, 'usedFreezes', used);
+  if (o.skipPlace) put(S, 'skipPlace', true);
+  if (o.placement && (!S.placement || o.placement.at > S.placement.at)) put(S, 'placement', o.placement);
+  if ((o.t || 0) > (S.t || 0)) { if (o.settings) put(S, 'settings', Object.assign({}, S.settings, o.settings)); S.t = o.t; }
   return n;
 };
 E.snapshot = () => JSON.parse(JSON.stringify(S));
@@ -134,7 +170,7 @@ E.award = (n, why) => {
   if (n > 0) { S.earned = (S.earned || 0) + n; S.days[t] = (S.days[t] || 0) + n; }
   if (n < 0) S.lost = (S.lost || 0) - n;
   S.points = Math.max(0, (S.points || 0) + n);
-  S.log.push([Date.now(), n, why]); if (S.log.length > 400) S.log = S.log.slice(-400);
+  S.log.push([Date.now(), n, why]); if (S.log.length > LOG_MAX) S.log = S.log.slice(-LOG_MAX);
   E.checkFreeze();
   document.dispatchEvent(new CustomEvent('al-points', { detail: { n, why } }));
 };
