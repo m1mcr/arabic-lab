@@ -1,0 +1,77 @@
+/* Installs the built Windows app on a real Windows machine, opens it and uses it. Run by .github/workflows/apps.yml. */
+const { chromium } = require('playwright');
+const { spawn, execFileSync } = require('node:child_process');
+const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
+const { visit, check } = require('./pages');
+
+const EXE = path.join(process.env.LOCALAPPDATA, 'Programs', 'Arabic lab', 'Arabic lab.exe');
+const drive = path.join(os.homedir(), 'My Drive'), saved = path.join(drive, 'Arabic lab', 'Arabic lab progress.json');
+const ps = c => execFileSync('powershell', ['-NoProfile', '-Command', c]).toString().trim();
+const wait = ms => new Promise(r => setTimeout(r, ms));
+fs.mkdirSync('shots', { recursive: true });
+const screen = name => ps(`Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; $g=[Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0,0,0,0,$i.Size); $i.Save('${path.resolve('shots', name + '.png')}')`);
+
+const start = async () => {
+  let why = '';
+  spawn(EXE, [], { detached: true, stdio: 'ignore' }).unref();
+  for (let i = 0; i < 40; i++) { try { const b = await chromium.connectOverCDP('http://127.0.0.1:9222'); const p = b.contexts()[0].pages()[0]; if (p && p.url().includes('index.html')) return { b, p }; await b.close(); } catch (e) { why = e; } await wait(1000); }
+  screen('did-not-start'); console.log(String(why).slice(0, 600), await fetch('http://127.0.0.1:9222/json').then(r => r.text(), e => String(e))); throw new Error('the app did not open');
+};
+const stop = async ({ b }) => { await b.close().catch(() => { }); ps(`Get-Process 'Arabic lab' | % { $_.CloseMainWindow() | Out-Null }; Start-Sleep 3`); };
+const items = p => p.evaluate(() => Object.keys(AL.E.S().items).sort().join());
+
+(async () => {
+  /* Lets the test look inside the page. Set as a policy, because an app run by an administrator, as here, ignores the environment. */
+  ps(`$k='HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments'; New-Item $k -Force | Out-Null; Set-ItemProperty $k 'Arabic lab.exe' '--remote-debugging-port=9222 --use-fake-device-for-media-stream'`);
+  execFileSync(path.resolve('windowsapp/build/Arabic-lab-Windows-Setup.exe'), ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/TASKS=desktopicon']);
+  check(fs.existsSync(EXE), 'the installer puts the app in place, with no administrator password');
+  check(ps(`Test-Path ([Environment]::GetFolderPath('Desktop') + '\\Arabic lab.lnk')`) === 'True', 'a desktop shortcut');
+
+  let app = await start(); let { p } = app;
+  screen('window');
+  check(await p.evaluate(() => claude.platform === 'windows' && claude.native), 'the page knows it is in the Windows app');
+  const problems = await visit(p); console.log(problems.join('\n')); check(!problems.length, 'every page opens');
+  await p.evaluate(() => { location.hash = 'settings'; }); await wait(1500); screen('settings');
+  check(/Saved only on this PC/.test(await p.innerText('#main')), 'a guest’s progress stays on this PC');
+
+  /* Google Drive keeps its files in "My Drive": stand in for it, with progress from another device already there. */
+  fs.mkdirSync(path.dirname(saved), { recursive: true });
+  const other = { app: 'arabic-lab', v: 1, t: 1, items: { Lb: { lvl: 3, reps: 3, lapses: 0, due: '2099-01-01', last: 3 } }, units: {}, days: {}, badges: {}, log: [], earned: 40, points: 40, filler: 'x'.repeat(50000) };
+  fs.writeFileSync(saved, JSON.stringify(other));
+  await p.evaluate(() => { AL.E.learn('La'); AL.E.save(); });
+  await p.click('.card [data-save=open]'); await p.waitForSelector('.sheet'); console.log(await p.innerText('.sheet')); screen('where-to-save');
+  await p.click('.sheet [data-save=GoogleDrive]'); await wait(4000);
+  check(/Saved on this PC and in Google Drive/.test(await p.innerText('#main')), 'Google Drive can be chosen');
+  check(await items(p) === 'La,Lb', 'progress from the other device is added');
+  const onDrive = JSON.parse(fs.readFileSync(saved, 'utf8')); check(Object.keys(onDrive.items).sort().join() === 'La,Lb', 'and both go back to the drive');
+  fs.writeFileSync(saved, ''); await p.evaluate(() => AL.E.initSync()); await p.evaluate(() => { AL.E.learn('Lc'); AL.E.save(); }); await wait(4000);
+  check(fs.readFileSync(saved, 'utf8') === '', 'a copy that can’t be read is left alone');
+  fs.writeFileSync(saved, JSON.stringify(onDrive));
+
+  console.log('voices:', await p.evaluate(() => JSON.stringify(speechSynthesis.getVoices().map(v => v.name + ' ' + v.lang))));
+  await p.evaluate(() => { AL.E.initTTS(); AL.E.initDictation(); });
+  check(await p.evaluate(async () => { setTimeout(() => AL.E.stopTake(), 1500); try { return await AL.E.recordTake(); } catch (e) { return String(e); } }) === true, 'the microphone records, for Hear yourself');
+  check(await p.evaluate(() => AL.E.canRecord()), 'speaking practice offers to record');
+  check((await p.evaluate(async () => (await claude.use('app')).info())).build === 1, 'the app knows its build number');
+  await stop(app);
+
+  app = await start(); p = app.p; await wait(3000);
+  check(await items(p) === 'La,Lb,Lc', 'progress is still there after closing and opening');
+  check(await p.evaluate(() => AL.E.sync.place) === 'Google Drive', 'and it still saves to the drive');
+  await stop(app);
+
+  execFileSync(path.resolve('windowsapp/build/Arabic-lab-Windows-Setup.exe'), ['/VERYSILENT', '/SUPPRESSMSGBOXES']);
+  app = await start(); await wait(2000);
+  check(await items(app.p) === 'La,Lb,Lc', 'installing a new version over the old one keeps progress');
+  await stop(app);
+
+  /* An Arabic voice, added the way the app tells people to. Only when asked for, because Windows takes many minutes to fetch it. */
+  if (process.env.VOICE) try {
+    ps(`Add-WindowsCapability -Online -Name 'Language.Basic~~~ar-SA~0.0.1.0' | Out-Null; Add-WindowsCapability -Online -Name 'Language.TextToSpeech~~~ar-SA~0.0.1.0' | Out-Null`);
+    app = await start(); await wait(3000);
+    console.log('voices with Arabic added:', await app.p.evaluate(() => JSON.stringify(speechSynthesis.getVoices().map(v => v.name + ' ' + v.lang))));
+    check(await app.p.evaluate(() => AL.E.audio.ok()), 'the app finds an Arabic voice added in Windows Settings');
+    await stop(app);
+  } catch (e) { console.log('note: the Arabic voice could not be added on this machine:', String(e.message).slice(0, 300)); }
+  process.exit();
+})().catch(e => { console.error(e); try { screen('failed'); } catch (_) { } process.exit(1); });

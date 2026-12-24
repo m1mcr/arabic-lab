@@ -139,11 +139,13 @@ E.reviewSet = (ref, x) => { const { rows } = reviewBox(); rows[ref] = Object.ass
 E.reviewWho = (k, v) => { reviewBox().who[k] = { v, t: Date.now() }; };
 
 /* Where progress is saved. It is always kept on this device; a copy can also go to the Claude account (on claude.ai) or to a
-   cloud folder (Mac app). A copy is only written after it has been read and merged, so one that can't be read is never replaced. */
+   cloud folder (the Mac, Windows and Android apps). A copy is only written after it has been read and merged, so one that can't be read is never replaced. */
 const ONLY_HERE = 'arabic-lab-only-here';
 let db = null, remoteDoc = null, syncRun = 0;
 E.sync = { mode: 'device', at: 0, err: '', place: '' };
 const native = () => !!(window.claude && window.claude.native);
+/* Which app this is: 'mac', 'windows' or 'android', or '' in a browser and on claude.ai. */
+E.app = () => native() ? window.claude.platform || 'mac' : '';
 const onlyHere = () => { try { return !native() && localStorage.getItem(ONLY_HERE) === '1'; } catch (e) { return false; } };
 const remoteSave = async () => {
   if (!db) { if (E.sync.err) await E.initSync(); return; }
@@ -174,7 +176,7 @@ const connect = async () => {
 };
 const state = () => JSON.stringify([E.sync.mode, E.sync.place, E.sync.err]);
 E.initSync = async () => { const was = state(); await connect(); if (state() !== was) document.dispatchEvent(new Event('al-sync')); };
-/* The cloud drives set up on this Mac, and the one in use: { current, name, places: [{ id, name, detail }] }. Mac app only. */
+/* The cloud drives set up on this device, and the one in use: { current, name, places: [{ id, name, detail }] }. Not in a browser. */
 E.places = async () => { const s = native() ? await window.claude.use('saving') : null; return s ? s.places() : null; };
 /* Change where progress is saved: 'device', 'account' (claude.ai), 'folder' (pick one) or the id of a cloud drive.
    Saving stops first and starts again after the new copy has been merged. False if the person cancelled. */
@@ -352,6 +354,7 @@ E.stopListening = () => { if (cur) cur.finish(); };
 E.listen = (onPartial, onState) => new Promise((resolve, reject) => {
   if (!dict) return reject({ code: 'unavailable' });
   if (cur) cur.finish();
+  E.stopTake();
   try { speechSynthesis.cancel(); } catch (e) { }   /* so the example isn't what gets heard */
   let text = '', done = false, timer = null;
   const me = {
@@ -367,14 +370,15 @@ E.listen = (onPartial, onState) => new Promise((resolve, reject) => {
 });
 
 /* ---------- hearing yourself ----------
-   The Mac app keeps the last attempt while it listens. In a browser with no speech recognition, the page records instead.
+   The Mac app keeps the last attempt while it listens. Where there is no speech recognition (Windows, browsers), or it doesn't
+   keep the attempt (Android), the page records instead.
    Either way only the last attempt is kept, on this device, and it is never saved with progress or sent anywhere by the app. */
 let rec = null, take = null, noMic = false, player = null;
 E.canReplay = () => !!(dict && dict.replay);
-E.canRecord = () => { try { return !dict && !noMic && !!navigator.mediaDevices.getUserMedia && !!window.MediaRecorder; } catch (e) { return false; } };
+E.canRecord = () => { try { return (!dict || native() && !dict.replay) && !noMic && !!navigator.mediaDevices.getUserMedia && !!window.MediaRecorder; } catch (e) { return false; } };
 /* Records until E.stopTake(), or 10 seconds. Resolves true once there is something to play. */
 E.recordTake = async () => {
-  E.stopTake(); if (player) player.pause(); try { speechSynthesis.cancel(); } catch (e) { }
+  E.stopListening(); E.stopTake(); if (player) player.pause(); try { speechSynthesis.cancel(); } catch (e) { }
   let stream; const me = rec = { stop: () => { me.off = true; } };
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { if (rec === me) rec = null; noMic = true; throw e; }
   const end = () => stream.getTracks().forEach(t => t.stop());

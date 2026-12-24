@@ -16,6 +16,9 @@ An English speaker learning Arabic from zero.
 - Also unchecked: `js/practice-data.js` (vowels and meanings of the 500 commonest news words, the wrong answers in the gap passages, four new passages) and the single-word meanings in `WORDS` in `js/data.js`. They are in the teacher review sheet: refs P and W, and at the end of E, L and Q. Refs never change and are never reused; new rows go at the end of their part.
 - Mac app: built and released locally with `./macapp/release.sh` after each change (GitHub never assigns Mac runners to this account; Linux works). The page uses the same `window.claude.use()` capabilities in the app (shimmed natively) as on claude.ai, so web code needs no app-specific branches beyond `E.sync.mode === 'folder'`.
 
+- Windows and Android apps: built by GitHub when a release is published, and added to it. They use `shared/shim.js`, which must offer the same `window.claude` as `macapp/Shared.swift`: change both together, and the request to Claude in all three. `E.app()` says which app the page is in. Not yet tried on a real PC or phone: saving through Google Drive, and Android's Arabic speech recognition.
+- The page's address inside each app (`appassets.androidplatform.net`, `arabiclab.example`) and the Android package name hold people's saved progress. Never change them. The Android app must always be signed with the same key.
+
 ## Conventions
 - Page parts: Review, Library and Talk are built from `pageHead`, `seg` (a choice of one from a few), `wrow`/`wlist` (word rows: English left, Arabic right, play) and `mix` (Arabic inside English text) in `js/app.js`; their CSS is the last block in `index.html`. Use these for new pages. Path and Me are the look the others follow: Mohid likes them as they are.
 - Path shows one track, the stage you are on; every stage and branch is on `#course` (Your course). Mohid asked for this split on 24 December 2026.

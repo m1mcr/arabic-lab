@@ -7,3 +7,8 @@ books/
 *.m4a
 macapp/build/
 node_modules/
+windowsapp/build/
+windowsapp/bin/
+windowsapp/obj/
+androidapp/build/
+*.p12
