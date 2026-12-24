@@ -152,11 +152,13 @@ let shim = """
   const dictation = { start: async () => { const r = await H.speech.postMessage({ op: 'start' }); if (r !== true) { const e = new Error(r || 'failed'); e.code = 'not_granted'; throw e; } window.__alSpeech({ started: true }); },
     stop: async () => { await H.speech.postMessage({ op: 'stop' }); }, replay: () => H.speech.postMessage({ op: 'replay' }), onPartial: cb => L.p.push(cb), onFinal: cb => L.f.push(cb), onState: cb => L.s.push(cb) };
   const tts = { speak: async (text, o = {}) => { await H.speech.postMessage({ op: 'say', text: String(text), rate: o.rate || 1 }); } };
-  const db = { doc: () => ({ get: async () => { const t = await H.sync.postMessage({ op: 'read' }); if (!t) return { exists: false, data: () => null }; let d = null; try { d = JSON.parse(t); } catch (_) {} return { exists: !!d, data: () => d }; },
+  const db = { doc: () => ({ get: async () => { const t = await H.sync.postMessage({ op: 'read' }); if (!t) return { exists: false, data: () => null }; const d = JSON.parse(t); return { exists: !!d, data: () => d }; },
     set: async (o) => { const ok = await H.sync.postMessage({ op: 'write', text: JSON.stringify(o) }); if (!ok) throw new Error('write failed'); } }) };
   const downloads = { save: async ({ filename, data }) => {
     const base64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(data); });
     return H.sync.postMessage({ op: 'saveFile', name: filename, base64 }); } };
+  // Where progress is saved: the cloud drives on this Mac, or a folder the person picks.
+  const saving = { places: () => H.sync.postMessage({ op: 'places' }), use: id => H.sync.postMessage({ op: 'use', id }), choose: () => H.sync.postMessage({ op: 'choose' }), off: () => H.sync.postMessage({ op: 'off' }) };
   // The review sheet file someone loaded: read it, and write the app's answers back into it.
   const toBytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
   const files = {
@@ -172,6 +174,7 @@ let shim = """
       if (cap === 'tts') return tts;
       if (cap === 'downloads') return downloads;
       if (cap === 'files') return files;
+      if (cap === 'saving') return saving;
       if (cap === 'db' || cap === 'user') { const st = await H.sync.postMessage({ op: 'status' }); if (!st) return null; return cap === 'db' ? db : { id: async () => 'mac' }; }
     } catch (_) {}
     return null; } };
