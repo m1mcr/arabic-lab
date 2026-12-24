@@ -29,7 +29,7 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
     await p.waitForFunction(() => window.AL && AL.render && document.querySelector('#main').innerText.length > 40); return p;
   } catch (e) { if (n > 4) throw e; await wait(2000); } };
   let p = await start(); await wait(3000);
-  let top; { const w = nodes().find(n => /class="android.webkit.WebView"/.test(n)); top = middle(w).slice(2); console.log('page starts at', top); }
+  let top; { let w; await until(async () => { if (seen(/isn.t responding/)) await tapText(/^wait$/i); return w = nodes().find(n => /class="android.webkit.WebView"/.test(n)); }); top = middle(w).slice(2); console.log('page starts at', top); }
   /* A real finger tap on something in the page. */
   const tap = async (sel, where) => {
     const b = await p.evaluate(([sel, where]) => { const e = document.querySelector(sel); e.scrollIntoView({ block: 'center' }); const r = (() => { if (where !== 'text') return e.getBoundingClientRect(); const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let t = w.nextNode(); while (t && !/[\u0621-\u064a]/.test(t.data)) t = w.nextNode(); const g = document.createRange(); g.selectNodeContents(t); return g.getClientRects()[0]; })(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, d: devicePixelRatio }; }, [sel, where]);
