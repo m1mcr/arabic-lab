@@ -230,24 +230,68 @@ function books() {
   <div class="grid g2">${D.BOOKS.map(b => `<div class="card"><h3>${esc(b.t)}${b.best ? ' <span class="tag-quran">Start here</span>' : ''}</h3><p>${esc(b.what)}</p><p class="mut" style="margin:0">Goes with: ${esc(b.units)}</p></div>`).join('')}</div>
   <div class="sec"><h2>Immersion</h2><p class="lead" style="max-width:64ch">The video’s last step. Native-speed content is noise until you know a few hundred words, so each idea opens when you’re ready for it.</p><div class="grid g3">${imm}</div></div>`;
 }
-/* The review sheet for a teacher or native speaker: read it here, or download the Excel file they fill in. */
-let revTab = 'egy';
+/* The review sheet for a teacher or native speaker: filled in here, or in a downloaded PDF or Excel file that can be loaded back. */
+let revTab = 'egy', revShow = 'all', revT = null;
+const revDone = t => { const a = E.review().rows; return t.rows.filter(r => a[r[0]] && a[r[0]].v).length; };
+const revCount = t => `${revDone(t)} of ${t.rows.length}`;
 function teacher() {
-  const R = window.AL_REVIEW;
-  if (!R) return `<h1>Library</h1>${libNav('teacher')}<p class="mut">The review sheet didn’t load.</p>`;
-  const t = R.tabs.find(x => x.id === revTab);
+  const R = window.AL_REVIEW, F = AL.reviewFiles;
+  if (!R || !F) return `<h1>Library</h1>${libNav('teacher')}<p class="mut">The review sheet didn’t load.</p>`;
+  const t = R.tabs.find(x => x.id === revTab), A = E.review();
   const made = new Date(R.made + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   const br = s => esc(s).replace(/\n/g, '<br>');
+  const rows = t.rows.filter(r => revShow === 'todo' ? !(A.rows[r[0]] || {}).v : revShow === 'ask' ? r[4] : true);
+  const row = ([ref, ar, tr, en, q, where, form]) => {
+    const a = A.rows[ref] || {};
+    return `<tr><td class="mut">${ref}</td><td class="ar">${form && form !== ar ? `<b>${esc(form)}</b><br>` : ''}${esc(ar)}${tr ? `<div class="tr" style="font-size:14px;direction:ltr;text-align:right">${esc(tr)}</div>` : ''}</td><td>${br(en)}${q ? `<div class="ask"><b>Please check:</b> ${esc(q)}</div>` : ''}<div class="mut" style="font-size:13px">${esc(where)}</div></td>
+    <td class="ans"><div class="row" role="group" aria-label="Verdict for ${ref}">${Object.entries(F.VERDICTS).map(([k, l]) => `<button class="btn sm ${a.v === k ? 'b' : ''}" data-a="revpick" data-ref="${ref}" data-v="${k}" aria-pressed="${a.v === k}">${l}</button>`).join('')}</div><textarea data-rev="${ref}" rows="2" dir="auto" aria-label="Better version or comment for ${ref}" placeholder="Better version or comment">${esc(a.n || '')}</textarea></td></tr>`;
+  };
   return `<h1>Library</h1>${libNav('teacher')}
-  <h2>Teacher review</h2><p class="lead" style="max-width:64ch">The Arabic in this app that a native speaker still needs to check. Download the sheet and send it to a teacher: they mark each row and write corrections in the Excel file.</p>
-  <div class="row" style="margin-bottom:24px"><button class="btn p" data-a="revsave">Download the sheet (Excel)</button><span class="mut">Made on ${esc(made)}. Changes to the course since then aren’t in it.</span></div>
-  <div class="chips" role="group" aria-label="Part of the sheet" style="margin-bottom:12px">${R.tabs.map(x => `<button class="btn sm ${x === t ? 'b' : ''}" data-a="revtab" data-t="${x.id}" aria-pressed="${x === t}">${esc(x.name)} (${x.rows.length})</button>`).join('')}</div>
+  <h2>Teacher review</h2><p class="lead" style="max-width:64ch">The Arabic in this app that a native speaker still needs to check. Fill it in here, and your answers are saved in the app as you go. Or download the sheet: it includes the answers so far.</p>
+  <div class="row"><button class="btn p" data-a="revpdf">Download as PDF</button><button class="btn" data-a="revsave">Download as Excel</button><button class="btn" data-a="revload">Load a filled-in file</button><input type="file" id="revfile" accept=".pdf,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
+  <p class="mut" style="margin:10px 0 24px;max-width:72ch">Filled in the downloaded PDF or Excel file? Save it, then load it here to put its answers in the app. The sheet was made on ${esc(made)}, so later changes to the course aren’t in it.</p>
+  <div class="card grid g3" style="margin-bottom:24px">${Object.entries(F.WHO).map(([k, l]) => `<label>${l}<input type="text" data-revwho="${k}" value="${esc((A.who[k] || {}).v || '')}" dir="auto"></label>`).join('')}</div>
+  <div class="chips" role="group" aria-label="Part of the sheet" style="margin-bottom:12px">${R.tabs.map(x => `<button class="btn sm ${x === t ? 'b' : ''}" data-a="revtab" data-t="${x.id}" aria-pressed="${x === t}">${esc(x.name)} <span data-revn="${x.id}" style="font-weight:500">${revCount(x)}</span></button>`).join('')}</div>
+  <div class="chips" role="group" aria-label="Rows to show" style="margin-bottom:12px">${[['all', 'All rows'], ['todo', 'Not answered yet'], ['ask', 'With a question']].map(([k, l]) => `<button class="btn sm ${revShow === k ? 'b' : ''}" data-a="revshow" data-k="${k}" aria-pressed="${revShow === k}">${l}</button>`).join('')}</div>
   <p class="mut">Best checked by: ${esc(t.who)}.</p>
-  <div class="card scroll"><table class="stack rev"><thead><tr><th>Ref</th><th style="text-align:right">Arabic</th><th>Meaning</th><th>Point to check</th></tr></thead><tbody>${t.rows.map(([ref, ar, tr, en, q, where, form]) => `<tr><td class="mut">${ref}</td><td class="ar">${form && form !== ar ? `<b>${esc(form)}</b><br>` : ''}${esc(ar)}${tr ? `<div class="tr" style="font-size:14px;direction:ltr;text-align:right">${esc(tr)}</div>` : ''}</td><td>${br(en)}<div class="mut" style="font-size:13px">${esc(where)}</div></td><td>${esc(q)}</td></tr>`).join('')}</tbody></table></div>`;
+  ${rows.length ? `<div class="card scroll"><table class="stack rev"><thead><tr><th>Ref</th><th style="text-align:right">Arabic</th><th>Meaning</th><th>Your answer</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>` : `<div class="card"><p class="mut" style="margin:0">${revShow === 'todo' ? 'Every row here is answered.' : 'No rows here have a question.'}</p></div>`}`;
+}
+/* Typing is stored at once and written to disk after a short pause, or straight away when the box or page is left. */
+const revLater = () => { clearTimeout(revT); revT = setTimeout(revNow, 500); };
+const revNow = () => { if (!revT) return; clearTimeout(revT); revT = null; E.save(); };
+/* The answers as the files need them. */
+const revAnswers = () => { const A = E.review(); return { rows: A.rows, who: Object.fromEntries(Object.entries(A.who).map(([k, x]) => [k, x.v])) }; };
+async function revDownload(kind) {
+  revNow(); AL.toast('Making the file…');
+  await new Promise(r => setTimeout(r, 30));
+  try { const f = await AL.reviewFiles[kind](revAnswers()); await saveFile(f.name, f.data, f.type); }
+  catch (e) { AL.toast(e.forUser ? e.message : 'The file couldn’t be made. Try again.'); }
+}
+/* Adds a file's answers to the app's. Blank rows in the file never clear anything; where both have a different answer, ask. */
+async function revLoad(file) {
+  revNow();
+  let f; try { f = await AL.reviewFiles.read(file); } catch (e) { AL.toast(e.forUser ? e.message : 'That file couldn’t be read.'); return; }
+  const A = E.review(), known = new Set(window.AL_REVIEW.tabs.flatMap(t => t.rows.map(r => r[0])));
+  const add = [], clash = [];
+  const look = (have, got, put) => { if (got && got !== have) (have ? clash : add).push(put); };
+  for (const [ref, r] of Object.entries(f.rows)) if (known.has(ref)) for (const k of ['v', 'n']) look((A.rows[ref] || {})[k], r[k], { ref, k, x: r[k] });
+  for (const [k, x] of Object.entries(f.who)) look((A.who[k] || {}).v, x, { who: k, x });
+  const twice = f.twice.filter(r => known.has(r));
+  const finish = list => {
+    list.forEach(c => c.who ? E.reviewWho(c.who, c.x) : E.reviewSet(c.ref, { [c.k]: c.x })); E.save(); AL.render();
+    const n = new Set(list.map(c => c.ref || c.who)).size;
+    const msg = n ? `Loaded ${n} answer${n === 1 ? '' : 's'} into the app.` : 'Nothing new in that file.';
+    if (twice.length) AL.modal(msg, `<p>${twice.length === 1 ? 'This row has' : 'These rows have'} more than one box ticked in the file, so the verdict was left out: <b>${esc(twice.join(', '))}</b>. Please choose one here.</p>`);
+    else AL.toast(msg);
+  };
+  if (!clash.length) return finish(add);
+  const refs = [...new Set(clash.map(c => c.ref || AL.reviewFiles.WHO[c.who]))];
+  AL.modal('Some answers are different', `<p>The file and the app don’t agree on: <b>${esc(refs.slice(0, 12).join(', '))}${refs.length > 12 ? ` and ${refs.length - 12} more` : ''}</b>. Which should the app keep? Everything else in the file is added either way.</p>`,
+    [{ l: 'Cancel' }, { l: 'Keep the app’s', fn: () => finish(add) }, { l: 'Use the file’s', c: 'b', fn: () => finish(add.concat(clash)) }]);
 }
 /* Saves a file: through the Mac app or claude.ai when the page runs there, otherwise as a normal browser download. */
-async function saveFile(filename, base64, type) {
-  const data = new Blob([Uint8Array.from(atob(base64), c => c.charCodeAt(0))], { type });
+async function saveFile(filename, bytes, type) {
+  const data = new Blob([bytes], { type });
   if (window.claude && window.claude.use) {
     const downloads = await window.claude.use('downloads');
     if (!downloads) { AL.toast('This version of the app can’t save files.'); return; }
@@ -580,7 +624,16 @@ document.addEventListener('click', async e => {
   else if (a === 'place') L.start(L.placement());
   else if (a === 'learnword') { E.learn(b.dataset.id); E.save(); AL.toast('Added: it comes back in your next review.'); AL.render(); }
   else if (a === 'revtab') { revTab = b.dataset.t; AL.render(); }
-  else if (a === 'revsave') saveFile(window.AL_REVIEW.file, window.AL_REVIEW.xlsx, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  else if (a === 'revshow') { revShow = b.dataset.k; AL.render(); }
+  else if (a === 'revpdf') revDownload('pdf');
+  else if (a === 'revsave') revDownload('xlsx');
+  else if (a === 'revload') $('#revfile').click();
+  else if (a === 'revpick') {
+    const ref = b.dataset.ref, v = b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.v;
+    E.reviewSet(ref, { v }); E.save();
+    b.parentElement.querySelectorAll('button').forEach(x => { const on = x.dataset.v === v; x.classList.toggle('b', on); x.setAttribute('aria-pressed', on); });
+    const t = window.AL_REVIEW.tabs.find(x => x.id === revTab); $(`[data-revn="${t.id}"]`).textContent = revCount(t);
+  }
   else if (a === 'wf') { wordF = b.dataset.f; AL.render(); }
   else if (a === 'zero') { S().skipPlace = true; E.save(); AL.render(); }
   else if (a === 'daily') L.start(L.review(5));
@@ -638,6 +691,8 @@ document.addEventListener('click', async e => {
   else if (a === 'reset') AL.modal('Start again from zero?', '<p>This clears every word learned, your points, streak and badges on this device and your account. It can’t be undone.</p>', [{ l: 'Cancel' }, { l: 'Erase my progress', c: 'b', fn: () => { E.reset(); AL.render(); AL.toast('Progress cleared.'); } }]);
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'revfile') { const f = e.target.files[0]; e.target.value = ''; if (f) revLoad(f); return; }
+  if (e.target.dataset && (e.target.dataset.rev || e.target.dataset.revwho)) return revNow();
   const k = e.target.dataset && e.target.dataset.set; if (!k) return;
   let v = e.target.value; if (k === 'rate' || k === 'goal') v = Number(v); if (k === 'ai') v = v === 'on';
   S().settings[k] = v;
@@ -646,6 +701,8 @@ document.addEventListener('change', e => {
   E.save(); AL.render(); AL.toast('Saved.');
 });
 document.addEventListener('input', e => {
+  if (e.target.dataset.rev) { E.reviewSet(e.target.dataset.rev, { n: e.target.value }); return revLater(); }
+  if (e.target.dataset.revwho) { E.reviewWho(e.target.dataset.revwho, e.target.value); return revLater(); }
   if (e.target.id === 'tq') { topQ = e.target.value; topShow = 100; const pos = e.target.selectionStart; AL.render(); const n = $('#tq'); n.focus(); n.setSelectionRange(pos, pos); return; }
   if (e.target.id === 'mq') { wordQ = e.target.value; const pos = e.target.selectionStart; AL.render(); const n = $('#mq'); n.focus(); n.setSelectionRange(pos, pos); return; }
   if (e.target.id === 'pq') { phraseQ = e.target.value; const pos = e.target.selectionStart; AL.render(); const n = $('#pq'); n.focus(); n.setSelectionRange(pos, pos); }
@@ -662,7 +719,9 @@ document.addEventListener('keydown', e => {
   if (n >= 1 && n <= opts.length) { opts[n - 1].click(); e.preventDefault(); }
   else if (e.key === 'Enter') { const b = document.querySelector('.run [data-a=next], .run [data-a=check]:not(:disabled)'); if (b) { b.click(); e.preventDefault(); } }
 });
-document.addEventListener('al-remote', () => AL.render());
+/* Progress from another device redraws the page, but not under someone who is typing in the review sheet. */
+document.addEventListener('al-remote', () => { const f = document.activeElement; if (f && f.dataset && (f.dataset.rev || f.dataset.revwho)) return; AL.render(); });
+window.addEventListener('pagehide', revNow);
 document.addEventListener('al-audio', () => { if (['me', 'talk'].includes(route()) && !L.active()) AL.render(); });
 
 if (E.checkBadges().length) E.save();
