@@ -16,7 +16,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: apps-${{ github.sha }}
+  group: apps-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
 env:
   IMG: system-images;android-35;google_apis;x86_64
@@ -49,12 +49,6 @@ jobs:
         run: |
           npm ci
           node tests/apps/windows.js
-      - name: TEMP shots
-        if: always() && env.TAG == ''
-        shell: pwsh
-        run: |
-          Add-Type -AssemblyName System.Drawing
-          Get-ChildItem shots -Filter *.png | % { $i=[Drawing.Image]::FromFile($_.FullName); $m=New-Object IO.MemoryStream; $i.Save($m,[Drawing.Imaging.ImageFormat]::Jpeg); $b=[Convert]::ToBase64String($m.ToArray()); Write-Output "@@SHOT $($_.BaseName)"; for($k=0;$k -lt $b.Length;$k+=4000){ Write-Output ('@@' + $b.Substring($k,[Math]::Min(4000,$b.Length-$k))) } }
       - uses: actions/upload-artifact@v6
         if: always() && env.TAG == ''
         with:
@@ -108,19 +102,6 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           npm ci
           node tests/apps/android.js
-      - name: TEMP shots
-        if: always() && env.TAG == ''
-        run: |
-          cd shots; [ -f log.txt ] && grep -iE "arabiclab|chromium|AndroidRuntime" log.txt | tail -60
-          python3 -m pip -q install pillow; python3 - <<'P'
-          import glob,base64,io
-          from PIL import Image
-          for f in sorted(glob.glob('*.png')):
-              try: i=Image.open(f).convert('RGB')
-              except Exception as e: print(f,e); continue
-              i.thumbnail((900,900)); b=io.BytesIO(); i.save(b,'JPEG',quality=70); t=base64.b64encode(b.getvalue()).decode()
-              print('@@SHOT',f[:-4]); [print('@@'+t[k:k+4000]) for k in range(0,len(t),4000)]
-          P
       - uses: actions/upload-artifact@v6
         if: always() && env.TAG == ''
         with:

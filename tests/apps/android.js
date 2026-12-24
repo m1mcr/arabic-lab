@@ -99,6 +99,8 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
   check(await p.evaluate(() => !!document.querySelector('#layer .run')), 'dark mode doesn’t restart the app in the middle of a lesson');
   sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await wait(2500); shot('10-sideways');
   check(await p.evaluate(() => innerWidth > innerHeight), 'the page turns with the phone');
+  sh(`settings put system user_rotation 0; am force-stop ${PKG}`); await wait(1000); p = await start();
+  check(await p.evaluate(() => matchMedia('(prefers-color-scheme:dark)').matches && getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).every(c => +c < 80)), 'the app opens dark when the phone is dark'); shot('11-dark');
   check(/FATAL EXCEPTION/.test(sh('logcat -d -b crash')) === false, 'nothing crashed');
   process.exit();
 })().catch(e => { console.error(e); try { shot('failed'); fs.writeFileSync('shots/log.txt', sh('logcat -d -t 800')); } catch (_) { } process.exit(1); });

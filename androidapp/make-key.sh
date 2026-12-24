@@ -18,7 +18,7 @@ if [ ! -f "$KEY" ]; then
   openssl rand -hex 24 > "$PASS"
   # 30 years, because a key can't be renewed.
   openssl req -x509 -newkey rsa:4096 -sha256 -days 10950 -nodes -subj "/CN=Arabic lab" -keyout "$TMP/key.pem" -out "$TMP/cert.pem" 2>/dev/null
-  openssl pkcs12 -export -name arabic-lab -inkey "$TMP/key.pem" -in "$TMP/cert.pem" -out "$TMP/key.p12" -passout "file:$PASS"
+  openssl pkcs12 -export -name arabic-lab -inkey "$TMP/key.pem" -in "$TMP/cert.pem" -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -out "$TMP/key.p12" -passout "file:$PASS"
   mv "$TMP/key.p12" "$KEY"; chmod 600 "$KEY" "$PASS"
 fi
 base64 < "$KEY" | tr -d '\n' | gh secret set ANDROID_KEY --repo $REPO
