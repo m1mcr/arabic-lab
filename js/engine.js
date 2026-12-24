@@ -108,6 +108,7 @@ E.merge = o => {
   if ((op.n - ps.n || op.ok - ps.ok) > 0) put(S, 'pairStats', op);
   for (const [k, v] of Object.entries(o.stories || {})) { const m = S.stories[k] || {}; const r = { read: Math.max(m.read || 0, v.read || 0), listen: Math.max(m.listen || 0, v.listen || 0) }; if (!same(r, { read: m.read || 0, listen: m.listen || 0 })) { S.stories[k] = r; n++; } }
   for (const [k, v] of Object.entries(o.cards || {})) { const m = (S.cards = S.cards || {})[k], d = m ? v.t - m.t : 1; if (d > 0 || (!d && v.k < m.k)) put(S.cards, k, v); }
+  for (const [d, v] of Object.entries(o.steps || {})) put(S.steps = S.steps || {}, d, Object.assign({}, S.steps[d], v));
   for (const [k, v] of Object.entries(o.gaps || {})) { const all = S.gaps = S.gaps || {}, r = Object.assign({}, all[k]); for (const [l, p] of Object.entries(v)) r[l] = Math.max(r[l] || 0, p); put(all, k, r); }
   /* A rest day used on one device is used up on both: take it off the count of a copy that hasn't heard about it. */
   const mine = S.usedFreezes || [], theirs = o.usedFreezes || [], used = [...new Set([...mine, ...theirs])].sort();
@@ -302,8 +303,19 @@ E.pieces = st => { if (!lookFn) lookFn = D.mkLookup(D, E.norm); return pieceCach
 E.storyOpen = st => E.passed(st.req);
 E.storyDone = (id, mode, pct) => { S.stories = S.stories || {}; const r = S.stories[id] || (S.stories[id] = {}); const prev = r[mode] || 0; r[mode] = Math.max(prev, pct); return prev; };
 /* Practice page. Flashcards of news words, which aren't course items: k is 1 if known last time. Gaps: the best score at each level. */
-E.cardDone = (w, ok) => { (S.cards = S.cards || {})[w] = { k: ok ? 1 : 0, t: Date.now() }; };
+E.cardDone = (w, ok) => { (S.cards = S.cards || {})[w] = { k: ok ? 1 : 0, t: Date.now() }; E.checkWords(); };
 E.gapDone = (id, level, pct) => { const all = S.gaps = S.gaps || {}, r = all[id] = all[id] || {}, was = r[level] || 0; r[level] = Math.max(was, pct); return was; };
+/* Three steps page. steps[day] marks which of words, read and say were done that day, wherever in the app they were done. */
+E.stepsOn = day => (S.steps || {})[day] || {};
+E.stepDone = k => {
+  const all = S.steps = S.steps || {}, t = E.today(), d = all[t] = all[t] || {}; if (d[k]) return;
+  d[k] = 1; const round = !!(d.words && d.read && d.say);
+  if (round) E.award(10, 'Finished the three steps');
+  document.dispatchEvent(new CustomEvent('al-step', { detail: { k, all: round } }));
+};
+E.wordGoal = () => S.settings.stepWords || 10;
+E.cardsToday = () => { const t = E.today(); return Object.keys(S.cards || {}).filter(w => E.today(new Date(S.cards[w].t)) === t); };
+E.checkWords = () => { if (E.cardsToday().length >= E.wordGoal()) E.stepDone('words'); };
 E.showTr = () => { const m = S.settings.translit; if (m === 'always') return true; if (m === 'never') return false; return !E.passed('u4'); };
 
 /* ---------- audio ---------- */

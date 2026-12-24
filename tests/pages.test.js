@@ -489,3 +489,53 @@ test('every passage can be filled at all three levels, and wrong answers are exp
   }
   assert.deepEqual(errors(), []);
 });
+
+test('the three steps lead a new learner through a full day', async t => {
+  const { page, errors } = await openApp(t);
+  const main = () => page.innerText('#main');
+  const toSteps = async () => { await page.evaluate(() => { location.hash = 'steps'; }); await page.waitForSelector('.stepc'); };
+  await page.evaluate(() => { window.AL.E.S().skipPlace = true; });
+  await page.click('#tabs a[data-r=steps]'); await page.waitForSelector('.stepc');
+  assert.ok(await page.isDisabled('[data-px=stepsay]'), 'there is nothing to say before step 1');
+
+  await page.click('[data-px=stepwords]');
+  assert.equal(await page.getAttribute('#tabs a[aria-current]', 'data-r'), 'steps');
+  /* Miss the first card: it comes back, and is still counted once. */
+  await page.click('[data-px=turn]'); await page.click('[data-px=no]');
+  for (let i = 0; i < 10; i++) { await page.click('[data-px=turn]'); await page.click('[data-px=yes]'); }
+  await page.click('#main .pxend a[href="#steps"]'); await page.waitForSelector('.stepc');
+  assert.match(await main(), /10 of 10 words today/);
+
+  await page.evaluate(() => { const { L } = window.AL; const s = L.lesson('u1'); L.start({ ...s, steps: s.steps.slice(0, 1) }); });
+  await page.click('.run [data-a=next]'); await page.click('.veil .btn.p');
+  await page.click('[data-px=stepsay]');
+  for (let i = 0; i < 10; i++) { await page.click('[data-px=turn]'); await page.click('[data-px=yes]'); }
+  await toSteps();
+  assert.match(await main(), /today’s round finished/);
+  assert.match(await main(), /1 full round so far/);
+  await page.reload(); await page.waitForSelector('.stepc');
+  assert.equal(await page.locator('.wk .now .on').count(), 3);
+  /* More words the same day are new ones. */
+  const before = await page.evaluate(() => window.AL.E.cardsToday());
+  await page.click('[data-px=stepwords]');
+  const first = await page.innerText('.flash .ar.big');
+  assert.ok(!before.some(w => w === first.replace(/[\u064B-\u0652]/g, '')), `${first} was already met today`);
+  assert.deepEqual(errors(), []);
+});
+
+test('the three steps offer stories and speaking once they are open', async t => {
+  const { page, errors } = await openApp(t);
+  await passEverything(page);
+  await page.evaluate(() => { location.hash = 'steps'; }); await page.waitForSelector('.stepc');
+  assert.equal(await page.locator('.stepc [data-a=speaking]').count(), 1);
+  await page.click('.stepc [data-a=story]'); await page.waitForSelector('.story');
+  assert.equal(await page.getAttribute('#tabs a[aria-current]', 'data-r'), 'steps');
+  for (const q of await page.$$eval('.sq', qs => qs.map((_, i) => i))) await page.locator(`[data-a=sq][data-q="${q}"]`).first().click();
+  await page.click('[data-a=ssubmit]');
+  await page.click('#main .btn[href="#steps"]'); await page.waitForSelector('.stepc');
+  assert.equal(await page.locator('.wk .now .read.on').count(), 1);
+  /* From the Library the same story belongs to the Library again. */
+  await page.click('#tabs a[data-r=library]'); await page.click('.libcard[href="#stories"]'); await page.waitForSelector('#main .phead');
+  assert.equal(await page.getAttribute('#tabs a[aria-current]', 'data-r'), 'library');
+  assert.deepEqual(errors(), []);
+});

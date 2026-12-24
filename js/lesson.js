@@ -67,7 +67,7 @@ L.dictation = () => {
 /* Say it aloud: ten phrases you have met, weakest first. */
 L.speaking = () => {
   const pool = Object.values(E.ITEMS).filter(x => x.speak && E.seen(x.id)).sort((a, b) => E.strength(a.id) - E.strength(b.id));
-  return { title: 'Speaking practice', mode: 'practice', steps: E.shuffle(pool.slice(0, 24)).slice(0, 10).map(it => L.question(it, 'speak', 'practice')) };
+  return { title: 'Speaking practice', mode: 'practice', aloud: true, steps: E.shuffle(pool.slice(0, 24)).slice(0, 10).map(it => L.question(it, 'speak', 'practice')) };
 };
 L.question = (it, type, mode) => ({ kind: 'q', it, type: type || E.shuffle(L.typesFor(it, mode))[0], mode });
 
@@ -403,6 +403,8 @@ function finish() {
   const total = r.right + r.wrong; const pct = total ? Math.round(100 * r.right / total) : 0;
   const S = E.S(); let extra = '';
   if (r.mode === 'place') return finishPlace(r);
+  /* Three steps page: speaking practice is its last step, and until the first story opens a lesson stands in for reading. */
+  if (r.aloud) E.stepDone('say'); else if (r.unit && !D.STORIES.some(E.storyOpen)) E.stepDone('read');
   if (r.mode === 'practice' && r.unit) { const st = S.units[r.unit] = S.units[r.unit] || {}; st.practisedAt = Date.now(); }
   if (r.retain) {
     const byUnit = {}; r.steps.filter(x => x.kind === 'q').forEach(x => { const u = x.it.unit; byUnit[u] = byUnit[u] || { n: 0, miss: 0 }; byUnit[u].n++; });

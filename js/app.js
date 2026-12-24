@@ -25,14 +25,15 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
 const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = S().points.toLocaleString(); const r = E.rank(); $('#h-rank').innerHTML = `<span class="ar" style="font-size:17px;line-height:1">${esc(r.ar)}</span>&nbsp;${esc(r.en)}`; };
 document.addEventListener('al-points', e => { hud(); const n = e.detail.n; if (!n) return; const p = document.createElement('div'); p.className = 'pop' + (n < 0 ? ' neg' : ''); p.textContent = (n > 0 ? '+' : '') + n; document.body.appendChild(p); setTimeout(() => p.remove(), 1100); });
 
-const ROUTES = ['path', 'course', 'review', 'library', 'mywords', 'practice', 'stories', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'top', 'quran', 'surah', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'settings'];
+const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'mywords', 'practice', 'stories', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'top', 'quran', 'surah', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'settings'];
 const route = () => { const h = location.hash.slice(1).split('/')[0]; return ROUTES.includes(h) ? h : 'path'; };
 AL.render = () => {
   if (L.active()) return;
-  const r = route(); const top = r === 'teacher' ? 'review' : r === 'course' ? 'path' : ME.some(x => x[0] === r) ? 'me' : LIB.includes(r) ? 'library' : r;
+  const r = route(); if (r !== 'steps' && !AL.steps.links(r)) AL.steps.on = false;
+  const top = AL.steps.links(r) ? 'steps' : r === 'teacher' ? 'review' : r === 'course' ? 'path' : ME.some(x => x[0] === r) ? 'me' : LIB.includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud();
-  const v = { path, course, review, library, mywords, practice: AL.practice.page, stories, letters, build, sounds, roots, verbs, forms, grammar, top: topWords, quran, surah: AL.quran.view, phrases, books, teacher, talk, me, skills, badges, settings }[r];
+  const v = { path, course, steps: AL.steps.page, review, library, mywords, practice: AL.practice.page, stories, letters, build, sounds, roots, verbs, forms, grammar, top: topWords, quran, surah: AL.quran.view, phrases, books, teacher, talk, me, skills, badges, settings }[r];
   main().className = r === 'path' ? '' : 'tidy';
   main().innerHTML = v();
   if (r === 'letters') setupPad();
@@ -173,8 +174,8 @@ const LIBG = [
 ];
 const LIB = LIBG.flatMap(([, items]) => items.map(x => x[0]));
 const libHead = (r, lead) => { const [, items] = LIBG.find(([, xs]) => xs.some(x => x[0] === r)); return pageHead('<a class="crumb" href="#library">Library</a>', items, r, items.find(x => x[0] === r)[1], lead); };
-/* Lent to practice.js and quran.js. */
-AL.parts = { libHead, seg, wrow, wlist, say, mix, tags: t => `<span class="tag-${t}">${esc(TAGN[t])}</span>` };
+/* Lent to practice.js, steps.js and quran.js. */
+AL.parts = { pageHead, libHead, newWords: st => newCount(st), seg, wrow, wlist, say, mix, tags: t => `<span class="tag-${t}">${esc(TAGN[t])}</span>` };
 function library() {
   const met = Object.keys(S().items).length, open = D.STORIES.filter(E.storyOpen).length;
   const now = { mywords: `${met} met`, stories: `${open} of ${D.STORIES.length} open`, letters: `${Object.keys(D.LETTERS).filter(c => E.seen('L' + c)).length} of 28 learned` };
@@ -491,6 +492,7 @@ const freqKnown = () => {
   return knownSet;
 };
 const isKnown = (ar, K) => { const k = E.norm(ar); return K.has(k) || K.has(k.replace(/^ال/, '')) || K.has(k.replace(/^و/, '')) || K.has(k.replace(/^وال/, '')); };
+E.knowsNews = ar => isKnown(ar, freqKnown());
 E.topCoverage = top => { const F = window.AL_FREQ || []; const K = freqKnown(); let c = 0; for (let i = 0; i < Math.min(top, F.length); i++) if (isKnown(F[i][0], K)) c++; return c; };
 function topWords() {
   const F = window.AL_FREQ || []; const K = freqKnown();
@@ -559,7 +561,7 @@ function storyReader(st) {
   <div class="card story" data-story="${st.id}">${lines}</div>${gl}
   <div class="sec"><h2>Check your understanding</h2><div class="card">${qs}
     ${sDone ? `<div class="note gold" style="margin-top:12px"><b>${sDone.c} of ${st.qs.length} right.</b> ${sDone.pts > 0 ? `+${sDone.pts} points. ` : sDone.c < st.qs.length ? 'Read it again and try once more. ' : ''}${listen ? 'Now read it with the text to check what you missed.' : ''}</div>
-      <div class="row" style="margin-top:12px">${listen ? `<button class="btn" data-a="smode" data-m="read">Read along</button>` : ''}<button class="btn" data-a="sretry">Try the questions again</button>${next ? `<button class="btn p" data-a="story" data-s="${next.id}" data-m="read">Next story: ${esc(next.t)}</button>` : ''}</div>`
+      <div class="row" style="margin-top:12px">${listen ? `<button class="btn" data-a="smode" data-m="read">Read along</button>` : ''}<button class="btn" data-a="sretry">Try the questions again</button>${next ? `<button class="btn p" data-a="story" data-s="${next.id}" data-m="read">Next story: ${esc(next.t)}</button>` : ''}${AL.steps.back()}</div>`
       : `<button class="btn p" data-a="ssubmit" style="margin-top:12px" ${all ? '' : 'disabled'}>Check my answers</button>`}</div></div>
   ${r.read || r.listen ? `<p class="mut">Best so far: read ${r.read || 0}% · by ear ${r.listen || 0}%</p>` : ''}`;
 }
@@ -666,6 +668,7 @@ Answer ONLY with JSON: {"ar": "...", "tr": "...", "en": "...", "fix": "... or em
     if (chat !== mine) return; /* They changed scene while Claude was thinking. */
     chat.msgs.push({ ar: j.ar, tr: j.tr, en: j.en, fix: j.fix, next: j.next });
     if (userText) E.award(3, 'Spoke with your partner');
+    if (chat.msgs.filter(m => m.me).length >= 3) E.stepDone('say');
     E.save();
     setTimeout(() => { if (j.ar) E.say(j.ar); }, 100);
   } catch (e) { mine.msgs.push({ en: e && e.code === 'rate_limited' ? 'Claude is busy. Wait a moment and send again.' : 'Couldn’t reach Claude. Try again.' }); }
@@ -797,7 +800,7 @@ document.addEventListener('click', async e => {
     const pct = Math.round(100 * c / st.qs.length); const prev = E.storyDone(st.id, sMode, pct);
     const per = sMode === 'listen' ? 6 : 4; const pts = pct > prev ? Math.round((pct - prev) / 100 * st.qs.length * per) : 0;
     if (pts) E.award(pts, (sMode === 'listen' ? 'Listened: ' : 'Read: ') + st.t);
-    sDone = { c, pts }; E.checkBadges && E.checkBadges(); E.save(); AL.render();
+    E.stepDone('read'); sDone = { c, pts }; E.checkBadges && E.checkBadges(); E.save(); AL.render();
   }
   else if (a === 'topband') { topBand = +b.dataset.i; topShow = 100; AL.render(); }
   else if (a === 'topnew') { topNew = !topNew; topShow = 100; AL.render(); }

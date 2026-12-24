@@ -47,7 +47,7 @@ nav.tabs a[aria-current]{background:#fff;color:var(--lapis)}
 .chip b{font-weight:800}.chip .ic{width:17px;height:17px}.chip.fire .ic{color:var(--gold);fill:rgba(227,168,43,.35)}
 @media(max-width:860px){
  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);border-top:1px solid var(--line);margin:0;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
- nav.tabs a{flex-direction:column;gap:2px;font-size:12px;padding:6px 8px;color:var(--mut);min-width:58px}
+ nav.tabs a{flex-direction:column;gap:2px;font-size:12px;padding:6px 4px;color:var(--mut);min-width:50px;white-space:nowrap}
  nav.tabs a .ic{width:24px;height:24px}
  nav.tabs a[aria-current]{background:transparent;color:var(--lapis2)}
  .hud{margin-left:auto}main{padding-bottom:110px!important}#toast{bottom:96px!important}}
@@ -453,6 +453,14 @@ nav.sub a[aria-current]{background:var(--ink);color:var(--bg)}.seg button[aria-p
  .three td{display:grid;grid-template-columns:84px 1fr;align-items:baseline;padding:2px 0;border:0;text-align:right}.three td:first-child{display:block;text-align:left}.three td:before{content:attr(data-l);color:var(--mut);font-size:13px;text-align:left}.three td:first-child:before{content:none}.three .tap{text-align:right}.three td .tr{grid-column:2}
  .rev tr{display:grid;grid-template-columns:44px 1fr;padding:14px 0;border-top:1px solid var(--line)}.rev tr:first-child{border:0;padding-top:0}.rev td{width:auto!important;min-width:0!important;padding:3px 0;border:0}.rev td:nth-child(n+3){grid-column:1/-1}
 }
+/* Three steps: the daily round */
+.stepc{gap:10px;padding:26px}.tidy .stepc h2,.stepc p{margin:0}.stepc p,.stepc .mut{color:color-mix(in srgb,var(--ink) 78%,transparent)}.stepc h2{font-size:23px}
+.stepc-top{display:flex;align-items:center;gap:12px;min-height:44px}.stepc-top b{font-size:14px}.stepc-n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--card);font-size:20px;font-weight:800}
+.stepc-now{width:100%;margin:6px 0 10px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--card) 70%,transparent)}.stepc-now .ar{display:block;font-size:26px;line-height:1.6;text-align:left}.stepc-now small{display:block;margin-top:2px}.stepc-now .bar{margin-top:10px}.stepc-now .bar>i{background:var(--orange)}
+.tidy .stepall{margin:0 0 20px;padding:16px 20px;background:var(--sage)}.tidy .stepabout{margin-top:24px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none;text-align:center;font-size:14px;color:var(--mut)}.wk li{display:grid;gap:10px;justify-items:center;padding:12px 2px;border-radius:14px}.wk .now{background:var(--pan);color:var(--ink);font-weight:700}.wk .later{opacity:.55}
+.pips{display:flex;gap:5px}.pips i{width:12px;height:12px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--mut) 55%,transparent)}.pips .on{border-color:transparent}.pips .words.on{background:var(--orange)}.pips .read.on{background:var(--gold)}.pips .say.on{background:var(--ok)}
+.wkfoot{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;margin-top:18px}.wkfoot .ctl{margin:0}
 /* Practice: flashcards, pairs, gaps */
 .px>*+*{margin-top:16px}.tidy .px .card+.card{margin-top:16px}.pxbar{height:8px}.pxtip{text-align:center}.pxbtns{justify-content:center;gap:12px}.pxbtns .btn{min-width:170px}
 .flash{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:320px;text-align:center;background:linear-gradient(135deg,var(--card) 45%,var(--peach))}.flash .big{font-size:clamp(46px,8vw,68px);line-height:1.6}.flash .en{font-size:clamp(22px,3.4vw,30px);font-weight:700;line-height:1.35}.flash p{margin:0}
@@ -476,6 +484,7 @@ nav.sub a[aria-current]{background:var(--ink);color:var(--bg)}.seg button[aria-p
   <a class="logo" href="#path"><span class="ar">ض</span><span>Arabic lab</span></a>
   <nav class="tabs" id="tabs" aria-label="Sections">
     <a href="#path" data-r="path"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19c4 0 4-6 8-6s4-6 8-6"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="7" r="2"/></svg>Path</a>
+    <a href="#steps" data-r="steps"><svg class="ic" viewBox="0 0 24 24"><path d="M3 20h6v-5h6v-5h6V5"/></svg>Three steps</a>
     <a href="#review" data-r="review"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Review</a>
     <a href="#library" data-r="library"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5v14M9 5v14M14 5l5 14"/></svg>Library</a>
     <a href="#talk" data-r="talk"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Talk</a>
@@ -498,6 +507,7 @@ nav.sub a[aria-current]{background:var(--ink);color:var(--bg)}.seg button[aria-p
 <script src="js/lesson.js"></script>
 <script src="js/practice-data.js"></script>
 <script src="js/practice.js"></script>
+<script src="js/steps.js"></script>
 <script src="js/saving.js"></script>
 <script src="js/quran/index.js"></script>
 <script src="js/quran.js"></script>

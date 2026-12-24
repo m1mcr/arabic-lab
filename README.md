@@ -18,6 +18,7 @@ An Arabic course for English speakers that goes from the alphabet to early B1. Y
 - **Trunk, 28 units (Fuṣḥā):** script and sounds (1–5), first conversations, roots, the order the textbooks share (6–18), then A2–B1 (19–28: time, plans, kāna/lam, linking, verb forms II–X, signs, work and study, news, conversation, verbal nouns).
 - **Branches:** A prayer and Qur'an, B Egyptian (main dialect, 5 units), C Levantine (2 units), D the body and the clinic.
 - **Question types:** read, listen, letter shapes, spell with tiles, build the sentence, dictation (on-screen Arabic keyboard), say it aloud (in every unit from Unit 6; `SAY` in `js/data.js` lists which items, and new ones go there), checkpoints at 80%.
+- **Three steps** (in the main menu): a short daily round of common words, easy Arabic and speaking, with 10, 15 or 20 words a day and a week at a glance. Work done elsewhere in the app counts towards it.
 - **Review:** spaced repetition (1, 3, 7, 16, 35, 90 days), Daily 5, dictation drill, speaking practice, ear training on sound pairs. Its second tab is the teacher review sheet (fill it in on the page, or in a downloaded PDF or Excel file that can be loaded back; the Mac app can also update the loaded file).
 - **Library:** my words, practice (flashcards, matching pairs, gap-fill paragraphs), 18 graded stories (tap any word, listen-first mode), letters with tracing, word builder, sounds with how-to-say guides, roots and root builder, grammar (19 topics with quick checks), verb table (13 persons), verb forms I–X and weak verbs, top 10,000 news words, prayer and two surahs word by word, the whole Qur'an with translations, word meanings and tafsir, phrasebook (three varieties, formal-to-street ladder), textbooks. Its first page is a list of all of these.
 - **Talk:** Claude as a conversation partner in Fuṣḥā, Egyptian or Levantine, 30 scenes (everyday, healthcare, university, longer stories), using only words you've unlocked.
@@ -39,6 +40,7 @@ An Arabic course for English speakers that goes from the alphabet to early B1. Y
 | `js/meaning.js` | The English for an Arabic word you point at, or a phrase or verses you select. Words that only appear inside phrases are in `WORDS` in `js/data.js` |
 | `js/quran.js`, `js/quran/` | The Qur'an reader, and its texts: one file for each surah, loaded when it is opened. Made by `tools/quran/` from published sources (see `QURAN-SOURCES.md`); not to be edited by hand |
 | `js/practice.js` | The Practice page: flashcards, matching pairs, gap-fill paragraphs at three levels |
+| `js/steps.js` | The Three steps page: what each step offers today, and the week |
 | `js/practice-data.js` | Its words (`TOP`, the 500 commonest news words with vowels and usual meanings) and passages (`GAPS`). Not yet checked by a native speaker |
 | `js/lesson.js` | Lessons, practice, checkpoints, placement test, every question type and grading |
 | `js/app.js` | Views (Path, Review, Library pages, Talk, Me) and actions; boots the app |

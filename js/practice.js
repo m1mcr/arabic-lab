@@ -20,8 +20,8 @@ const chosen = () => set || (mine().length >= PAIRS ? 'mine' : 't1');
 const senses = en => en.toLowerCase().replace(/\([^)]*\)/g, '').split(/[,;·]/).map(s => s.trim()).filter(Boolean);
 /* What to practise next: words missed last time, then new ones in order, then known ones, each longest ago first. */
 const stage = c => known(c) ? 2 : lastSeen(c) ? 0 : 1;
-const next = (k, n) => {
-  const list = words(k).map((c, i) => [c, i]).sort(([a, i], [b, j]) => stage(a) - stage(b) || lastSeen(a) - lastSeen(b) || i - j).map(x => x[0]);
+const next = (k, n) => distinct(words(k).map((c, i) => [c, i]).sort(([a, i], [b, j]) => stage(a) - stage(b) || lastSeen(a) - lastSeen(b) || i - j).map(x => x[0]), n);
+const distinct = (list, n) => {
   const out = [], used = new Set();
   for (const c of list) {
     const marks = [E.norm(c.ar), ...senses(c.en)]; if (marks.some(m => used.has(m))) continue;
@@ -29,6 +29,20 @@ const next = (k, n) => {
   }
   return out;
 };
+
+/* The Three steps page: the next n common words. Missed ones first, up to a fifth known a week or more ago, then new ones the
+   course hasn't taught. Words already met today are left out, because they are counted once a day. */
+const WEEK = 7 * 864e5;
+const common = n => {
+  const today = new Set(E.cardsToday()), all = [...words('t1'), ...words('t2')].filter(c => !today.has(c.key));
+  const seen = all.filter(lastSeen).sort((a, b) => lastSeen(a) - lastSeen(b)), learnt = seen.filter(known);
+  const old = learnt.filter(c => Date.now() - lastSeen(c) >= WEEK).slice(0, Math.floor(n / 5));
+  return distinct([...seen.filter(c => !known(c)), ...old, ...all.filter(c => !lastSeen(c) && !E.knowsNews(c.ar)), ...learnt.filter(c => !old.includes(c))], n);
+};
+const sayWords = () => { const t = new Set(E.cardsToday()); return E.pick([...words('t1'), ...words('t2')].filter(c => t.has(c.key)), ROUND); };
+const startSteps = (list, more) => { if (list.length) go(Object.assign({ kind: 'cards', set: 'steps', steps: true, all: list, left: list.slice(), first: {}, open: false }, more)); };
+X.leave = () => { if (run && run.steps) run = null; };
+const face = () => run.front || front;
 
 const go = r => { run = r; if (location.hash !== '#practice') location.hash = 'practice'; else AL.render(); window.scrollTo(0, 0); };
 const startCards = (k, list) => { const cs = E.shuffle(list || next(k, ROUND)); if (!cs.length) return; set = k; go({ kind: 'cards', set: k, all: cs, left: cs.slice(), first: {}, open: false }); };
@@ -41,7 +55,7 @@ const startGaps = (id, lv) => { const p = passage(id); if (!p || !isOpen(p)) ret
 
 /* ---------- pages ---------- */
 const crumb = '<button class="crumb" data-px="home">Practice</button>';
-const head = (t, right, lead) => `<header class="phead"><div class="ptop">${crumb}${right || ''}</div><h1>${t}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</header>`;
+const head = (t, right, lead) => `<header class="phead"><div class="ptop">${AL.steps.on ? '<a class="crumb" href="#steps">Three steps</a>' : crumb}${right || ''}</div><h1>${t}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</header>`;
 const seg = (label, items, cur, act) => `<div class="seg" role="group" aria-label="${label}">${items.map(([k, l]) => `<button data-px="${act}" data-v="${k}" aria-pressed="${k === cur}">${l}</button>`).join('')}</div>`;
 const arab = (c, big) => `<span class="ar${big ? ' big' : ''}">${esc(c.item ? E.vow(c.ar, c.item) : c.ar)}</span>`;
 
@@ -72,16 +86,17 @@ function cards() {
   if (!r.left.length) {
     const miss = r.all.filter(c => !r.first[c.key]);
     return `${head('Round finished')}<div class="px"><div class="card pxend peach"><b class="num">${ok} of ${r.all.length}</b><p>recalled first time.${r.set === 'mine' ? ' Your review dates have moved to match.' : ''}</p>
-      <div class="row"><button class="btn p" data-px="cards" data-k="${r.set}">Next cards</button><button class="btn" data-px="matchthese">Match these words</button></div></div>
+      <div class="row">${r.steps ? '<a class="btn p" href="#steps">Back to your three steps</a>' : `<button class="btn p" data-px="cards" data-k="${r.set}">Next cards</button><button class="btn" data-px="matchthese">Match these words</button>`}</div></div>
       ${miss.length ? `<div class="card"><h3>Worth another look</h3>${AL.parts.wlist(miss.map(c => AL.parts.wrow({ ar: c.ar, tr: c.tr, en: c.en })))}</div>` : ''}</div>`;
   }
   const c = r.left[0], a = `${arab(c, true)}`, en = `<span class="en">${esc(c.en)}</span>`;
-  return `${head('Flashcards', seg('Show first', [['ar', 'Arabic first'], ['en', 'English first']], front, 'front'))}
+  const arFirst = face() === 'ar';
+  return `${head(r.say ? 'Say it aloud' : r.steps ? 'Common words' : 'Flashcards', r.say ? '' : seg('Show first', [['ar', 'Arabic first'], ['en', 'English first']], front, 'front'))}
   <div class="px run-off">${pager(r.all.length - r.left.length, r.all.length)}
-    <div class="card flash${r.open ? ' open' : ''}"><div class="fside">${front === 'ar' ? a : en}</div>
-      ${r.open ? `<div class="fside back">${front === 'ar' ? en : a}${c.tr ? `<span class="tr">${esc(c.tr)}</span>` : ''}</div>` : `<p class="mut">${front === 'ar' ? 'What does it mean?' : 'How do you say it in Arabic?'}</p>`}
-      ${r.open || front === 'ar' ? AL.parts.say(c.ar) : ''}</div>
-    <div class="row pxbtns">${r.open ? '<button class="btn" data-px="no">Still learning</button><button class="btn p" data-px="yes">I knew it</button>' : '<button class="btn p" data-px="turn">Show the answer</button>'}</div></div>`;
+    <div class="card flash${r.open ? ' open' : ''}"><div class="fside">${arFirst ? a : en}</div>
+      ${r.open ? `<div class="fside back">${arFirst ? en : a}${c.tr ? `<span class="tr">${esc(c.tr)}</span>` : ''}</div>` : `<p class="mut">${r.say ? 'Say it in Arabic, out loud. Then check.' : arFirst ? 'What does it mean?' : 'How do you say it in Arabic?'}</p>`}
+      ${r.open || arFirst ? AL.parts.say(c.ar) : ''}</div>
+    <div class="row pxbtns">${r.open ? `<button class="btn" data-px="no">Still learning</button><button class="btn p" data-px="yes">${r.say ? 'I said it' : 'I knew it'}</button>` : '<button class="btn p" data-px="turn">Show the answer</button>'}</div></div>`;
 }
 
 function match() {
@@ -117,7 +132,7 @@ function gaps() {
   const nextLv = D.GAP_LEVELS[+lv];
   let foot;
   if (r.done) foot = `<div class="card pxend ${r.done.c === order.length ? 'sage' : 'yel'}"><b class="num">${r.done.c} of ${order.length}</b><p>${r.done.c === order.length ? 'Every gap is right.' : 'The right answers and the reasons are below.'}${r.done.pts ? ` +${r.done.pts} points.` : ''}</p>
-      <div class="row">${nextLv ? `<button class="btn p" data-px="gaps" data-id="${p.id}" data-v="${nextLv[0]}">Level ${nextLv[0]}: ${nextLv[1]}</button>` : '<button class="btn p" data-px="home">Choose another</button>'}<button class="btn" data-px="gaps" data-id="${p.id}" data-v="${lv}">Try again</button></div></div>
+      <div class="row">${nextLv ? `<button class="btn p" data-px="gaps" data-id="${p.id}" data-v="${nextLv[0]}">Level ${nextLv[0]}: ${nextLv[1]}</button>` : '<button class="btn p" data-px="home">Choose another</button>'}<button class="btn" data-px="gaps" data-id="${p.id}" data-v="${lv}">Try again</button>${AL.steps.back()}</div></div>
     <div class="card"><h3>Why</h3><ol class="whys">${order.map(gi => { const g = p.gaps[gi], ok = r.ans[gi] === 0; return `<li class="${ok ? 'ok' : 'bad'}"><span class="wm">${I(ok ? 'ok' : 'x')}</span><div><span class="ar">${esc(g[1])}</span> <b>${esc(g[2])}</b><p>${AL.parts.mix(g[5])}</p></div></li>`; }).join('')}</ol></div>
     <details class="card fold"><summary><b>Read it in ${inAr ? 'English' : 'Arabic'}</b></summary><div class="gtext other${inAr ? '' : ' ar'}" ${inAr ? '' : 'dir="rtl" lang="ar"'}>${p.lines.map(l => `<p>${esc(inAr ? l[2] : vow(l[1]))}</p>`).join('')}</div></details>`;
   else foot = `<div class="card gpick"><p class="mut">Gap ${no(r.at)} of ${order.length}</p><div class="gopts">${r.opts[r.at].map(o => `<button class="opt${r.ans[r.at] === o.o ? ' sel' : ''}" data-px="pick" data-v="${o.o}" aria-pressed="${r.ans[r.at] === o.o}">${fillAr ? `<span class="ar">${esc(o.t)}</span>` : esc(o.t)}</button>`).join('')}</div></div>
@@ -142,7 +157,7 @@ const answer = ok => {
   }
   if (!ok) r.left.splice(Math.min(3, r.left.length), 0, c);
   r.open = false;
-  if (!r.left.length) { E.award(5, 'Finished a round of flashcards'); E.checkBadges(); }
+  if (!r.left.length) { if (r.say) E.stepDone('say'); E.award(5, 'Finished a round of flashcards'); E.checkBadges(); }
   E.save();
 };
 const tap = (side, key) => {
@@ -159,12 +174,15 @@ const check = () => {
   p.gaps.forEach((g, gi) => { const ok = r.ans[gi] === 0; if (ok) c++; E.skill('reading', ok); });
   const pct = Math.round(100 * c / n), was = E.gapDone(r.id, r.lv, pct), pts = pct > was ? Math.round((pct - was) / 100 * n * 4) : 0;
   if (pts) E.award(pts, 'Filled the gaps: ' + p.t);
+  E.stepDone('read');
   r.done = { c, pts }; E.checkBadges(); E.save();
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-px]'); if (!b) return;
   const a = b.dataset.px, v = b.dataset.v, k = b.dataset.k;
   if (a === 'home') return go(null);
+  if (a === 'stepwords') return startSteps(common(+b.dataset.n));
+  if (a === 'stepsay') return startSteps(sayWords(), { say: true, front: 'en' });
   if (a === 'cards') return startCards(k);
   if (a === 'match') return startMatch(k);
   if (a === 'matchthese') return startMatch(run.set, E.shuffle(run.all));
@@ -174,7 +192,7 @@ document.addEventListener('click', e => {
   if (a === 'set') set = v;
   else if (a === 'level') level = v;
   else if (a === 'front') { front = v; run.open = false; }
-  else if (a === 'turn') { run.open = true; if (front === 'en') E.say(run.left[0].ar); }
+  else if (a === 'turn') { run.open = true; if (face() === 'en') E.say(run.left[0].ar); }
   else if (a === 'yes' || a === 'no') answer(a === 'yes');
   else if (a === 'tile') { tap(b.dataset.side, b.dataset.key); if (b.dataset.side === 'ar') E.say(run.ar.find(c => c.key === b.dataset.key).ar); }
   else if (a === 'gap') run.at = +b.dataset.g;

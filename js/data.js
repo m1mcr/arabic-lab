@@ -569,6 +569,8 @@ const BOOKS = [
 
 /* Immersion, opened by level. Searches rather than channels, so results stay fresh. */
 const IMMERSE = [
+  { req: 'u6', easy: true, t: 'Easy videos', q: 'Arabic comprehensible input for beginners', why: 'Teachers talk slowly about what you can see, so you can follow without translating.' },
+  { req: 'u6', easy: true, t: 'Easy podcasts', q: 'Arabic podcast for beginners', why: 'Short episodes made for learners, to hear again on a walk or a journey.' },
   { req: 'u4', t: 'Hear the letters in songs', q: 'Arabic alphabet song for kids', why: 'Children’s alphabet songs repeat every letter with clear audio.' },
   { req: 'u6', t: 'Slow everyday Arabic', q: 'Arabic for beginners slow conversation', why: 'Short scripted dialogues using the greetings you know.' },
   { req: 'b1', t: 'Egyptian street interviews', q: 'Easy Egyptian Arabic street interviews subtitles', why: 'Real Cairenes answering simple questions, with subtitles in Arabic and English.' },
