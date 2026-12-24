@@ -144,14 +144,14 @@ function review() {
   const due = E.dueItems().length; const all = Object.keys(S().items);
   const lv = [0, 0, 0]; all.forEach(id => { const s = E.strength(id); lv[s >= .8 ? 2 : s >= .4 ? 1 : 0]++; });
   const weak = all.filter(id => E.ITEMS[id]).sort((a, b) => (S().items[b].lapses || 0) - (S().items[a].lapses || 0)).slice(0, 12).filter(id => S().items[id].lapses);
-  const drill = (title, text, act, open, go, later) => `<div class="card opt-card"><h3>${title}</h3><p class="mut">${text}</p><button class="btn" data-a="${act}" ${open ? '' : 'disabled'}>${open ? go : later}</button></div>`;
+  const drill = (tint, title, text, act, open, go, later) => `<div class="card opt-card ${tint}"><h3>${title}</h3><p class="mut">${text}</p><button class="btn" data-a="${act}" ${open ? '' : 'disabled'}>${open ? go : later}</button></div>`;
   return `${reviewHead('review', 'Review', 'Everything you have met comes back just before you would forget it: after 1 day, then 3, 7, 16, 35 and 90. A miss sends it back to the start.')}
-  <div class="card duecard"><div><b class="num">${due}</b><span>${due === 1 ? 'item' : 'items'} due today</span></div>
-    ${due ? `<div class="row"><button class="btn p" data-a="daily">Daily 5</button>${due > 5 ? `<button class="btn" data-a="fullrev">Review ${Math.min(15, due)}</button>` : ''}</div>` : `<p class="mut">${all.length ? 'You’re up to date. Come back tomorrow, or practise below.' : 'Nothing learned yet. Start Unit 1 on the Path.'}</p>`}</div>
+  <div class="card duecard${due ? ' peach' : ''}"><div><b class="num">${due}</b><span>${due === 1 ? 'item' : 'items'} due today</span></div>
+    ${due ? `<div class="row"><button class="btn p" data-a="daily">Daily 5</button>${due > 5 ? `<button class="btn b" data-a="fullrev">Review ${Math.min(15, due)}</button>` : ''}</div>` : `<p class="mut">${all.length ? 'You’re up to date. Come back tomorrow, or practise below.' : 'Nothing learned yet. Start Unit 1 on the Path.'}</p>`}</div>
   <div class="sec"><h2>Extra practice</h2><div class="grid g3">
-    ${drill('Dictation', 'Hear a word or short phrase you know and type it. Trains spelling, listening and the keyboard together.', 'dict', E.passed('u4'), 'Start dictation', 'Opens after Unit 4')}
-    ${drill('Speaking practice', 'Say ten phrases you know out loud, weakest first.', 'speaking', E.unlocked('u6'), 'Start speaking', 'Opens in Unit 6')}
-    ${drill('Ear training', 'Hear one of two near-identical words and pick it. New pairs open as you go.', 'ear', E.unlocked('u3'), 'Train my ear', 'Opens in Unit 3')}</div></div>
+    ${drill('sage', 'Dictation', 'Hear a word or short phrase you know and type it. Trains spelling, listening and the keyboard together.', 'dict', E.passed('u4'), 'Start dictation', 'Opens after Unit 4')}
+    ${drill('peach', 'Speaking practice', 'Say ten phrases you know out loud, weakest first.', 'speaking', E.unlocked('u6'), 'Start speaking', 'Opens in Unit 6')}
+    ${drill('yel', 'Ear training', 'Hear one of two near-identical words and pick it. New pairs open as you go.', 'ear', E.unlocked('u3'), 'Train my ear', 'Opens in Unit 3')}</div></div>
   ${all.length ? `<div class="sec"><h2>Memory strength</h2><div class="card"><div class="stack-bar" aria-hidden="true">${lv.map((n, i) => n ? `<i class="s${i}" style="flex:${n}"></i>` : '').join('')}</div>
     <ul class="legend">${['New', 'Learning', 'Strong'].map((l, i) => `<li><i class="s${i}"></i><b>${lv[i]}</b> ${l}</li>`).join('')}</ul></div></div>` : ''}
   ${weak.length ? `<div class="sec"><h2>Your trickiest items</h2><div class="card">${wlist(weak.map(id => { const x = E.ITEMS[id], n = S().items[id].lapses; return wrow({ ar: x.kind === 'pair' ? x.a.ar : x.ar, tr: x.tr, en: x.en, note: `Missed ${n === 1 ? 'once' : n + ' times'}` }); }), 'two')}</div></div>` : ''}`;
@@ -180,7 +180,7 @@ function letters() {
   const L0 = D.LETTERS[curLetter] || D.EXTRAS[curLetter]; const f = D.forms(curLetter), eg = D.LETTER_EX[curLetter];
   const ex = Object.values(E.ITEMS).filter(x => x.kind === 'word' && E.bare(x.ar).includes(curLetter) && !(eg && E.norm(eg[0]) === E.norm(x.ar))).slice(0, eg ? 4 : 5).map(x => ({ ar: x.ar, tr: x.tr, en: x.en }));
   if (eg) ex.unshift({ ar: eg[0], tr: eg[1], en: eg[2] });
-  return `${libHead('letters', 'In alphabet order, right to left. Pick a letter to hear it, see its shapes and trace it. A green dot marks the ones you have learned.')}
+  return `${libHead('letters', 'In alphabet order, right to left. Pick a letter to hear it, see its shapes and trace it. Letters with a blue outline are ones you have learned.')}
   <div class="grid split"><div class="lgrid">${all.map(ch => { const x = D.LETTERS[ch] || D.EXTRAS[ch]; return `<button class="lcell${E.seen('L' + ch) ? ' k' : ''}" data-a="letter" data-c="${ch}" aria-pressed="${ch === curLetter}"><span class="ar">${esc(ch)}</span><small>${esc(x.name)}</small></button>`; }).join('')}</div>
   <div class="card letter"><div class="chead"><h2>${esc(L0.name)} <span class="tr">${esc(L0.tr)}</span></h2>${say(curLetter)}</div>
     <div class="forms">${[['iso', 'alone'], ['ini', 'start'], ['med', 'middle'], ['fin', 'end']].map(([k, l]) => `<div><span class="ar">${esc(f[k])}</span><small>${l}</small></div>`).join('')}</div>
