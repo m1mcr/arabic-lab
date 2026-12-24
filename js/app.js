@@ -25,14 +25,14 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
 const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = S().points.toLocaleString(); const r = E.rank(); $('#h-rank').innerHTML = `<span class="ar" style="font-size:17px;line-height:1">${esc(r.ar)}</span>&nbsp;${esc(r.en)}`; };
 document.addEventListener('al-points', e => { hud(); const n = e.detail.n; if (!n) return; const p = document.createElement('div'); p.className = 'pop' + (n < 0 ? ' neg' : ''); p.textContent = (n > 0 ? '+' : '') + n; document.body.appendChild(p); setTimeout(() => p.remove(), 1100); });
 
-const ROUTES = ['path', 'review', 'library', 'mywords', 'stories', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'top', 'quran', 'phrases', 'books', 'talk', 'me'];
+const ROUTES = ['path', 'review', 'library', 'mywords', 'stories', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'top', 'quran', 'phrases', 'books', 'teacher', 'talk', 'me'];
 const route = () => { const h = location.hash.slice(1); return ROUTES.includes(h) ? h : 'path'; };
 AL.render = () => {
   if (L.active()) return;
-  const r = route(); const top = ['mywords', 'stories', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'top', 'quran', 'phrases', 'books'].includes(r) ? 'library' : r;
+  const r = route(); const top = ['mywords', 'stories', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'top', 'quran', 'phrases', 'books', 'teacher'].includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud();
-  const v = { path, review, library: letters, mywords, stories, letters, build, sounds, roots, verbs, forms, grammar, top: topWords, quran, phrases, books, talk, me }[r];
+  const v = { path, review, library: letters, mywords, stories, letters, build, sounds, roots, verbs, forms, grammar, top: topWords, quran, phrases, books, teacher, talk, me }[r];
   main().innerHTML = v();
   if (r === 'letters' || r === 'library') setupPad();
   if (r === 'me') drawHist();
@@ -139,7 +139,7 @@ function review() {
 
 /* ---------- Library ---------- */
 const vowBar = () => { const m = S().settings.vowels || 'auto'; return `<div class="row vowbar" role="group" aria-label="Vowel marks"><span class="mut">Vowel marks</span>${[['auto', 'Auto'], ['full', 'Full'], ['light', 'Light'], ['none', 'None']].map(([k, l]) => `<button class="btn sm ${m === k ? 'b' : ''}" data-a="vow" data-v="${k}" aria-pressed="${m === k}">${l}</button>`).join('')}<span class="mut" style="font-size:13px">${m === 'auto' ? (E.vowMode() === 'full' ? 'Full until Unit 13, then light' : 'Light since Unit 13') : m === 'light' ? 'Only the marks a reader needs' : m === 'none' ? 'Like a newspaper' : 'Every mark shown'}</span></div>`; };
-const LIBG = [['Practise', [['mywords', 'My words'], ['stories', 'Stories']]], ['Script and sounds', [['letters', 'Letters'], ['build', 'Word builder'], ['sounds', 'Sounds']]], ['Grammar', [['roots', 'Roots'], ['grammar', 'Grammar'], ['verbs', 'Verb table'], ['forms', 'Verb forms I–X']]], ['Words and texts', [['top', 'Top 10,000'], ['phrases', 'Phrasebook'], ['quran', 'Prayer and Qur’an'], ['books', 'Textbooks']]]];
+const LIBG = [['Practise', [['mywords', 'My words'], ['stories', 'Stories']]], ['Script and sounds', [['letters', 'Letters'], ['build', 'Word builder'], ['sounds', 'Sounds']]], ['Grammar', [['roots', 'Roots'], ['grammar', 'Grammar'], ['verbs', 'Verb table'], ['forms', 'Verb forms I–X']]], ['Words and texts', [['top', 'Top 10,000'], ['phrases', 'Phrasebook'], ['quran', 'Prayer and Qur’an'], ['books', 'Textbooks'], ['teacher', 'Teacher review']]]];
 const libNav = r => `<nav class="sub">${LIBG.map(([g, items]) => `<div class="sg"><span>${g}</span><div>${items.map(([k, l]) => `<a href="#${k}"${r === k ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div></div>`).join('')}</nav>`;
 let curLetter = 'ب';
 function letters() {
@@ -229,6 +229,34 @@ function books() {
   <h2>Textbooks</h2><p class="lead" style="max-width:64ch">The video’s first step is to pick a textbook. These are the established ones, matched to the units here: work through the app’s unit, then read the matching chapters to see the same material explained another way. Buy them or borrow them from a library; your tutor may also send PDFs.</p>
   <div class="grid g2">${D.BOOKS.map(b => `<div class="card"><h3>${esc(b.t)}${b.best ? ' <span class="tag-quran">Start here</span>' : ''}</h3><p>${esc(b.what)}</p><p class="mut" style="margin:0">Goes with: ${esc(b.units)}</p></div>`).join('')}</div>
   <div class="sec"><h2>Immersion</h2><p class="lead" style="max-width:64ch">The video’s last step. Native-speed content is noise until you know a few hundred words, so each idea opens when you’re ready for it.</p><div class="grid g3">${imm}</div></div>`;
+}
+/* The review sheet for a teacher or native speaker: read it here, or download the Excel file they fill in. */
+let revTab = 'egy';
+function teacher() {
+  const R = window.AL_REVIEW;
+  if (!R) return `<h1>Library</h1>${libNav('teacher')}<p class="mut">The review sheet didn’t load.</p>`;
+  const t = R.tabs.find(x => x.id === revTab);
+  const made = new Date(R.made + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const br = s => esc(s).replace(/\n/g, '<br>');
+  return `<h1>Library</h1>${libNav('teacher')}
+  <h2>Teacher review</h2><p class="lead" style="max-width:64ch">The Arabic in this app that a native speaker still needs to check. Download the sheet and send it to a teacher: they mark each row and write corrections in the Excel file.</p>
+  <div class="row" style="margin-bottom:24px"><button class="btn p" data-a="revsave">Download the sheet (Excel)</button><span class="mut">Made on ${esc(made)}. Changes to the course since then aren’t in it.</span></div>
+  <div class="chips" role="group" aria-label="Part of the sheet" style="margin-bottom:12px">${R.tabs.map(x => `<button class="btn sm ${x === t ? 'b' : ''}" data-a="revtab" data-t="${x.id}" aria-pressed="${x === t}">${esc(x.name)} (${x.rows.length})</button>`).join('')}</div>
+  <p class="mut">Best checked by: ${esc(t.who)}.</p>
+  <div class="card scroll"><table class="stack rev"><thead><tr><th>Ref</th><th style="text-align:right">Arabic</th><th>Meaning</th><th>Point to check</th></tr></thead><tbody>${t.rows.map(([ref, ar, tr, en, q, where, form]) => `<tr><td class="mut">${ref}</td><td class="ar">${form && form !== ar ? `<b>${esc(form)}</b><br>` : ''}${esc(ar)}${tr ? `<div class="tr" style="font-size:14px;direction:ltr;text-align:right">${esc(tr)}</div>` : ''}</td><td>${br(en)}<div class="mut" style="font-size:13px">${esc(where)}</div></td><td>${esc(q)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+/* Saves a file: through the Mac app or claude.ai when the page runs there, otherwise as a normal browser download. */
+async function saveFile(filename, base64, type) {
+  const data = new Blob([Uint8Array.from(atob(base64), c => c.charCodeAt(0))], { type });
+  if (window.claude && window.claude.use) {
+    const downloads = await window.claude.use('downloads');
+    if (!downloads) { AL.toast('This version of the app can’t save files.'); return; }
+    try { await downloads.save({ filename, data }); } catch (e) { AL.toast('The file wasn’t saved.'); }
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 let wordQ = '', wordF = 'all';
 function mywords() {
@@ -551,6 +579,8 @@ document.addEventListener('click', async e => {
   else if (a === 'go') { const k = b.dataset.k, u = b.dataset.u; if (k === 'check' && E.checkWait(u)) { AL.toast(`Practise this unit first, or wait ${Math.ceil(E.checkWait(u) / 60000)} min.`); return; } L.start(k === 'check' ? L.checkpoint(u) : k === 'practice' ? L.practice(u) : L.lesson(u)); }
   else if (a === 'place') L.start(L.placement());
   else if (a === 'learnword') { E.learn(b.dataset.id); E.save(); AL.toast('Added: it comes back in your next review.'); AL.render(); }
+  else if (a === 'revtab') { revTab = b.dataset.t; AL.render(); }
+  else if (a === 'revsave') saveFile(window.AL_REVIEW.file, window.AL_REVIEW.xlsx, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   else if (a === 'wf') { wordF = b.dataset.f; AL.render(); }
   else if (a === 'zero') { S().skipPlace = true; E.save(); AL.render(); }
   else if (a === 'daily') L.start(L.review(5));

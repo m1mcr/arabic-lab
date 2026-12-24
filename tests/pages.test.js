@@ -153,3 +153,20 @@ test('a new learner can finish the first lesson and keeps the progress', async t
   assert.ok(saved.points > 0, 'no points saved');
   assert.deepEqual(errors(), []);
 });
+
+test('the teacher review sheet shows every part and downloads as an Excel file', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'teacher'; });
+  await page.waitForSelector('[data-a=revsave]');
+  const parts = await page.evaluate(() => window.AL_REVIEW.tabs.map(x => [x.id, x.rows.length]));
+  for (const [id, rows] of parts) {
+    await page.click(`[data-a=revtab][data-t=${id}]`);
+    assert.equal(await page.locator('table.rev tbody tr').count(), rows);
+    assert.doesNotMatch(await page.innerText('#main'), BROKEN);
+  }
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-a=revsave]')]);
+  assert.match(download.suggestedFilename(), /\.xlsx$/);
+  const file = fs.readFileSync(await download.path());
+  assert.equal(file.subarray(0, 4).toString('latin1'), 'PK\x03\x04');
+  assert.deepEqual(errors(), []);
+});

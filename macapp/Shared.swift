@@ -154,11 +154,15 @@ let shim = """
   const tts = { speak: async (text, o = {}) => { await H.speech.postMessage({ op: 'say', text: String(text), rate: o.rate || 1 }); } };
   const db = { doc: () => ({ get: async () => { const t = await H.sync.postMessage({ op: 'read' }); if (!t) return { exists: false, data: () => null }; let d = null; try { d = JSON.parse(t); } catch (_) {} return { exists: !!d, data: () => d }; },
     set: async (o) => { const ok = await H.sync.postMessage({ op: 'write', text: JSON.stringify(o) }); if (!ok) throw new Error('write failed'); } }) };
+  const downloads = { save: async ({ filename, data }) => {
+    const base64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(data); });
+    return H.sync.postMessage({ op: 'saveFile', name: filename, base64 }); } };
   window.claude = { native: true, use: async (cap) => {
     try {
       if (cap === 'sample') { const p = await H.ai.postMessage({ op: 'ok' }); return p ? sample : null; }
       if (cap === 'dictation') return dictation;
       if (cap === 'tts') return tts;
+      if (cap === 'downloads') return downloads;
       if (cap === 'db' || cap === 'user') { const st = await H.sync.postMessage({ op: 'status' }); if (!st) return null; return cap === 'db' ? db : { id: async () => 'mac' }; }
     } catch (_) {}
     return null; } };

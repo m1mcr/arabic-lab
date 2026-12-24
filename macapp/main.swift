@@ -82,6 +82,15 @@ final class SyncBridge: NSObject, WKScriptMessageHandlerWithReply {
             if panel.runModal() == .OK, let u = panel.url, let text = body["text"] as? String {
                 replyHandler((try? text.write(to: u, atomically: true, encoding: .utf8)) != nil, nil)
             } else { replyHandler(false, nil) }
+        case "saveFile":
+            // A file made by the page (the review sheet), sent as base64.
+            guard let b64 = body["base64"] as? String, let data = Data(base64Encoded: b64), let name = body["name"] as? String else { return replyHandler(nil, "bad request") }
+            let panel = NSSavePanel()
+            panel.nameFieldStringValue = name
+            if let t = UTType(filenameExtension: (name as NSString).pathExtension) { panel.allowedContentTypes = [t] }
+            panel.directoryURL = fm.urls(for: .downloadsDirectory, in: .userDomainMask).first
+            guard panel.runModal() == .OK, let u = panel.url else { return replyHandler(false, nil) }
+            do { try data.write(to: u, options: .atomic); replyHandler(true, nil) } catch { replyHandler(nil, "write failed") }
         case "open":
             let panel = NSOpenPanel()
             panel.allowedContentTypes = [.json]; panel.canChooseFiles = true; panel.canChooseDirectories = false
