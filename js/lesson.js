@@ -30,17 +30,19 @@ const options = (it, key, n = 4, kinds) => {
 
 /* ---------- question types per item ---------- */
 const wordsWith = ch => Object.values(E.ITEMS).filter(x => (x.kind === 'word') && E.bare(x.ar).includes(ch) && E.unlocked(x.unit));
+/* A checkpoint only asks for speech when something can listen: otherwise it would hand out marks on trust. */
+const sayable = (it, mode) => it.speak && (mode !== 'check' || E.canDictate());
 L.typesFor = (it, mode) => {
   const t = [];
   if (it.kind === 'letter') { t.push('letter-sound', 'hear-letter', 'form'); if (wordsWith(it.ar).length) t.push('in-word'); }
   else if (it.kind === 'mark') t.push('mark-tr', 'hear-mark');
   else if (it.kind === 'pair') t.push('pair', 'pair');
-  else if (it.kind === 'root') t.push('ar-en', 'pattern', 'hear');
+  else if (it.kind === 'root') { t.push('ar-en', 'pattern', 'hear'); if (sayable(it, mode)) t.push('speak'); }
   else if (it.kind === 'qword') t.push('in-ayah', 'ar-en', 'en-ar');
   else {
     t.push('ar-en', 'en-ar', 'hear');
     if (E.letters(it.ar).length <= 7 && !/\s/.test(E.bare(it.ar).trim())) t.push('spell');
-    if (it.speak) t.push('speak');
+    if (sayable(it, mode)) t.push('speak');
     if (L.canDict(it) && mode !== 'lesson') t.push('dict');
     const nw = it.ar.trim().split(/\s+/).length; if (nw >= 3 && nw <= 9 && !it.ar.includes('…')) t.push('order');
   }
@@ -62,6 +64,11 @@ L.dictation = () => {
   const its = E.shuffle(pool.slice(0, 24)).slice(0, 10);
   return { title: 'Dictation', mode: 'practice', steps: its.map(it => L.question(it, 'dict', 'practice')) };
 };
+/* Say it aloud: ten phrases you have met, weakest first. */
+L.speaking = () => {
+  const pool = Object.values(E.ITEMS).filter(x => x.speak && E.seen(x.id)).sort((a, b) => E.strength(a.id) - E.strength(b.id));
+  return { title: 'Speaking practice', mode: 'practice', steps: E.shuffle(pool.slice(0, 24)).slice(0, 10).map(it => L.question(it, 'speak', 'practice')) };
+};
 L.question = (it, type, mode) => ({ kind: 'q', it, type: type || E.shuffle(L.typesFor(it, mode))[0], mode });
 
 /* ---------- building sessions ---------- */
@@ -75,8 +82,9 @@ L.lesson = unitId => {
   const old = list.filter(x => E.seen(x.id) && !fresh.includes(x)).sort((a, b) => E.strength(a.id) - E.strength(b.id)).slice(0, 4);
   const again = E.shuffle(fresh.concat(old)).map(it => L.question(it, null, 'lesson'));
   steps.push(...again);
-  const speakers = fresh.concat(old).filter(x => x.speak);
-  if (speakers.length) steps.push(L.question(E.pick(speakers, 1)[0], 'speak', 'lesson'));
+  /* End by saying two of them aloud, not counting any already asked that way. */
+  const speakers = fresh.concat(old).filter(x => x.speak && !again.some(s => s.it === x && s.type === 'speak'));
+  E.pick(speakers, 2).forEach(it => steps.push(L.question(it, 'speak', 'lesson')));
   return { title: u.title, unit: unitId, mode: 'lesson', steps, newIds: fresh.map(x => x.id) };
 };
 L.practice = unitId => {
@@ -192,6 +200,9 @@ function ayahHtml(it, hide) {
   return `<div class="ayah" style="margin-top:14px">${ay.map((wd, wi) => `<span class="w${wi === it.word ? ' hl' : ''}">${esc(wd[0])}</span>`).join(' ')} <span class="ayn">﴿${(it.ayah + 1).toLocaleString('ar-EG')}﴾</span></div><p class="mut" style="text-align:center">${esc(s.name)}, verse ${it.ayah + 1}</p>`;
 }
 
+/* After an attempt: play it back, to compare with the example. */
+const hearMe = st => st.take ? `<button class="btn" data-a="replay">${I('play')} Hear yourself</button>` : '';
+
 function ask(st) {
   const it = st.it, t = st.type; let h = '';
   const optHtml = (opts, key) => `<div class="opts">${opts.map((o, i) => `<button class="opt" data-a="choose" data-i="${i}"${key === 'ar' ? ' lang="ar"' : ''}>${key === 'ar' ? `<span class="ar">${esc(o.ar)}</span>` : esc(key === 'tr' ? o.tr : key === 'name' ? o.name + ' · ' + o.tr : o.en)}</button>`).join('')}</div>`;
@@ -241,9 +252,10 @@ function ask(st) {
       <div class="row" style="justify-content:center"><button class="btn sm" data-a="untile">${I('back')} Undo</button></div>`;
   }
   else if (T === 'speak') {
-    h = `<p class="prompt">Say it out loud</p><div class="qbig"><span class="ar" style="font-size:clamp(36px,7vw,60px)">${esc(E.vow(it.ar, it))}</span>${trLine(it, true)}<div style="font-weight:700;margin-top:6px">${esc(it.en)}</div><div style="margin-top:10px">${audioBtns(it.ar)}</div></div>
+    h = `<p class="prompt">Say it out loud ${it.tag === 'fusha' ? '' : tag(it.tag)}</p><div class="qbig"><span class="ar" style="font-size:clamp(36px,7vw,60px)">${esc(E.vow(it.ar, it))}</span>${trLine(it, true)}<div style="font-weight:700;margin-top:6px">${esc(it.en)}</div><div style="margin-top:10px">${audioBtns(it.ar)}</div></div>
       ${E.canDictate() ? `<button class="mic" id="mic" data-a="listen" aria-label="Start speaking">${I('mic')}</button><div class="heard" id="heard"></div><p class="mut" style="text-align:center" id="speak-tip">Listen first, then tap the microphone and say it. Arabic speech recognition is strict, so 70% is a pass.</p>`
-        : `<div class="note">Say it aloud three times, copying the audio. Speech recognition isn’t available here (it works in Chrome and in the Claude desktop app), so this one is on your honour.</div>`}`;
+        : E.canRecord() ? `<button class="mic" id="mic" data-a="take" aria-label="Record yourself">${I('mic')}</button><p class="mut" style="text-align:center" id="speak-tip">Listen first, then tap the microphone, say it, and tap again to stop. Nothing scores you here, so compare the two yourself.</p>`
+        : `<div class="note">Say it aloud three times, copying the audio. Speech recognition isn’t available here (it works in Chrome and in the Claude desktop app), so this one is on your honour.</div>`}<div class="row" id="hearme" style="justify-content:center">${hearMe(st)}</div>`;
   }
   if (R.mode !== 'check' && R.mode !== 'place' && !E.showTr() && it.tr && !['speak', 'pair', 'mark-tr', 'letter-sound', 'dict'].includes(T) && st.state !== 'hinted') h += `<div class="row" style="justify-content:center;margin-top:14px"><button class="btn sm" data-a="hint">Show transliteration (−2)</button></div>`;
   if (st.state === 'hinted') h += `<p class="tr" style="text-align:center;margin-top:12px">${esc(it.tr)}</p>`;
@@ -269,6 +281,7 @@ function foot(st) {
 }
 
 function draw() {
+  E.stopTake();
   if (!R) { layer().innerHTML = ''; return; }
   if (R.i >= R.steps.length) return finish();
   const st = cur(); if (!st.shownAt) st.shownAt = Date.now();
@@ -323,6 +336,16 @@ L.onClick = async e => {
   if ((a === 'check' || a === 'dictskip') && st.type === 'dict') { const inp = document.getElementById('dictin'); st.typed = a === 'dictskip' ? '' : (inp ? inp.value.trim() : st.typed || ''); if (a === 'check' && !E.norm(st.typed)) { inp && inp.focus(); return true; } grade(E.norm(st.typed).replace(/\s/g, '') === E.norm(st.it.ar).replace(/\s/g, ''), 4); return true; }
   if (a === 'check' && st.type === 'order') { const built = st.built.map(i => st.tiles[i].c).join(' '); grade(E.norm(built) === E.norm(st.it.ar)); return true; }
   if (a === 'check' && st.type === 'spell') { const built = st.built.map(i => st.tiles[i].c).join(''); grade(E.norm(built) === E.norm(st.it.ar)); return true; }
+  if (a === 'replay') { if (!await E.replay()) AL.toast('There’s no recording to play. Try saying it again.'); return true; }
+  if (a === 'take') {
+    if (b.classList.contains('on')) { E.stopTake(); return true; }
+    const tip = document.getElementById('speak-tip'); b.classList.add('on'); tip.textContent = 'Recording… tap again when you’ve finished.';
+    try {
+      st.take = await E.recordTake(); if (cur() !== st) return true;
+      tip.textContent = st.take ? 'Play the example, then yourself. Try again if they don’t match.' : 'Nothing was recorded. Try again.';
+    } catch (err) { if (cur() !== st) return true; tip.textContent = 'The microphone isn’t available here. Say it aloud three times, copying the audio.'; b.hidden = !E.canRecord(); }
+    b.classList.remove('on'); document.getElementById('hearme').innerHTML = hearMe(st); return true;
+  }
   if (a === 'skipspeak') { R.steps.splice(R.i, 1); R.state = 'ask'; draw(); return true; }
   if (a === 'selfok') { E.S().selfSpeak = (E.S().selfSpeak || 0) + 1; const st2 = cur(); st2.shownAt = 0; R.answer = true; R.state = 'shown'; R.right++; R.graded++; const p = R.mode === 'check' ? 0 : 5; if (p) { E.award(p, 'Spoke: ' + st.it.en); R.pts += p; } R.lastPts = p; E.grade(st.it.id, true); E.save(); draw(); return true; }
   if (a === 'listen') {
@@ -332,6 +355,7 @@ L.onClick = async e => {
     try {
       const text = await E.listen(t => { heard.textContent = t; }, () => { });
       mic.classList.remove('on'); R.tries++;
+      if (E.canReplay()) { st.take = true; document.getElementById('hearme').innerHTML = hearMe(st); }
       const sc = E.similar(text, st.it.ar);
       document.getElementById('rfoot').innerHTML = foot(st);
       if (sc >= 0.7) { E.S().speakPasses = (E.S().speakPasses || 0) + 1; tip.textContent = `Recognised ${Math.round(sc * 100)}%.`; setTimeout(() => grade(true, 5), 400); }

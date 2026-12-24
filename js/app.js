@@ -132,6 +132,7 @@ function review() {
   <div class="grid g4"><div class="card tint-peach"><h3>Daily 5</h3><p class="mut">Five due items, under three minutes. Enough to keep your streak.</p><button class="btn p" data-a="daily" ${due.length ? '' : 'disabled'}>Start Daily 5</button></div>
   <div class="card tint-sage"><h3>Full review</h3><p class="mut">${due.length} item${due.length === 1 ? '' : 's'} due today.</p><button class="btn b" data-a="fullrev" ${due.length ? '' : 'disabled'}>Review ${Math.min(15, due.length)}</button></div>
   <div class="card tint-sage"><h3>Dictation</h3><p class="mut">Hear a word or short phrase you know and type it. Trains spelling, listening and the keyboard together.</p><button class="btn" data-a="dict" ${E.passed('u4') ? '' : 'disabled'}>${E.passed('u4') ? 'Start dictation' : 'Opens after Unit 4'}</button></div>
+  <div class="card tint-peach"><h3>Speaking practice</h3><p class="mut">Say ten phrases you know out loud, weakest first.</p><button class="btn" data-a="speaking" ${E.unlocked('u6') ? '' : 'disabled'}>${E.unlocked('u6') ? 'Start speaking' : 'Opens in Unit 6'}</button></div>
   <div class="card tint-yel"><h3>Ear training</h3><p class="mut">Hear one of two near-identical words and pick it. Unlocks pairs as you go.</p><button class="btn" data-a="ear" ${E.unlocked('u3') ? '' : 'disabled'}>${E.unlocked('u3') ? 'Train my ear' : 'Opens in Unit 3'}</button></div></div>
   <div class="sec"><h2>Memory strength</h2><div class="card">${all.length ? [['New', lv[0] + lv[1]], ['Learning', lv[2]], ['Strong', lv[3]]].map(([l, n]) => `<div class="row" style="margin:6px 0"><b style="width:90px">${l}</b><div class="bar" style="flex:1"><i style="width:${Math.round(100 * n / all.length)}%"></i></div><span class="mut" style="width:44px;text-align:right">${n}</span></div>`).join('') : '<p class="mut">Nothing learned yet. Start Unit 1 on the Path.</p>'}</div></div>
   ${weak.length ? `<div class="sec"><h2>Your trickiest items</h2><div class="chips">${weak.map(id => { const x = E.ITEMS[id]; return `<span class="pill"><span class="ar" style="font-size:20px">${esc(x.kind === 'pair' ? x.a.ar : x.ar)}</span> ${esc(x.en)} · missed ${S().items[id].lapses}×</span>`; }).join('')}</div></div>` : ''}`;
@@ -674,6 +675,7 @@ document.addEventListener('click', async e => {
   else if (a === 'ear') L.start(L.pairs());
   else if (a === 'retain') { const s = L.retention(); if (s.steps.length >= 5) L.start(s); else AL.toast('Pass a few units first: the check uses units passed a week or more ago.'); }
   else if (a === 'dict') { const s = L.dictation(); if (s.steps.length) L.start(s); else AL.toast('Learn a few words first, then come back.'); }
+  else if (a === 'speaking') { const s = L.speaking(); if (s.steps.length) L.start(s); else AL.toast('Learn a few phrases in Unit 6 first, then come back.'); }
   else if (a === 'letter') { curLetter = b.dataset.c; AL.render(); E.say(curLetter); }
   else if (a === 'vow') { S().settings.vowels = b.dataset.v; E.save(); AL.render(); }
   else if (a === 'broot') { bRoot = b.dataset.r; AL.render(); }
