@@ -8,6 +8,8 @@ const PKG = 'io.github.m1mcr.arabiclab';
 const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1 << 28 });
 const sh = c => adb('shell', c).toString();
 const wait = ms => new Promise(r => setTimeout(r, ms));
+/* The emulator can be slow, so wait for a thing to become true rather than for a fixed time. */
+const until = async (what, tries = 30) => { for (let i = 0; i < tries; i++) { try { if (await what()) return true; } catch (e) { } await wait(1000); } return false; };
 fs.mkdirSync('shots', { recursive: true });
 const shot = name => fs.writeFileSync(`shots/${name}.png`, adb('exec-out', 'screencap', '-p'));
 
@@ -56,19 +58,19 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
   /* Saving to a file through Android's own picker */
   await p.evaluate(() => { AL.E.S().items = {}; AL.E.learn('La'); AL.E.save(); });
   await p.click('.card [data-save=open]'); await p.click('.sheet [data-save=new]'); await wait(2500); shot('6-picker');
-  check(await tapText(/^save$/i), 'Android asks where to keep the file'); await wait(4000);
-  const where = sh(`find /sdcard/ -name "Arabic lab progress*.json" 2>/dev/null`).trim(); console.log('saved at', where);
+  check(await tapText(/^save$/i), 'Android asks where to keep the file');
+  const where = '/sdcard/Download/Arabic lab progress.json';
   const file = () => JSON.parse(sh(`cat "${where}"`));
-  check(!!where && 'La' in file().items, 'progress is saved in the file'); shot('7-saved');
+  check(await until(() => 'La' in file().items), 'progress is saved in the file'); shot('7-saved');
   const other = file(); other.items = { Lb: { lvl: 3, reps: 3, lapses: 0, due: '2099-01-01', last: 3 } }; other.filler = 'x'.repeat(5000);
   fs.writeFileSync('/tmp/other.json', JSON.stringify(other)); adb('push', '/tmp/other.json', '/sdcard/other.json'); sh(`cat /sdcard/other.json > "${where}"`);
-  sh('input keyevent 3'); await wait(1500); p = await start(); await wait(4000);
+  sh('input keyevent 3'); await wait(1500); p = await start();
   const items = () => p.evaluate(() => ['La', 'Lb', 'Lc'].filter(k => AL.E.S().items[k]).join());
-  check(await items() === 'La,Lb', 'progress from another device is picked up on coming back');
-  check(['La', 'Lb'].every(k => k in file().items), 'and both go back to the file');
+  check(await until(async () => await items() === 'La,Lb'), 'progress from another device is picked up on coming back');
+  check(await until(() => ['La', 'Lb'].every(k => k in file().items)), 'and both go back to the file');
   sh(`am force-stop ${PKG}`); await wait(1000); p = await start(); await wait(3000);
   check(await items() === 'La,Lb', 'progress is still there after closing the app');
-  check(await p.evaluate(() => AL.E.sync.mode === 'folder' && !AL.E.sync.err), 'and it can still reach the file');
+  check(await until(() => p.evaluate(() => AL.E.sync.mode === 'folder' && !AL.E.sync.err)), 'and it can still reach the file');
   sh(`truncate -s 0 "${where}"`); await p.evaluate(() => AL.E.initSync()); await p.evaluate(() => { AL.E.learn('Lc'); AL.E.save(); }); await wait(4000);
   check(sh(`cat "${where}"`) === '', 'a copy that can’t be read is left alone');
   adb('install', '-r', 'androidapp/build/Arabic-lab-Android.apk'); p = await start(); await wait(2000);
