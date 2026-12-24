@@ -16,6 +16,7 @@ An English speaker learning Arabic from zero.
 - Mac app: built and released locally with `./macapp/release.sh` after each change (GitHub never assigns Mac runners to this account; Linux works). The page uses the same `window.claude.use()` capabilities in the app (shimmed natively) as on claude.ai, so web code needs no app-specific branches beyond `E.sync.mode === 'folder'`.
 
 ## Conventions
+- Page parts: Review, Library and Talk are built from `pageHead`, `seg` (a choice of one from a few), `wrow`/`wlist` (word rows: English left, Arabic right, play) and `mix` (Arabic inside English text) in `js/app.js`; their CSS is the last block in `index.html`. Use these for new pages. Path and Me are the look the others follow: Mohid likes them as they are.
 - Plain UK English, sentence case. Arabic fully vowelled in Fuṣḥā; the vowel setting (`E.vow`) thins marks after Unit 13.
 - New progress fields must be added to the merge in `engine.js` and to the sample progress in `tests/sync.test.js`. Run `npm test` before releasing (`npm ci` first, once), or check that GitHub’s Checks passed on `main`.
 - A synced copy is only written after it has been read and merged (`connect` in `engine.js`). Keep it that way: a copy that can’t be read must raise an error, never look like “no copy yet”, or a new device wipes it.

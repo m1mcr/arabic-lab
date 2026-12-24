@@ -60,9 +60,9 @@ const visitAll = async (page, errors) => {
   const linksIn = sel => page.$$eval(sel, as => as.map(a => a.getAttribute('href')));
   const tabs = await linksIn('#tabs a');
   await page.evaluate(() => { location.hash = 'library'; });
-  await page.waitForSelector('nav.sub a');
-  const pages = [...new Set([...tabs, ...await linksIn('nav.sub a')])];
-  assert.ok(pages.length >= 17, `only found ${pages.length} pages: ${pages.join(' ')}`);
+  await page.waitForSelector('.libcard');
+  const pages = [...new Set([...tabs, ...await linksIn('.libcard'), '#teacher'])];
+  assert.ok(pages.length >= 19, `only found ${pages.length} pages: ${pages.join(' ')}`);
   const problems = [];
   for (const hash of pages) {
     const shown = await page.evaluate(h => {
