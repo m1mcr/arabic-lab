@@ -20,21 +20,44 @@ final class SyncBridge: NSObject, WKScriptMessageHandlerWithReply {
         return URL(fileURLWithPath: p, isDirectory: true)
     }
     var file: URL? { folder?.appendingPathComponent(kSyncFile) }
-    func mtime(_ u: URL) -> Double {
-        ((try? FileManager.default.attributesOfItem(atPath: u.path)[.modificationDate]) as? Date)?.timeIntervalSince1970 ?? 0
+    // Cloud drives already signed in on this Mac. Their own apps do the uploading, so Arabic lab needs no account.
+    struct Place { let id: String; let name: String; let detail: String; let root: URL }
+    var places: [Place] {
+        let fm = FileManager.default, lib = fm.homeDirectoryForCurrentUser.appendingPathComponent("Library")
+        var out: [Place] = []
+        let icloud = lib.appendingPathComponent("Mobile Documents/com~apple~CloudDocs", isDirectory: true)
+        if fm.fileExists(atPath: icloud.path) { out.append(Place(id: "icloud", name: "iCloud Drive", detail: "", root: icloud)) }
+        // Google Drive, OneDrive and Dropbox appear here as "GoogleDrive-name@gmail.com", "OneDrive-Personal", "Dropbox".
+        let storage = lib.appendingPathComponent("CloudStorage", isDirectory: true)
+        let known = [("GoogleDrive", "Google Drive"), ("OneDrive", "OneDrive"), ("Dropbox", "Dropbox")]
+        for dir in ((try? fm.contentsOfDirectory(atPath: storage.path)) ?? []).sorted() {
+            guard let k = known.first(where: { dir == $0.0 || dir.hasPrefix($0.0 + "-") }) else { continue }
+            out.append(Place(id: dir, name: k.1, detail: String(dir.dropFirst(k.0.count + 1)), root: storage.appendingPathComponent(dir, isDirectory: true)))
+        }
+        return out
     }
-    func choose(_ done: (String?) -> Void) {
-        let fm = FileManager.default
+    // The drive the current folder is in, if any.
+    var current: Place? { folder.flatMap { f in places.first { f.path == $0.root.path || f.path.hasPrefix($0.root.path + "/") } } }
+    // Save in an "Arabic lab" folder on a cloud drive. Asks for the folder if it can't be made there.
+    func use(_ id: String, _ done: @escaping (String?) -> Void) {
+        guard let p = places.first(where: { $0.id == id }) else { return done(nil) }
+        // Off the main thread: macOS may ask for permission to open the drive.
+        DispatchQueue.global(qos: .userInitiated).async {
+            let fm = FileManager.default
+            let base = p.name == "Google Drive" ? p.root.appendingPathComponent("My Drive", isDirectory: true) : p.root
+            let mine = base.appendingPathComponent("Arabic lab", isDirectory: true)
+            let ok = fm.fileExists(atPath: base.path) && (try? fm.createDirectory(at: mine, withIntermediateDirectories: true)) != nil
+            DispatchQueue.main.async {
+                if ok { UserDefaults.standard.set(mine.path, forKey: kSyncFolder); done(mine.path) } else { self.choose(in: p.root, done) }
+            }
+        }
+    }
+    func choose(in start: URL? = nil, _ done: (String?) -> Void) {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.canCreateDirectories = true
-        panel.prompt = "Sync Here"
+        panel.prompt = "Save Here"
         panel.message = "Choose a folder that iCloud Drive, Google Drive or Dropbox keeps in sync. Choose the same folder on your other Macs."
-        let icloud = fm.homeDirectoryForCurrentUser.appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs")
-        if fm.fileExists(atPath: icloud.path) {
-            let mine = icloud.appendingPathComponent("Arabic lab")
-            try? fm.createDirectory(at: mine, withIntermediateDirectories: true)
-            panel.directoryURL = mine
-        }
+        panel.directoryURL = start ?? folder ?? places.first?.root
         if panel.runModal() == .OK, let u = panel.url { UserDefaults.standard.set(u.path, forKey: kSyncFolder); done(u.path) } else { done(nil) }
     }
     func userContentController(_ uc: WKUserContentController, didReceive message: WKScriptMessage,
@@ -46,24 +69,28 @@ final class SyncBridge: NSObject, WKScriptMessageHandlerWithReply {
             replyHandler(folder?.path, nil)
         case "choose":
             choose { replyHandler($0, nil) }
+        case "places":
+            // The folder's own name stands in when it isn't on a drive we know.
+            replyHandler(["current": folder == nil ? "" : current?.id ?? "folder", "name": folder == nil ? "" : current?.name ?? folder!.lastPathComponent,
+                          "places": places.map { ["id": $0.id, "name": $0.name, "detail": $0.detail] }] as [String: Any], nil)
+        case "use":
+            use(body["id"] as? String ?? "") { replyHandler($0, nil) }
         case "off":
             UserDefaults.standard.removeObject(forKey: kSyncFolder); replyHandler(true, nil)
         case "read":
             guard let f = file, let dir = folder else { return replyHandler(nil, nil) }
-            if !fm.fileExists(atPath: f.path) {
-                // iCloud may have offloaded the file, leaving a ".name.icloud" placeholder: ask for it back.
-                let ph = dir.appendingPathComponent("." + kSyncFile + ".icloud")
-                if fm.fileExists(atPath: ph.path) {
-                    try? fm.startDownloadingUbiquitousItem(at: f)
-                    return replyHandler(nil, nil)
-                }
-                return replyHandler(nil, nil)
-            }
             DispatchQueue.global(qos: .userInitiated).async {
-                var text: String? = nil; var err: NSError? = nil
-                NSFileCoordinator().coordinate(readingItemAt: f, options: [], error: &err) { u in text = try? String(contentsOf: u, encoding: .utf8) }
-                let m = self.mtime(f)
-                _ = m; DispatchQueue.main.async { replyHandler(text, nil) }
+                // Answers nil only when there is no saved copy yet. A copy that can't be read is an error, so the page doesn't write over it.
+                // iCloud may have offloaded the file (older macOS leaves a ".name.icloud" placeholder): a coordinated read brings it back.
+                var there: ObjCBool = false
+                var text: String? = nil; var problem: String? = nil
+                if !fm.fileExists(atPath: dir.path, isDirectory: &there) || !there.boolValue { problem = "folder missing" }
+                else if fm.fileExists(atPath: f.path) || fm.fileExists(atPath: dir.appendingPathComponent("." + kSyncFile + ".icloud").path) {
+                    var err: NSError? = nil
+                    NSFileCoordinator().coordinate(readingItemAt: f, options: [], error: &err) { u in text = try? String(contentsOf: u, encoding: .utf8) }
+                    if text == nil || text == "" { problem = "read failed" }
+                }
+                DispatchQueue.main.async { replyHandler(text, problem) }
             }
         case "write":
             guard let f = file, let text = body["text"] as? String else { return replyHandler(nil, nil) }
@@ -72,8 +99,7 @@ final class SyncBridge: NSObject, WKScriptMessageHandlerWithReply {
                 NSFileCoordinator().coordinate(writingItemAt: f, options: .forReplacing, error: &err) { u in
                     ok = (try? text.write(to: u, atomically: true, encoding: .utf8)) != nil
                 }
-                let m = self.mtime(f)
-                _ = m; DispatchQueue.main.async { replyHandler(ok, nil) }
+                DispatchQueue.main.async { replyHandler(ok, nil) }
             }
         case "reveal":
             if let f = file, fm.fileExists(atPath: f.path) { NSWorkspace.shared.activateFileViewerSelecting([f]) }
@@ -191,9 +217,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     // Pick up progress saved on another Mac when the app comes to the front.
     func applicationDidBecomeActive(_ n: Notification) { web?.evaluateJavaScript("window.AL && AL.E && AL.E.initSync && AL.E.initSync()", completionHandler: nil) }
     @objc func chooseSync(_ s: Any?) {
-        sync.choose { p in if p != nil { self.web.evaluateJavaScript("AL.E.initSync().then(() => AL.render())", completionHandler: nil) } }
+        web.evaluateJavaScript("AL.E.saveTo('folder').then(() => AL.render())", completionHandler: nil)
     }
-    @objc func stopSync(_ s: Any?) { UserDefaults.standard.removeObject(forKey: kSyncFolder); web.reload() }
+    @objc func stopSync(_ s: Any?) { web.evaluateJavaScript("AL.E.saveTo('device').then(() => AL.render())", completionHandler: nil) }
     @objc func revealSync(_ s: Any?) { if let f = sync.file, FileManager.default.fileExists(atPath: f.path) { NSWorkspace.shared.activateFileViewerSelecting([f]) } else if let d = sync.folder { NSWorkspace.shared.open(d) } }
 
     // Open web links (guidelines, resources) in the default browser; keep the app itself in the window.
