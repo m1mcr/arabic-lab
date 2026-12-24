@@ -61,8 +61,8 @@ const visitAll = async (page, errors) => {
   const tabs = await linksIn('#tabs a');
   await page.evaluate(() => { location.hash = 'library'; });
   await page.waitForSelector('.libcard');
-  const pages = [...new Set([...tabs, ...await linksIn('.libcard'), '#teacher'])];
-  assert.ok(pages.length >= 19, `only found ${pages.length} pages: ${pages.join(' ')}`);
+  const pages = [...new Set([...tabs, ...await linksIn('.libcard'), '#teacher', '#course'])];
+  assert.ok(pages.length >= 20, `only found ${pages.length} pages: ${pages.join(' ')}`);
   const problems = [];
   for (const hash of pages) {
     const shown = await page.evaluate(h => {
@@ -314,5 +314,18 @@ test('say it aloud: with nothing to listen, you can record yourself, and checkpo
   await page.waitForSelector('#speak-tip:has-text("isn’t available here")');
   assert.equal(await page.locator('#mic').isVisible(), false);
   await page.click('[data-a=selfok]');
+  assert.deepEqual(errors(), []);
+});
+
+test('Path shows the current stage only, and the whole course has its own page', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { const { D, E } = window.AL; E.applyPlacement(D.UNITS.slice(0, 6).map(u => u.id)); E.save(); window.AL.render(); });
+  assert.equal(await page.locator('.track').count(), 1);
+  assert.equal(await page.locator('.track .node.cur').count(), 1, 'the next unit is in the stage shown');
+  await page.click('a[href="#course"]');
+  await page.waitForSelector('.crumb[href="#path"]');
+  assert.deepEqual(await page.evaluate(() => [document.querySelectorAll('.track .node').length, document.querySelector('#tabs a[aria-current]').dataset.r]), [await page.evaluate(() => window.AL.D.UNITS.length), 'path']);
+  await page.click('.track .node.done');
+  await page.waitForSelector('.modal, [role=dialog]');
   assert.deepEqual(errors(), []);
 });

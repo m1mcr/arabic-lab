@@ -25,21 +25,21 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
 const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = S().points.toLocaleString(); const r = E.rank(); $('#h-rank').innerHTML = `<span class="ar" style="font-size:17px;line-height:1">${esc(r.ar)}</span>&nbsp;${esc(r.en)}`; };
 document.addEventListener('al-points', e => { hud(); const n = e.detail.n; if (!n) return; const p = document.createElement('div'); p.className = 'pop' + (n < 0 ? ' neg' : ''); p.textContent = (n > 0 ? '+' : '') + n; document.body.appendChild(p); setTimeout(() => p.remove(), 1100); });
 
-const ROUTES = ['path', 'review', 'library', 'mywords', 'stories', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'top', 'quran', 'phrases', 'books', 'teacher', 'talk', 'me'];
+const ROUTES = ['path', 'course', 'review', 'library', 'mywords', 'stories', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'top', 'quran', 'phrases', 'books', 'teacher', 'talk', 'me'];
 const route = () => { const h = location.hash.slice(1); return ROUTES.includes(h) ? h : 'path'; };
 AL.render = () => {
   if (L.active()) return;
-  const r = route(); const top = r === 'teacher' ? 'review' : LIB.includes(r) ? 'library' : r;
+  const r = route(); const top = r === 'teacher' ? 'review' : r === 'course' ? 'path' : LIB.includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud();
-  const v = { path, review, library, mywords, stories, letters, build, sounds, roots, verbs, forms, grammar, top: topWords, quran, phrases, books, teacher, talk, me }[r];
+  const v = { path, course, review, library, mywords, stories, letters, build, sounds, roots, verbs, forms, grammar, top: topWords, quran, phrases, books, teacher, talk, me }[r];
   main().className = ['path', 'me'].includes(r) ? '' : 'tidy';
   main().innerHTML = v();
   if (r === 'letters') setupPad();
   /* On a narrow screen a row of choices scrolls sideways: bring the chosen one into view. */
   document.querySelectorAll('nav.sub,.seg').forEach(x => { const on = x.querySelector('[aria-current],[aria-pressed=true]'); if (on && x.scrollWidth > x.clientWidth) x.scrollLeft = on.offsetLeft - x.offsetLeft - (x.clientWidth - on.offsetWidth) / 2; });
   if (r === 'me') drawHist();
-  if (r === 'path') document.querySelectorAll('.rail').forEach(rl => { const n = rl.querySelector('.node.cur') || [...rl.querySelectorAll('.node.done')].pop(); if (n) rl.scrollLeft = Math.max(0, n.parentElement.offsetLeft - 24); });
+  if (top === 'path') document.querySelectorAll('.rail').forEach(rl => { const n = rl.querySelector('.node.cur') || [...rl.querySelectorAll('.node.done')].pop(); if (n) rl.scrollLeft = Math.max(0, n.parentElement.offsetLeft - 24); });
 };
 window.addEventListener('hashchange', () => { AL.render(); window.scrollTo(0, 0); });
 
@@ -62,6 +62,18 @@ const track = (title, tag, units, note) => {
   return `<section class="track${open ? '' : ' shut'}"><header><div><h3>${esc(title)}</h3>${tag ? `<span class="tag">${esc(tag)}</span>` : ''}</div><span class="mut">${gate || `${done} of ${units.length} passed`}</span></header>
     ${note ? `<p class="mut tnote">${esc(note)}</p>` : ''}<div class="rail"><ol class="nodes">${units.map(node).join('')}</ol></div></section>`;
 };
+/* The course in the order it is taught: three stages for everyone, then the branches. */
+const TRACKS = (() => { const trunk = D.UNITS.filter(u => !u.branch), br = b => D.UNITS.filter(u => u.branch === b); return [
+  ['Stage 1 · Script and sounds', 'Fuṣḥā', trunk.slice(0, 5)], ['Stage 2 · Foundations', 'Fuṣḥā · A1', trunk.slice(5, 18)], ['Stage 3 · Towards independence', 'Fuṣḥā · A2–B1', trunk.slice(18)],
+  ['Branch A · Prayer and Qur’an', 'Qur’anic', br('A')], ['Branch B · Speaking Egyptian', 'Main dialect', br('B')], ['Branch C · Speaking Levantine', 'Second dialect', br('C')], ['Branch D · The body and the clinic', 'Health', br('D')]]; })();
+const tracks = list => list.map(t => track(...t)).join('');
+function course() {
+  const done = D.UNITS.filter(u => E.passed(u.id)).length;
+  return `${pageHead('<a class="crumb" href="#path">Path</a>', null, 'course', 'Your course', `${done} of ${D.UNITS.length} units passed. Pick any open unit to start it or go back over it.`)}
+  <div class="sec"><h2>Main path</h2><p class="mut">Fuṣḥā, for everyone, in this order.</p>${tracks(TRACKS.slice(0, 3))}</div>
+  <div class="sec"><h2>Branches</h2><p class="mut">These open as you go. Take them in any order.</p>${tracks(TRACKS.slice(3))}</div>
+  <div class="card how"><h3>How this works</h3><p class="mut">Each unit: meet the items, hear them, read and spell them, say them aloud, then pass a checkpoint at 80% to unlock the next. Right answers earn points; wrong ones cost 5 and come back later. Answers given too fast to have read the question score nothing.</p><div class="row"><button class="btn sm" data-a="place">Retake the level test</button><a href="${RESEARCH}" target="_blank" rel="noopener">The research behind the design</a></div></div>`;
+}
 function welcome() {
   return `<section class="hero" style="text-align:center"><div class="ar" style="font-size:clamp(54px,9vw,88px);line-height:1.4">أَهْلًا وَسَهْلًا</div><p class="over" style="margin-top:6px">Your daily journey</p><h1 style="margin:0 0 8px">Make Arabic part of your <em>everyday.</em></h1>
     <p class="lead" style="max-width:56ch;margin:0 auto 20px">Some people start with no Arabic at all; others can already read, or know the prayer, or did a year at school. Take a five-minute test and start at the right unit, or begin from the alphabet.</p>
@@ -75,7 +87,7 @@ function path() {
   const hero = nu ? (nu.letters ? D.VOCAB[nu.words][0].ar : nu.id === 'u5' ? 'بَ بِ بُ' : nu.id === 'u7' ? 'ك ت ب' : nu.id === 'u6' ? 'مَرْحَبًا' : nu.id === 'a1' ? 'اللّٰهُ أَكْبَر' : nu.id === 'a2' ? 'ٱلْحَمْدُ' : nu.id === 'u8' ? 'أَنَا' : nu.id === 'u9' ? 'كَتَبَ' : nu.id === 'u10' ? 'مَا هٰذَا؟' : nu.id === 'u11' ? 'كَبِيرٌ' : nu.id === 'u12' ? 'أَيْنَ؟' : nu.id === 'u13' ? 'عَائِلَةٌ' : nu.id === 'u14' ? '١ ٢ ٣' : nu.id === 'u15' ? 'كُتُبٌ' : nu.id === 'u16' ? 'عِنْدِي' : nu.id === 'u17' ? 'أَذْهَبُ' : nu.id === 'u18' ? 'أَكْبَرُ' : nu.branch === 'D' ? 'ظَهْرٌ' : nu.branch === 'B' ? 'إِزَّيَّك' : nu.branch === 'C' ? 'كِيفَك' : 'عَرَبِي') : 'أَحْسَنْتَ';
   const pr = nu ? E.unitProgress(nu.id) : null;
   const cta = !nu ? '' : E.allLearned(nu.id) ? `<button class="btn p" data-a="go" data-k="check" data-u="${nu.id}">Take the checkpoint</button><button class="btn ghost" data-a="go" data-k="practice" data-u="${nu.id}">Practise first</button>` : `<button class="btn p" data-a="go" data-k="lesson" data-u="${nu.id}">${pr.seen ? 'Continue' : 'Start'} lesson</button>`;
-  const trunk = D.UNITS.filter(u => !u.branch), A = D.UNITS.filter(u => u.branch === 'A'), B = D.UNITS.filter(u => u.branch === 'B'), C = D.UNITS.filter(u => u.branch === 'C'), Dd = D.UNITS.filter(u => u.branch === 'D');
+  const now = TRACKS.find(t => nu && t[2].includes(nu)) || TRACKS[2];
   return `<section class="band"><div class="deco" aria-hidden="true">ع</div><div class="band-in"><div>
       <p class="kick">${learned ? `Day ${E.streak() || 1} · ${learned} items learned` : 'Welcome. Your first word is ten minutes away.'}</p>
       <h1>${nu ? `Unit ${esc(nu.n)}: ${esc(nu.title)}` : 'Every unit passed'}</h1>
@@ -85,15 +97,8 @@ function path() {
       <div class="lvl"><b class="ar" style="font-size:20px">${esc(r.ar)}</b> ${esc(r.en)} · ${S().points.toLocaleString()} points${r.next ? ` · ${(r.next[0] - S().points).toLocaleString()} to ${esc(r.next[2])}` : ''}<div class="bar"><i style="width:${pct}%"></i></div></div>
     </div><div class="big-ar" aria-hidden="true">${esc(hero)}<small>${nu ? esc(nu.title) : 'Well done'}</small></div></div></section>
     <div class="today">${E.retainDue() ? `<div class="card nudge retain"><div><p class="over">Weekly retention check</p><h3 style="margin:2px 0">Is it still there?</h3><p class="mut" style="margin:0">14 questions from units you passed a week or more ago. No hints. Anything that has faded gets marked for a refresh.</p></div><button class="btn p" data-a="retain">Start the check</button></div>` : ''}${wordOfDay(nu)}${storyNudge()}</div>
-    <div class="paths"><div class="paths-h"><div><h2>Your path</h2><p class="mut">The trunk is Fuṣḥā, for everyone. Branches open as you go: take them in any order.</p></div><button class="btn sm" data-a="place">Retake the level test</button></div>
-      ${track('Stage 1 · Script and sounds', 'Fuṣḥā', trunk.slice(0, 5))}
-      ${track('Stage 2 · Foundations', 'Fuṣḥā · A1', trunk.slice(5, 18))}
-      ${track('Stage 3 · Towards independence', 'Fuṣḥā · A2–B1', trunk.slice(18))}
-      ${track('Branch A · Prayer and Qur’an', 'Qur’anic', A)}
-      ${track('Branch B · Speaking Egyptian', 'Main dialect', B)}
-      ${track('Branch C · Speaking Levantine', 'Second dialect', C)}
-      ${track('Branch D · The body and the clinic', 'Health', Dd)}
-      <div class="card how"><h3>How this works</h3><p class="mut">Each unit: meet the items, hear them, read and spell them, say them aloud, then pass a checkpoint at 80% to unlock the next. Right answers earn points; wrong ones cost 5 and come back later. Answers given too fast to have read the question score nothing.</p><a href="${RESEARCH}" target="_blank" rel="noopener">The research behind the design</a></div>
+    <div class="paths"><div class="paths-h"><div><h2>Your path</h2><p class="mut">The part of the course you’re on now.</p></div><a class="btn" href="#course">See the whole course</a></div>
+      ${track(...now)}
     </div>`;
 }
 /* Word of the day: one item a day from what you have learned (or are about to), with how it's used and the reply. */
