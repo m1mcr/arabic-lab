@@ -28,7 +28,7 @@ const list = () => {
 };
 const home = () => {
   const at = S().quran, x = at && Q.surahs[at.s - 1];
-  return `${AL.ui.libHead('surah', 'All 114 surahs, with a translation, the meaning of each word, and tafsir to explain each verse.')}
+  return `${AL.parts.libHead('surah', 'All 114 surahs, with a translation, the meaning of each word, and tafsir to explain each verse.')}
   ${x ? `<a class="card yel goon" href="${url(at.s, at.a)}"><span><small>Carry on reading</small><b>${esc(x.tr)}, verse ${at.a}</b></span><span class="ar" lang="ar" aria-hidden="true">${esc(x.ar)}</span></a>` : ''}
   <div class="ctls"><input type="search" id="qfind" placeholder="Surah name or number, or a verse such as 2:255" value="${esc(find)}" aria-label="Find a surah or verse"></div>
   <div class="surahs" id="qlist">${list()}</div>${credits()}`;
@@ -40,7 +40,7 @@ const under = () => ['en', 'tr', 'both'].includes(set().quranUnder) ? set().qura
 const size = () => ['s', 'l'].includes(set().quranSize) ? set().quranSize : 'm';
 let panel = false;
 const display = () => {
-  const seg = AL.ui.seg, row = (l, h) => `<div class="qset"><span>${l}</span>${h}</div>`;
+  const seg = AL.parts.seg, row = (l, h) => `<div class="qset"><span>${l}</span>${h}</div>`;
   return `<div class="card qpanel" id="qpanel">
     ${row('Translation', seg('Translation', [...Object.entries(Q.trans), ['none', 'None']], trans(), 'qtrans', 'v'))}
     ${row('Under each word', seg('Under each word', [['none', 'Nothing'], ['en', 'Meaning'], ['tr', 'Transliteration'], ['both', 'Both']], under(), 'qunder', 'v'))}

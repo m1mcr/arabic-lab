@@ -13,6 +13,7 @@ An English speaker learning Arabic from zero.
 ## Open items
 - Native audio: all audio is synthetic. Recordings by native speakers would be the biggest upgrade.
 - Review by a native speaker: Egyptian units and phrases, the register ladder's dialect lines, Qur'anic text against a printed muṣḥaf, and ~110 Fuṣḥā forms not printed in any of the books.
+- Also unchecked, and not in the teacher review sheet yet: `js/practice-data.js` (vowels and meanings of the 500 commonest news words, the wrong answers in the gap passages, and four new passages).
 - Mac app: built and released locally with `./macapp/release.sh` after each change (GitHub never assigns Mac runners to this account; Linux works). The page uses the same `window.claude.use()` capabilities in the app (shimmed natively) as on claude.ai, so web code needs no app-specific branches beyond `E.sync.mode === 'folder'`.
 
 ## Conventions
@@ -23,6 +24,7 @@ An English speaker learning Arabic from zero.
 - The Qur'an reader (`#surah`, `js/quran.js`) shows published texts exactly as they are: Tanzil, QuranEnc, Quranic Arabic Corpus and the Tafsir Center. `QURAN-SOURCES.md` has the terms. Never write, shorten or correct any of it by hand. To update, run `tools/quran/fetch.py`, `build.py` and `check.py`. All of it is bundled, because the claude.ai page can't load from other sites.
 - Text people may want to select must not sit in a `<button>`: use `<span role="button" tabindex="0">`.
 - Verb forms has a switch for each section, all on to begin with (`settings.formsHide` lists the ones turned off).
+- Practice page: `js/practice.js`, with its words and passages in `js/practice-data.js`. Each gap needs one right answer that the text around it decides, in Arabic and in English, because the same gaps serve all three levels.
 - Plain UK English, sentence case. Arabic fully vowelled in Fuṣḥā; the vowel setting (`E.vow`) thins marks after Unit 13.
 - New progress fields must be added to the merge in `engine.js` and to the sample progress in `tests/sync.test.js`. Run `npm test` before releasing (`npm ci` first, once), or check that GitHub’s Checks passed on `main`.
 - A synced copy is only written after it has been read and merged (`connect` in `engine.js`). Keep it that way: a copy that can’t be read must raise an error, never look like “no copy yet”, or a new device wipes it.

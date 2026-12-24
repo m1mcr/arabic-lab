@@ -453,6 +453,22 @@ nav.sub a[aria-current]{background:var(--ink);color:var(--bg)}.seg button[aria-p
  .three td{display:grid;grid-template-columns:84px 1fr;align-items:baseline;padding:2px 0;border:0;text-align:right}.three td:first-child{display:block;text-align:left}.three td:before{content:attr(data-l);color:var(--mut);font-size:13px;text-align:left}.three td:first-child:before{content:none}.three .tap{text-align:right}.three td .tr{grid-column:2}
  .rev tr{display:grid;grid-template-columns:44px 1fr;padding:14px 0;border-top:1px solid var(--line)}.rev tr:first-child{border:0;padding-top:0}.rev td{width:auto!important;min-width:0!important;padding:3px 0;border:0}.rev td:nth-child(n+3){grid-column:1/-1}
 }
+/* Practice: flashcards, pairs, gaps */
+.px>*+*{margin-top:16px}.tidy .px .card+.card{margin-top:16px}.pxbar{height:8px}.pxtip{text-align:center}.pxbtns{justify-content:center;gap:12px}.pxbtns .btn{min-width:170px}
+.flash{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:320px;text-align:center;background:linear-gradient(135deg,var(--card) 45%,var(--peach))}.flash .big{font-size:clamp(46px,8vw,68px);line-height:1.6}.flash .en{font-size:clamp(22px,3.4vw,30px);font-weight:700;line-height:1.35}.flash p{margin:0}
+.fside{display:flex;flex-direction:column;align-items:center;gap:4px}.fside.back{padding-top:16px;border-top:1px solid var(--line);min-width:min(320px,80%)}
+.pxend{text-align:center}.pxend p{margin:4px 0 16px}.pxend .row{justify-content:center}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pairs>div{display:grid;gap:12px;grid-auto-rows:1fr}.pair-t{min-height:72px;padding:8px 14px;font-size:16px;line-height:1.35}.pair-t .ar{font-size:28px}.pair-t:disabled{opacity:.55;cursor:default}
+.gapfoot{justify-content:space-between}.lvls{display:flex;gap:6px}.lvl-n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--pan);color:var(--mut);font-size:12px;font-weight:700}.lvl-n.part{background:var(--yel);color:var(--ink)}.lvl-n.full{background:var(--sage);color:var(--ok)}
+.tidy .gapshut{margin-top:16px}
+.gtext{font-size:19px;line-height:2.3}.gtext p{margin:0 0 6px}.gtext.ar{font-size:27px;line-height:2.2}.who{display:inline-block;min-width:84px;margin-inline-end:10px;color:var(--mut);font-size:.72em;font-weight:600}.gtext.other{padding:16px 24px 20px;border-top:1px solid var(--line);font-size:17px;line-height:1.7}.gtext.other.ar{font-size:24px;line-height:2}
+.gap{display:inline-flex;align-items:center;justify-content:center;min-width:86px;min-height:40px;margin:0 3px;padding:0 12px;border:2px dashed var(--line);border-radius:12px;background:var(--pan);line-height:1.5;vertical-align:middle;unicode-bidi:isolate}
+.gap small{color:var(--mut);font:600 13px 'DM Sans',sans-serif}.gap .ar{font-size:24px;line-height:1.55}.gap .en{font:600 17px/1.5 'DM Sans',sans-serif}.gap.has{border-style:solid;background:var(--card)}.gap.on{border-color:var(--lapis2);background:var(--yel)}
+.gap.right{border-color:var(--ok);background:var(--ok-s)}.gap.wrong{border-color:var(--bad);background:var(--bad-s)}
+.gpick p{margin:0 0 10px;text-align:center}.gopts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.gopts .opt{flex:1 1 150px;max-width:230px}
+.whys{list-style:none;margin:0;padding:0}.whys li{display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.whys li:first-child{border:0;padding-top:0}.whys li>div>.ar{font-size:24px;line-height:1.6;margin-right:8px}.whys p{margin:2px 0 0;color:var(--mut);font-size:15px}.whys .ok .wm{color:var(--ok)}.whys .bad .wm{color:var(--bad)}.wm{padding-top:8px}
+.learnbar{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap}.learnbar b{display:block;font-size:17px}.tidy .covgrid+.learnbar{margin:16px 0 24px}
+@media(max-width:720px){.flash{min-height:260px}.pairs,.pairs>div{gap:8px}.pair-t{padding:6px 8px;font-size:14px}.pair-t .ar{font-size:24px}.pxbtns .btn{flex:1;min-width:0}.gtext{font-size:17px}.gtext.ar{font-size:24px}.gap{min-width:64px;padding:0 8px}.who{display:block;line-height:1.4}}
 </style>
 </head>
 <body>
@@ -480,6 +496,8 @@ nav.sub a[aria-current]{background:var(--ink);color:var(--bg)}.seg button[aria-p
 <script src="js/review-files.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/lesson.js"></script>
+<script src="js/practice-data.js"></script>
+<script src="js/practice.js"></script>
 <script src="js/saving.js"></script>
 <script src="js/quran/index.js"></script>
 <script src="js/quran.js"></script>

@@ -107,6 +107,8 @@ E.merge = o => {
   const ps = S.pairStats || { n: 0, ok: 0 }, op = o.pairStats || { n: 0, ok: 0 };
   if ((op.n - ps.n || op.ok - ps.ok) > 0) put(S, 'pairStats', op);
   for (const [k, v] of Object.entries(o.stories || {})) { const m = S.stories[k] || {}; const r = { read: Math.max(m.read || 0, v.read || 0), listen: Math.max(m.listen || 0, v.listen || 0) }; if (!same(r, { read: m.read || 0, listen: m.listen || 0 })) { S.stories[k] = r; n++; } }
+  for (const [k, v] of Object.entries(o.cards || {})) { const m = (S.cards = S.cards || {})[k], d = m ? v.t - m.t : 1; if (d > 0 || (!d && v.k < m.k)) put(S.cards, k, v); }
+  for (const [k, v] of Object.entries(o.gaps || {})) { const all = S.gaps = S.gaps || {}, r = Object.assign({}, all[k]); for (const [l, p] of Object.entries(v)) r[l] = Math.max(r[l] || 0, p); put(all, k, r); }
   /* A rest day used on one device is used up on both: take it off the count of a copy that hasn't heard about it. */
   const mine = S.usedFreezes || [], theirs = o.usedFreezes || [], used = [...new Set([...mine, ...theirs])].sort();
   put(S, 'freezes', Math.max(0, Math.max((S.freezes || 0) + mine.length, (o.freezes || 0) + theirs.length) - used.length));
@@ -299,6 +301,9 @@ let lookFn = null; const pieceCache = {};
 E.pieces = st => { if (!lookFn) lookFn = D.mkLookup(D, E.norm); return pieceCache[st.id] || (pieceCache[st.id] = st.lines.map(l => lookFn(l[1], st.g))); };
 E.storyOpen = st => E.passed(st.req);
 E.storyDone = (id, mode, pct) => { S.stories = S.stories || {}; const r = S.stories[id] || (S.stories[id] = {}); const prev = r[mode] || 0; r[mode] = Math.max(prev, pct); return prev; };
+/* Practice page. Flashcards of news words, which aren't course items: k is 1 if known last time. Gaps: the best score at each level. */
+E.cardDone = (w, ok) => { (S.cards = S.cards || {})[w] = { k: ok ? 1 : 0, t: Date.now() }; };
+E.gapDone = (id, level, pct) => { const all = S.gaps = S.gaps || {}, r = all[id] = all[id] || {}, was = r[level] || 0; r[level] = Math.max(was, pct); return was; };
 E.showTr = () => { const m = S.settings.translit; if (m === 'always') return true; if (m === 'never') return false; return !E.passed('u4'); };
 
 /* ---------- audio ---------- */

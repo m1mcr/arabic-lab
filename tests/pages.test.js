@@ -431,3 +431,61 @@ test('the Qur’an reader opens a surah, shows word meanings and tafsir, and rem
   await page.waitForSelector('#v4');
   assert.deepEqual(errors().filter(e => !/ERR_FAILED/.test(e)), []);
 });
+
+test('flashcards: a missed card comes back, and the round is remembered', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'top'; });
+  await page.click('.learnbar [data-px=cards]');
+  for (let i = 0; i < 11; i++) {
+    await page.click('[data-px=turn]');
+    assert.doesNotMatch(await page.innerText('#main'), BROKEN);
+    await page.click(i ? '[data-px=yes]' : '[data-px=no]');
+  }
+  assert.match(await page.innerText('.pxend'), /9 of 10/);
+  assert.deepEqual(await page.evaluate(() => { const c = Object.values(JSON.parse(localStorage.getItem('arabic-lab-v1')).cards); return [c.length, c.filter(x => x.k).length]; }), [10, 9]);
+  await page.click('[data-px=matchthese]');
+  assert.equal(await page.locator('.pair-t').count(), 12);
+  assert.deepEqual(errors(), []);
+});
+
+test('flashcards of your own words move their review dates', async t => {
+  const { page, errors } = await openApp(t);
+  await passEverything(page);
+  await page.evaluate(() => { location.hash = 'practice'; });
+  await page.click('[data-px=cards]'); await page.click('[data-px=turn]'); await page.click('[data-px=yes]');
+  assert.equal(await page.evaluate(() => Object.values(window.AL.E.S().items).filter(x => x.reps === 2).length), 1);
+  assert.deepEqual(errors(), []);
+});
+
+test('matching: a wrong pair is refused and the right ones finish the board', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'practice'; });
+  await page.click('[data-px=match]');
+  const keys = await page.$$eval('[data-side=ar]', bs => bs.map(b => b.dataset.key));
+  const tap = (side, k) => page.click(`[data-side=${side}][data-key="${k}"]`);
+  await tap('ar', keys[0]); await tap('en', keys[1]);
+  assert.equal(await page.locator('.pair-t.wrong').count(), 2);
+  for (const k of keys) { await tap('en', k); await tap('ar', k); }
+  assert.match(await page.innerText('.pxend'), /4 of 6/);
+  assert.deepEqual(errors(), []);
+});
+
+test('every passage can be filled at all three levels, and wrong answers are explained', async t => {
+  const { page, errors } = await openApp(t);
+  await passEverything(page);
+  await page.evaluate(() => { location.hash = 'practice'; });
+  const all = await page.evaluate(() => window.AL.D.GAPS.map(p => [p.id, p.gaps.length]));
+  for (const [id, n] of all) for (const lv of ['1', '2', '3']) {
+    await page.click(`[data-px=level][data-v="${lv}"]`);
+    await page.click(`[data-px=gaps][data-id=${id}]`);
+    assert.equal(await page.locator('.gap').count(), n, `${id} level ${lv}`);
+    /* Every gap right at level 1; the first one wrong at the others. */
+    for (let i = 0; i < n; i++) await page.click(`[data-px=pick][data-v="${lv !== '1' && !i ? 1 : 0}"]`);
+    await page.click('[data-px=check]');
+    assert.match(await page.innerText('.pxend'), new RegExp(`^${lv === '1' ? n : n - 1} of ${n}`));
+    assert.equal(await page.locator('.gap.wrong').count(), lv === '1' ? 0 : 1);
+    assert.doesNotMatch(await page.innerText('#main'), BROKEN);
+    await page.click('.crumb');
+  }
+  assert.deepEqual(errors(), []);
+});

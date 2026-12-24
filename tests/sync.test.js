@@ -42,6 +42,7 @@ const full = () => ({
   days: { '2026-12-19': 40 }, usedFreezes: ['2026-12-18'], badges: { 'first-word': NOW - 9 * DAY },
   log: [[NOW - DAY, 10, 'Read'], [NOW - MIN, -2, 'Missed']],
   pairStats: { n: 12, ok: 9 }, skills: { vocab: { n: 5, ok: 4, h: '11101', last: NOW } }, stories: { s1: { read: 80, listen: 60 } },
+  cards: { 'في': { k: 1, t: NOW } }, gaps: { 'g-uni': { 1: 83, 2: 50 } },
   retention: [{ at: NOW - DAY, pct: 64, n: 14, flagged: ['u1'] }],
   review: { '2026-12-24': { rows: { E1: { v: 'change', n: 'x', t: NOW } }, who: { name: { v: 'A', t: NOW } } } },
   quran: { s: 2, a: 255, at: NOW - MIN },
@@ -139,4 +140,11 @@ test('starting again keeps the review answers', () => {
   const review = { '2026-12-24': { rows: { E1: { v: 'correct', n: '', t: 1 } }, who: {} } };
   const A = device({ points: 50, review }); A.E.reset();
   assert.equal(A.state().points, 0); assert.deepEqual(A.state().review, review);
+});
+
+test('flashcards and gap scores from both devices are kept', () => {
+  const A = sync({ cards: { a: { k: 1, t: NOW - MIN }, b: { k: 1, t: NOW } }, gaps: { g: { 1: 80, 2: 20 } } },
+    { cards: { a: { k: 0, t: NOW }, c: { k: 1, t: NOW }, b: { k: 0, t: NOW } }, gaps: { g: { 1: 50, 3: 100 }, h: { 1: 40 } } });
+  assert.deepEqual(A.state().cards, { a: { k: 0, t: NOW }, b: { k: 0, t: NOW }, c: { k: 1, t: NOW } });
+  assert.deepEqual(A.state().gaps, { g: { 1: 80, 2: 20, 3: 100 }, h: { 1: 40 } });
 });
