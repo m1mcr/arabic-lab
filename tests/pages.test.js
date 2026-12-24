@@ -208,3 +208,20 @@ test('review answers are saved in the app, go into both downloads, and load back
   assert.deepEqual(await answers(page), want);
   assert.deepEqual(errors(), []);
 });
+
+test('ticks saved by Preview on the Mac are read from the PDF', async t => {
+  const { page, errors } = await openApp(t);
+  /* Preview writes the value as text, and leaves AS showing the box as it was before. */
+  const rows = await page.evaluate(async () => {
+    const F = window.AL.reviewFiles, f = await F.pdf({ rows: { E1: { v: 'correct' }, E3: { v: 'change' } }, who: {} });
+    const { PDFDocument, PDFName, PDFString } = window.PDFLib, doc = await PDFDocument.load(f.data);
+    const set = { E1_correct: 'Off', E2_unsure: 'Yes' };
+    for (const p of doc.getPages()) {
+      const all = p.node.Annots(); if (!all) continue;
+      for (let i = 0; i < all.size(); i++) { const w = all.lookup(i), n = w.lookup(PDFName.of('T')); const v = n && set[n.decodeText()]; if (v) w.set(PDFName.of('V'), PDFString.of(v)); }
+    }
+    return (await F.read(new Blob([await doc.save({ updateFieldAppearances: false })]))).rows;
+  });
+  assert.deepEqual(rows, { E2: { v: 'unsure' }, E3: { v: 'change' } });
+  assert.deepEqual(errors(), []);
+});

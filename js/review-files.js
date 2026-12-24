@@ -85,7 +85,8 @@ const readPdf = async file => {
     found++;
     const v = f.lookup(PDFName.of('V'));
     if (VERDICTS[k]) {
-      const on = w.lookup(PDFName.of('AS')) || v; if (!on || on === PDFName.of('Off')) return;
+      /* The field's value decides. Preview on the Mac saves it as text, and leaves the box's own look (AS) as it was before. */
+      const on = v || w.lookup(PDFName.of('AS')); if (!on || ['', 'Off'].includes(on.decodeText())) return;
       const r = out.rows[ref] = out.rows[ref] || {}; if (r.v) out.twice.push(ref); r.v = k; return;
     }
     const text = v instanceof PDFString || v instanceof PDFHexString ? clean(v.decodeText()) : ''; if (!text) return;
