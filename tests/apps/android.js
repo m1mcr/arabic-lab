@@ -22,7 +22,12 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
 (async () => {
   adb('install', '-r', 'androidapp/build/Arabic-lab-Android.apk');
   const [device] = await _android.devices({ omitDriverInstall: true });
-  const start = async () => { sh(`am start -W -n ${PKG}/.MainActivity`); const v = await device.webView({ pkg: PKG }); const p = await v.page(); await p.waitForFunction(() => window.AL && AL.render && document.querySelector('#main').innerText.length > 40); return p; };
+  /* Right after a restart the page of the old run can still be listed, so try again if it goes away. */
+  const start = async () => { for (let n = 0; ; n++) try {
+    sh(`am start -W -n ${PKG}/.MainActivity`); const pid = sh(`pidof ${PKG}`).trim(); await until(() => device.webViews().some(v => String(v.pid()) === pid));
+    const p = await device.webViews().find(v => String(v.pid()) === pid).page();
+    await p.waitForFunction(() => window.AL && AL.render && document.querySelector('#main').innerText.length > 40); return p;
+  } catch (e) { if (n > 4) throw e; await wait(2000); } };
   let p = await start(); await wait(3000);
   let top; { const w = nodes().find(n => /class="android.webkit.WebView"/.test(n)); top = middle(w).slice(2); console.log('page starts at', top); }
   /* A real finger tap on something in the page. */
