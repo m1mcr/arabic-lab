@@ -17,14 +17,13 @@ const known = c => c.item ? E.strength(c.key) >= .4 : !!((S().cards || {})[c.key
 const lastSeen = c => (c.item ? (E.rec(c.key) || {}).last : ((S().cards || {})[c.key] || {}).t) || 0;
 const chosen = () => set || (mine().length >= PAIRS ? 'mine' : 't1');
 /* Two cards with the same Arabic letters or an overlapping meaning would make a pair with two right answers. */
-const senses = en => en.toLowerCase().replace(/\([^)]*\)/g, '').split(/[,;·]/).map(s => s.trim()).filter(Boolean);
 /* What to practise next: words missed last time, then new ones in order, then known ones, each longest ago first. */
 const stage = c => known(c) ? 2 : lastSeen(c) ? 0 : 1;
 const next = (k, n) => distinct(words(k).map((c, i) => [c, i]).sort(([a, i], [b, j]) => stage(a) - stage(b) || lastSeen(a) - lastSeen(b) || i - j).map(x => x[0]), n);
 const distinct = (list, n) => {
   const out = [], used = new Set();
   for (const c of list) {
-    const marks = [E.norm(c.ar), ...senses(c.en)]; if (marks.some(m => used.has(m))) continue;
+    const marks = [E.norm(c.ar), ...E.senses(c.en)]; if (marks.some(m => used.has(m))) continue;
     marks.forEach(m => used.add(m)); out.push(c); if (out.length === n) break;
   }
   return out;

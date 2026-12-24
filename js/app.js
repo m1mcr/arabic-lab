@@ -260,10 +260,11 @@ function rootBuilder() {
   ${mean ? `<p class="says"><b>${esc(mean)}</b> <span class="mut">${esc(r.core[0].toUpperCase() + r.core.slice(1))} + ${esc(p.says)}</span></p>` : `<p class="says"><b>Arabic doesn’t use this one.</b> <span class="mut">The shape is right, but not every root makes every kind of word. Try another.</span></p>`}</div></div>`;
 }
 function roots() {
-  const open = E.unlocked('u7'), quizzed = id => D.UNITS.some(u => (u.roots || []).includes(id)), f = D.ROOTS.find(x => x.id === famSel) || D.ROOTS[0];
+  const open = E.unlocked('u7'), f = D.ROOTS.find(x => x.id === famSel) || D.ROOTS[0], met = L.metRoots().length, n = f.words.filter(x => E.seen(x.id)).length;
   return `${libHead('roots', 'Most Arabic words grow from three letters, called a root. Know the root and you can often guess what a new word is about.')}${rootIntro()}${rootBuilder()}
   <div class="sec"><h2>Word families</h2><p class="lead">All the words here share a root. Pick a topic to see its family.</p><div class="picks fams" role="group" aria-label="Word family">${D.ROOTS.map(r => `<button class="pick" data-a="fam" data-r="${r.id}" aria-pressed="${r === f}"><span class="ar">${esc(r.root)}</span><small>${esc(r.core)}</small></button>`).join('')}</div>
-  <div class="card">${wlist(f.words.map(x => wrow({ ar: E.vow(x.ar, x), arHtml: inGold(E.vow(x.ar, x), f.root.split(' ')), say: x.ar, tr: x.tr, en: x.en })))}${quizzed(f.id) ? (open ? '' : '<p class="mut">You’ll be quizzed on this family in Unit 7.</p>') : '<p class="mut">An extra family to read. You won’t be quizzed on it.</p>'}</div></div>
+  <div class="card">${wlist(f.words.map(x => wrow({ ar: E.vow(x.ar, x), arHtml: inGold(E.vow(x.ar, x), f.root.split(' ')), say: x.ar, tr: x.tr, en: x.en })))}<div class="row famgo"><button class="btn p" data-a="family" data-r="${f.id}" ${open ? '' : 'disabled'}>${n === f.words.length ? 'Practise this family' : 'Learn this family'}</button><span class="mut">${open ? `${n} of ${f.words.length} words met` : 'Practice opens after Unit 6.'}</span></div></div>
+  ${open ? `<div class="card opt-card sage rootmix"><h3>Mix the families</h3><p class="mut">${met > 1 ? `Ten questions from the ${met} families you’ve met, out of ${D.ROOTS.length}: spot the root, then pick the right word from its family.` : 'Learn two families first. Then you can practise telling their roots apart.'}</p><button class="btn p" data-a="families" ${met > 1 ? '' : 'disabled'}>Start mixed practice</button></div>` : ''}</div>
   <details class="card more"><summary><b>For later: the five patterns by name</b></summary><p class="mut">Arabic names each shape with the letters ${mix('ف ع ل')}, which stand for the three letters of any root. You’ll see these names in grammar books.</p>${wlist(D.PATTERNS.map(p => `<li class="wr"><div class="w-ar first"><span class="ar">${esc(p.p)}</span><span class="tr">${esc(p.tr)}</span></div><div class="w-en"><b>${esc(p.m[0].toUpperCase() + p.m.slice(1))}</b></div><div class="w-side egs">${p.ex.split(', ').map(x => `<span>${mix(x)}</span>`).join('')}</div></li>`), 'sided')}</details>`;
 }
 let verbSel = 0, all13 = false;
@@ -795,6 +796,8 @@ document.addEventListener('click', async e => {
   else if (a === 'letter') { curLetter = b.dataset.c; AL.render(); E.say(curLetter); }
   else if (a === 'vow') { S().settings.vowels = b.dataset.v; E.save(); AL.render(); }
   else if (a === 'broot') { bRoot = b.dataset.r; AL.render(); }
+  else if (a === 'family') L.start(L.family(b.dataset.r));
+  else if (a === 'families') L.start(L.families());
   else if (a === 'fam') { famSel = b.dataset.r; AL.render(); }
   else if (a === 'vsec') { const st = S().settings, h = st.formsHide || [], k = b.dataset.k; st.formsHide = h.includes(k) ? h.filter(x => x !== k) : [...h, k]; E.save(); AL.render(); }
   else if (a === 'bpat') { bPat = b.dataset.p; AL.render(); }
