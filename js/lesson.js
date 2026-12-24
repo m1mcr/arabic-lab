@@ -319,7 +319,7 @@ L.onClick = async e => {
   const b = e.target.closest('[data-a]'); if (!b || !layer().contains(b)) return false;
   const a = b.dataset.a, st = cur();
   if (a === 'say') { E.initTTS(); const ok = await E.say(b.dataset.t, !!b.dataset.slow); if (!ok) AL.toast('No Arabic voice found on this device. In Settings you can choose another voice.'); return true; }
-  if (a === 'quit' && R.mode === 'place') { const done = R.place.passed.length; AL.modal('Stop the test?', `<p>${done ? 'You will be placed on what you have passed so far.' : 'You will start from the first unit. You can take the test later from the Me page.'}</p>`, [{ l: 'Keep going' }, { l: 'Stop here', c: 'b', fn: () => { R.steps.length = R.i; R.i = R.steps.length; draw(); } }]); return true; }
+  if (a === 'quit' && R.mode === 'place') { const done = R.place.passed.length; AL.modal('Stop the test?', `<p>${done ? 'You will be placed on what you have passed so far.' : 'You will start from the first unit. You can take the test later from Me → Settings.'}</p>`, [{ l: 'Keep going' }, { l: 'Stop here', c: 'b', fn: () => { R.steps.length = R.i; R.i = R.steps.length; draw(); } }]); return true; }
   if (a === 'quit') { AL.modal('Leave this ' + (R.mode === 'check' ? 'checkpoint' : 'session') + '?', `<p>Points you earned so far stay. ${R.mode === 'check' ? 'The checkpoint won’t count.' : ''}</p>`, [{ l: 'Keep going' }, { l: 'Leave', c: 'b', fn: () => { R = null; draw(); AL.render(); } }]); return true; }
   if (a === 'next') { if (st.kind === 'teach') E.learn(st.it.id); R.i++; R.state = 'ask'; R.answer = null; R.tries = 0; draw(); return true; }
   if (a === 'dunno' && R.mode === 'place' && R.state === 'ask') { st.shownAt = 0; grade(false); return true; }
@@ -394,7 +394,7 @@ function finishPlace(r) {
   const body = passed.length
     ? `<p>You passed ${passed.length} of ${D.PLACEMENT.length} levels (${esc(top.cefr)}).${fresh ? ` ${fresh} unit${fresh > 1 ? 's are' : ' is'} now marked passed, and their words are in your review queue at an easy level, so anything you’ve half-forgotten resurfaces over the next week.` : ' You had already passed everything this covers.'}</p>`
     : had ? '<p>The test didn’t find anything new to skip. Nothing you’ve already passed is taken away.</p>' : '<p>The alphabet is the right place to start. That’s where most learners begin.</p>';
-  AL.modal(title, `${body}<div class="note gold"><b>You continue at</b> ${where}.</div><p class="mut" style="margin-top:10px">You can retake the test from the Me page whenever you like.</p>`,
+  AL.modal(title, `${body}<div class="note gold"><b>You continue at</b> ${where}.</div><p class="mut" style="margin-top:10px">You can retake the test from Me → Settings whenever you like.</p>`,
     [{ l: 'Start learning', c: 'p', fn: () => { location.hash = 'path'; AL.render(); } }]);
   draw();
 }

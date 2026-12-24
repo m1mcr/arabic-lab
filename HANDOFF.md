@@ -17,6 +17,11 @@ An English speaker learning Arabic from zero.
 
 ## Conventions
 - Page parts: Review, Library and Talk are built from `pageHead`, `seg` (a choice of one from a few), `wrow`/`wlist` (word rows: English left, Arabic right, play) and `mix` (Arabic inside English text) in `js/app.js`; their CSS is the last block in `index.html`. Use these for new pages. Path and Me are the look the others follow: Mohid likes them as they are.
+- Path shows one track, the stage you are on; every stage and branch is on `#course` (Your course). Mohid asked for this split on 24 December 2026.
+- Me is split into Overview, Skills, Badges and Settings (`#me`, `#skills`, `#badges`, `#settings`). "Choose where to save" is in Settings.
+- Pointing at Arabic shows its meaning and selecting it shows the English (`js/meaning.js`), everywhere except inside lessons, where it would give answers away. Put Arabic in an element with class `ar`, `ayah` or `stext` and it works; a page can give its own meanings with `data-en`, `data-tr`, `data-line-en`, `data-line-tr` and `data-source`. The transliteration choice is `settings.hoverTr`. The meanings in `WORDS` and the English verses in `SURAS` were written for study and still need a teacher's check.
+- Text people may want to select must not sit in a `<button>`: use `<span role="button" tabindex="0">`.
+- Verb forms has a switch for each section, all on to begin with (`settings.formsHide` lists the ones turned off).
 - Plain UK English, sentence case. Arabic fully vowelled in Fuṣḥā; the vowel setting (`E.vow`) thins marks after Unit 13.
 - New progress fields must be added to the merge in `engine.js` and to the sample progress in `tests/sync.test.js`. Run `npm test` before releasing (`npm ci` first, once), or check that GitHub’s Checks passed on `main`.
 - A synced copy is only written after it has been read and merged (`connect` in `engine.js`). Keep it that way: a copy that can’t be read must raise an error, never look like “no copy yet”, or a new device wipes it.

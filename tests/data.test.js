@@ -117,3 +117,19 @@ test('the word frequency list has 10,000 different words', () => {
   assert.equal(new Set(AL_FREQ.map(r => r[0])).size, 10000);
   none(AL_FREQ.filter(r => r.length !== 3 || !/^[\u0600-\u06FF\s]+$/.test(r[0])).map(r => r[0]), 'broken rows');
 });
+
+test('every Arabic word in the course has a meaning to show', () => {
+  const { AL: { mkMeaning } } = load('js/meaning.js'), book = mkMeaning(D, E.norm, AL_FREQ), missing = new Set(), unchecked = new Set();
+  const lines = [...words.map(x => [x.ar]), ...D.THREE.flatMap(x => [[x[1]], [x[3]], [x[5]]]), ...D.REGISTER.flatMap(r => r.rows.map(x => [x[1]])), ...D.GRAMMAR.flatMap(g => g.ex.map(x => [x[0]])), ...D.STORIES.flatMap(s => s.lines.map(l => [l[1], s.g]))];
+  lines.forEach(([ar, gloss]) => book.words(ar).forEach(w => { if (E.norm(w).length < 2) return; const m = book.word(w, gloss); if (!m || !text(m.en)) missing.add(w); else if (m.dict) unchecked.add(w); }));
+  none(missing, 'words with no meaning: add them to WORDS in js/data.js');
+  none(unchecked, 'words with only a dictionary meaning, which is often the wrong one: add them to WORDS in js/data.js');
+});
+
+test('words that differ only in their vowels keep their own meanings', () => {
+  const { AL: { mkMeaning } } = load('js/meaning.js'), book = mkMeaning(D, E.norm, AL_FREQ), en = w => book.word(w).en;
+  assert.deepEqual([en('مَنْ'), en('كَتَبْتُ'), en('كَتَبْتِ'), en('أَنْتِ')], ['who?', 'I wrote', 'you wrote (to a woman)', 'you (to a woman)']);
+  Object.values(D.SURAS).forEach(s => assert.equal(s.verses.length, s.ayat.length));
+  const s = Object.values(D.SURAS)[0], two = s.ayat.slice(0, 2).flat().map(w => w[0]).join(' ');
+  assert.deepEqual(Array.from(book.read(two).parts, p => p.en), Array.from(s.verses.slice(0, 2)));
+});

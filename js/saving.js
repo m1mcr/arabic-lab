@@ -1,4 +1,4 @@
-/* Arabic lab: choosing where progress is saved. Used by the welcome screen and Me; the saving itself is in engine.js. */
+/* Arabic lab: choosing where progress is saved. Used by the welcome screen and Me, Settings; the saving itself is in engine.js. */
 (function (AL) {
 const E = AL.E, esc = E.esc;
 const native = () => !!(window.claude && window.claude.native);
@@ -6,7 +6,7 @@ const here = () => native() ? 'on this Mac' : 'in this browser';
 const err = () => E.sync.err ? ` <b>${esc(E.sync.err)}</b>` : '';
 
 const S = AL.saving = {};
-/* The sentence at the top of the card on Me. */
+/* The sentence at the top of the card on Me, Settings. */
 S.status = () => E.sync.mode === 'folder' ? `<p><b>Saved on this Mac and in ${esc(E.sync.place || 'your cloud folder')}.</b> Your other Macs pick it up when they open Arabic lab, once you choose the same place there.${err()}</p>`
   : E.sync.mode === 'account' ? `<p><b>Saved to your Claude account.</b> Open this page anywhere you’re signed in and your progress is there.${err()}</p>`
   : `<p><b>Saved only ${here()}.</b> You’re using Arabic lab as a guest, with no account.${native() ? ' You can also keep a copy in iCloud Drive or Google Drive.' : ''}</p>`;
@@ -38,6 +38,6 @@ S.open = async () => {
     if (E.sync.err) AL.toast(E.sync.err); else if (ok) AL.toast(to === 'device' ? `Saved only ${here()} from now on. Any copy elsewhere stays where it is.` : `Saved to ${E.sync.mode === 'account' ? 'your Claude account' : E.sync.place}.`);
   });
 };
-document.addEventListener('al-sync', () => { if (location.hash === '#me') AL.render(); });
+document.addEventListener('al-sync', () => { if (location.hash === '#settings') AL.render(); });
 document.addEventListener('click', e => { if (e.target.closest('[data-save=open]')) S.open(); });
 })(window.AL = window.AL || {});
