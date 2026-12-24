@@ -43,6 +43,7 @@ const full = () => ({
   log: [[NOW - DAY, 10, 'Read'], [NOW - MIN, -2, 'Missed']],
   pairStats: { n: 12, ok: 9 }, skills: { vocab: { n: 5, ok: 4, h: '11101', last: NOW } }, stories: { s1: { read: 80, listen: 60 } },
   retention: [{ at: NOW - DAY, pct: 64, n: 14, flagged: ['u1'] }],
+  review: { '2026-12-24': { rows: { E1: { v: 'change', n: 'x', t: NOW } }, who: { name: { v: 'A', t: NOW } } } },
   placement: { at: NOW - 9 * DAY, level: 'u2', units: ['u1', 'u2'], score: '8/10' },
   settings: { translit: 'never', voice: 'auto', rate: 0.7, goal: 90, ai: false, vowels: 'light', nameAr: 'سَارَة' },
 });
@@ -124,4 +125,17 @@ test('anything that is not Arabic lab progress is ignored', () => {
   const A = device(full()), before = A.state();
   for (const bad of [null, {}, { app: 'other', points: 9 }]) assert.equal(A.merge(bad), 0);
   assert.deepEqual(A.state(), before);
+});
+
+test('review answers from both devices are kept, and the newest wins on the same row', () => {
+  const at = (v, t) => ({ v, n: '', t }), sheet = (rows, who) => ({ review: { '2026-12-24': { rows, who } } });
+  const S = sync(sheet({ E1: at('correct', 5), E2: at('', 9), E3: at('unsure', 4) }, { name: { v: 'A', t: 1 } }),
+    sheet({ E1: at('change', 7), E2: at('correct', 8), E4: at('correct', 2) }, { name: { v: 'B', t: 2 } })).state();
+  assert.deepEqual(S.review['2026-12-24'], { rows: { E1: at('change', 7), E2: at('', 9), E3: at('unsure', 4), E4: at('correct', 2) }, who: { name: { v: 'B', t: 2 } } });
+});
+
+test('starting again keeps the review answers', () => {
+  const review = { '2026-12-24': { rows: { E1: { v: 'correct', n: '', t: 1 } }, who: {} } };
+  const A = device({ points: 50, review }); A.E.reset();
+  assert.equal(A.state().points, 0); assert.deepEqual(A.state().review, review);
 });

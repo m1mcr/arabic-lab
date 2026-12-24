@@ -108,13 +108,28 @@ E.merge = o => {
   const mine = S.usedFreezes || [], theirs = o.usedFreezes || [], used = [...new Set([...mine, ...theirs])].sort();
   put(S, 'freezes', Math.max(0, Math.max((S.freezes || 0) + mine.length, (o.freezes || 0) + theirs.length) - used.length));
   put(S, 'usedFreezes', used);
+  for (const [made, r] of Object.entries(o.review || {})) {
+    const all = S.review = S.review || {}, m = all[made] = all[made] || { rows: {}, who: {} };
+    for (const part of ['rows', 'who']) for (const [k, x] of Object.entries(r[part] || {})) {
+      const y = m[part][k], d = y ? x.t - y.t : 1;
+      if (d > 0 || (!d && JSON.stringify(canon(x)) > JSON.stringify(canon(y)))) put(m[part], k, x);
+    }
+  }
   if (o.skipPlace) put(S, 'skipPlace', true);
   if (o.placement && (!S.placement || o.placement.at > S.placement.at)) put(S, 'placement', o.placement);
   if ((o.t || 0) > (S.t || 0)) { if (o.settings) put(S, 'settings', Object.assign({}, S.settings, o.settings)); S.t = o.t; }
   return n;
 };
 E.snapshot = () => JSON.parse(JSON.stringify(S));
-E.reset = () => { S = fresh(); E.save(); };
+/* Starting again clears the learning, not a teacher's review answers. */
+E.reset = () => { const { review } = S; S = fresh(); if (review) S.review = review; E.save(); };
+
+/* Answers on the Teacher review page, kept by the date of the sheet because its row numbers can change when it is made again.
+   Each answer has the time it was given, and a cleared one stays as a blank, so the newest wins between devices. */
+E.review = () => (S.review || {})[(window.AL_REVIEW || {}).made] || { rows: {}, who: {} };
+const reviewBox = () => { const all = S.review = S.review || {}, k = window.AL_REVIEW.made; return all[k] = all[k] || { rows: {}, who: {} }; };
+E.reviewSet = (ref, x) => { const { rows } = reviewBox(); rows[ref] = Object.assign({ v: '', n: '' }, rows[ref], x, { t: Date.now() }); };
+E.reviewWho = (k, v) => { reviewBox().who[k] = { v, t: Date.now() }; };
 
 /* Saving to the Claude account, so progress follows you between devices. */
 let db = null, uid = null, remoteDoc = null, remoteVer = null;

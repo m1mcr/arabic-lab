@@ -154,7 +154,7 @@ test('a new learner can finish the first lesson and keeps the progress', async t
   assert.deepEqual(errors(), []);
 });
 
-test('the teacher review sheet shows every part and downloads as a PDF and an Excel file', async t => {
+test('the teacher review sheet shows every part', async t => {
   const { page, errors } = await openApp(t);
   await page.evaluate(() => { location.hash = 'teacher'; });
   await page.waitForSelector('[data-a=revsave]');
@@ -164,12 +164,47 @@ test('the teacher review sheet shows every part and downloads as a PDF and an Ex
     assert.equal(await page.locator('table.rev tbody tr').count(), rows);
     assert.doesNotMatch(await page.innerText('#main'), BROKEN);
   }
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-a=revsave]')]);
-  assert.match(download.suggestedFilename(), /\.xlsx$/);
-  const file = fs.readFileSync(await download.path());
-  assert.equal(file.subarray(0, 4).toString('latin1'), 'PK\x03\x04');
-  const [pdf] = await Promise.all([page.waitForEvent('download'), page.click('[data-a=revpdf]')]);
-  assert.match(pdf.suggestedFilename(), /\.pdf$/);
-  assert.equal(fs.readFileSync(await pdf.path()).subarray(0, 5).toString('latin1'), '%PDF-');
+  assert.deepEqual(errors(), []);
+});
+
+test('review answers are saved in the app, go into both downloads, and load back from them', async t => {
+  const open = async () => {
+    const o = await openApp(t);
+    await o.page.evaluate(() => { location.hash = 'teacher'; }); await o.page.waitForSelector('[data-ref=E1]');
+    return o;
+  };
+  const answers = page => page.evaluate(() => { const A = window.AL.E.review(); return { rows: Object.fromEntries(Object.entries(A.rows).filter(([, x]) => x.v || x.n).map(([k, x]) => [k, [x.v, x.n]])), who: Object.fromEntries(Object.entries(A.who).map(([k, x]) => [k, x.v])) }; });
+  const download = async (page, button) => { const [d] = await Promise.all([page.waitForEvent('download'), page.click(`[data-a=${button}]`)]); return { name: d.suggestedFilename(), path: await d.path() }; };
+  const load = (page, file) => page.setInputFiles('#revfile', { name: file.name, mimeType: '', buffer: fs.readFileSync(file.path) });
+  const { page, errors } = await open();
+  const pick = (p, ref, v) => p.click(`[data-ref=${ref}][data-v=${v}]`);
+
+  await pick(page, 'E1', 'correct'); await pick(page, 'E2', 'unsure'); await pick(page, 'E2', 'change');
+  await pick(page, 'E3', 'correct'); await pick(page, 'E3', 'correct');
+  await page.fill('[data-rev=E2]', 'كُوَيِّس\nkwayyis <b> & "ok"');
+  await page.fill('[data-revwho=name]', 'منى');
+  assert.match(await page.innerText('[data-revn=egy]'), /^2 of /);
+  await page.reload(); await page.waitForSelector('[data-ref=E1]');
+  const want = { rows: { E1: ['correct', ''], E2: ['change', 'كُوَيِّس\nkwayyis <b> & "ok"'] }, who: { name: 'منى' } };
+  assert.deepEqual(await answers(page), want);
+
+  for (const [button, type, start] of [['revpdf', /\.pdf$/, '%PDF-'], ['revsave', /\.xlsx$/, 'PK\x03\x04']]) {
+    const file = await download(page, button);
+    assert.match(file.name, type);
+    assert.equal(fs.readFileSync(file.path).subarray(0, start.length).toString('latin1'), start);
+    /* Another copy of the app, with one answer of its own and one that disagrees. */
+    const other = await open();
+    await pick(other.page, 'E1', 'unsure'); await pick(other.page, 'E4', 'correct');
+    await load(other.page, file);
+    await other.page.click('.sheet .btn:has-text("Keep the app")');
+    assert.deepEqual((await answers(other.page)).rows, { E1: ['unsure', ''], E2: want.rows.E2, E4: ['correct', ''] });
+    await load(other.page, file);
+    await other.page.click('.sheet .btn:has-text("Use the file")');
+    assert.deepEqual(await answers(other.page), { rows: { ...want.rows, E4: ['correct', ''] }, who: want.who });
+    assert.deepEqual(other.errors(), []);
+  }
+  await load(page, { name: 'x.pdf', path: path.join(ROOT, 'README.md') });
+  await page.waitForSelector('#toast:has-text("PDF or an Excel")');
+  assert.deepEqual(await answers(page), want);
   assert.deepEqual(errors(), []);
 });

@@ -191,6 +191,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         completionHandler(al.runModal() == .alertFirstButtonReturn)
     }
 
+    // A page's "choose a file" button (loading a filled-in review sheet) does nothing unless the app shows the panel.
+    func webView(_ w: WKWebView, runOpenPanelWith p: WKOpenPanelParameters, initiatedByFrame f: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true; panel.canChooseDirectories = false; panel.allowsMultipleSelection = p.allowsMultipleSelection
+        panel.directoryURL = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+        completionHandler(panel.runModal() == .OK ? panel.urls : nil)
+    }
+
     @objc func setKey(_ s: Any?) {
         let al = NSAlert()
         al.messageText = "Turn on the Claude conversation partner"
