@@ -495,21 +495,24 @@ test('the three steps lead a new learner through a full day', async t => {
   const main = () => page.innerText('#main');
   const toSteps = async () => { await page.evaluate(() => { location.hash = 'steps'; }); await page.waitForSelector('.stepc'); };
   await page.evaluate(() => { window.AL.E.S().skipPlace = true; });
-  await page.click('#tabs a[data-r=steps]'); await page.waitForSelector('.stepc');
+  await page.click('#tabs a[data-r=steps]');
+  /* Ten minutes, a bit of everything, and no deadline leaves room for 4 new words. */
+  for (const pick of ['10', 'even', '0', '']) await page.click(`[data-a=stepans][data-v="${pick}"]`);
+  await page.waitForSelector('.stepc');
   assert.ok(await page.isDisabled('[data-px=stepsay]'), 'there is nothing to say before step 1');
 
   await page.click('[data-px=stepwords]');
   assert.equal(await page.getAttribute('#tabs a[aria-current]', 'data-r'), 'steps');
   /* Miss the first card: it comes back, and is still counted once. */
   await page.click('[data-px=turn]'); await page.click('[data-px=no]');
-  for (let i = 0; i < 10; i++) { await page.click('[data-px=turn]'); await page.click('[data-px=yes]'); }
+  for (let i = 0; i < 4; i++) { await page.click('[data-px=turn]'); await page.click('[data-px=yes]'); }
   await page.click('#main .pxend a[href="#steps"]'); await page.waitForSelector('.stepc');
-  assert.match(await main(), /10 of 10 words today/);
+  assert.match(await main(), /4 of 4 new words today/);
 
   await page.evaluate(() => { const { L } = window.AL; const s = L.lesson('u1'); L.start({ ...s, steps: s.steps.slice(0, 1) }); });
   await page.click('.run [data-a=next]'); await page.click('.veil .btn.p');
   await page.click('[data-px=stepsay]');
-  for (let i = 0; i < 10; i++) { await page.click('[data-px=turn]'); await page.click('[data-px=yes]'); }
+  for (let i = 0; i < 4; i++) { await page.click('[data-px=turn]'); await page.click('[data-px=yes]'); }
   await toSteps();
   assert.match(await main(), /today’s round finished/);
   assert.match(await main(), /1 full round so far/);
@@ -526,7 +529,7 @@ test('the three steps lead a new learner through a full day', async t => {
 test('the three steps offer stories and speaking once they are open', async t => {
   const { page, errors } = await openApp(t);
   await passEverything(page);
-  await page.evaluate(() => { location.hash = 'steps'; }); await page.waitForSelector('.stepc');
+  await page.evaluate(() => { location.hash = 'steps'; }); await page.click('[data-a=stepskip]'); await page.waitForSelector('.stepc');
   assert.equal(await page.locator('.stepc [data-a=speaking]').count(), 1);
   await page.click('.stepc [data-a=story]'); await page.waitForSelector('.story');
   assert.equal(await page.getAttribute('#tabs a[aria-current]', 'data-r'), 'steps');
@@ -537,5 +540,40 @@ test('the three steps offer stories and speaking once they are open', async t =>
   /* From the Library the same story belongs to the Library again. */
   await page.click('#tabs a[data-r=library]'); await page.click('.libcard[href="#stories"]'); await page.waitForSelector('#main .phead');
   assert.equal(await page.getAttribute('#tabs a[aria-current]', 'data-r'), 'library');
+  assert.deepEqual(errors(), []);
+});
+
+test('the plan works out the words a day, says when the deadline is out of reach, and offers ways to fix it', async t => {
+  const { page, errors } = await openApp(t);
+  const plan = () => page.evaluate(() => window.AL.E.S().settings.plan), pace = () => page.evaluate(() => window.AL.steps.pace());
+  const note = () => page.innerText('.pace .note'), day = n => page.evaluate(n => window.AL.E.addDays(window.AL.E.today(), n), n);
+  await page.evaluate(() => { location.hash = 'steps'; });
+  await page.click('[data-a=stepans][data-v="20"]'); await page.click('[data-a=stepback]'); await page.click('[data-a=stepans][data-v="15"]');
+  await page.click('[data-v=words]'); await page.click('[data-v="250"]');
+  /* 250 words in 10 days is 25 a day; 60% of 15 minutes is room for 9. */
+  await page.click('[data-a=stepdate]'); assert.equal(await page.locator('.ask').count(), 1, 'a date is needed');
+  await page.fill('#stepdate', await day(9)); await page.click('[data-a=stepdate]');
+  assert.deepEqual(await plan(), { min: 15, like: 'words', target: 250, by: await day(9), words: 0 });
+  let x = await pace(); assert.deepEqual([x.need, x.fit, x.goal, x.short], [25, 9, 9, true]);
+  assert.match(await note(), /doesn’t reach your deadline/);
+
+  await page.click('.pace .note button:has-text("45 minutes")');
+  x = await pace(); assert.deepEqual([x.need, x.goal, x.short], [25, 25, false]);
+  await page.click('[aria-label="Fewer words"]'); assert.equal((await plan()).words, 24);
+  assert.match(await note(), /You have chosen 24/);
+  await page.click('.pace .note button:has-text("Move the deadline")');
+  assert.equal((await plan()).by, await day(10)); assert.equal((await pace()).short, false);
+  await page.click('[aria-label="More words"]'); assert.equal((await pace()).goal, 25);
+  await page.click('.pace button:has-text("suggested")'); assert.equal((await plan()).words, 0);
+
+  /* Learning today's words doesn't change today's number. */
+  const goal = (await pace()).goal;
+  await page.evaluate(() => { window.AL_FREQ.slice(0, 5).forEach(r => window.AL.E.cardDone(r[0], false)); });
+  x = await pace(); assert.deepEqual([x.goal, x.fresh, x.met], [goal, 5, 5]);
+  await page.evaluate(() => { const { E } = window.AL; E.S().settings.plan.by = E.addDays(E.today(), -1); E.save(); window.AL.render(); });
+  assert.match(await note(), /Your deadline was/);
+  /* Changing the plan can be called off. */
+  const was = await plan(); await page.click('[data-a=stepask]'); await page.click('[data-a=stepans][data-v="60"]'); await page.click('[data-a=stepskip]');
+  assert.deepEqual(await plan(), was);
   assert.deepEqual(errors(), []);
 });

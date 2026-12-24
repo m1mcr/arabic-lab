@@ -771,7 +771,7 @@ document.addEventListener('click', async e => {
   else if (a === 'ear') L.start(L.pairs());
   else if (a === 'retain') { const s = L.retention(); if (s.steps.length >= 5) L.start(s); else AL.toast('Pass a few units first: the check uses units passed a week or more ago.'); }
   else if (a === 'dict') { const s = L.dictation(); if (s.steps.length) L.start(s); else AL.toast('Learn a few words first, then come back.'); }
-  else if (a === 'speaking') { const s = L.speaking(); if (s.steps.length) L.start(s); else AL.toast('Learn a few phrases in Unit 6 first, then come back.'); }
+  else if (a === 'speaking') { const s = L.speaking(+b.dataset.n || 10); if (s.steps.length) L.start(s); else AL.toast('Learn a few phrases in Unit 6 first, then come back.'); }
   else if (a === 'letter') { curLetter = b.dataset.c; AL.render(); E.say(curLetter); }
   else if (a === 'vow') { S().settings.vowels = b.dataset.v; E.save(); AL.render(); }
   else if (a === 'broot') { bRoot = b.dataset.r; AL.render(); }

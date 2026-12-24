@@ -455,12 +455,21 @@ nav.sub a[aria-current]{background:var(--ink);color:var(--bg)}.seg button[aria-p
 }
 /* Three steps: the daily round */
 .stepc{gap:10px;padding:26px}.tidy .stepc h2,.stepc p{margin:0}.stepc p,.stepc .mut{color:color-mix(in srgb,var(--ink) 78%,transparent)}.stepc h2{font-size:23px}
-.stepc-top{display:flex;align-items:center;gap:12px;min-height:44px}.stepc-top b{font-size:14px}.stepc-n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--card);font-size:20px;font-weight:800}
-.stepc-now{width:100%;margin:6px 0 10px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--card) 70%,transparent)}.stepc-now .ar{display:block;font-size:26px;line-height:1.6;text-align:left}.stepc-now small{display:block;margin-top:2px}.stepc-now .bar{margin-top:10px}.stepc-now .bar>i{background:var(--orange)}
+.stepc-top{width:100%;display:flex;align-items:center;gap:12px;min-height:44px}.stepc-top b{font-size:14px}.stepc-n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--card);font-size:20px;font-weight:800}
+.stepc-now{width:100%;margin:6px 0 10px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--card) 70%,transparent)}.stepc-now .ar{display:block;font-size:26px;line-height:1.6;text-align:left}.stepc-now small{display:block;margin-top:2px}.stepc-now .bar{margin:10px 0 8px}.stepc-now .bar>i{background:var(--orange)}
 .tidy .stepall{margin:0 0 20px;padding:16px 20px;background:var(--sage)}.tidy .stepabout{margin-top:24px}
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none;text-align:center;font-size:14px;color:var(--mut)}.wk li{display:grid;gap:10px;justify-items:center;padding:12px 2px;border-radius:14px}.wk .now{background:var(--pan);color:var(--ink);font-weight:700}.wk .later{opacity:.55}
 .pips{display:flex;gap:5px}.pips i{width:12px;height:12px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--mut) 55%,transparent)}.pips .on{border-color:transparent}.pips .words.on{background:var(--orange)}.pips .read.on{background:var(--gold)}.pips .say.on{background:var(--ok)}
-.wkfoot{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;margin-top:18px}.wkfoot .ctl{margin:0}
+.tidy .wkfoot{margin:18px 0 0}.stepc-t{margin-left:auto;font-size:13px;color:color-mix(in srgb,var(--ink) 78%,transparent)}
+@media(max-width:600px){.pips{gap:3px}.pips i{width:9px;height:9px}.wk{gap:4px;font-size:13px}.ask{padding:22px}}
+/* Its plan: the questions and the pace */
+.ask{max-width:820px;padding:30px}.ask-top{display:flex;align-items:center;gap:16px;margin-bottom:26px}.ask-top span{flex:none}.ask-top .bar{flex:1;height:8px}.ask-top .bar>i{background:var(--orange)}.ask h2{margin:0 0 6px;outline:none}.askopts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin:20px 0}
+.askopt{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:76px;text-align:left}.askopt small{font-size:14px;font-weight:500;color:var(--mut)}.askdate{gap:8px}.askdate:active{transform:none;box-shadow:0 2px 0 var(--line)}.askdate .row{flex-wrap:nowrap}
+input[type=date]{flex:1;min-height:36px;padding:4px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:15px}
+.pace-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 20px;margin:0 0 20px}.pace-f dt{font-size:13px;color:var(--mut)}.pace-f dd{margin:2px 0 0;font-weight:600}
+.pace-w{display:flex;justify-content:space-between;align-items:center;gap:14px 20px;flex-wrap:wrap;padding:18px 0;margin-bottom:20px;border:solid var(--line);border-width:1px 0}.pace-w small{display:block}.pace .bar>i{background:var(--orange)}.tidy .pace-m{margin:8px 0 18px}
+.stepper{display:flex;align-items:center;gap:4px;padding:4px;border-radius:14px;background:var(--pan)}.stepper b{min-width:44px;text-align:center;font-size:20px}.stepper button{width:40px;height:40px;border:0;border-radius:10px;background:var(--card);font-size:20px;font-weight:700}.stepper button:hover:enabled{color:var(--orange)}.stepper button:disabled{opacity:.4;cursor:default}
+.pace .note p{margin:0}.pace .note .row{margin-top:12px}
 /* Practice: flashcards, pairs, gaps */
 .px>*+*{margin-top:16px}.tidy .px .card+.card{margin-top:16px}.pxbar{height:8px}.pxtip{text-align:center}.pxbtns{justify-content:center;gap:12px}.pxbtns .btn{min-width:170px}
 .flash{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:320px;text-align:center;background:linear-gradient(135deg,var(--card) 45%,var(--peach))}.flash .big{font-size:clamp(46px,8vw,68px);line-height:1.6}.flash .en{font-size:clamp(22px,3.4vw,30px);font-weight:700;line-height:1.35}.flash p{margin:0}
