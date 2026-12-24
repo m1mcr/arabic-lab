@@ -10,7 +10,11 @@ import UniformTypeIdentifiers
 // The page (E.initSync in js/engine.js) reads it when the app opens or comes to the front, merges, and writes it back after changes.
 let kSyncFolder = "SyncFolder"
 let kSyncFile = "Arabic lab progress.json"
+let kReviewFile = "ReviewFile"
 final class SyncBridge: NSObject, WKScriptMessageHandlerWithReply {
+    // The last review sheet chosen; it is linked (kept for writing back) once the page has read it.
+    var picked: URL?
+    var review: URL? { UserDefaults.standard.string(forKey: kReviewFile).map { URL(fileURLWithPath: $0) } }
     var folder: URL? {
         guard let p = UserDefaults.standard.string(forKey: kSyncFolder) else { return nil }
         return URL(fileURLWithPath: p, isDirectory: true)
@@ -91,6 +95,27 @@ final class SyncBridge: NSObject, WKScriptMessageHandlerWithReply {
             panel.directoryURL = fm.urls(for: .downloadsDirectory, in: .userDomainMask).first
             guard panel.runModal() == .OK, let u = panel.url else { return replyHandler(false, nil) }
             do { try data.write(to: u, options: .atomic); replyHandler(true, nil) } catch { replyHandler(nil, "write failed") }
+        case "reviewOpen":
+            let panel = NSOpenPanel()
+            panel.canChooseFiles = true; panel.canChooseDirectories = false
+            panel.allowedContentTypes = ["pdf", "xlsx"].compactMap { UTType(filenameExtension: $0) }
+            panel.directoryURL = review?.deletingLastPathComponent() ?? fm.urls(for: .downloadsDirectory, in: .userDomainMask).first
+            guard panel.runModal() == .OK, let u = panel.url else { return replyHandler(nil, nil) }
+            guard let data = try? Data(contentsOf: u) else { return replyHandler(nil, "read failed") }
+            picked = u
+            replyHandler(["name": u.lastPathComponent, "base64": data.base64EncodedString()], nil)
+        case "reviewLink":
+            if let u = picked { UserDefaults.standard.set(u.path, forKey: kReviewFile) }
+            replyHandler(picked != nil, nil)
+        case "reviewName":
+            guard let u = review, fm.fileExists(atPath: u.path) else { return replyHandler(nil, nil) }
+            replyHandler(u.lastPathComponent, nil)
+        case "reviewRead":
+            replyHandler(review.flatMap { try? Data(contentsOf: $0) }?.base64EncodedString(), nil)
+        case "reviewWrite":
+            // Only ever replaces the linked file, never makes a new one.
+            guard let u = review, fm.fileExists(atPath: u.path), let b64 = body["base64"] as? String, let data = Data(base64Encoded: b64) else { return replyHandler(false, nil) }
+            replyHandler((try? data.write(to: u, options: .atomic)) != nil, nil)
         case "open":
             let panel = NSOpenPanel()
             panel.allowedContentTypes = [.json]; panel.canChooseFiles = true; panel.canChooseDirectories = false

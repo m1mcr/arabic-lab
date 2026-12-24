@@ -157,12 +157,21 @@ let shim = """
   const downloads = { save: async ({ filename, data }) => {
     const base64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(data); });
     return H.sync.postMessage({ op: 'saveFile', name: filename, base64 }); } };
+  // The review sheet file someone loaded: read it, and write the app's answers back into it.
+  const toBytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+  const files = {
+    open: async () => { const r = await H.sync.postMessage({ op: 'reviewOpen' }); return r ? { name: r.name, data: toBytes(r.base64) } : null; },
+    link: () => H.sync.postMessage({ op: 'reviewLink' }), name: () => H.sync.postMessage({ op: 'reviewName' }),
+    read: async () => { const b = await H.sync.postMessage({ op: 'reviewRead' }); return b ? toBytes(b) : null; },
+    write: async (data) => { const base64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(new Blob([data])); });
+      return H.sync.postMessage({ op: 'reviewWrite', base64 }); } };
   window.claude = { native: true, use: async (cap) => {
     try {
       if (cap === 'sample') { const p = await H.ai.postMessage({ op: 'ok' }); return p ? sample : null; }
       if (cap === 'dictation') return dictation;
       if (cap === 'tts') return tts;
       if (cap === 'downloads') return downloads;
+      if (cap === 'files') return files;
       if (cap === 'db' || cap === 'user') { const st = await H.sync.postMessage({ op: 'status' }); if (!st) return null; return cap === 'db' ? db : { id: async () => 'mac' }; }
     } catch (_) {}
     return null; } };

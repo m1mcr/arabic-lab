@@ -225,3 +225,31 @@ test('ticks saved by Preview on the Mac are read from the PDF', async t => {
   assert.deepEqual(rows, { E2: { v: 'unsure' }, E3: { v: 'change' } });
   assert.deepEqual(errors(), []);
 });
+
+test('the Mac app writes its answers back into the loaded file, and asks if the file changed since', async t => {
+  const { page, errors } = await openApp(t);
+  /* A stand-in for the Mac app's side: one file on disk. */
+  await page.addInitScript(() => {
+    const files = { open: async () => ({ name: 'sheet', data: window.disk }), link: async () => true, name: async () => null, read: async () => window.disk, write: async d => { window.disk = d; return true; } };
+    window.claude = { native: true, use: async cap => cap === 'files' ? files : null };
+  });
+  for (const kind of ['pdf', 'xlsx']) {
+    await page.evaluate(() => { localStorage.clear(); location.hash = 'teacher'; }); await page.reload(); await page.waitForSelector('[data-ref=E1]');
+    const onDisk = () => page.evaluate(async () => { const f = await window.AL.reviewFiles.read(new Blob([window.disk])); return { rows: f.rows, who: f.who }; });
+    const put = a => page.evaluate(async ([kind, a]) => { window.disk = (await window.AL.reviewFiles[kind](a)).data; }, [kind, a]);
+    const update = async () => { await page.click('[data-a=revupdate]'); };
+    const saved = () => page.waitForSelector('#toast:has-text("Updated sheet")');
+    assert.equal(await page.locator('[data-a=revupdate]').count(), 0);
+    await put({ rows: { E1: { v: 'correct' }, E2: { v: 'change', n: 'كويس' }, E3: { n: 'old' } }, who: { name: 'A' } });
+    await page.click('[data-a=revload]'); await page.waitForSelector('[data-a=revupdate]');
+    /* Change one, clear one, add one. */
+    await page.click('[data-ref=E1][data-v=unsure]'); await page.fill('[data-rev=E3]', ''); await page.click('[data-ref=E4][data-v=correct]');
+    await update(); await saved();
+    assert.deepEqual(await onDisk(), { rows: { E1: { v: 'unsure' }, E2: { v: 'change', n: 'كويس' }, E4: { v: 'correct' } }, who: { name: 'A' } });
+    /* The teacher adds to the file and disagrees on a row before the next update. */
+    await put({ rows: { E1: { v: 'correct' }, E2: { v: 'change', n: 'كويس' }, E4: { v: 'correct' }, E5: { v: 'change' } }, who: { name: 'A' } });
+    await update(); await page.click('.sheet .btn:has-text("Keep the app")'); await saved();
+    assert.deepEqual((await onDisk()).rows, { E1: { v: 'unsure' }, E2: { v: 'change', n: 'كويس' }, E4: { v: 'correct' }, E5: { v: 'change' } });
+  }
+  assert.deepEqual(errors(), []);
+});
