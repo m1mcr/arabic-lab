@@ -129,8 +129,9 @@ document.addEventListener('pointermove', e => {
   hideTip(); at = r; wait = setTimeout(() => at === r && r.startContainer.isConnected && tipFor(r), 120);
 });
 document.documentElement.addEventListener('pointerleave', hideTip);
-/* With a finger there is no pointing, so a tap does it. Words that already do something when tapped keep doing that. */
-document.addEventListener('click', e => { if (e.pointerType !== 'touch' || !box.hidden) return; const r = !e.target.closest('button,a,[role=button]') && wordAt(e.clientX, e.clientY); hideTip(); if (r) { at = r; tipFor(r); } });
+/* With a finger there is no pointing, so a tap does it. Words that already do something when tapped keep doing that.
+   A mouse click does the same on a page that gives its own meanings, such as the Qur'an reader. */
+document.addEventListener('click', e => { if ((e.pointerType !== 'touch' && !e.target.closest('[data-en]')) || !box.hidden) return; const r = !e.target.closest('button,a,[role=button]') && wordAt(e.clientX, e.clientY); hideTip(); if (r) { at = r; tipFor(r); } });
 
 /* The Arabic inside the selection, one entry per line of the page, in whole words. */
 const picked = () => {
@@ -159,7 +160,7 @@ const drawBox = () => {
   const en = p => p.en || '…', chip = p => `<span class="mw"><span lang="ar" dir="rtl">${esc(p.ar)}</span><b>${esc(en(p))}</b>${tr && p.tr ? `<i>${esc(p.tr)}</i>` : ''}</span>`;
   const natural = x => `<p class="men">${esc(x.parts.map(en).join(' '))}</p>${tr ? `<p class="tr">${esc(x.parts.map(p => p.tr).filter(Boolean).join(' '))}</p>` : ''}`;
   box.innerHTML = `<div class="mbody">${ai && ai.en ? `<p class="men">${esc(ai.en)}</p>` : ''}${all.map(x => x.whole || one ? natural(x) : `<div class="mws" dir="rtl">${x.parts.map(chip).join('')}</div>`).join('')}</div>
-    ${!whole && !one ? `<p class="mut">${ai && ai.en ? 'Translated by Claude, with each word below.' : 'Word by word: the app has no English for this whole phrase.'}</p>` : ''}${sources.map(x => `<p class="mut">${esc(x)}</p>`).join('')}${quran && !sources.length ? '<p class="mut">A plain study translation. Check it against a published one.</p>' : ''}
+    ${!whole && !one ? `<p class="mut">${ai && ai.en ? 'Translated by Claude, with each word below.' : 'Word by word: the app has no English for this whole phrase.'}</p>` : ''}${sources.map(x => `<p class="mut">${esc(x)}</p>`).join('')}${quran && !sources.length ? `<p class="mut">${all.every(x => x.parts.every(p => p.quran)) ? 'Saheeh International, version 1.1.2, QuranEnc.com' : 'Word meanings written for study. Check them against a published translation.'}</p>` : ''}
     <div class="row"><button class="btn sm" data-a="say" data-t="${esc(lines.map(l => l.text.trim()).join('. '))}">Play</button><button class="btn sm" data-mean="tr" aria-pressed="${tr}">Transliteration: ${tr ? 'on' : 'off'}</button>${!whole && !one && !(ai && ai.en) && E.canAI() ? `<button class="btn sm" data-mean="ai" ${ai ? 'disabled' : ''}>${ai ? (ai.err ? 'Couldn’t reach Claude' : 'Translating…') : 'Translate with Claude'}</button>` : ''}<button class="btn sm" data-mean="x">Close</button></div>`;
   place(box, now.range.getBoundingClientRect(), true);
 };

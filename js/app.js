@@ -25,14 +25,14 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
 const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = S().points.toLocaleString(); const r = E.rank(); $('#h-rank').innerHTML = `<span class="ar" style="font-size:17px;line-height:1">${esc(r.ar)}</span>&nbsp;${esc(r.en)}`; };
 document.addEventListener('al-points', e => { hud(); const n = e.detail.n; if (!n) return; const p = document.createElement('div'); p.className = 'pop' + (n < 0 ? ' neg' : ''); p.textContent = (n > 0 ? '+' : '') + n; document.body.appendChild(p); setTimeout(() => p.remove(), 1100); });
 
-const ROUTES = ['path', 'course', 'review', 'library', 'mywords', 'stories', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'top', 'quran', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'settings'];
-const route = () => { const h = location.hash.slice(1); return ROUTES.includes(h) ? h : 'path'; };
+const ROUTES = ['path', 'course', 'review', 'library', 'mywords', 'stories', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'top', 'quran', 'surah', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'settings'];
+const route = () => { const h = location.hash.slice(1).split('/')[0]; return ROUTES.includes(h) ? h : 'path'; };
 AL.render = () => {
   if (L.active()) return;
   const r = route(); const top = r === 'teacher' ? 'review' : r === 'course' ? 'path' : ME.some(x => x[0] === r) ? 'me' : LIB.includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud();
-  const v = { path, course, review, library, mywords, stories, letters, build, sounds, roots, verbs, forms, grammar, top: topWords, quran, phrases, books, teacher, talk, me, skills, badges, settings }[r];
+  const v = { path, course, review, library, mywords, stories, letters, build, sounds, roots, verbs, forms, grammar, top: topWords, quran, surah: AL.quran.view, phrases, books, teacher, talk, me, skills, badges, settings }[r];
   main().className = r === 'path' ? '' : 'tidy';
   main().innerHTML = v();
   if (r === 'letters') setupPad();
@@ -169,10 +169,11 @@ const LIBG = [
   ['Practise', [['mywords', 'My words', 'كلمة', 'Everything you have met, and how well you know it'], ['stories', 'Stories', 'قصة', 'Short stories to read or follow by ear']]],
   ['Script and sounds', [['letters', 'Letters', 'أ ب', 'Shapes, sounds and a pad to trace them'], ['build', 'Word builder', 'بـيـت', 'Join letters and see them change shape'], ['sounds', 'Sounds', 'ع', 'How to make the sounds English doesn’t have']]],
   ['Grammar', [['roots', 'Roots', 'ك ت ب', 'Three letters and the words they make'], ['grammar', 'Grammar', 'نحو', 'Every grammar point, with a quick check'], ['verbs', 'Verb table', 'كتب', 'Past and present for every person'], ['forms', 'Verb forms I–X', 'فعل', 'Ten patterns that shift a verb’s meaning']]],
-  ['Words and texts', [['phrases', 'Phrasebook', 'مرحبا', 'Everyday phrases in three kinds of Arabic'], ['top', 'Top 10,000', '١٠٠٠', 'The commonest words in the news'], ['quran', 'Prayer and Qur’an', 'سورة', 'The words of the prayer, one by one'], ['books', 'Textbooks', 'كتاب', 'Books and videos that go with the course']]],
+  ['Words and texts', [['phrases', 'Phrasebook', 'مرحبا', 'Everyday phrases in three kinds of Arabic'], ['top', 'Top 10,000', '١٠٠٠', 'The commonest words in the news'], ['quran', 'Prayer and Qur’an', 'سورة', 'The words of the prayer, one by one'], ['surah', 'Read the Qur’an', 'قرآن', 'Every surah, with translation, word meanings and tafsir'], ['books', 'Textbooks', 'كتاب', 'Books and videos that go with the course']]],
 ];
 const LIB = LIBG.flatMap(([, items]) => items.map(x => x[0]));
 const libHead = (r, lead) => { const [, items] = LIBG.find(([, xs]) => xs.some(x => x[0] === r)); return pageHead('<a class="crumb" href="#library">Library</a>', items, r, items.find(x => x[0] === r)[1], lead); };
+AL.ui = { seg, libHead };
 function library() {
   const met = Object.keys(S().items).length, open = D.STORIES.filter(E.storyOpen).length;
   const now = { mywords: `${met} met`, stories: `${open} of ${D.STORIES.length} open`, letters: `${Object.keys(D.LETTERS).filter(c => E.seen('L' + c)).length} of 28 learned` };
@@ -406,8 +407,8 @@ let suraSel = 'fatiha', wordSel = null;
 function quran() {
   const open = E.unlocked('a2');
   const prayer = `<div class="sec"><h2>The words of the prayer</h2><div class="card">${wlist(D.PRAYER.map(x => wrow({ ar: x.ar, tr: x.tr, en: x.en, note: esc(x.when) })), 'long')}</div></div>`;
-  const top = libHead('quran', 'Al-Fātiḥa and al-Ikhlāṣ word by word, and everything you say in the prayer.');
-  if (!open) return `${top}<div class="card"><h3>The word-by-word reader opens with Branch A</h3><p>You can use it when you reach Unit A2 (after Unit 5 and A1). You need to read vowelled text first, or the words are just shapes.</p><button class="btn b" data-a="unit" data-u="${E.unlocked('a1') ? 'a1' : 'u5'}">Go to ${E.unlocked('a1') ? 'A1' : 'Unit 5'}</button></div>${prayer}`;
+  const top = libHead('quran', 'Al-Fātiḥa and al-Ikhlāṣ word by word, and everything you say in the prayer. For every surah, <a href="#surah">read the Qur’an</a>.');
+  if (!open) return `${top}<div class="card"><h3>These two surahs open with Branch A</h3><p>You can study them word by word when you reach Unit A2 (after Unit 5 and A1). You need to read vowelled text first, or the words are just shapes.</p><button class="btn b" data-a="unit" data-u="${E.unlocked('a1') ? 'a1' : 'u5'}">Go to ${E.unlocked('a1') ? 'A1' : 'Unit 5'}</button></div>${prayer}`;
   const s = D.SURAS[suraSel];
   const w0 = wordSel ? s.ayat[wordSel[0]][wordSel[1]] : null;
   return `${top}
