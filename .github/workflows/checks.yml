@@ -1,0 +1,24 @@
+# Checks every push: the course data is sound and every page opens. Runs on Linux, which this account can use
+# (Mac runners never start here, so the Mac build stays manual in mac-app.yml).
+name: Checks
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test

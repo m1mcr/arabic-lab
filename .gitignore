@@ -6,3 +6,4 @@ books/
 *.mp3
 *.m4a
 macapp/build/
+node_modules/
