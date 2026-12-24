@@ -13,6 +13,7 @@ An English speaker learning Arabic from zero.
 ## Open items
 - Native audio: all audio is synthetic. Recordings by native speakers would be the biggest upgrade.
 - Review by a native speaker: Egyptian units and phrases, the register ladder's dialect lines, Qur'anic text against a printed muṣḥaf, and ~110 Fuṣḥā forms not printed in any of the books.
+- The numbers 11 to 19 in Unit 14 (`n11` to `n19`) are unchecked and not in the review sheet yet.
 - Also unchecked: `js/practice-data.js` (vowels and meanings of the 500 commonest news words, the wrong answers in the gap passages, four new passages) and the single-word meanings in `WORDS` in `js/data.js`. They are in the teacher review sheet: refs P and W, and at the end of E, L and Q. Refs never change and are never reused; new rows go at the end of their part.
 - Mac app: built and released locally with `./macapp/release.sh` after each change (GitHub never assigns Mac runners to this account; Linux works). The page uses the same `window.claude.use()` capabilities in the app (shimmed natively) as on claude.ai, so web code needs no app-specific branches beyond `E.sync.mode === 'folder'`.
 
@@ -28,6 +29,9 @@ An English speaker learning Arabic from zero.
 - Text people may want to select must not sit in a `<button>`: use `<span role="button" tabindex="0">`.
 - Verb forms has a switch for each section, all on to begin with (`settings.formsHide` lists the ones turned off).
 - Three steps (`#steps`, `js/steps.js`) comes from a method in a video Mohid shared on 24 December 2026: common words first, then Arabic you mostly understand, then speaking, repeated daily. It adds no content of its own: the steps open flashcards, stories, gap passages, lessons and speaking practice. Call `E.stepDone('words' | 'read' | 'say')` from any new activity that should count. New flashcard words mark `words` by themselves. Its plan (minutes a day, what they like most, a word goal, a deadline) is `settings.plan`; `pace()` works out the words a day and says when the deadline can’t be met. A minute a word is a guess, to be corrected if it proves wrong.
+- `settings.plan.why` (`both`, `quran` or `talk`) decides what step 2 offers and which branch the page points to; `plan.look` is the day of the last weekly look back. Older plans have neither. The Qur’an reader counts as step 2 only when the learner presses the button to say so.
+- Learning by heart in the Qur’an reader hides words with CSS alone, so the published text is never changed. Surahs known are in `hifz` in the progress (`E.hifz`, `E.hifzSet`).
+- Online courses are `COURSES` in `js/data.js`, checked in December 2026. Link only to official sites: free PDFs of the Madinah books were left out because no permission for them was found.
 - Practice page: `js/practice.js`, with its words and passages in `js/practice-data.js`. Each gap needs one right answer that the text around it decides, in Arabic and in English, because the same gaps serve all three levels.
 - Plain UK English, sentence case. Arabic fully vowelled in Fuṣḥā; the vowel setting (`E.vow`) thins marks after Unit 13.
 - New progress fields must be added to the merge in `engine.js` and to the sample progress in `tests/sync.test.js`. Run `npm test` before releasing (`npm ci` first, once), or check that GitHub’s Checks passed on `main`.

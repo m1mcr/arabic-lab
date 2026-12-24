@@ -497,7 +497,7 @@ test('the three steps lead a new learner through a full day', async t => {
   await page.evaluate(() => { window.AL.E.S().skipPlace = true; });
   await page.click('#tabs a[data-r=steps]');
   /* Ten minutes, a bit of everything, and no deadline leaves room for 4 new words. */
-  for (const pick of ['10', 'even', '0', '']) await page.click(`[data-a=stepans][data-v="${pick}"]`);
+  for (const pick of ['both', '10', 'even', '0', '']) await page.click(`[data-a=stepans][data-v="${pick}"]`);
   await page.waitForSelector('.stepc');
   assert.ok(await page.isDisabled('[data-px=stepsay]'), 'there is nothing to say before step 1');
 
@@ -548,12 +548,13 @@ test('the plan works out the words a day, says when the deadline is out of reach
   const plan = () => page.evaluate(() => window.AL.E.S().settings.plan), pace = () => page.evaluate(() => window.AL.steps.pace());
   const note = () => page.innerText('.pace .note'), day = n => page.evaluate(n => window.AL.E.addDays(window.AL.E.today(), n), n);
   await page.evaluate(() => { location.hash = 'steps'; });
+  await page.click('[data-a=stepans][data-v=quran]');
   await page.click('[data-a=stepans][data-v="20"]'); await page.click('[data-a=stepback]'); await page.click('[data-a=stepans][data-v="15"]');
   await page.click('[data-v=words]'); await page.click('[data-v="250"]');
   /* 250 words in 10 days is 25 a day; 60% of 15 minutes is room for 9. */
   await page.click('[data-a=stepdate]'); assert.equal(await page.locator('.ask').count(), 1, 'a date is needed');
   await page.fill('#stepdate', await day(9)); await page.click('[data-a=stepdate]');
-  assert.deepEqual(await plan(), { min: 15, like: 'words', target: 250, by: await day(9), words: 0 });
+  assert.deepEqual(await plan(), { why: 'quran', min: 15, like: 'words', target: 250, by: await day(9), words: 0, look: await day(0) });
   let x = await pace(); assert.deepEqual([x.need, x.fit, x.goal, x.short], [25, 9, 9, true]);
   assert.match(await note(), /doesn’t reach your deadline/);
 
@@ -573,7 +574,66 @@ test('the plan works out the words a day, says when the deadline is out of reach
   await page.evaluate(() => { const { E } = window.AL; E.S().settings.plan.by = E.addDays(E.today(), -1); E.save(); window.AL.render(); });
   assert.match(await note(), /Your deadline was/);
   /* Changing the plan can be called off. */
-  const was = await plan(); await page.click('[data-a=stepask]'); await page.click('[data-a=stepans][data-v="60"]'); await page.click('[data-a=stepskip]');
+  const was = await plan(); await page.click('[data-a=stepask]'); await page.click('[data-a=stepans][data-v=talk]'); await page.click('[data-a=stepskip]');
   assert.deepEqual(await plan(), was);
+  assert.deepEqual(errors(), []);
+});
+
+test('learning for the Qur’an makes it step 2, and reading it counts for the day', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { const { E } = window.AL; E.S().skipPlace = true; E.S().quran = { s: 112, a: 2, at: 1 }; location.hash = 'steps'; });
+  await page.click('[data-a=stepans][data-v=quran]'); await page.click('[data-a=stepback]'); await page.click('[data-a=stepans][data-v=quran]');
+  for (const pick of ['10', 'even', '0', '']) await page.click(`[data-a=stepans][data-v="${pick}"]`);
+  await page.waitForSelector('.stepc');
+  assert.match(await page.locator('.stepc').nth(1).innerText(), /Al-Ikhlaas, verse 2/);
+  await page.locator('.stepc').nth(1).locator('[data-a=stepquran]').click();
+  await page.waitForSelector('#v4');
+  assert.equal(await page.getAttribute('#tabs a[aria-current]', 'data-r'), 'steps');
+  await page.click('[data-a=stepread]');
+  assert.match(await page.innerText('.stepread'), /done for today/);
+  await page.click('.stepread a[href="#steps"]'); await page.waitForSelector('.stepc');
+  assert.equal(await page.locator('.wk .now .read.on').count(), 1);
+  /* Opened from the Library, the reader has no daily reading bar. */
+  await page.evaluate(() => { location.hash = 'library'; }); await page.waitForSelector('.libcard');
+  await page.evaluate(() => { location.hash = 'surah/112'; }); await page.waitForSelector('#v4');
+  assert.equal(await page.locator('.stepread').count(), 0);
+  assert.deepEqual(errors(), []);
+});
+
+test('learning a surah by heart: words hide and show, the text is unchanged, and it comes back after a week', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'surah'; });
+  await page.click('.hifz summary'); await page.click('.hifz a.pill[href="#surah/112"]');
+  await page.waitForSelector('#v4');
+  const text = () => page.locator('.quran .ayah').allTextContents(), was = await text();
+  const color = n => page.locator('#v1 .w').nth(n).evaluate(x => getComputedStyle(x).color), clear = 'rgba(0, 0, 0, 0)';
+  await page.click('[data-a=qhide][data-v=rest]'); await page.mouse.move(0, 0);
+  assert.notEqual(await color(0), clear); assert.equal(await color(1), clear);
+  await page.click('[data-a=qhide][data-v=all]'); await page.mouse.move(0, 0);
+  assert.equal(await color(0), clear);
+  await page.locator('#v1 .w').nth(1).click(); await page.mouse.move(0, 0);
+  assert.notEqual(await color(1), clear);
+  assert.deepEqual(await text(), was);
+  await page.click('[data-a=qheart][data-v="1"]');
+  await page.evaluate(() => { location.hash = 'surah'; }); await page.waitForSelector('.hifz');
+  assert.match(await page.innerText('.hifz summary'), /1 of 17/);
+  await page.evaluate(() => { window.AL.E.S().hifz[112].t -= 8 * 864e5; window.AL.render(); });
+  await page.click('.hifz summary');
+  assert.match(await page.innerText('.hifz'), /Go back over Al-Ikhlaas\s+Last recited 8 days ago/);
+  assert.deepEqual(errors(), []);
+});
+
+test('a weekly look back appears after seven days, and its answer changes the plan', async t => {
+  const { page, errors } = await openApp(t);
+  /* A plan from before the look back and the first question existed. */
+  const set = n => page.evaluate(n => { const { E } = window.AL, ago = i => E.addDays(E.today(), -i), S = E.S(); S.skipPlace = true; S.settings.plan = { min: 20, like: 'even', target: 0, by: '', words: 0 };
+    S.steps = {}; for (let i = 1; i <= n; i++) S.steps[ago(i)] = { words: 1 }; location.hash = 'steps'; window.AL.render(); }, n);
+  await set(6); await page.waitForSelector('.stepc');
+  assert.equal(await page.locator('.lookback').count(), 0);
+  await set(7);
+  assert.match(await page.innerText('.lookback'), /7 of the last 7 days[^]*Say it aloud: 0 days/);
+  await page.click('.lookback button:has-text("lighter")');
+  assert.equal(await page.locator('.lookback').count(), 0);
+  assert.deepEqual(await page.evaluate(() => { const { E } = window.AL, p = E.S().settings.plan; return [p.min, p.look === E.today()]; }), [15, true]);
   assert.deepEqual(errors(), []);
 });

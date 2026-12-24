@@ -263,7 +263,11 @@ Object.assign(VOCAB, {
     w('n1', 'وَاحِدٌ', 'wāḥidun', 'one · ١'), w('n2', 'اِثْنَانِ', 'ithnāni', 'two · ٢'), w('n3', 'ثَلَاثَةٌ', 'thalāthatun', 'three · ٣'),
     w('n4', 'أَرْبَعَةٌ', 'arbaʿatun', 'four · ٤'), w('n5', 'خَمْسَةٌ', 'khamsatun', 'five · ٥'), w('n6', 'سِتَّةٌ', 'sittatun', 'six · ٦'),
     w('n7', 'سَبْعَةٌ', 'sabʿatun', 'seven · ٧'), w('n8', 'ثَمَانِيَةٌ', 'thamāniyatun', 'eight · ٨'), w('n9', 'تِسْعَةٌ', 'tisʿatun', 'nine · ٩'),
-    w('n10', 'عَشَرَةٌ', 'ʿasharatun', 'ten · ١٠'), w('n20', 'عِشْرُونَ', 'ʿishrūna', 'twenty · ٢٠'), w('n100', 'مِئَةٌ', 'miʾatun', 'a hundred · ١٠٠'),
+    w('n10', 'عَشَرَةٌ', 'ʿasharatun', 'ten · ١٠'),
+    w('n11', 'أَحَدَ عَشَرَ', 'aḥada ʿashara', 'eleven · ١١', { note: '11 to 19 are two words said together, and both keep the ending -a.' }), w('n12', 'اِثْنَا عَشَرَ', 'ithnā ʿashara', 'twelve · ١٢'), w('n13', 'ثَلَاثَةَ عَشَرَ', 'thalāthata ʿashara', 'thirteen · ١٣'),
+    w('n14', 'أَرْبَعَةَ عَشَرَ', 'arbaʿata ʿashara', 'fourteen · ١٤'), w('n15', 'خَمْسَةَ عَشَرَ', 'khamsata ʿashara', 'fifteen · ١٥'), w('n16', 'سِتَّةَ عَشَرَ', 'sittata ʿashara', 'sixteen · ١٦'),
+    w('n17', 'سَبْعَةَ عَشَرَ', 'sabʿata ʿashara', 'seventeen · ١٧'), w('n18', 'ثَمَانِيَةَ عَشَرَ', 'thamāniyata ʿashara', 'eighteen · ١٨'), w('n19', 'تِسْعَةَ عَشَرَ', 'tisʿata ʿashara', 'nineteen · ١٩'),
+    w('n20', 'عِشْرُونَ', 'ʿishrūna', 'twenty · ٢٠'), w('n100', 'مِئَةٌ', 'miʾatun', 'a hundred · ١٠٠'),
     w('n-3kutub', 'ثَلَاثَةُ كُتُبٍ', 'thalāthatu kutubin', 'three books', { note: '3–10 take the opposite gender to the noun: كِتَاب is masculine, so ثَلَاثَة has ة.' }),
     w('n-umr', 'كَمْ عُمْرُكَ؟', 'kam ʿumruka?', 'how old are you? (to a man)', { speak: true }),
     w('n-saa', 'كَمِ السَّاعَةُ؟', 'kami s-sāʿatu?', 'what time is it?', { speak: true }),
@@ -567,6 +571,15 @@ const BOOKS = [
   { t: 'Arabic Through the Qur’an, Alan Jones', what: 'Grammar taught entirely from Qur’anic passages.', units: 'Branch A' },
 ];
 
+/* Courses and tools outside the app. free: what costs nothing. Checked December 2026; look again before relying on what is free. */
+const COURSES = [
+  { t: 'Quran.com', url: 'https://quran.com', free: 'Free', what: 'Listen to reciters, repeat a verse as often as you like, and tap a word to hear it. The best partner for memorising.' },
+  { t: 'Madinah Arabic', url: 'https://www.madinaharabic.com/arabic-language-course/lessons/', free: 'Free lessons', what: 'Step-by-step reading and grammar lessons with quizzes, and no sign-up needed. One-to-one lessons with a tutor are extra.' },
+  { t: 'Al Jazeera Learning Arabic', url: 'https://learning.aljazeera.net/en', free: 'Free', what: 'News and everyday texts with audio and exercises, sorted from beginner to advanced. You can turn the vowel marks on and off.' },
+  { t: 'SeekersGuidance Arabic', url: 'https://academy.seekersguidance.org/local/track/?id=47', free: 'Free, run on donations', what: 'A long course in levels, from beginner to advanced, for reading Islamic texts.' },
+  { t: 'Bayyinah', url: 'https://bayyinah.com', free: 'Some free, full library paid', what: 'Video courses in Qur’anic Arabic, taught in English by Nouman Ali Khan. Check the price before you subscribe.' },
+];
+
 /* Immersion, opened by level. Searches rather than channels, so results stay fresh. */
 const IMMERSE = [
   { req: 'u6', easy: true, t: 'Easy videos', q: 'Arabic comprehensible input for beginners', why: 'Teachers talk slowly about what you can see, so you can follow without translating.' },
@@ -609,7 +622,7 @@ const UNITS = [
   { id: 'u9', title: 'Verbs: the past-tense pattern', goal: 'Say what you and others did', words: 'u9', req: 'u13',
     intro: 'Past-tense verbs change their ending for the person: katab-tu (I wrote), katab-a (he wrote), katab-at (she wrote). Learn the endings once and they work on every regular verb.' },
   { id: 'u14', title: 'Numbers', goal: 'Count, give your age and ask the time', words: 'u14', req: 'u9',
-    intro: 'Arabic numerals (١ ٢ ٣) are the ones Arabic speakers write, and numbers 3–10 take the opposite gender to the thing counted.' },
+    intro: 'Arabic numerals (١ ٢ ٣) are the ones Arabic speakers write, and numbers 3–10 take the opposite gender to the thing counted. The numbers 11–19 here are the form used with masculine things.' },
   { id: 'u15', title: 'Plurals, the dual and colours', goal: 'Make plurals and describe colours', words: 'u15', req: 'u14',
     intro: 'Arabic has three numbers: one, two (the dual, -āni) and many. Some plurals add an ending; most change the vowels inside the word, on a handful of patterns.' },
   { id: 'u16', title: 'Possession: “of” and “have”', goal: 'Say whose something is, and what you have', words: 'u16', req: 'u15',
@@ -1227,7 +1240,7 @@ const WORDS = [
   ['بِأَيّ', '', 'in any'],
   ['تِذَاكِر', '', 'you study (Egyptian)'],
   ['شِي', '', 'a thing (Levantine)'],
-  ['عَشَر', '', 'ten'],
+  ['عَشَر', '', 'ten'], ['اِثْنَا', '', 'two (in twelve)'],
   ['الطَّالِبَةُ', '', 'the (female) student'],
 ];
 const mkLookup = (D, norm) => {
@@ -1741,5 +1754,5 @@ const SAY = {
   [...Object.values(VOCAB).flat(), ...ROOTS.flatMap(r => r.words)].forEach(x => { if (say.has(x.id)) x.speak = true; });
 }
 
-AL.D = { SAY, GLOSS, WORDS, STORIES, mkLookup, GRAMMAR, VFORMS, WEAKV, PRON_EXTRA, ARTIC, REGISTER, GCHECK, LETTER_EX, LETTER_DIA, BUILD_ROOTS, BUILD_PATTERNS, CONJS, THREE, LETTERS, EXTRAS, NONJOIN, forms, MARKS, VOCAB, ROOTS, PATTERNS, PAIRS, PRAYER, SURAS, QWORDS, DIALECT, DIALECT_NAMES, CONJ, BOOKS, IMMERSE, UNITS, PLACEMENT };
+AL.D = { COURSES, SAY, GLOSS, WORDS, STORIES, mkLookup, GRAMMAR, VFORMS, WEAKV, PRON_EXTRA, ARTIC, REGISTER, GCHECK, LETTER_EX, LETTER_DIA, BUILD_ROOTS, BUILD_PATTERNS, CONJS, THREE, LETTERS, EXTRAS, NONJOIN, forms, MARKS, VOCAB, ROOTS, PATTERNS, PAIRS, PRAYER, SURAS, QWORDS, DIALECT, DIALECT_NAMES, CONJ, BOOKS, IMMERSE, UNITS, PLACEMENT };
 })(window.AL = window.AL || {});
