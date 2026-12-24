@@ -20,6 +20,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'push' }}
 env:
   IMG: system-images;android-35;google_apis;x86_64
+  ANDROID_AVD_HOME: /tmp/avd
   TAG: ${{ github.event.release.tag_name || inputs.tag }}
 jobs:
   windows:
@@ -90,6 +91,7 @@ jobs:
         timeout-minutes: 6
         run: |
           (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator platform-tools "$IMG" > /tmp/sdk.log || { tail -c 2000 /tmp/sdk.log; exit 1; }
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n phone -k "$IMG" -d pixel_7
       - name: Start the Android phone
         if: env.TAG == ''

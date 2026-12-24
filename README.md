@@ -12,6 +12,25 @@ An Arabic course for English speakers that goes from the alphabet to early B1. Y
   - **Releasing:** `./macapp/release.sh` builds the app and DMG on a Mac, publishes the next `build-N` release and installs it locally (needs Apple's command line tools and the `gh` CLI). GitHub Actions doesn't start Mac runners for this account, so `.github/workflows/mac-app.yml` only runs when started by hand.
   - **Build it yourself:** `./macapp/build.sh`, then `./macapp/dmg.sh` for a disk image.
 
+### Windows and Android
+
+Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/releases/latest) as the Mac app, under Assets, and show the same pages.
+
+- **Windows 10 or 11:** download `Arabic-lab-Windows-Setup.exe` and open it. Windows may say it protected your PC, because the app isn't signed with a paid certificate: choose More info, then Run anyway. To hear Arabic, add an Arabic voice: Me → Settings → This app shows how.
+- **Android 8 or later** (Samsung, Oppo, Pixel and others): open the Releases page on the phone, download `Arabic-lab-Android.apk` and open it. Android asks you to allow installs from your browser the first time.
+- **Updates:** Me → Settings → Check for updates, or the message the app shows when it opens. Install the new file over the old one; progress is kept.
+- **Progress on every device:** Me → Settings → Choose where to save. Google Drive works on Mac, Windows and Android. iCloud Drive works on Mac and Windows only.
+
+| | Mac | Windows | Android |
+|---|---|---|---|
+| Speaking practice scores you | Yes | No: Windows has no Arabic speech recognition, so you record and compare | Yes, if the phone's speech recognition has Arabic |
+| Hear yourself | Plays the scored try | Yes | A separate Record yourself button |
+| Arabic voice | Built in | Add it in Windows Settings | The phone's own, or Google's |
+| Talk partner | Your API key, or Apple's on-device AI | Your API key | Your API key |
+| Saves to | iCloud Drive, Google Drive, any folder | iCloud Drive, Google Drive, OneDrive, Dropbox, any folder | A file in Google Drive or on the phone |
+
+**How they are released:** `./macapp/release.sh` publishes the Mac app as before. Publishing starts `.github/workflows/apps.yml`, which builds the other two from the same commit and adds them to that release. If one fails, run that workflow by hand with the release's tag. Android updates must all be signed with one key: `./androidapp/make-key.sh` makes it once on the Mac and stores it in `~/Documents/Arabic lab Android key` and in GitHub's secrets, never in this repository.
+
 ## What's in it
 
 - **Placement test** (10 levels) or start from zero.
@@ -45,11 +64,14 @@ An Arabic course for English speakers that goes from the alphabet to early B1. Y
 | `js/lesson.js` | Lessons, practice, checkpoints, placement test, every question type and grading |
 | `js/app.js` | Views (Path, Review, Library pages, Talk, Me) and actions; boots the app |
 | `tests/` | Automatic checks (see Tests) |
+| `windowsapp/` | Windows app: `Program.cs` (C#, .NET Framework 4.8 and WebView2, both part of Windows), installer script, icon |
+| `androidapp/` | Android app: `src/MainActivity.java` (plain Android, no libraries), build and signing-key scripts |
+| `shared/shim.js` | The page's side of the Windows and Android apps: `window.claude`, as the Mac app's `Shared.swift` gives it |
 | `macapp/` | Mac app: `main.swift` (window, menus, updates, sync folder), `Shared.swift` (Claude or on-device AI, Arabic speech, the `window.claude` shim), build and DMG scripts, icon |
 
 ## Tests
 
-GitHub runs these after every push (`.github/workflows/checks.yml`): the course data has no gaps, every page, story and question opens, and progress sync keeps everything. To run them here, with Node 22 or later: `npm ci` once, then `npm test`. The page checks use Chrome.
+GitHub runs these after every push (`.github/workflows/checks.yml`): the course data has no gaps, every page, story and question opens, and progress sync keeps everything. To run them here, with Node 22 or later: `npm ci` once, then `npm test`. The page checks use Chrome. When `windowsapp/`, `androidapp/` or `shared/` change, GitHub also installs both apps on Windows and an Android emulator and uses them (`tests/apps/`).
 
 ## Content checks
 

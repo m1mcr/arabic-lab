@@ -97,7 +97,10 @@ final class SyncBridge: NSObject, WKScriptMessageHandlerWithReply {
             DispatchQueue.global(qos: .utility).async {
                 var ok = false; var err: NSError? = nil
                 NSFileCoordinator().coordinate(writingItemAt: f, options: .forReplacing, error: &err) { u in
-                    ok = (try? text.write(to: u, atomically: true, encoding: .utf8)) != nil
+                    // In Google Drive, write into the same file: swapping in a new one could make it a different document there,
+                    // and the Android app would go on reading the old one.
+                    let swap = !u.path.contains("/CloudStorage/GoogleDrive")
+                    ok = (try? text.write(to: u, atomically: swap, encoding: .utf8)) != nil
                 }
                 DispatchQueue.main.async { replyHandler(ok, nil) }
             }
