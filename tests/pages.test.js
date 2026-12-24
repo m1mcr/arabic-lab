@@ -154,7 +154,7 @@ test('a new learner can finish the first lesson and keeps the progress', async t
   assert.deepEqual(errors(), []);
 });
 
-test('the teacher review sheet shows every part and downloads as an Excel file', async t => {
+test('the teacher review sheet shows every part and downloads as a PDF and an Excel file', async t => {
   const { page, errors } = await openApp(t);
   await page.evaluate(() => { location.hash = 'teacher'; });
   await page.waitForSelector('[data-a=revsave]');
@@ -168,5 +168,8 @@ test('the teacher review sheet shows every part and downloads as an Excel file',
   assert.match(download.suggestedFilename(), /\.xlsx$/);
   const file = fs.readFileSync(await download.path());
   assert.equal(file.subarray(0, 4).toString('latin1'), 'PK\x03\x04');
+  const [pdf] = await Promise.all([page.waitForEvent('download'), page.click('[data-a=revpdf]')]);
+  assert.match(pdf.suggestedFilename(), /\.pdf$/);
+  assert.equal(fs.readFileSync(await pdf.path()).subarray(0, 5).toString('latin1'), '%PDF-');
   assert.deepEqual(errors(), []);
 });

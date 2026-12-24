@@ -230,7 +230,7 @@ function books() {
   <div class="grid g2">${D.BOOKS.map(b => `<div class="card"><h3>${esc(b.t)}${b.best ? ' <span class="tag-quran">Start here</span>' : ''}</h3><p>${esc(b.what)}</p><p class="mut" style="margin:0">Goes with: ${esc(b.units)}</p></div>`).join('')}</div>
   <div class="sec"><h2>Immersion</h2><p class="lead" style="max-width:64ch">The video’s last step. Native-speed content is noise until you know a few hundred words, so each idea opens when you’re ready for it.</p><div class="grid g3">${imm}</div></div>`;
 }
-/* The review sheet for a teacher or native speaker: read it here, or download the Excel file they fill in. */
+/* The review sheet for a teacher or native speaker: read it here, or download it to fill in, as a PDF or an Excel file. */
 let revTab = 'egy';
 function teacher() {
   const R = window.AL_REVIEW;
@@ -239,11 +239,19 @@ function teacher() {
   const made = new Date(R.made + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   const br = s => esc(s).replace(/\n/g, '<br>');
   return `<h1>Library</h1>${libNav('teacher')}
-  <h2>Teacher review</h2><p class="lead" style="max-width:64ch">The Arabic in this app that a native speaker still needs to check. Download the sheet and send it to a teacher: they mark each row and write corrections in the Excel file.</p>
-  <div class="row" style="margin-bottom:24px"><button class="btn p" data-a="revsave">Download the sheet (Excel)</button><span class="mut">Made on ${esc(made)}. Changes to the course since then aren’t in it.</span></div>
+  <h2>Teacher review</h2><p class="lead" style="max-width:64ch">The Arabic in this app that a native speaker still needs to check. Download the PDF and send it to a teacher: they tick a box on each row and type corrections beside it.</p>
+  <div class="row" style="margin-bottom:24px"><button class="btn p" data-a="revpdf">Download the fillable PDF</button><button class="btn" data-a="revsave">Download as Excel</button><span class="mut">Made on ${esc(made)}. Changes to the course since then aren’t in it.</span></div>
   <div class="chips" role="group" aria-label="Part of the sheet" style="margin-bottom:12px">${R.tabs.map(x => `<button class="btn sm ${x === t ? 'b' : ''}" data-a="revtab" data-t="${x.id}" aria-pressed="${x === t}">${esc(x.name)} (${x.rows.length})</button>`).join('')}</div>
   <p class="mut">Best checked by: ${esc(t.who)}.</p>
   <div class="card scroll"><table class="stack rev"><thead><tr><th>Ref</th><th style="text-align:right">Arabic</th><th>Meaning</th><th>Point to check</th></tr></thead><tbody>${t.rows.map(([ref, ar, tr, en, q, where, form]) => `<tr><td class="mut">${ref}</td><td class="ar">${form && form !== ar ? `<b>${esc(form)}</b><br>` : ''}${esc(ar)}${tr ? `<div class="tr" style="font-size:14px;direction:ltr;text-align:right">${esc(tr)}</div>` : ''}</td><td>${br(en)}<div class="mut" style="font-size:13px">${esc(where)}</div></td><td>${esc(q)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+/* The PDF is large, so its script loads only when someone asks for it. */
+function savePdf() {
+  const save = () => saveFile(window.AL_REVIEW_PDF.file, window.AL_REVIEW_PDF.pdf, 'application/pdf');
+  if (window.AL_REVIEW_PDF) return save();
+  const s = document.createElement('script'); s.src = 'js/review-pdf.js';
+  s.onload = save; s.onerror = () => { s.remove(); AL.toast('The PDF didn’t load. Try again.'); };
+  document.head.appendChild(s);
 }
 /* Saves a file: through the Mac app or claude.ai when the page runs there, otherwise as a normal browser download. */
 async function saveFile(filename, base64, type) {
@@ -580,6 +588,7 @@ document.addEventListener('click', async e => {
   else if (a === 'place') L.start(L.placement());
   else if (a === 'learnword') { E.learn(b.dataset.id); E.save(); AL.toast('Added: it comes back in your next review.'); AL.render(); }
   else if (a === 'revtab') { revTab = b.dataset.t; AL.render(); }
+  else if (a === 'revpdf') savePdf();
   else if (a === 'revsave') saveFile(window.AL_REVIEW.file, window.AL_REVIEW.xlsx, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   else if (a === 'wf') { wordF = b.dataset.f; AL.render(); }
   else if (a === 'zero') { S().skipPlace = true; E.save(); AL.render(); }
