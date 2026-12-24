@@ -196,6 +196,7 @@ test('review answers are saved in the app, go into both downloads, and load back
     const other = await open();
     await pick(other.page, 'E1', 'unsure'); await pick(other.page, 'E4', 'correct');
     await load(other.page, file);
+    assert.match(await other.page.innerText('.sheet tbody'), /E1\s+Not sure\s+Correct/);
     await other.page.click('.sheet .btn:has-text("Keep the app")');
     assert.deepEqual((await answers(other.page)).rows, { E1: ['unsure', ''], E2: want.rows.E2, E4: ['correct', ''] });
     await load(other.page, file);
