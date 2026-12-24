@@ -80,7 +80,7 @@ if (typeof document === 'undefined' || !AL.E) return;
 
 /* ---------- on the page ---------- */
 const E = AL.E, D = AL.D, esc = E.esc;
-const AR = '.ar,.ayah,.stext', OFF = '.run,input,textarea,[aria-hidden=true],.logo,#mean,#means';
+const AR = '.ar,.ayah,.stext', OFF = '.run,.run-off,input,textarea,[aria-hidden=true],.logo,#mean,#means';
 let M = null; const book = () => M || (M = AL.mkMeaning(D, E.norm, window.AL_FREQ));
 const showTr = () => E.S().settings.hoverTr !== false;
 const arabicIn = el => el && !el.closest(OFF) ? el.closest(AR) : null;
