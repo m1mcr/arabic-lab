@@ -131,25 +131,54 @@ const reviewBox = () => { const all = S.review = S.review || {}, k = window.AL_R
 E.reviewSet = (ref, x) => { const { rows } = reviewBox(); rows[ref] = Object.assign({ v: '', n: '' }, rows[ref], x, { t: Date.now() }); };
 E.reviewWho = (k, v) => { reviewBox().who[k] = { v, t: Date.now() }; };
 
-/* Saving to the Claude account, so progress follows you between devices. */
-let db = null, uid = null, remoteDoc = null, remoteVer = null;
-E.sync = { mode: 'device', at: 0, err: '' };
+/* Where progress is saved. It is always kept on this device; a copy can also go to the Claude account (on claude.ai) or to a
+   cloud folder (Mac app). A copy is only written after it has been read and merged, so one that can't be read is never replaced. */
+const ONLY_HERE = 'arabic-lab-only-here';
+let db = null, remoteDoc = null, syncRun = 0;
+E.sync = { mode: 'device', at: 0, err: '', place: '' };
+const native = () => !!(window.claude && window.claude.native);
+const onlyHere = () => { try { return !native() && localStorage.getItem(ONLY_HERE) === '1'; } catch (e) { return false; } };
 const remoteSave = async () => {
-  if (!db || !uid) return;
-  try { await db.doc(remoteDoc).set(JSON.parse(JSON.stringify(S))); E.sync.at = Date.now(); E.sync.err = ''; }
-  catch (e) { E.sync.err = 'Couldn’t save to your account just now. Your progress is safe on this device.'; }
+  if (!db) { if (E.sync.err) await E.initSync(); return; }
+  const to = db;
+  try { await to.doc(remoteDoc).set(JSON.parse(JSON.stringify(S))); if (db === to) { E.sync.at = Date.now(); E.sync.err = ''; } }
+  catch (e) { if (db === to) E.sync.err = `Couldn’t save to your ${native() ? 'cloud folder' : 'account'} just now. Your progress is safe on this device.`; }
 };
-E.initSync = async () => {
+const connect = async () => {
+  const run = ++syncRun, current = () => run === syncRun;
+  const off = () => { db = null; Object.assign(E.sync, { mode: 'device', err: '', place: '' }); };
+  if (!window.claude || !window.claude.use || onlyHere()) return off();
+  let d, u, uid;
+  try { [d, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); uid = d && u && await u.id(); } catch (e) { uid = null; }
+  if (!current()) return;
+  if (!uid) return off();
+  E.sync.mode = native() ? 'folder' : 'account'; remoteDoc = 'data/users/' + uid + '/progress';
   try {
-    if (!window.claude || !window.claude.use) return;
-    const [d, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-    if (!d || !u) return;
-    uid = await u.id(); if (!uid) return;
-    db = d; remoteDoc = 'data/users/' + uid + '/progress';
-    const snap = await db.doc(remoteDoc).get();
-    if (snap && snap.exists) { const n = E.merge(snap.data()); if (n) { LS.set(S); document.dispatchEvent(new Event('al-remote')); } }
-    E.sync.mode = window.claude.native ? 'folder' : 'account'; remoteSave();
-  } catch (e) { E.sync.err = ''; }
+    const p = native() ? await E.places() : null;
+    const snap = await d.doc(remoteDoc).get();
+    if (!current()) return;
+    E.sync.place = p ? p.name : '';
+    if (snap && snap.exists && E.merge(snap.data())) { LS.set(S); document.dispatchEvent(new Event('al-remote')); }
+    db = d; E.sync.err = ''; await remoteSave();
+  } catch (e) {
+    if (!current()) return;
+    db = null; E.sync.err = `Couldn’t read the copy in your ${native() ? 'cloud folder' : 'account'} just now, so it has been left alone. Your progress is safe on this device, and the app will try again.`;
+  }
+};
+const state = () => JSON.stringify([E.sync.mode, E.sync.place, E.sync.err]);
+E.initSync = async () => { const was = state(); await connect(); if (state() !== was) document.dispatchEvent(new Event('al-sync')); };
+/* The cloud drives set up on this Mac, and the one in use: { current, name, places: [{ id, name, detail }] }. Mac app only. */
+E.places = async () => { const s = native() ? await window.claude.use('saving') : null; return s ? s.places() : null; };
+/* Change where progress is saved: 'device', 'account' (claude.ai), 'folder' (pick one) or the id of a cloud drive.
+   Saving stops first and starts again after the new copy has been merged. False if the person cancelled. */
+E.saveTo = async where => {
+  syncRun++; db = null; clearTimeout(saveT);
+  let done = false;
+  try {
+    if (native()) { const s = await window.claude.use('saving'); done = !!await (where === 'device' ? s.off() : where === 'folder' ? s.choose() : s.use(where)); }
+    else { if (where === 'device') localStorage.setItem(ONLY_HERE, '1'); else localStorage.removeItem(ONLY_HERE); done = true; }
+  } finally { await E.initSync(); }
+  return done;
 };
 
 /* ---------- spaced repetition ---------- */

@@ -62,7 +62,7 @@ const track = (title, tag, units, note) => {
 function welcome() {
   return `<section class="hero" style="text-align:center"><div class="ar" style="font-size:clamp(54px,9vw,88px);line-height:1.4">أَهْلًا وَسَهْلًا</div><p class="over" style="margin-top:6px">Your daily journey</p><h1 style="margin:0 0 8px">Make Arabic part of your <em>everyday.</em></h1>
     <p class="lead" style="max-width:56ch;margin:0 auto 20px">Some people start with no Arabic at all; others can already read, or know the prayer, or did a year at school. Take a five-minute test and start at the right unit, or begin from the alphabet.</p>
-    <div class="row" style="justify-content:center"><button class="btn p" data-a="place">Find my level (5 min)</button><button class="btn ghost" data-a="zero">I’m new: start from zero</button></div></section>`;
+    <div class="row" style="justify-content:center"><button class="btn p" data-a="place">Find my level (5 min)</button><button class="btn" data-a="zero">I’m new: start from zero</button></div>${AL.saving.welcome()}</section>`;
 }
 function path() {
   if (!Object.keys(S().items).length && !S().placement && !S().skipPlace) return welcome();
@@ -623,8 +623,8 @@ function me() {
     <label>Daily goal ${sel('goal', st.goal, [[30, '30 points: casual'], [60, '60 points: regular'], [120, '120 points: serious'], [200, '200 points: intense']])}</label>
     <label>Claude features ${sel('ai', st.ai === false ? 'off' : 'on', [['on', 'On: explanations and conversation'], ['off', 'Off']])}</label>
   </div></div>
-  <div class="sec"><h2>Your progress on other devices</h2><div class="card">${E.sync.mode === 'folder' ? `<p><b>Syncing through your sync folder.</b> Your other Macs pick it up when they open Arabic lab, as long as they use the same folder (Sync → Choose Sync Folder…).${E.sync.err ? ' ' + esc(E.sync.err) : ''}</p>` : E.sync.mode === 'account' ? `<p><b>Saved to your Claude account.</b> Open this page anywhere you’re signed in and your progress is there.${E.sync.err ? ' ' + esc(E.sync.err) : ''}</p>` : `<p>Saved on this device. To move it, copy your progress here and paste it on the other device.${window.claude && window.claude.native ? ' In the Mac app you can also sync automatically: Sync → Choose Sync Folder… and pick a folder in iCloud Drive.' : ''}</p>`}
-    <div class="row"><button class="btn sm" data-a="copyprog">Copy my progress</button><button class="btn sm" data-a="pasteprog">Paste progress from another device</button></div>
+  <div class="sec"><h2>Where your progress is saved</h2><div class="card">${AL.saving.status()}
+    <div class="row"><button class="btn sm p" data-save="open">Choose where to save</button><button class="btn sm" data-a="copyprog">Copy my progress</button><button class="btn sm" data-a="pasteprog">Paste progress from another device</button></div>
     <textarea id="progin" hidden placeholder="Paste the copied progress here, then press Merge" aria-label="Progress to merge"></textarea><button class="btn sm b" data-a="mergeprog" id="mergebtn" hidden style="margin-top:8px">Merge</button></div></div>
   <div class="sec"><h2>Is it sticking?</h2><div class="grid g2">
     <div class="card"><h3>Retention checks</h3>${(s.retention || []).length ? `<div class="chips" style="margin-bottom:10px">${s.retention.slice(-8).map(x => `<span class="pill${x.pct >= 80 ? ' s' : ''}">${new Date(x.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}: ${x.pct}%</span>`).join('')}</div>` : '<p class="mut">No check yet. The first one appears on the Path a week after you pass two units.</p>'}
