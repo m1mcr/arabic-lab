@@ -254,13 +254,13 @@ nav.tabs a[aria-current]{background:var(--card);color:var(--ink);box-shadow:0 1p
 /* word of the day, as a ChatGPT-style word card */
 .wod{background:linear-gradient(135deg,var(--card) 55%,var(--peach))}
 
-.rl{color:var(--gold)}
+.rl{color:light-dark(#a56a00,#e6ae3c)}
 .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}
 .key{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:26px;line-height:1}
 .key:hover{border-color:var(--orange)}.key:active{transform:translateY(1px)}
 .nudge{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px;background:linear-gradient(135deg,var(--card),var(--pan))}
 .story{padding:6px 22px}
-.sline{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;padding:14px 0;border-bottom:1px solid var(--line)}.sline:last-child{border-bottom:0}
+.sline{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;padding:14px 0;border-bottom:1px solid var(--line)}.sline:last-child{border-bottom:0}.sline .spk,.sline button{-webkit-user-select:none;user-select:none}
 .spk{grid-column:2;text-align:right;font-size:17px;color:var(--gold);line-height:1.2}
 .stext{grid-column:2;font-size:clamp(24px,4vw,32px);line-height:2.1;direction:rtl;text-align:right}
 .sctl{grid-column:1;grid-row:1/span 2;display:flex;gap:8px;align-items:center;align-self:center}
@@ -367,9 +367,18 @@ nav.sub a[aria-current]{background:var(--ink);color:var(--bg)}.seg button[aria-p
 /* Verb tables */
 .tidy th small{display:block;font-weight:500}.end{text-align:right}
 .conj td{vertical-align:middle}.conj td:first-child .ar{display:inline-block;min-width:52px;font-size:22px}.conj .tr{display:block;font-size:13px}
-.tap{padding:0;border:0;background:none;text-align:left}.tap .ar{font-size:23px;line-height:1.7}.tap:hover{color:var(--orange)}
+.tap{display:inline-block;cursor:pointer}.tap .ar{font-size:23px;line-height:1.7}.tap:hover{color:var(--orange)}
+.pick>b{display:block;padding-top:4px;font-size:15px}
+.rw-root{display:flex;align-items:baseline;gap:14px;margin-bottom:12px}.rw-root .ar{font-size:44px;line-height:1.4}.rw-root b{font-size:20px}.rootwhy .grid{margin:18px 0}
+.rw-word{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px;border-radius:16px;background:linear-gradient(135deg,var(--card) 25%,var(--peach));text-align:center}.rw-word .ar{font-size:44px;line-height:1.5}.rw-word b{font-size:17px}.rw-word .say{margin-top:8px}
+.step{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 12px!important}.step:first-child{margin-top:0!important}.step>span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px}.step small{font-weight:500}
+.fams{margin-bottom:14px}.more{margin-top:44px}.more summary{cursor:pointer}
+.onoff{display:flex;gap:8px;flex-wrap:wrap}.sec>.onoff{margin-bottom:18px}.onoff button{display:inline-flex;align-items:center;gap:9px;padding:8px 14px 8px 10px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--mut);font-size:14px;font-weight:600}
+.onoff i{position:relative;width:32px;height:18px;border-radius:9px;background:var(--mut);opacity:.55;transition:background .15s}.onoff i:after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}.onoff [aria-checked=true]{color:var(--ink)}.onoff [aria-checked=true] i{background:var(--lapis);opacity:1}.onoff [aria-checked=true] i:after{left:16px}
 .vforms td{vertical-align:middle!important}.vforms td.w-ar .ar{font-size:21px}.roman{font-size:17px;color:var(--lapis2)}
 /* Library home */
+.metiles .card{--t:var(--peach);background:linear-gradient(135deg,var(--card) 45%,var(--t))}.metiles .card:nth-child(2){--t:light-dark(#fbe9b4,#4a3a12)}.metiles .card:nth-child(3){--t:var(--sage)}.metiles .card:nth-child(4){--t:light-dark(#d3e3ec,#1f3d4d)}
+.sets h3{margin:0 0 16px}.sets label{display:block}.sets label+label{margin-top:16px}
 .lib{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:16px}
 .libcard{display:flex;flex-direction:column;color:inherit;text-decoration:none;padding:20px;transition:border-color .15s}.libcard:hover{border-color:var(--orange)}
 /* A row always fills the page, and each group fades into its own colour like the Word of the day */
@@ -391,6 +400,12 @@ nav.sub a[aria-current]{background:var(--ink);color:var(--bg)}.seg button[aria-p
 .phead>.chead{align-items:flex-end}.phead>.chead h1{margin-top:8px}.phead>.chead>.ar{font-size:36px}
 .sura .gloss{min-height:58px;display:flex;align-items:center;justify-content:center;gap:4px 14px;flex-wrap:wrap}.gloss>.ar{font-size:28px;line-height:1.4}
 .why{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+/* Meanings in place: a small label over one word, a card under a selection */
+#mean,#means{position:fixed;z-index:80;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(20,30,28,.22)}
+#mean{max-width:min(300px,calc(100vw - 16px));padding:8px 14px;text-align:center;pointer-events:none;font-size:15px;line-height:1.4}#mean .tr,#mean small{display:block;font-size:13px}#mean small{color:var(--mut)}#mean [lang=ar]{font-family:var(--arf);font-size:16px}
+#means{width:min(520px,calc(100vw - 16px));padding:16px 18px}#means p{margin:0 0 6px}#means .men{font-size:18px;font-weight:600;line-height:1.45}#means .mut{font-size:13px}#means .row{margin-top:12px;gap:8px}.mbody{max-height:40vh;overflow-y:auto}
+.mws{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.mw{display:flex;flex-direction:column;align-items:center;padding:4px 10px 6px;border-radius:10px;background:var(--pan);max-width:180px;text-align:center}.mw [lang=ar]{font-family:var(--arf);font-size:21px;line-height:1.7}.mw b,.mw i{direction:ltr;font-size:13px;line-height:1.35}.mw i{color:var(--mut)}
+::highlight(mean){background-color:var(--gold-s)}
 /* Review: each kind of practice has its own soft colour */
 .duecard .btn.b{background:var(--lapis);border-color:var(--lapis)}
 .tidy .peach{background:var(--peach);border-color:transparent}.tidy .sage{background:var(--sage);border-color:transparent}.tidy .yel{background:var(--yel);border-color:transparent}.duecard.peach .mut,.opt-card.peach .mut,.opt-card.sage .mut,.opt-card.yel .mut{color:color-mix(in srgb,var(--ink) 78%,transparent)}
@@ -450,5 +465,6 @@ nav.sub a[aria-current]{background:var(--ink);color:var(--bg)}.seg button[aria-p
 <script src="js/lesson.js"></script>
 <script src="js/saving.js"></script>
 <script src="js/app.js"></script>
+<script src="js/meaning.js"></script>
 </body>
 </html>

@@ -25,15 +25,15 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
 const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = S().points.toLocaleString(); const r = E.rank(); $('#h-rank').innerHTML = `<span class="ar" style="font-size:17px;line-height:1">${esc(r.ar)}</span>&nbsp;${esc(r.en)}`; };
 document.addEventListener('al-points', e => { hud(); const n = e.detail.n; if (!n) return; const p = document.createElement('div'); p.className = 'pop' + (n < 0 ? ' neg' : ''); p.textContent = (n > 0 ? '+' : '') + n; document.body.appendChild(p); setTimeout(() => p.remove(), 1100); });
 
-const ROUTES = ['path', 'course', 'review', 'library', 'mywords', 'stories', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'top', 'quran', 'phrases', 'books', 'teacher', 'talk', 'me'];
+const ROUTES = ['path', 'course', 'review', 'library', 'mywords', 'stories', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'top', 'quran', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'settings'];
 const route = () => { const h = location.hash.slice(1); return ROUTES.includes(h) ? h : 'path'; };
 AL.render = () => {
   if (L.active()) return;
-  const r = route(); const top = r === 'teacher' ? 'review' : r === 'course' ? 'path' : LIB.includes(r) ? 'library' : r;
+  const r = route(); const top = r === 'teacher' ? 'review' : r === 'course' ? 'path' : ME.some(x => x[0] === r) ? 'me' : LIB.includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud();
-  const v = { path, course, review, library, mywords, stories, letters, build, sounds, roots, verbs, forms, grammar, top: topWords, quran, phrases, books, teacher, talk, me }[r];
-  main().className = ['path', 'me'].includes(r) ? '' : 'tidy';
+  const v = { path, course, review, library, mywords, stories, letters, build, sounds, roots, verbs, forms, grammar, top: topWords, quran, phrases, books, teacher, talk, me, skills, badges, settings }[r];
+  main().className = r === 'path' ? '' : 'tidy';
   main().innerHTML = v();
   if (r === 'letters') setupPad();
   /* On a narrow screen a row of choices scrolls sideways: bring the chosen one into view. */
@@ -137,8 +137,8 @@ const say = (t, label = 'Play') => `<button class="play sm" data-a="say" data-t=
 const mix = s => esc(s).replace(/(?:___\s+)?[\u0600-\u06FF]+(?:[\s_،]+[\u0600-\u06FF]+)*(?:\s+___)?/g, m => `<span class="ar">${m}</span>`);
 /* A choice of one from a few. items: [value, label HTML]. */
 const seg = (label, items, cur, act, key) => `<div class="seg" role="group" aria-label="${esc(label)}">${items.map(([k, l]) => `<button data-a="${act}" data-${key}="${esc(k)}" aria-pressed="${k === cur}">${l}</button>`).join('')}</div>`;
-/* One word or phrase: English on the left, Arabic on the right, then its play button. lead, note and side are HTML. */
-const wrow = x => `<li class="wr">${x.lead ? `<span class="w-lead">${x.lead}</span>` : ''}<div class="w-en"><b>${esc(x.en)}</b>${x.note ? `<small>${x.note}</small>` : ''}</div>${x.side ? `<div class="w-side">${x.side}</div>` : ''}<div class="w-ar"><span class="ar">${esc(x.ar)}</span>${x.tr ? `<span class="tr">${esc(x.tr)}</span>` : ''}</div>${say(x.say || x.ar)}</li>`;
+/* One word or phrase: English on the left, Arabic on the right, then its play button. lead, note, side and arHtml are HTML. */
+const wrow = x => `<li class="wr">${x.lead ? `<span class="w-lead">${x.lead}</span>` : ''}<div class="w-en"><b>${esc(x.en)}</b>${x.note ? `<small>${x.note}</small>` : ''}</div>${x.side ? `<div class="w-side">${x.side}</div>` : ''}<div class="w-ar"><span class="ar">${x.arHtml || esc(x.ar)}</span>${x.tr ? `<span class="tr">${esc(x.tr)}</span>` : ''}</div>${say(x.say || x.ar)}</li>`;
 const wlist = (rows, cls = '') => `<ul class="wlist ${cls}">${rows.join('')}</ul>`;
 /* The top of every Review and Library page: where you are, its neighbours, a title and one or two lines about it. */
 const pageHead = (back, links, r, title, lead) => `<header class="phead">${back || links ? `<div class="ptop">${back}${links ? `<nav class="sub" aria-label="Pages like this">${links.map(([k, l]) => `<a href="#${k}"${r === k ? ' aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</nav>` : ''}</div>` : ''}<h1>${esc(title)}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</header>`;
@@ -232,23 +232,36 @@ function sounds() {
   <div class="grid g2">${D.PAIRS.map(p => `<div class="card pair"><h3>${mix(p.what)}</h3><div class="halves">${[p.a, p.b].map(x => `<div>${say(x.ar, 'Play ' + x.tr)}<span class="ar">${esc(x.ar)}</span><span><span class="tr">${esc(x.tr)}</span><small class="mut">${esc(x.en)}</small></span></div>`).join('')}</div></div>`).join('')}</div></div>
   <div class="sec"><h2>Where the heavy letters live</h2><div class="card"><p>${mix('ص ض ط ظ')} are said with the back of the tongue pulled up and back, as if a small ball sits at the back of your mouth. The vowels next to them sound darker: <b>ṣ</b>abr sounds closer to “sobr” than “sabr”. Compare ${mix('سَيْف')} sayf and ${mix('صَيْف')} ṣayf: same shape of word, different weight.</p><p class="mut">The voices here are your device’s Arabic voice or Claude’s. For a native model, ask your tutor to record these pairs.</p></div></div>`;
 }
-let bRoot = 'ktb', bPat = 'mafal';
+let bRoot = 'ktb', bPat = 'mafal', famSel = 'r-ktb';
+/* The word with its root letters in gold, or as it is when they aren't all there in order. */
+const inGold = (ar, letters) => {
+  const same = c => c.replace(/[أإآؤئ]/, 'ء'); let k = 0;
+  const out = (ar.match(/.[\u064B-\u0652\u0670]*/gu) || []).map(c => k < 3 && same(c[0]) === same(letters[k]) ? (k++, `<span class="rl">${esc(c)}</span>`) : esc(c)).join('');
+  return `<span data-word>${k === 3 ? out : esc(ar)}</span>`;
+};
+function rootIntro() {
+  const eg = [['كِتَاب', 'kitāb', 'a book', 'something written'], ['كَاتِب', 'kātib', 'a writer', 'someone who writes'], ['مَكْتَب', 'maktab', 'a desk or office', 'a place to write']];
+  return `<div class="sec"><h2>What is a root?</h2><div class="card rootwhy"><div class="rw-root"><span class="ar rl">ك ت ب</span><span class="tr">k · t · b</span><b>writing</b></div>
+  <p>These three letters are about <b>writing</b>. Look for them, in gold, in each word below. They always come in the same order. Only what goes around them changes.</p>
+  <div class="grid g3">${eg.map(([ar, tr, en, why]) => `<div class="rw-word"><span class="ar">${inGold(ar, ['ك', 'ت', 'ب'])}</span><span class="tr">${esc(tr)}</span><b>${esc(en)}</b><small class="mut">${esc(why)}</small>${say(ar)}</div>`).join('')}</div>
+  <p class="mut">So when you meet a new word with ${mix('ك ت ب')} in it, you can guess it has something to do with writing.</p></div></div>`;
+}
 function rootBuilder() {
   const r = D.BUILD_ROOTS.find(x => x.id === bRoot), p = D.BUILD_PATTERNS.find(x => x.id === bPat);
   const [ar, tr] = p.make(r, r.l, r.t); const mean = p.id === 'mafal' && r.mafalA ? r.mafalA : r.real[p.id];
-  let k = 0; const marked = (ar.match(/.[\u064B-\u0652\u0670]*/gu) || []).map(c => { if (k < 3 && c[0] === r.l[k]) { k++; return `<span class="rl">${esc(c)}</span>`; } return esc(c); }).join('');
-  return `<div class="card builder"><h2>Build a word</h2><p class="mut">Pick a root, then a pattern. The root letters are in gold.</p>
-  <div class="built"><div><span class="ar">${marked}</span><span class="tr">${esc(tr)}</span></div>${say(ar)}</div>
-  ${mean ? `<p class="says"><b>${esc(mean)}</b> <span class="mut">${esc(p.name)}: ${esc(p.says)}.</span></p>` : `<p class="says"><b>Fits the pattern, but Arabic doesn’t use this word.</b> <span class="mut">Patterns give the shape and a rough meaning; usage decides which words exist.</span></p>`}
-  <h3>Root</h3><div class="picks" role="group" aria-label="Root">${D.BUILD_ROOTS.map(x => `<button class="pick" data-a="broot" data-r="${x.id}" aria-pressed="${x.id === bRoot}"><span class="ar">${esc(x.l.join(' '))}</span><small>${esc(x.core)}</small></button>`).join('')}</div>
-  <h3>Pattern</h3><div class="picks" role="group" aria-label="Pattern">${D.BUILD_PATTERNS.map(x => `<button class="pick" data-a="bpat" data-p="${x.id}" aria-pressed="${x.id === bPat}"><span class="ar">${esc(x.p)}</span><small>${esc(x.name)}</small></button>`).join('')}</div></div>`;
+  const step = (n, t, more) => `<h3 class="step"><span>${n}</span>${t} <small class="mut">${more}</small></h3>`;
+  return `<div class="sec"><h2>Try it yourself</h2><div class="card builder">
+  ${step(1, 'Pick a root', 'This sets the topic.')}<div class="picks" role="group" aria-label="Root">${D.BUILD_ROOTS.map(x => `<button class="pick" data-a="broot" data-r="${x.id}" aria-pressed="${x.id === bRoot}"><span class="ar">${esc(x.l.join(' '))}</span><small>${esc(x.core)}</small></button>`).join('')}</div>
+  ${step(2, 'Pick the kind of word', 'This sets what goes around the root.')}<div class="picks" role="group" aria-label="Kind of word">${D.BUILD_PATTERNS.map(x => `<button class="pick" data-a="bpat" data-p="${x.id}" aria-pressed="${x.id === bPat}"><b>${esc(x.name)}</b><small>${esc(x.says)}</small></button>`).join('')}</div>
+  ${step(3, 'See the word you made', 'The root is in gold.')}<div class="built"><div><span class="ar">${inGold(ar, r.l)}</span><span class="tr">${esc(tr)}</span></div>${say(ar)}</div>
+  ${mean ? `<p class="says"><b>${esc(mean)}</b> <span class="mut">${esc(r.core[0].toUpperCase() + r.core.slice(1))} + ${esc(p.says)}</span></p>` : `<p class="says"><b>Arabic doesn’t use this one.</b> <span class="mut">The shape is right, but not every root makes every kind of word. Try another.</span></p>`}</div></div>`;
 }
 function roots() {
-  const open = E.unlocked('u7'), quizzed = id => D.UNITS.some(u => (u.roots || []).includes(id));
-  return `${libHead('roots', 'Three letters carry the meaning; the pattern around them says what kind of word it is. Learn five patterns and new words start explaining themselves.')}${rootBuilder()}
-  <div class="sec"><h2>The five patterns</h2><div class="card">${wlist(D.PATTERNS.map(p => `<li class="wr"><div class="w-ar first"><span class="ar">${esc(p.p)}</span><span class="tr">${esc(p.tr)}</span></div><div class="w-en"><b>${esc(p.m[0].toUpperCase() + p.m.slice(1))}</b></div><div class="w-side egs">${p.ex.split(', ').map(x => `<span>${mix(x)}</span>`).join('')}</div></li>`), 'sided')}</div></div>
-  <div class="sec"><h2>Root families</h2><div class="grid g2">${D.ROOTS.map(r => `<div class="card"><div class="chead"><h3><span class="ar">${esc(r.root)}</span> <span class="tr">${esc(r.tr)}</span></h3><span class="mut">${esc(r.core)}</span></div>
-    ${wlist(r.words.map(x => wrow({ ar: E.vow(x.ar, x), say: x.ar, tr: x.tr, en: x.en, note: esc(x.pat || '') })))}${quizzed(r.id) ? (open ? '' : '<p class="mut">Quizzed in Unit 7.</p>') : '<p class="mut">Extra root for reading: not quizzed.</p>'}</div>`).join('')}</div></div>`;
+  const open = E.unlocked('u7'), quizzed = id => D.UNITS.some(u => (u.roots || []).includes(id)), f = D.ROOTS.find(x => x.id === famSel) || D.ROOTS[0];
+  return `${libHead('roots', 'Most Arabic words grow from three letters, called a root. Know the root and you can often guess what a new word is about.')}${rootIntro()}${rootBuilder()}
+  <div class="sec"><h2>Word families</h2><p class="lead">All the words here share a root. Pick a topic to see its family.</p><div class="picks fams" role="group" aria-label="Word family">${D.ROOTS.map(r => `<button class="pick" data-a="fam" data-r="${r.id}" aria-pressed="${r === f}"><span class="ar">${esc(r.root)}</span><small>${esc(r.core)}</small></button>`).join('')}</div>
+  <div class="card">${wlist(f.words.map(x => wrow({ ar: E.vow(x.ar, x), arHtml: inGold(E.vow(x.ar, x), f.root.split(' ')), say: x.ar, tr: x.tr, en: x.en })))}${quizzed(f.id) ? (open ? '' : '<p class="mut">You’ll be quizzed on this family in Unit 7.</p>') : '<p class="mut">An extra family to read. You won’t be quizzed on it.</p>'}</div></div>
+  <details class="card more"><summary><b>For later: the five patterns by name</b></summary><p class="mut">Arabic names each shape with the letters ${mix('ف ع ل')}, which stand for the three letters of any root. You’ll see these names in grammar books.</p>${wlist(D.PATTERNS.map(p => `<li class="wr"><div class="w-ar first"><span class="ar">${esc(p.p)}</span><span class="tr">${esc(p.tr)}</span></div><div class="w-en"><b>${esc(p.m[0].toUpperCase() + p.m.slice(1))}</b></div><div class="w-side egs">${p.ex.split(', ').map(x => `<span>${mix(x)}</span>`).join('')}</div></li>`), 'sided')}</details>`;
 }
 let verbSel = 0, all13 = false;
 const extraRows = c => { const he = c.rows[3]; const st = he[2].replace(/َ$/, ''), sT = he[3].replace(/a$/, ''); const core = he[4].replace(/^يَ/, '').replace(/ُ$/, ''), cT = he[5].replace(/^ya/, '').replace(/u$/, ''); return D.PRON_EXTRA.map(p => [p[0], p[1], st + p[2], sT + p[3], p[4] + core + p[6], p[5] + cT + p[7], '—', 'uses the plural']); };
@@ -399,8 +412,8 @@ function quran() {
   const w0 = wordSel ? s.ayat[wordSel[0]][wordSel[1]] : null;
   return `${top}
   <div class="ctls">${seg('Sura', Object.entries(D.SURAS).map(([k, v]) => [k, `${esc(v.name)} <small>${esc(v.en)}</small>`]), suraSel, 'sura', 's')}</div>
-  <div class="card sura">${s.ayat.map((ay, ai) => `<div class="ayah">${ay.map((wd, wi) => `<button class="w${wordSel && wordSel[0] === ai && wordSel[1] === wi ? ' on' : ''}" data-a="qw" data-ai="${ai}" data-wi="${wi}">${esc(wd[0])}</button>`).join(' ')} <span class="ayn">﴿${(ai + 1).toLocaleString('ar-EG')}﴾</span></div>`).join('')}
-  <div class="note gold gloss">${w0 ? `<span class="ar">${esc(w0[0])}</span> <span class="tr">${esc(w0[1])}</span> <b>${esc(w0[2])}</b>${w0[3] ? ` <span class="mut">root ${mix(w0[3])}</span>` : ''}` : 'Tap any word for its meaning and root.'}</div>
+  <div class="card sura" data-sura="${suraSel}">${s.ayat.map((ay, ai) => `<div class="ayah">${ay.map((wd, wi) => `<span role="button" tabindex="0" class="w${wordSel && wordSel[0] === ai && wordSel[1] === wi ? ' on' : ''}" data-a="qw" data-ai="${ai}" data-wi="${wi}">${esc(wd[0])}</span>`).join(' ')} <span class="ayn">﴿${(ai + 1).toLocaleString('ar-EG')}﴾</span></div>`).join('')}
+  <div class="note gold gloss">${w0 ? `<span class="ar">${esc(w0[0])}</span> <span class="tr">${esc(w0[1])}</span> <b>${esc(w0[2])}</b>${w0[3] ? ` <span class="mut">root ${mix(w0[3])}</span>` : ''}` : 'Point at a word for its meaning, or tap it for its root too. Select a verse to read it in English.'}</div>
   <div class="tfoot"><button class="btn sm" data-a="say" data-t="${esc(s.ayat.map(a => a.map(w => w[0]).join(' ')).join('. '))}">${I('play')} Play</button><span class="mut">A device voice, not a recitation. The text was typed for study and no scholar has checked it: compare it with a printed muṣḥaf.</span></div></div>${prayer}`;
 }
 let phraseQ = '';
@@ -410,7 +423,7 @@ function registerSec() {
 function three(q) {
   const rows = D.THREE.filter(t => !q || t.some(x => String(x).toLowerCase().includes(q)) || (E.norm(q) && t.some(x => E.norm(x).includes(E.norm(q)))));
   if (!rows.length) return '';
-  const cell = (ar, tr, tag) => `<td data-l="${TAGN[tag]}"><button class="tap" data-a="say" data-t="${esc(ar)}"><span class="ar">${esc(tag === 'fusha' ? E.vow(ar, { tag }) : ar)}</span></button><span class="tr">${esc(tr)}</span></td>`;
+  const cell = (ar, tr, tag) => `<td data-l="${TAGN[tag]}"><span role="button" tabindex="0" class="tap" data-a="say" data-t="${esc(ar)}"><span class="ar">${esc(tag === 'fusha' ? E.vow(ar, { tag }) : ar)}</span></span><span class="tr">${esc(tr)}</span></td>`;
   return `<p class="mut">Where all three match, you only need to learn it once. Tap a phrase to hear it.</p><div class="card scroll"><table class="conj three"><thead><tr><th>Meaning</th><th>Fuṣḥā</th><th>Egyptian</th><th>Levantine</th></tr></thead><tbody>${rows.map(t => `<tr><td><b>${esc(t[0])}</b></td>${cell(t[1], t[2], 'fusha')}${cell(t[3], t[4], 'egy')}${cell(t[5], t[6], 'lev')}</tr>`).join('')}</tbody></table></div>`;
 }
 let phraseTab = 'three';
@@ -447,17 +460,23 @@ function grammar() {
 }
 
 /* ---------- Verb forms I–X ---------- */
+/* Verb forms: every part is on until you turn it off, and the choice is kept. */
+const VSECS = [['forms', 'The ten forms'], ['look', 'What to look for'], ['weak', 'Weak verbs']];
+const vOn = k => !(S().settings.formsHide || []).includes(k);
+const vSwitches = (label, items) => `<div class="onoff" role="group" aria-label="${esc(label)}">${items.map(([k, l]) => `<button role="switch" aria-checked="${vOn(k)}" data-a="vsec" data-k="${esc(k)}"><i></i>${esc(l)}</button>`).join('')}</div>`;
 function forms() {
+  const weak = D.WEAKV.map(v => ['weak-' + v.t, v.t]), shown = D.WEAKV.filter(v => vOn('weak-' + v.t));
   return `${libHead('forms', 'The same root can go through about ten patterns, and each one shifts the meaning in a predictable way. Learn the shapes and you can guess a verb you have never seen.')}
-  ${E.unlocked('u23') ? '' : `<p class="note gold">Unit ${esc(E.unit('u23').n)} drills these. The table is here so you can start recognising them.</p>`}
+  <div class="ctls"><span class="mut">Show</span>${vSwitches('Sections to show', VSECS)}</div>
+  ${VSECS.some(([k]) => vOn(k)) ? '' : '<p class="card mut">Every section is off. Turn one on above to see it.</p>'}${vOn('forms') ? `${E.unlocked('u23') ? '' : `<p class="note gold">Unit ${esc(E.unit('u23').n)} drills these. The table is here so you can start recognising them.</p>`}
   <div class="card scroll"><table class="vforms"><thead><tr><th>Form</th><th>What it adds</th><th class="end">Pattern<small>past · present · noun · doer</small></th><th class="end">Example</th><th></th></tr></thead><tbody>${D.VFORMS.map(f => `<tr>
     <td><b class="roman">${esc(f.n)}</b></td><td>${esc(f.m)}</td>
     <td class="w-ar"><span class="ar">${f.p.map(esc).join(' · ')}</span></td>
-    <td class="w-ar"><span class="ar">${f.ex.map(esc).join(' · ')}</span><span class="tr">${esc(f.tr)}</span><small class="mut">${esc(f.en)}</small></td><td>${say(f.ex.filter(x => x[0] !== '(').join('، '), 'Play ' + f.en)}</td></tr>`).join('')}</tbody></table><p class="tfoot mut">Form I has no fixed verbal noun: each verb has its own.</p></div>
-  <div class="sec"><h2>What to look for</h2><div class="grid g3"><div class="card"><h3>Spot the form</h3><p>Look at what is added to the three root letters: a doubled middle (II), ā after the first (III), a- in front (IV), ta- (V, VI), in- (VII), a t after the first letter (VIII), ista- (X).</p></div>
+    <td class="w-ar"><span class="ar">${f.ex.map(esc).join(' · ')}</span><span class="tr">${esc(f.tr)}</span><small class="mut">${esc(f.en)}</small></td><td>${say(f.ex.filter(x => x[0] !== '(').join('، '), 'Play ' + f.en)}</td></tr>`).join('')}</tbody></table><p class="tfoot mut">Form I has no fixed verbal noun: each verb has its own.</p></div>` : ''}
+  ${vOn('look') ? `<div class="sec"><h2>What to look for</h2><div class="grid g3"><div class="card"><h3>Spot the form</h3><p>Look at what is added to the three root letters: a doubled middle (II), ā after the first (III), a- in front (IV), ta- (V, VI), in- (VII), a t after the first letter (VIII), ista- (X).</p></div>
   <div class="card"><h3>The present gives it away</h3><p>Forms II, III and IV start the present with <b>yu-</b> (yuʿallimu, yusāʿidu, yursilu). All the others start with <b>ya-</b>.</p></div>
-  <div class="card"><h3>The doer starts with mu-</h3><p>From Form II on, put mu- on the present stem to get the person who does it: muʿallim (teacher), mutaʿallim (learner), mustakhdim (user).</p></div></div></div>
-  <div class="sec"><h2>Weak verbs</h2><p class="lead">When a root contains ${mix('و')}, ${mix('ي')} or a hamza, or ends in two identical letters, the vowels shift. Five families cover almost every case; each changes in the same places.</p><div class="grid g2">${D.WEAKV.map(v => `<div class="card"><div class="chead"><h3>${esc(v.t)}</h3><span class="ar">${esc(v.ar)}</span></div><p>${mix(v.rule)}</p><p class="mut">Example root ${mix(v.root)}, ${esc(v.en)}</p>${wlist(v.f.map(f => wrow({ ar: f[1], tr: f[2], en: f[0] })))}</div>`).join('')}</div></div>`;
+  <div class="card"><h3>The doer starts with mu-</h3><p>From Form II on, put mu- on the present stem to get the person who does it: muʿallim (teacher), mutaʿallim (learner), mustakhdim (user).</p></div></div></div>` : ''}
+  ${vOn('weak') ? `<div class="sec"><h2>Weak verbs</h2><p class="lead">When a root contains ${mix('و')}, ${mix('ي')} or a hamza, or ends in two identical letters, the vowels shift. Five families cover almost every case; each changes in the same places.</p>${vSwitches('Weak verbs to show', weak)}<div class="grid g2">${shown.map(v => `<div class="card"><div class="chead"><h3>${esc(v.t)}</h3><span class="ar">${esc(v.ar)}</span></div><p>${mix(v.rule)}</p><p class="mut">Example root ${mix(v.root)}, ${esc(v.en)}</p>${wlist(v.f.map(f => wrow({ ar: f[1], tr: f[2], en: f[0] })))}</div>`).join('')}</div></div>` : ''}`;
 }
 
 /* ---------- Top 10,000 news words ---------- */
@@ -515,7 +534,7 @@ function storyReader(st) {
   const disp = t => st.tag === 'fusha' ? E.vow(t, { tag: 'fusha' }) : t;
   const lines = st.lines.map((l, li) => {
     const hidden = listen && !sReveal[li] && !sDone;
-    const text = hidden ? `<span class="mut" style="font-size:15px">Line ${li + 1}: listen, then answer below</span>` : P[li].map((p, pi) => `<button class="tok ${p.src}${sTok && sTok[0] === li && sTok[1] === pi ? ' on' : ''}" data-a="tok" data-l="${li}" data-p="${pi}">${esc(disp(p.text))}</button>`).join(' ');
+    const text = hidden ? `<span class="mut" style="font-size:15px">Line ${li + 1}: listen, then answer below</span>` : P[li].map((p, pi) => `<span role="button" tabindex="0" class="tok ${p.src}${sTok && sTok[0] === li && sTok[1] === pi ? ' on' : ''}" data-a="tok" data-l="${li}" data-p="${pi}">${esc(disp(p.text))}</span>`).join(' ');
     return `<div class="sline">${l[0] ? `<div class="spk ar">${esc(l[0])}</div>` : ''}<div class="stext${hidden ? '' : ' ar'}">${text}</div>
       <div class="sctl"><button class="play sm" data-a="say" data-t="${esc(l[1])}" aria-label="Play line ${li + 1}">${I('play')}</button>${hidden ? `<button class="btn sm" data-a="sreveal" data-l="${li}">Show text</button>` : `<button class="btn sm${sEn[li] || sAllEn ? ' b' : ''}" data-a="lineen" data-l="${li}" aria-pressed="${!!(sEn[li] || sAllEn)}">English</button>`}</div>
       ${!hidden && (sEn[li] || sAllEn) ? `<div class="sen">${esc(l[3])}<div class="tr" style="font-size:14px">${esc(l[2])}</div></div>` : ''}</div>`;
@@ -534,7 +553,7 @@ function storyReader(st) {
     <div class="chead"><div><span class="tag-${st.tag}">${esc(TAGN[st.tag])}</span><h1>${esc(st.t)}</h1></div><span class="ar">${esc(st.ar)}</span></div>
     <p class="lead">${listen ? 'Play each line and listen. Answer the questions without the text, then show it to check.' : 'Tap any word for its meaning. Words with an orange underline are new; gold ones are forms of words you know.'}</p></header>
   <div class="ctls">${st.tag === 'fusha' && !listen ? vowBar() : ''}${!listen ? `<button class="btn sm${sAllEn ? ' b' : ''}" data-a="allen" aria-pressed="${sAllEn}">${sAllEn ? 'Hide' : 'Show'} all English</button>` : `<button class="btn sm" data-a="sreveal" data-l="all">Show all the text</button>`}</div>
-  <div class="card story">${lines}</div>${gl}
+  <div class="card story" data-story="${st.id}">${lines}</div>${gl}
   <div class="sec"><h2>Check your understanding</h2><div class="card">${qs}
     ${sDone ? `<div class="note gold" style="margin-top:12px"><b>${sDone.c} of ${st.qs.length} right.</b> ${sDone.pts > 0 ? `+${sDone.pts} points. ` : sDone.c < st.qs.length ? 'Read it again and try once more. ' : ''}${listen ? 'Now read it with the text to check what you missed.' : ''}</div>
       <div class="row" style="margin-top:12px">${listen ? `<button class="btn" data-a="smode" data-m="read">Read along</button>` : ''}<button class="btn" data-a="sretry">Try the questions again</button>${next ? `<button class="btn p" data-a="story" data-s="${next.id}" data-m="read">Next story: ${esc(next.t)}</button>` : ''}</div>`
@@ -543,8 +562,9 @@ function storyReader(st) {
 }
 
 /* ---------- Skills dashboard ---------- */
+/* Two parts: the level and what to work on next (Me), and the six skills with what you can do (Me, Skills). */
 const CANDO = [['u5', 'Read any Arabic word with its vowel marks'], ['u6', 'Greet people and introduce yourself'], ['u11', 'Describe things: big, new, beautiful'], ['u12', 'Say where things are'], ['u13', 'Talk about your family and your studies'], ['u14', 'Count and ask the time'], ['u17', 'Talk about past, present and future'], ['u20', 'Make plans and invite someone'], ['u21', 'Tell a short story about the past'], ['u24', 'Read signs and notices'], ['u25', 'Write a formal email'], ['u27', 'Rescue a conversation when you get lost'], ['b2', 'Take a taxi in Cairo'], ['b3', 'Order breakfast in an Egyptian café'], ['d1', 'Explain where it hurts'], ['read3', 'Read a short story'], ['listen2', 'Follow a short conversation by ear']];
-function skillsSec() {
+function skillParts() {
   const s = S(), st = s.stories || {}, sk = s.skills || {};
   const trunk = D.UNITS.filter(u => !u.branch), tp = trunk.filter(u => E.passed(u.id)).length;
   const band = [['u5', 'Pre-A1', 'learning the script'], ['u13', 'A1, early', 'first conversations'], ['u18', 'A1', 'everyday basics'], ['u22', 'A2', 'plans, stories and reasons'], ['u28', 'B1, early', 'work, news and longer texts']].find(b => !E.passed(b[0])) || [null, 'B1', 'every unit passed'];
@@ -567,13 +587,13 @@ function skillsSec() {
   const focus = scored.length && scored[0][1] < 0.75 ? scored[0][0] : unpractised.length ? unpractised[0][0] : null;
   const name = k => E.SKILLS.find(x => x[0] === k)[1];
   const can = CANDO.map(([k, t]) => [k === 'read3' ? read >= 3 : k === 'listen2' ? heard >= 2 : E.passed(k), t]);
-  return `<div class="sec"><h2>Your skills</h2>
-  <div class="card skillhead"><div><div class="mut">Level</div><b style="font-size:26px">${esc(band[1])}</b> <span class="mut">${esc(band[2])}</span><div class="bar" style="margin-top:8px;max-width:360px"><i style="width:${Math.round(100 * tp / trunk.length)}%"></i></div><small class="mut">${tp} of ${trunk.length} main units passed</small></div>
-    ${focus ? `<div class="note gold" style="margin:0;max-width:420px"><b>Focus next: ${esc(name(focus))}.</b> ${scored.length && focus === scored[0][0] && scored[0][1] < 0.75 ? `Your last answers were ${Math.round(100 * scored[0][1])}% right, your lowest skill.` : 'You have barely practised it yet.'} <a href="${tiles[focus][2].startsWith('#') ? tiles[focus][2] : '#review'}"${tiles[focus][2].startsWith('#') ? '' : ` data-a="${tiles[focus][2]}"`}>${esc(tiles[focus][3])} →</a></div>` : ''}</div>
-  <div class="grid g3 skills" style="margin-top:14px">${accs.map(([k, a, n]) => { const t = tiles[k]; const go = t[2].startsWith('#') ? `<a class="btn sm" href="${t[2]}">${esc(t[3])}</a>` : `<button class="btn sm" data-a="${t[2]}" ${t[2] === 'ear' && !E.unlocked('u3') ? 'disabled' : ''}>${esc(t[3])}</button>`;
+  const level = `<div class="card skillhead"><div><div class="mut">Level</div><b style="font-size:26px">${esc(band[1])}</b> <span class="mut">${esc(band[2])}</span><div class="bar" style="margin-top:8px;max-width:360px"><i style="width:${Math.round(100 * tp / trunk.length)}%"></i></div><small class="mut">${tp} of ${trunk.length} main units passed</small></div>
+    ${focus ? `<div class="note gold" style="margin:0;max-width:420px"><b>Focus next: ${esc(name(focus))}.</b> ${scored.length && focus === scored[0][0] && scored[0][1] < 0.75 ? `Your last answers were ${Math.round(100 * scored[0][1])}% right, your lowest skill.` : 'You have barely practised it yet.'} <a href="${tiles[focus][2].startsWith('#') ? tiles[focus][2] : '#review'}"${tiles[focus][2].startsWith('#') ? '' : ` data-a="${tiles[focus][2]}"`}>${esc(tiles[focus][3])} →</a></div>` : ''}</div>`;
+  const six = `<div class="grid g3 skills">${accs.map(([k, a, n]) => { const t = tiles[k]; const go = t[2].startsWith('#') ? `<a class="btn sm" href="${t[2]}">${esc(t[3])}</a>` : `<button class="btn sm" data-a="${t[2]}" ${t[2] === 'ear' && !E.unlocked('u3') ? 'disabled' : ''}>${esc(t[3])}</button>`;
     return `<div class="card skill${focus === k ? ' focus' : ''}"><div class="row" style="justify-content:space-between"><b>${esc(name(k))}</b>${go}</div><div class="big">${t[0]}</div><div class="mut" style="font-size:13px">${esc(t[1])}</div>
     ${a === null ? `<div class="mut" style="font-size:13px;margin-top:8px">${n ? 'A few more answers to score it' : 'Not practised yet'}</div>` : `<div class="row" style="margin-top:8px;gap:8px"><div class="bar" style="flex:1"><i style="width:${Math.round(100 * a)}%;background:${a >= 0.8 ? 'var(--sage-d,var(--lapis))' : a >= 0.6 ? 'var(--gold)' : 'var(--orange)'}"></i></div><small>${Math.round(100 * a)}%</small></div><div class="mut" style="font-size:12px">last ${Math.min(40, n)} answers · ${n} in all</div>`}</div>`; }).join('')}</div>
-  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">What you can do</h3><ul class="cando">${can.map(([ok, t]) => `<li class="${ok ? 'ok' : ''}"><span aria-hidden="true">${ok ? '✓' : '○'}</span> ${esc(t)}${ok ? '' : ' <span class="mut">(not yet)</span>'}</li>`).join('')}</ul></div></div>`;
+  <div class="sec"><h2>What you can do</h2><div class="card"><ul class="cando">${can.map(([ok, t]) => `<li class="${ok ? 'ok' : ''}"><span aria-hidden="true">${ok ? '✓' : '○'}</span> ${esc(t)}${ok ? '' : ' <span class="mut">(not yet)</span>'}</li>`).join('')}</ul></div></div>`;
+  return { level, six };
 }
 
 /* ---------- Talk ---------- */
@@ -651,31 +671,22 @@ Answer ONLY with JSON: {"ar": "...", "tr": "...", "en": "...", "fix": "... or em
   const inp = $('#talkin'); if (inp) inp.focus();
 }
 
-/* ---------- Me ---------- */
+/* ---------- Me: four pages, each about one thing ---------- */
+const ME = [['me', 'Overview'], ['skills', 'Skills'], ['badges', 'Badges and points'], ['settings', 'Settings']];
+const meHead = (r, title, lead) => pageHead('', ME, r, title, lead);
 function me() {
-  const s = S(); const r = E.rank(); const learned = Object.keys(s.items).length;
+  const s = S(), r = E.rank(), st = s.settings, learned = Object.keys(s.items).length;
   const passed = D.UNITS.filter(u => E.passed(u.id)).length;
-  const st = s.settings;
-  const sel = (id, v, opts) => `<select id="${id}" data-set="${id}">${opts.map(([k, l]) => `<option value="${k}"${String(v) === String(k) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
-  return `<h1>Me</h1>
-  <div class="grid g4"><div class="card"><div class="mut">Rank</div><b style="font-size:24px"><span class="ar">${esc(r.ar)}</span> ${esc(r.en)}</b></div><div class="card"><div class="mut">Points</div><b style="font-size:28px">${s.points.toLocaleString()}</b><div class="mut">+${(s.earned || 0).toLocaleString()} earned · −${(s.lost || 0).toLocaleString()} lost</div></div>
+  return `${meHead('me', 'Me', 'How you’re doing, at a glance.')}
+  <div class="grid g4 metiles"><div class="card"><div class="mut">Rank</div><b style="font-size:24px"><span class="ar">${esc(r.ar)}</span> ${esc(r.en)}</b></div><div class="card"><div class="mut">Points</div><b style="font-size:28px">${s.points.toLocaleString()}</b><div class="mut">+${(s.earned || 0).toLocaleString()} earned · −${(s.lost || 0).toLocaleString()} lost</div></div>
   <div class="card"><div class="mut">Streak</div><b style="font-size:28px">${E.streak()} day${E.streak() === 1 ? '' : 's'}</b><div class="mut">${s.freezes || 0} rest day${s.freezes === 1 ? '' : 's'} saved (earn one each 7 days)</div></div><div class="card"><div class="mut">Learned</div><b style="font-size:28px">${learned}</b><div class="mut">${passed} of ${D.UNITS.length} units passed · ${s.speakPasses || 0} spoken</div></div></div>
-  ${skillsSec()}
-  <div class="sec"><h2>Last 21 days</h2><div class="card"><div class="hist" id="hist"></div><p class="mut" style="margin:8px 0 0">Points per day. Daily goal: ${st.goal}.</p></div></div>
-  <div class="sec"><h2>Badges</h2><div class="badges">${E.BADGES.map(b => `<div class="badge${s.badges[b.id] ? ' got' : ''}"><div class="bi">${s.badges[b.id] ? '✓' : 'ع'}</div><b>${esc(b.t)}</b><small>${esc(b.d)}</small></div>`).join('')}</div></div>
-  <div class="sec"><h2>Settings</h2><div class="card grid g2">
-    <label>Your name in Arabic letters <input type="text" data-set="nameAr" value="${esc(st.nameAr || '')}" placeholder="e.g. مُحَمَّد" dir="rtl" lang="ar"><span class="mut">Used in “my name is …” and by the conversation partner. Ask your tutor how to spell it.</span></label>
-    <label>Your name in English letters <input type="text" data-set="nameTr" value="${esc(st.nameTr || '')}" placeholder="e.g. Muhammad"></label>
-    <label>Vowel marks ${sel('vowels', st.vowels || 'auto', [['auto', 'Full, then light from Unit 13 (recommended)'], ['full', 'Always full'], ['light', 'Light: only the marks a reader needs'], ['none', 'None, like real-world text']])}<span class="mut">Qur’anic text always keeps every mark.</span></label>
-    <label>Transliteration ${sel('translit', st.translit, [['auto', 'Fade out after Unit 4 (recommended)'], ['always', 'Always show'], ['never', 'Never show']])}</label>
-    <label>Voice ${sel('voice', st.voice, [['auto', 'Device Arabic voice, else Claude'], ['device', 'Device voice only'], ['claude', 'Claude voice']])}<span class="mut">Using: ${esc(E.audio.name())}</span></label>
-    <label>Speaking speed ${sel('rate', st.rate, [[0.7, 'Slow'], [0.85, 'Steady'], [1, 'Natural']])}</label>
-    <label>Daily goal ${sel('goal', st.goal, [[30, '30 points: casual'], [60, '60 points: regular'], [120, '120 points: serious'], [200, '200 points: intense']])}</label>
-    <label>Claude features ${sel('ai', st.ai === false ? 'off' : 'on', [['on', 'On: explanations and conversation'], ['off', 'Off']])}</label>
-  </div></div>
-  <div class="sec"><h2>Where your progress is saved</h2><div class="card">${AL.saving.status()}
-    <div class="row"><button class="btn sm p" data-save="open">Choose where to save</button><button class="btn sm" data-a="copyprog">Copy my progress</button><button class="btn sm" data-a="pasteprog">Paste progress from another device</button></div>
-    <textarea id="progin" hidden placeholder="Paste the copied progress here, then press Merge" aria-label="Progress to merge"></textarea><button class="btn sm b" data-a="mergeprog" id="mergebtn" hidden style="margin-top:8px">Merge</button></div></div>
+  <div class="sec"><h2>Your level</h2>${skillParts().level}</div>
+  <div class="sec"><h2>Last 21 days</h2><div class="card"><div class="hist" id="hist"></div><p class="mut" style="margin:8px 0 0">Points per day. Daily goal: ${st.goal}.</p></div></div>`;
+}
+function skills() {
+  const s = S();
+  return `${meHead('skills', 'Skills', 'Your six skills, what you can do so far, and whether it’s staying with you.')}
+  ${skillParts().six}
   <div class="sec"><h2>Is it sticking?</h2><div class="grid g2">
     <div class="card"><h3>Retention checks</h3>${(s.retention || []).length ? `<div class="chips" style="margin-bottom:10px">${s.retention.slice(-8).map(x => `<span class="pill${x.pct >= 80 ? ' s' : ''}">${new Date(x.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}: ${x.pct}%</span>`).join('')}</div>` : '<p class="mut">No check yet. The first one appears on the Path a week after you pass two units.</p>'}
       ${D.UNITS.filter(u => (s.units[u.id] || {}).refresh).length ? `<p><b>Needs a refresh:</b> ${D.UNITS.filter(u => (s.units[u.id] || {}).refresh).map(u => esc(u.title)).join(', ')}. Pass that checkpoint again to clear it.</p>` : ''}
@@ -684,10 +695,36 @@ function me() {
       <li>Answers too fast to have read the question: <b>${s.fast || 0}</b> (no points)</li>
       <li>Speaking marked “I said it right” by you: <b>${s.selfSpeak || 0}</b>${s.selfSpeak ? ' (on trust: checkpoints give these no points)' : ''}</li>
       <li>Checkpoints failed then locked: <b>${Object.values(s.units).filter(x => x.failAt).length}</b> currently waiting for practice</li>
-      <li>Checkpoints passed: <b>${D.UNITS.filter(u => (s.units[u.id] || {}).passed && !(s.units[u.id] || {}).placed).length}</b> by test, <b>${D.UNITS.filter(u => (s.units[u.id] || {}).placed).length}</b> by placement</li></ul></div></div></div>
-  <div class="sec"><h2>Points history</h2><div class="card scroll" style="max-height:340px;overflow-y:auto">${(s.log || []).length ? `<table class="plog"><tbody>${s.log.slice(-60).reverse().map(([t, n, why]) => `<tr><td class="mut">${new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td><td>${esc(why || '')}</td><td style="text-align:right;font-weight:700;color:${n >= 0 ? 'var(--ok)' : 'var(--bad)'}">${n >= 0 ? '+' : ''}${n}</td></tr>`).join('')}</tbody></table>` : '<p class="mut">Nothing yet.</p>'}</div></div>
-  <div class="sec"><h2>Your level</h2><div class="card row" style="justify-content:space-between;gap:16px;flex-wrap:wrap"><p style="margin:0;max-width:56ch">${S().placement ? `Last level test: ${new Date(S().placement.at).toLocaleDateString()}, ${esc(S().placement.score)} right.` : 'You haven’t taken the level test.'} Retaking it can skip units you already know; it never takes progress away.</p><button class="btn p" data-a="place">Take the level test</button></div></div>
-  <div class="sec"><h2>About this course</h2><div class="card"><p>Built from a review of Duolingo, Busuu, Pimsleur, Rosetta Stone, Memrise, Kaleela, Qur’an-word apps and dialect apps. <a href="${RESEARCH}" target="_blank" rel="noopener">Read the research</a>.</p><p class="mut">Audio comes from your device’s Arabic voice or Claude’s, not a native recording. Qur’anic text was typed for study: check it against a printed muṣḥaf.</p><button class="btn sm" data-a="place">${S().placement ? 'Retake the placement test' : 'Take the placement test'}</button> <button class="btn sm" data-a="reset">Start again from zero</button>${S().placement ? `<p class="mut" style="margin-top:8px">Last placement: ${S().placement.level ? esc((D.PLACEMENT.find(x => x.id === S().placement.level) || {}).label || '') : 'start from zero'} (${esc(S().placement.score)} right).</p>` : ''}</div></div>`;
+      <li>Checkpoints passed: <b>${D.UNITS.filter(u => (s.units[u.id] || {}).passed && !(s.units[u.id] || {}).placed).length}</b> by test, <b>${D.UNITS.filter(u => (s.units[u.id] || {}).placed).length}</b> by placement</li></ul></div></div></div>`;
+}
+function badges() {
+  const s = S();
+  return `${meHead('badges', 'Badges and points', 'What you’ve earned, and where your points came from.')}
+  <div class="badges">${E.BADGES.map(b => `<div class="badge${s.badges[b.id] ? ' got' : ''}"><div class="bi">${s.badges[b.id] ? '✓' : 'ع'}</div><b>${esc(b.t)}</b><small>${esc(b.d)}</small></div>`).join('')}</div>
+  <div class="sec"><h2>Points history</h2><div class="card scroll" style="max-height:340px;overflow-y:auto">${(s.log || []).length ? `<table class="plog"><tbody>${s.log.slice(-60).reverse().map(([t, n, why]) => `<tr><td class="mut">${new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td><td>${esc(why || '')}</td><td style="text-align:right;font-weight:700;color:${n >= 0 ? 'var(--ok)' : 'var(--bad)'}">${n >= 0 ? '+' : ''}${n}</td></tr>`).join('')}</tbody></table>` : '<p class="mut">Nothing yet.</p>'}</div></div>`;
+}
+function settings() {
+  const st = S().settings;
+  const sel = (id, v, opts) => `<select id="${id}" data-set="${id}">${opts.map(([k, l]) => `<option value="${k}"${String(v) === String(k) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  return `${meHead('settings', 'Settings', 'Changes save as you make them.')}
+  <div class="grid g2 sets">
+    <div class="card"><h3>You</h3>
+    <label>Your name in Arabic letters <input type="text" data-set="nameAr" value="${esc(st.nameAr || '')}" placeholder="e.g. مُحَمَّد" dir="rtl" lang="ar"><span class="mut">Used in “my name is …” and by the conversation partner. Ask your tutor how to spell it.</span></label>
+    <label>Your name in English letters <input type="text" data-set="nameTr" value="${esc(st.nameTr || '')}" placeholder="e.g. Muhammad"></label>
+    <label>Daily goal ${sel('goal', st.goal, [[30, '30 points: casual'], [60, '60 points: regular'], [120, '120 points: serious'], [200, '200 points: intense']])}</label></div>
+    <div class="card"><h3>Reading</h3>
+    <label>Vowel marks ${sel('vowels', st.vowels || 'auto', [['auto', 'Full, then light from Unit 13 (recommended)'], ['full', 'Always full'], ['light', 'Light: only the marks a reader needs'], ['none', 'None, like real-world text']])}<span class="mut">Qur’anic text always keeps every mark.</span></label>
+    <label>Transliteration ${sel('translit', st.translit, [['auto', 'Fade out after Unit 4 (recommended)'], ['always', 'Always show'], ['never', 'Never show']])}</label></div>
+    <div class="card"><h3>Sound</h3>
+    <label>Voice ${sel('voice', st.voice, [['auto', 'Device Arabic voice, else Claude'], ['device', 'Device voice only'], ['claude', 'Claude voice']])}<span class="mut">Using: ${esc(E.audio.name())}</span></label>
+    <label>Speaking speed ${sel('rate', st.rate, [[0.7, 'Slow'], [0.85, 'Steady'], [1, 'Natural']])}</label></div>
+    <div class="card"><h3>Claude</h3>
+    <label>Claude features ${sel('ai', st.ai === false ? 'off' : 'on', [['on', 'On: explanations and conversation'], ['off', 'Off']])}</label></div></div>
+  <div class="sec"><h2>Where your progress is saved</h2><div class="card">${AL.saving.status()}
+    <div class="row"><button class="btn sm p" data-save="open">Choose where to save</button><button class="btn sm" data-a="copyprog">Copy my progress</button><button class="btn sm" data-a="pasteprog">Paste progress from another device</button></div>
+    <textarea id="progin" hidden placeholder="Paste the copied progress here, then press Merge" aria-label="Progress to merge"></textarea><button class="btn sm b" data-a="mergeprog" id="mergebtn" hidden style="margin-top:8px">Merge</button></div></div>
+  <div class="sec"><h2>Your level</h2><div class="card row" style="justify-content:space-between;gap:16px;flex-wrap:wrap"><p style="margin:0;max-width:56ch">${S().placement ? `Last level test: ${new Date(S().placement.at).toLocaleDateString()}, ${esc(S().placement.score)} right. It placed you at ${S().placement.level ? esc((D.PLACEMENT.find(x => x.id === S().placement.level) || {}).label || 'the start') : 'the start'}.` : 'You haven’t taken the level test.'} Retaking it can skip units you already know; it never takes progress away.</p><button class="btn p" data-a="place">Take the level test</button></div></div>
+  <div class="sec"><h2>About this course</h2><div class="card"><p>Built from a review of Duolingo, Busuu, Pimsleur, Rosetta Stone, Memrise, Kaleela, Qur’an-word apps and dialect apps. <a href="${RESEARCH}" target="_blank" rel="noopener">Read the research</a>.</p><p class="mut">Audio comes from your device’s Arabic voice or Claude’s, not a native recording. Qur’anic text was typed for study: check it against a printed muṣḥaf.</p><button class="btn sm" data-a="reset">Start again from zero</button></div></div>`;
 }
 function drawHist() {
   const h = $('#hist'); if (!h) return; const days = []; for (let i = 20; i >= 0; i--) days.push(E.addDays(E.today(), -i));
@@ -732,6 +769,8 @@ document.addEventListener('click', async e => {
   else if (a === 'letter') { curLetter = b.dataset.c; AL.render(); E.say(curLetter); }
   else if (a === 'vow') { S().settings.vowels = b.dataset.v; E.save(); AL.render(); }
   else if (a === 'broot') { bRoot = b.dataset.r; AL.render(); }
+  else if (a === 'fam') { famSel = b.dataset.r; AL.render(); }
+  else if (a === 'vsec') { const st = S().settings, h = st.formsHide || [], k = b.dataset.k; st.formsHide = h.includes(k) ? h.filter(x => x !== k) : [...h, k]; E.save(); AL.render(); }
   else if (a === 'bpat') { bPat = b.dataset.p; AL.render(); }
   else if (a === 'verb') { verbSel = +b.dataset.i; AL.render(); }
   else if (a === 'bk') { if (bw.length < 14) bw.push({ c: b.dataset.c, m: '' }); AL.render(); }
@@ -812,7 +851,7 @@ document.addEventListener('keydown', e => {
 /* Progress from another device redraws the page, but not under someone who is typing in the review sheet. */
 document.addEventListener('al-remote', () => { const f = document.activeElement; if (f && f.dataset && (f.dataset.rev || f.dataset.revwho)) return; AL.render(); });
 window.addEventListener('pagehide', revNow);
-document.addEventListener('al-audio', () => { if (['me', 'talk'].includes(route()) && !L.active()) AL.render(); });
+document.addEventListener('al-audio', () => { if (['settings', 'talk'].includes(route()) && !L.active()) AL.render(); });
 
 if (E.checkBadges().length) E.save();
 AL.render();

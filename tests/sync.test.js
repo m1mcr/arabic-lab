@@ -45,7 +45,7 @@ const full = () => ({
   retention: [{ at: NOW - DAY, pct: 64, n: 14, flagged: ['u1'] }],
   review: { '2026-12-24': { rows: { E1: { v: 'change', n: 'x', t: NOW } }, who: { name: { v: 'A', t: NOW } } } },
   placement: { at: NOW - 9 * DAY, level: 'u2', units: ['u1', 'u2'], score: '8/10' },
-  settings: { translit: 'never', voice: 'auto', rate: 0.7, goal: 90, ai: false, vowels: 'light', nameAr: 'سَارَة' },
+  settings: { translit: 'never', voice: 'auto', rate: 0.7, goal: 90, ai: false, vowels: 'light', hoverTr: false, formsHide: ['look'], nameAr: 'سَارَة' },
 });
 
 test('a new device receives every field', () => {

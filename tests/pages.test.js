@@ -61,8 +61,8 @@ const visitAll = async (page, errors) => {
   const tabs = await linksIn('#tabs a');
   await page.evaluate(() => { location.hash = 'library'; });
   await page.waitForSelector('.libcard');
-  const pages = [...new Set([...tabs, ...await linksIn('.libcard'), '#teacher', '#course'])];
-  assert.ok(pages.length >= 20, `only found ${pages.length} pages: ${pages.join(' ')}`);
+  const pages = [...new Set([...tabs, ...await linksIn('.libcard'), '#teacher', '#course', '#skills', '#badges', '#settings'])];
+  assert.ok(pages.length >= 23, `only found ${pages.length} pages: ${pages.join(' ')}`);
   const problems = [];
   for (const hash of pages) {
     const shown = await page.evaluate(h => {
@@ -327,5 +327,59 @@ test('Path shows the current stage only, and the whole course has its own page',
   assert.deepEqual(await page.evaluate(() => [document.querySelectorAll('.track .node').length, document.querySelector('#tabs a[aria-current]').dataset.r]), [await page.evaluate(() => window.AL.D.UNITS.length), 'path']);
   await page.click('.track .node.done');
   await page.waitForSelector('.modal, [role=dialog]');
+  assert.deepEqual(errors(), []);
+});
+
+test('pointing at a word shows its meaning, and selecting verses shows their English', async t => {
+  const { page, errors } = await openApp(t);
+  await passEverything(page);
+  await page.evaluate(() => { location.hash = 'quran'; });
+  const word = page.locator('.ayah .w'), tip = page.locator('#mean'), card = page.locator('#means');
+  await word.nth(4).hover();
+  await tip.waitFor();
+  assert.match(await tip.innerText(), /all praise\s+al-ḥamdu/);
+  const a = await word.nth(0).boundingBox(), z = await word.nth(7).boundingBox();
+  const select = async () => { await page.mouse.move(a.x + a.width - 3, a.y + a.height / 2); await page.mouse.down(); await page.mouse.move(z.x + 3, z.y + z.height / 2, { steps: 10 }); await page.mouse.up(); await card.waitFor(); };
+  await select();
+  assert.equal(await tip.isVisible(), false);
+  assert.match(await card.innerText(), /In the name of God[^]*bismi[^]*All praise is for God/);
+  await page.click('[data-mean=tr]');
+  assert.doesNotMatch(await card.innerText(), /bismi/);
+  await page.keyboard.press('Escape');
+  assert.equal(await card.isVisible(), false);
+  await page.click('.phead h1');
+  /* The choice is kept, and is the same for a single word. */
+  await word.nth(4).hover();
+  await tip.waitFor();
+  assert.doesNotMatch(await tip.innerText(), /ḥamdu/);
+  /* A page's own meanings win, and a whole line shows its own English and where it is from. */
+  await page.evaluate(() => { document.querySelector('#main').innerHTML = '<p class="ar" id="own" data-line-en="My line" data-source="My source"><span data-en="first">كِتَاب</span> <span data-en="second">بَاب</span></p>'; const r = document.createRange(); r.selectNodeContents(document.querySelector('#own')); getSelection().removeAllRanges(); getSelection().addRange(r); document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift' })); });
+  await card.waitFor();
+  assert.match(await card.innerText(), /My line[^]*My source/);
+  /* A lesson gives nothing away. */
+  await page.evaluate(() => { const { D, E, L } = window.AL; getSelection().removeAllRanges(); const it = E.unitItems.u6[0]; L.start({ title: 'Check', mode: 'practice', steps: [L.question(it, L.typesFor(it, 'practice')[0], 'practice')] }); });
+  for (const el of await page.locator('.run .ar:visible').all()) { await el.hover(); await page.waitForTimeout(200); assert.equal(await tip.isVisible(), false); }
+  assert.deepEqual(errors(), []);
+});
+
+test('Roots builds a word and shows a family, and Verb forms remembers which sections are off', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'roots'; });
+  await page.click('[data-a=broot][data-r=drs]');
+  await page.click('[data-a=bpat][data-p=mafal]');
+  assert.match(await page.innerText('.builder .says'), /school/);
+  await page.click('[data-a=fam][data-r=r-slm]');
+  assert.match(await page.innerText('#main'), /peace[^]*safety/);
+  await page.evaluate(() => { location.hash = 'forms'; });
+  const off = k => page.click(`[data-a=vsec][data-k="${k}"]`);
+  await page.waitForSelector('.vforms');
+  await off('forms'); await off('weak-Hollow verbs');
+  await page.reload();
+  await page.waitForSelector('.onoff');
+  assert.equal(await page.locator('.vforms').count(), 0);
+  assert.equal(await page.locator('h3:text-is("Hollow verbs")').count(), 0);
+  assert.equal(await page.locator('h3:text-is("Doubled verbs")').count(), 1);
+  await off('forms');
+  await page.waitForSelector('.vforms');
   assert.deepEqual(errors(), []);
 });

@@ -41,7 +41,7 @@ const openApp = async (t, kind, local, cloud = {}) => {
       use: async id => fake.at = id, choose: async () => fake.pick ? fake.at = fake.pick : null, off: async () => { fake.at = ''; return true; } };
     window.claude = { native: kind === 'mac', use: async cap => cap === 'saving' ? (kind === 'mac' ? saving : null) : !fake.at ? null : cap === 'db' ? db : cap === 'user' ? { id: async () => 'me' } : null };
   }, [kind, local, cloud]);
-  await page.goto(base + '#me');
+  await page.goto(base + '#settings');
   const choose = async id => { await page.click('.card [data-save=open]'); await page.click(`.sheet [data-save="${id}"]`); await page.waitForSelector('#toast:not([hidden])'); };
   return { page, errors, choose, items: () => page.evaluate(() => Object.keys(window.AL.E.S().items).sort()), cloud: at => page.evaluate(at => { const d = window.fake.cloud[at]; return d ? Object.keys(d.items).sort() : null; }, at) };
 };
