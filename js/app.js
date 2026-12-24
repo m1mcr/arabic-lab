@@ -177,7 +177,7 @@ function library() {
   const met = Object.keys(S().items).length, open = D.STORIES.filter(E.storyOpen).length;
   const now = { mywords: `${met} met`, stories: `${open} of ${D.STORIES.length} open`, letters: `${Object.keys(D.LETTERS).filter(c => E.seen('L' + c)).length} of 28 learned` };
   return `${pageHead('', null, 'library', 'Library', 'Everything in the course to look up, read and practise in your own time.')}
-  ${LIBG.map(([g, items]) => `<section class="sec"><h2>${g}</h2><div class="lib">${items.map(([k, l, ar, about]) => `<a class="card libcard" href="#${k}"><span class="ar" aria-hidden="true">${ar}</span><b>${esc(l)}</b><span class="mut">${esc(about)}</span>${now[k] ? `<small>${now[k]}</small>` : ''}</a>`).join('')}</div></section>`).join('')}`;
+  ${LIBG.map(([g, items], i) => `<section class="sec g-${['practise', 'script', 'grammar', 'texts'][i]}"><h2>${g}</h2><div class="lib" style="--n:${items.length}">${items.map(([k, l, ar, about]) => `<a class="card libcard" href="#${k}"><span class="ar" aria-hidden="true">${ar}</span><b>${esc(l)}</b><span class="mut">${esc(about)}</span>${now[k] ? `<small>${now[k]}</small>` : ''}</a>`).join('')}</div></section>`).join('')}`;
 }
 let curLetter = 'ب';
 function letters() {
