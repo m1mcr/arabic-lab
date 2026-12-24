@@ -36,8 +36,9 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
   const problems = await visit(p, async h => { await wait(250); shot('page-' + h); }); console.log(problems.join('\n')); check(!problems.length, 'every page opens and none is wider than the screen');
 
   /* Touch */
-  await p.evaluate(() => { location.hash = 'phrases'; }); await wait(800);
-  await tap('#main .wr .ar', 'text');
+  await p.evaluate(() => { location.hash = 'sounds'; }); await wait(800);
+  await p.evaluate(() => { [...document.querySelectorAll('#main .ar')].find(e => e.offsetHeight && !e.closest('button,a,[role=button]') && /[\u0621-\u064a]{2}/.test(e.textContent)).id = 'tapme'; });
+  await tap('#tapme', 'text');
   check(await p.evaluate(() => !document.querySelector('#mean').hidden), 'tapping an Arabic word shows its meaning'); shot('2-tap-meaning');
   await p.evaluate(() => { location.hash = 'quran'; }); await wait(800);
   const [x, y] = await tap('.ayah .w, .ayah', 'text');
