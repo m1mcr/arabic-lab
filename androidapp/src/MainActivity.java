@@ -49,7 +49,6 @@ import android.window.OnBackInvokedDispatcher;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -143,6 +142,9 @@ public class MainActivity extends Activity {
     }
 
     boolean dark() { return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES; }
+    // The page's own switch for light and dark. WebView doesn't pass on the phone's setting reliably, and this way it changes at once.
+    String theme() { return "document.documentElement.dataset.theme='" + (dark() ? "dark" : "light") + "';"; }
+    @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); run(theme()); }
     void run(String js) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); }); }
     void open(Uri u) { try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException ignored) { } }
 
@@ -168,7 +170,7 @@ public class MainActivity extends Activity {
                     // The shim has to be there before any of the page's own scripts.
                     String html = new String(bytes(getAssets().open("web/index.html")), StandardCharsets.UTF_8);
                     String shim = new String(bytes(getAssets().open("shim.js")), StandardCharsets.UTF_8).replace("__PLATFORM__", "android");
-                    return answer("text/html", new ByteArrayInputStream(html.replaceFirst("<head>", java.util.regex.Matcher.quoteReplacement("<head><script>" + shim + "</script>")).getBytes(StandardCharsets.UTF_8)));
+                    return answer("text/html", new ByteArrayInputStream(html.replaceFirst("<head>", java.util.regex.Matcher.quoteReplacement("<head><script>" + theme() + shim + "</script>")).getBytes(StandardCharsets.UTF_8)));
                 }
                 return answer(path.endsWith(".js") ? "text/javascript" : "text/plain", getAssets().open("web/" + path));
             } catch (IOException e) {

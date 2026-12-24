@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- There is one of these for light and one for dark (values-night). isLightTheme is what tells the page which it is. -->
+<!-- There is one of these for light and one for dark (values-night), for the app's own messages and opening screen. -->
 <resources>
     <style name="App" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-        <item name="android:isLightTheme">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
