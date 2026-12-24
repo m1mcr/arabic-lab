@@ -65,8 +65,8 @@ const items = p => p.evaluate(() => Object.keys(AL.E.S().items).sort().join());
   check(await items(app.p) === 'La,Lb,Lc', 'installing a new version over the old one keeps progress');
   await stop(app);
 
-  /* An Arabic voice, added the way the app tells people to. */
-  try {
+  /* An Arabic voice, added the way the app tells people to. Only when asked for, because Windows takes many minutes to fetch it. */
+  if (process.env.VOICE) try {
     ps(`Add-WindowsCapability -Online -Name 'Language.Basic~~~ar-SA~0.0.1.0' | Out-Null; Add-WindowsCapability -Online -Name 'Language.TextToSpeech~~~ar-SA~0.0.1.0' | Out-Null`);
     app = await start(); await wait(3000);
     console.log('voices with Arabic added:', await app.p.evaluate(() => JSON.stringify(speechSynthesis.getVoices().map(v => v.name + ' ' + v.lang))));

@@ -36,9 +36,10 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
   const problems = await visit(p, async h => { await wait(250); shot('page-' + h); }); console.log(problems.join('\n')); check(!problems.length, 'every page opens and none is wider than the screen');
 
   /* Touch */
-  await p.evaluate(() => { location.hash = 'quran'; }); await wait(800);
-  await tap('.ayah .w, .ayah', 'text');
+  await p.evaluate(() => { location.hash = 'phrases'; }); await wait(800);
+  await tap('#main .wr .ar', 'text');
   check(await p.evaluate(() => !document.querySelector('#mean').hidden), 'tapping an Arabic word shows its meaning'); shot('2-tap-meaning');
+  await p.evaluate(() => { location.hash = 'quran'; }); await wait(800);
   const [x, y] = await tap('.ayah .w, .ayah', 'text');
   sh(`input swipe ${x} ${y} ${x} ${y} 900`); await wait(1500);
   check(await p.evaluate(() => !document.querySelector('#means').hidden), 'holding a finger on Arabic selects it and shows the English'); shot('3-hold-meaning');
@@ -55,7 +56,7 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
   await p.evaluate(() => { AL.E.S().items = {}; AL.E.learn('La'); AL.E.save(); });
   await p.click('.card [data-save=open]'); await p.click('.sheet [data-save=new]'); await wait(2500); shot('6-picker');
   check(await tapText(/^save$/i), 'Android asks where to keep the file'); await wait(4000);
-  const where = sh(`find /sdcard -name "Arabic lab progress*.json" 2>/dev/null`).trim(); console.log('saved at', where);
+  const where = sh(`find /sdcard/ -name "Arabic lab progress*.json" 2>/dev/null`).trim(); console.log('saved at', where);
   const file = () => JSON.parse(sh(`cat "${where}"`));
   check(!!where && 'La' in file().items, 'progress is saved in the file'); shot('7-saved');
   const other = file(); other.items = { Lb: { lvl: 3, reps: 3, lapses: 0, due: '2099-01-01', last: 3 } }; other.filler = 'x'.repeat(5000);
@@ -79,11 +80,15 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
   check(await take === true, 'the microphone records, for Hear yourself');
   console.log('copying:', await p.evaluate(() => navigator.clipboard.writeText('x').then(() => 'works', e => String(e))));
 
-  /* A lesson, dark mode and a turned phone */
+  /* A lesson, the Back button in it, dark mode and a turned phone */
   await p.evaluate(() => { location.hash = 'path'; AL.render(); }); await wait(600);
-  await p.evaluate(() => { const E = AL.E, it = E.unitItems.u6.find(x => x.speak); AL.L && console.log(Object.keys(AL.L).join()); });
+  await p.evaluate(() => { AL.E.applyPlacement(AL.D.UNITS.map(u => u.id)); location.hash = 'review'; }); await wait(600);
+  await p.click('[data-a=speaking]'); await p.waitForSelector('#mic', { timeout: 5000 }).catch(() => { }); await wait(600); shot('8b-speaking');
+  if (await p.$('#mic[data-a=listen]')) { await tap('#mic'); await wait(2500); shot('8c-listening'); console.log('listening says:', await p.innerText('#speak-tip')); await wait(8000); console.log('then:', await p.innerText('#speak-tip')); }
+  sh('input keyevent 4'); await wait(900); check(await p.evaluate(() => !!document.querySelector('.veil') && !!document.querySelector('#layer .run')), 'Back asks before leaving a lesson');
+  sh('input keyevent 4'); await wait(900);
   sh('cmd uimode night yes'); await wait(2000); shot('9-dark');
-  check((await p.evaluate(() => AL.E.S().items.La)) !== undefined, 'dark mode doesn’t restart the app');
+  check(await p.evaluate(() => !!document.querySelector('#layer .run')), 'dark mode doesn’t restart the app in the middle of a lesson');
   sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await wait(2500); shot('10-sideways');
   check(await p.evaluate(() => innerWidth > innerHeight), 'the page turns with the phone');
   check(/FATAL EXCEPTION/.test(sh('logcat -d -b crash')) === false, 'nothing crashed');
