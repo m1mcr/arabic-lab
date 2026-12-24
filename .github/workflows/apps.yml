@@ -19,6 +19,7 @@ concurrency:
   group: apps-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
 env:
+  IMG: system-images;android-35;google_apis;x86_64
   TAG: ${{ github.event.release.tag_name || inputs.tag }}
 jobs:
   windows:
@@ -84,16 +85,20 @@ jobs:
       - name: Build for testing
         if: env.TAG == ''
         run: DEBUG=1 ./androidapp/build.sh
-      - name: Start an Android phone
+      - name: Get an Android phone image
         if: env.TAG == ''
+        timeout-minutes: 6
+        run: |
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator platform-tools "$IMG" > /tmp/sdk.log || { tail -c 2000 /tmp/sdk.log; exit 1; }
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n phone -k "$IMG" -d pixel_7
+      - name: Start the Android phone
+        if: env.TAG == ''
+        timeout-minutes: 6
         run: |
           sudo chmod 666 /dev/kvm
-          IMG='system-images;android-35;google_apis;x86_64'
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator platform-tools "$IMG" > /dev/null
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n phone -k "$IMG" -d pixel_7
-          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          for i in $(seq 80); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0; sleep 3; done
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 < /dev/null &
+          for i in $(seq 40); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0; sleep 3; done
           tail -40 /tmp/emulator.log; adb devices; exit 1
       - name: Test
         if: env.TAG == ''

@@ -13,7 +13,7 @@ const screen = name => ps(`Add-Type -AssemblyName System.Windows.Forms,System.Dr
 
 const start = async () => {
   let why = '';
-  spawn(EXE, [], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222 --use-fake-device-for-media-stream' }, detached: true, stdio: 'ignore' }).unref();
+  spawn(EXE, [], { detached: true, stdio: 'ignore' }).unref();
   for (let i = 0; i < 40; i++) { try { const b = await chromium.connectOverCDP('http://127.0.0.1:9222'); const p = b.contexts()[0].pages()[0]; if (p && p.url().includes('index.html')) return { b, p }; await b.close(); } catch (e) { why = e; } await wait(1000); }
   screen('did-not-start'); console.log(String(why).slice(0, 600), await fetch('http://127.0.0.1:9222/json').then(r => r.text(), e => String(e))); throw new Error('the app did not open');
 };
@@ -21,6 +21,8 @@ const stop = async ({ b }) => { await b.close().catch(() => { }); ps(`Get-Proces
 const items = p => p.evaluate(() => Object.keys(AL.E.S().items).sort().join());
 
 (async () => {
+  /* Lets the test look inside the page. Set as a policy, because an app run by an administrator, as here, ignores the environment. */
+  ps(`$k='HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments'; New-Item $k -Force | Out-Null; Set-ItemProperty $k 'Arabic lab.exe' '--remote-debugging-port=9222 --use-fake-device-for-media-stream'`);
   execFileSync(path.resolve('windowsapp/build/Arabic-lab-Windows-Setup.exe'), ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/TASKS=desktopicon']);
   check(fs.existsSync(EXE), 'the installer puts the app in place, with no administrator password');
   check(ps(`Test-Path ([Environment]::GetFolderPath('Desktop') + '\\Arabic lab.lnk')`) === 'True', 'a desktop shortcut');

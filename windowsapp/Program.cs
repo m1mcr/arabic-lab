@@ -175,9 +175,10 @@ namespace ArabicLab
         {
             Text = "Arabic lab"; AutoScaleMode = AutoScaleMode.Dpi;
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-            MinimumSize = new Size(400, 600); ClientSize = new Size(1200, 860); StartPosition = FormStartPosition.CenterScreen;
+            MinimumSize = new Size(400, 600); StartPosition = FormStartPosition.CenterScreen;
             Controls.Add(web); BuildMenu(); Controls.Add(menu); MainMenuStrip = menu;
-            Restore();
+            Shown += (s, e) => { if (WindowState == FormWindowState.Normal) Bounds = Rectangle.Intersect(Bounds, Screen.FromControl(this).WorkingArea); };
+            ClientSize = new Size(1200, 860); Restore();
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             http.DefaultRequestHeaders.UserAgent.ParseAdd("ArabicLab");
             Shown += async (s, e) => { await Start(); await Task.Delay(4000); await CheckUpdates(true); };

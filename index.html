@@ -226,6 +226,8 @@ nav.tabs a[aria-current]{background:var(--card);color:var(--ink);box-shadow:0 1p
  main{margin-left:248px;max-width:1200px;padding:44px 56px 72px}
  #toast{left:calc(50% + 124px)}
 }
+/* between a phone and a wide window, the menu fits on one line */
+@media(min-width:861px) and (max-width:1099px){nav.tabs a{white-space:nowrap;padding:9px 11px}nav.tabs a .ic,.chip.rk{display:none}}
 @media(max-width:860px){nav.tabs{background:var(--card)}nav.tabs a[aria-current]{background:transparent;box-shadow:none;color:var(--orange)}}
 
 /* hero: a rounded navy-teal card instead of a full-width band */
