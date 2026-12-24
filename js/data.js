@@ -516,7 +516,7 @@ const DIALECT = {
     L_('l-emta', 'إِمْتَى؟', 'ēmta?', 'when?'), L_('l-khalas', 'خَلَص', 'khalaṣ', 'enough, done'), L_('l-3ala-mahlak', 'عَلَى مَهْلَك', 'ʿala mahlak', 'slow down, take it easy'),
   ],
   egy5: [
-    E_('e-masa', 'مَسَا الْخِير', 'masa l-khēr', 'good evening', { reply: 'مَسَا النُّور' }), E_('e-hamdulla', 'الْحَمْدُ لِلّٰه، تَمَام', 'il-ḥamdu lillāh, tamām', 'thank God, all good'),
+    E_('e-masa', 'مَسَا الْخِير', 'masa l-khēr', 'good evening', { reply: 'e-masanur' }), E_('e-masanur', 'مَسَا النُّور', 'masa n-nūr', 'good evening (reply: “evening of light”)'), E_('e-hamdulla', 'الْحَمْدُ لِلّٰه، تَمَام', 'il-ḥamdu lillāh, tamām', 'thank God, all good'),
     E_('e-shwayya-arabi', 'بَتْكَلِّم عَرَبِي شُوَيَّة', 'batkallim ʿarabi shwayya', 'I speak a little Arabic'), E_('e-tani', 'مُمْكِن تِقُول تَانِي؟', 'mumkin tiʾūl tāni?', 'could you say that again?'),
     E_('e-kilma', 'يَعْنِي إِيه الْكِلْمَة دِي؟', 'yaʿni ēh il-kilma di?', 'what does this word mean?'), E_('e-sual', 'عِنْدِي سُؤَال', 'ʿandi suʾāl', 'I have a question'),
     E_('e-saab', 'دَه صَعْب', 'da ṣaʿb', 'this is hard', { note: 'Easy is sahl: da sahl.' }), E_('e-mabsut', 'أَنَا مَبْسُوط', 'ana mabsūṭ', 'I’m happy (man; mabsūṭa woman)', { note: 'Adjectives add -a for a woman.' }),

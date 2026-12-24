@@ -37,9 +37,7 @@ test('ids are unique, because saved progress points at them', () => {
 });
 
 test('suggested replies point at a real phrase', () => {
-  /* e-masa gives its reply as Arabic text instead of an id, so the app leaves the reply out. Remove it from here once fixed. */
-  const known = ['e-masa'];
-  none(vocab.filter(x => x.reply && !E.ITEMS[x.reply] && !known.includes(x.id)).map(x => `${x.id} -> ${x.reply}`), 'replies that lead nowhere');
+  none(vocab.filter(x => x.reply && !E.ITEMS[x.reply]).map(x => `${x.id} -> ${x.reply}`), 'replies that lead nowhere');
 });
 
 test('every unit has content and can be reached', () => {
