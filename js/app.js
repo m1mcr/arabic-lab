@@ -292,8 +292,10 @@ const revMerge = f => new Promise(done => {
     done(!twice.length);
   };
   if (!clash.length) return finish(add);
-  const refs = [...new Set(clash.map(c => c.ref || AL.reviewFiles.WHO[c.who]))];
-  AL.modal('Some answers are different', `<p>The file and the app don’t agree on: <b>${esc(refs.slice(0, 12).join(', '))}${refs.length > 12 ? ` and ${refs.length - 12} more` : ''}</b>. Which should the app keep? Everything else in the file is added either way.</p>`,
+  const say = (k, x) => k === 'v' ? AL.reviewFiles.VERDICTS[x] : `“${x.length > 60 ? x.slice(0, 60) + '…' : x}”`;
+  const lines = clash.map(c => `<tr><td><b>${esc(c.ref || AL.reviewFiles.WHO[c.who])}</b></td><td dir="auto">${esc(say(c.k, c.who ? A.who[c.who].v : A.rows[c.ref][c.k]))}</td><td dir="auto">${esc(say(c.k, c.x))}</td></tr>`);
+  AL.modal('Some answers are different', `<p>The app already has a different answer here. Which should it keep? Everything else in the file is added either way.</p>
+    <table class="stack"><thead><tr><th></th><th>In the app</th><th>In the file</th></tr></thead><tbody>${lines.slice(0, 8).join('')}</tbody></table>${lines.length > 8 ? `<p class="mut">And ${lines.length - 8} more.</p>` : ''}`,
     [{ l: 'Cancel' }, { l: 'Keep the app’s', fn: () => finish(add) }, { l: 'Use the file’s', c: 'b', fn: () => finish(add.concat(clash)) }]);
 });
 /* In the Mac app a loaded file stays linked, so the app's answers can be written back into it. A web page can't do that.
