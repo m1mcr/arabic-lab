@@ -122,6 +122,7 @@ E.merge = o => {
     }
   }
   if (o.quran && (!S.quran || o.quran.at > S.quran.at)) put(S, 'quran', o.quran);
+  for (const [k, v] of Object.entries(o.hifz || {})) { const all = S.hifz = S.hifz || {}, m = all[k]; if (!m || v.t > m.t || (v.t === m.t && v.on > m.on)) put(all, k, v); }
   if (o.skipPlace) put(S, 'skipPlace', true);
   if (o.placement && (!S.placement || o.placement.at > S.placement.at)) put(S, 'placement', o.placement);
   if ((o.t || 0) > (S.t || 0)) { if (o.settings) put(S, 'settings', Object.assign({}, S.settings, o.settings)); S.t = o.t; }
@@ -315,6 +316,9 @@ E.stepDone = k => {
   if (round) E.award(10, 'Finished the three steps');
   document.dispatchEvent(new CustomEvent('al-step', { detail: { k, all: round } }));
 };
+/* Surahs learned by heart. t is when it was last recited (or unticked), and an unticked one stays with on: 0, so the newest wins between devices. */
+E.hifz = s => { const r = (S.hifz || {})[s]; return r && r.on ? r : null; };
+E.hifzSet = (s, on) => { (S.hifz = S.hifz || {})[s] = { on: on ? 1 : 0, t: Date.now() }; E.save(); };
 E.cardsToday = () => { const t = E.today(); return Object.keys(S.cards || {}).filter(w => E.today(new Date(S.cards[w].t)) === t); };
 E.showTr = () => { const m = S.settings.translit; if (m === 'always') return true; if (m === 'never') return false; return !E.passed('u4'); };
 

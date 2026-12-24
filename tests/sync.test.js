@@ -45,9 +45,9 @@ const full = () => ({
   cards: { 'في': { k: 1, t: NOW, f: '2026-12-19' } }, gaps: { 'g-uni': { 1: 83, 2: 50 } }, steps: { '2026-12-19': { words: 1, read: 1 } },
   retention: [{ at: NOW - DAY, pct: 64, n: 14, flagged: ['u1'] }],
   review: { '2026-12-24': { rows: { E1: { v: 'change', n: 'x', t: NOW } }, who: { name: { v: 'A', t: NOW } } } },
-  quran: { s: 2, a: 255, at: NOW - MIN },
+  quran: { s: 2, a: 255, at: NOW - MIN }, hifz: { 112: { on: 1, t: NOW - DAY }, 114: { on: 0, t: NOW } },
   placement: { at: NOW - 9 * DAY, level: 'u2', units: ['u1', 'u2'], score: '8/10' },
-  settings: { translit: 'never', voice: 'auto', rate: 0.7, goal: 90, ai: false, vowels: 'light', hoverTr: false, plan: { min: 30, like: 'say', target: 250, by: '2027-03-24', words: 0 }, formsHide: ['look'], nameAr: 'سَارَة' },
+  settings: { translit: 'never', voice: 'auto', rate: 0.7, goal: 90, ai: false, vowels: 'light', hoverTr: false, plan: { why: 'quran', look: '2026-12-19', min: 30, like: 'say', target: 250, by: '2027-03-24', words: 0 }, formsHide: ['look'], nameAr: 'سَارَة' },
 });
 
 test('a new device receives every field', () => {
@@ -140,6 +140,11 @@ test('starting again keeps the review answers', () => {
   const review = { '2026-12-24': { rows: { E1: { v: 'correct', n: '', t: 1 } }, who: {} } };
   const A = device({ points: 50, review }); A.E.reset();
   assert.equal(A.state().points, 0); assert.deepEqual(A.state().review, review);
+});
+
+test('surahs known by heart: the newest tick or untick wins on every device', () => {
+  const S = sync({ hifz: { 112: { on: 1, t: 5 }, 113: { on: 1, t: 9 } } }, { hifz: { 112: { on: 0, t: 7 }, 113: { on: 1, t: 2 }, 114: { on: 1, t: 1 } } }).state();
+  assert.deepEqual(S.hifz, { 112: { on: 0, t: 7 }, 113: { on: 1, t: 9 }, 114: { on: 1, t: 1 } });
 });
 
 test('flashcards and gap scores from both devices are kept', () => {
