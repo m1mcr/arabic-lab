@@ -52,7 +52,7 @@ const items = p => p.evaluate(() => Object.keys(AL.E.S().items).sort().join());
   await p.evaluate(() => { AL.E.initTTS(); AL.E.initDictation(); });
   check(await p.evaluate(async () => { setTimeout(() => AL.E.stopTake(), 1500); try { return await AL.E.recordTake(); } catch (e) { return String(e); } }) === true, 'the microphone records, for Hear yourself');
   check(await p.evaluate(() => AL.E.canRecord()), 'speaking practice offers to record');
-  check((await p.evaluate(async () => (await claude.use('app')).info())).build === 1, 'the app knows its build number');
+  check((await p.evaluate(async () => (await claude.use('app')).info())).build === Number(process.env.TEST_BUILD || 1), 'the app knows its build number');
   await stop(app);
 
   app = await start(); p = app.p; await wait(3000);

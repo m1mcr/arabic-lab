@@ -21,6 +21,8 @@ concurrency:
 env:
   IMG: system-images;android-35;google_apis;x86_64
   ANDROID_AVD_HOME: /tmp/avd
+  # Higher than any release, so the app under test doesn't open its "new version" message over the page.
+  TEST_BUILD: 60000
   TAG: ${{ github.event.release.tag_name || inputs.tag }}
 jobs:
   windows:
@@ -35,7 +37,7 @@ jobs:
       - name: Build
         shell: pwsh
         run: |
-          $env:BUILD_NUM = if ($env:TAG) { $env:TAG -replace '\D', '' } else { '1' }
+          $env:BUILD_NUM = if ($env:TAG) { $env:TAG -replace '\D', '' } else { $env:TEST_BUILD }
           ./windowsapp/build.ps1
       - name: Add it to the release
         if: env.TAG != ''
@@ -79,7 +81,7 @@ jobs:
         run: gh release upload "$TAG" androidapp/build/Arabic-lab-Android.apk --clobber
       - name: Build for testing
         if: env.TAG == ''
-        run: DEBUG=1 ./androidapp/build.sh
+        run: DEBUG=1 BUILD_NUM=$TEST_BUILD ./androidapp/build.sh
       - name: Get an Android phone image
         if: env.TAG == ''
         timeout-minutes: 6
