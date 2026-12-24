@@ -442,8 +442,8 @@ const PRAYER = [
 
 /* Sūras word by word: [arabic word, translit, meaning, root] per word, grouped by āya. */
 const SURAS = {
-  /* verses: plain study English for each verse, built from the word meanings below. Not a published translation. */
-  fatiha: { name: 'Al-Fātiḥa', en: 'The Opening', verses: ['In the name of God, the Most Merciful, the Especially Merciful.', 'All praise is for God, Lord of the worlds,', 'the Most Merciful, the Especially Merciful,', 'Master of the Day of Judgement.', 'You alone we worship, and You alone we ask for help.', 'Guide us on the straight path,', 'the path of those You have blessed, not of those who earned anger, nor of those who went astray.'], ayat: [
+  /* verses: Saheeh International, version 1.1.2, from QuranEnc.com, without its note numbers (see QURAN-SOURCES.md). The word meanings below were written for study. */
+  fatiha: { name: 'Al-Fātiḥa', en: 'The Opening', verses: ["In the name of Allāh, the Entirely Merciful, the Especially Merciful.", "[All] praise is [due] to Allāh, Lord of the worlds -", "The Entirely Merciful, the Especially Merciful,", "Sovereign of the Day of Recompense.", "It is You we worship and You we ask for help.", "Guide us to the straight path -", "The path of those upon whom You have bestowed favor, not of those who have earned [Your] anger or of those who are astray."], ayat: [
     [['بِسْمِ', 'bismi', 'in the name of', 'س م و'], ['ٱللَّهِ', 'llāhi', 'God', ''], ['ٱلرَّحْمَٰنِ', 'r-raḥmāni', 'the Most Merciful', 'ر ح م'], ['ٱلرَّحِيمِ', 'r-raḥīm', 'the Especially Merciful', 'ر ح م']],
     [['ٱلْحَمْدُ', 'al-ḥamdu', 'all praise', 'ح م د'], ['لِلَّهِ', 'lillāhi', 'is for God', ''], ['رَبِّ', 'rabbi', 'Lord of', 'ر ب ب'], ['ٱلْعَٰلَمِينَ', 'l-ʿālamīn', 'the worlds', 'ع ل م']],
     [['ٱلرَّحْمَٰنِ', 'ar-raḥmāni', 'the Most Merciful', 'ر ح م'], ['ٱلرَّحِيمِ', 'r-raḥīm', 'the Especially Merciful', 'ر ح م']],
@@ -452,7 +452,7 @@ const SURAS = {
     [['ٱهْدِنَا', 'ihdinā', 'guide us', 'ه د ي'], ['ٱلصِّرَٰطَ', 'ṣ-ṣirāṭa', 'the path', 'ص ر ط'], ['ٱلْمُسْتَقِيمَ', 'l-mustaqīm', 'the straight', 'ق و م']],
     [['صِرَٰطَ', 'ṣirāṭa', 'the path of', 'ص ر ط'], ['ٱلَّذِينَ', 'lladhīna', 'those who', ''], ['أَنْعَمْتَ', 'anʿamta', 'You have blessed', 'ن ع م'], ['عَلَيْهِمْ', 'ʿalayhim', 'upon them', ''], ['غَيْرِ', 'ghayri', 'not (those)', 'غ ي ر'], ['ٱلْمَغْضُوبِ', 'l-maghḍūbi', 'who earned anger', 'غ ض ب'], ['عَلَيْهِمْ', 'ʿalayhim', 'upon them', ''], ['وَلَا', 'wa-lā', 'nor', ''], ['ٱلضَّآلِّينَ', 'ḍ-ḍāllīn', 'those who went astray', 'ض ل ل']],
   ] },
-  ikhlas: { name: 'Al-Ikhlāṣ', en: 'Sincerity', verses: ['Say: He is God, the One.', 'God, the Eternal Refuge.', 'He does not beget, nor was He begotten,', 'and there is no equal to Him.'], ayat: [
+  ikhlas: { name: 'Al-Ikhlāṣ', en: 'Sincerity', verses: ["Say, \"He is Allāh, [who is] One,", "Allāh, the Eternal Refuge.", "He neither begets nor is born,", "Nor is there to Him any equivalent.\""], ayat: [
     [['قُلْ', 'qul', 'say', 'ق و ل'], ['هُوَ', 'huwa', 'He is', ''], ['ٱللَّهُ', 'llāhu', 'God', ''], ['أَحَدٌ', 'aḥad', 'One', 'أ ح د']],
     [['ٱللَّهُ', 'allāhu', 'God', ''], ['ٱلصَّمَدُ', 'ṣ-ṣamad', 'the Eternal Refuge', 'ص م د']],
     [['لَمْ', 'lam', 'not', ''], ['يَلِدْ', 'yalid', 'He begets', 'و ل د'], ['وَلَمْ', 'wa-lam', 'and not', ''], ['يُولَدْ', 'yūlad', 'was He begotten', 'و ل د']],

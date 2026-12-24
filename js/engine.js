@@ -120,6 +120,7 @@ E.merge = o => {
       if (d > 0 || (!d && JSON.stringify(canon(x)) > JSON.stringify(canon(y)))) put(m[part], k, x);
     }
   }
+  if (o.quran && (!S.quran || o.quran.at > S.quran.at)) put(S, 'quran', o.quran);
   if (o.skipPlace) put(S, 'skipPlace', true);
   if (o.placement && (!S.placement || o.placement.at > S.placement.at)) put(S, 'placement', o.placement);
   if ((o.t || 0) > (S.t || 0)) { if (o.settings) put(S, 'settings', Object.assign({}, S.settings, o.settings)); S.t = o.t; }

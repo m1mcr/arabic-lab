@@ -45,6 +45,7 @@ const full = () => ({
   cards: { 'في': { k: 1, t: NOW } }, gaps: { 'g-uni': { 1: 83, 2: 50 } },
   retention: [{ at: NOW - DAY, pct: 64, n: 14, flagged: ['u1'] }],
   review: { '2026-12-24': { rows: { E1: { v: 'change', n: 'x', t: NOW } }, who: { name: { v: 'A', t: NOW } } } },
+  quran: { s: 2, a: 255, at: NOW - MIN },
   placement: { at: NOW - 9 * DAY, level: 'u2', units: ['u1', 'u2'], score: '8/10' },
   settings: { translit: 'never', voice: 'auto', rate: 0.7, goal: 90, ai: false, vowels: 'light', hoverTr: false, formsHide: ['look'], nameAr: 'سَارَة' },
 });

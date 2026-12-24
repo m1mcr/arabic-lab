@@ -134,6 +134,24 @@ test('words that differ only in their vowels keep their own meanings', () => {
   assert.deepEqual(Array.from(book.read(two).parts, p => p.en), Array.from(s.verses.slice(0, 2)));
 });
 
+test('the Qur’an is complete: every verse has its Arabic, both translations and tafsir, and every word its meaning', () => {
+  const files = Array.from({ length: 114 }, (_, i) => `js/quran/s${String(i + 1).padStart(3, '0')}.js`), { AL_QURAN: Q } = load('js/quran/index.js', ...files);
+  const letters = /[\u0621-\u064A\u0671]/, problems = [];
+  let verses = 0;
+  Q.surahs.forEach(x => {
+    const T = Q.text[x.id]; verses += x.n;
+    if ('basmala' in T !== ![1, 9].includes(x.id)) problems.push(`${x.id}: opening line`);
+    for (const [k, list] of Object.entries(T)) if (!['basmala', 'pairs'].includes(k) && list.length !== x.n) problems.push(`${x.id} ${k}: ${list.length} of ${x.n}`);
+    T.ar.forEach((ar, i) => {
+      const n = ar.split(' ').filter(w => letters.test(w)).length - (i + 1 in T.pairs);
+      if (!n || T.wen[i].length !== n || T.wtr[i].length !== n) problems.push(`${x.id}:${i + 1}: words`);
+      if (![...Object.keys(Q.trans), 'tafsir'].every(k => text(T[k][i]))) problems.push(`${x.id}:${i + 1}: empty`);
+    });
+  });
+  none(problems);
+  assert.equal(verses, 6236);
+});
+
 test('the commonest words keep the spelling of the list they come from', () => {
   const top = Object.entries(D.TOP);
   assert.ok(top.length > 450, `only ${top.length} words`);

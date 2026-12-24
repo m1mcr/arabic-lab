@@ -342,7 +342,7 @@ test('pointing at a word shows its meaning, and selecting verses shows their Eng
   const select = async () => { await page.mouse.move(a.x + a.width - 3, a.y + a.height / 2); await page.mouse.down(); await page.mouse.move(z.x + 3, z.y + z.height / 2, { steps: 10 }); await page.mouse.up(); await card.waitFor(); };
   await select();
   assert.equal(await tip.isVisible(), false);
-  assert.match(await card.innerText(), /In the name of God[^]*bismi[^]*All praise is for God/);
+  assert.match(await card.innerText(), /In the name of Allāh[^]*bismi[^]*praise is \[due\] to Allāh[^]*Saheeh International/);
   await page.click('[data-mean=tr]');
   assert.doesNotMatch(await card.innerText(), /bismi/);
   await page.keyboard.press('Escape');
@@ -382,6 +382,54 @@ test('Roots builds a word and shows a family, and Verb forms remembers which sec
   await off('forms');
   await page.waitForSelector('.vforms');
   assert.deepEqual(errors(), []);
+});
+
+test('the Qur’an reader opens a surah, shows word meanings and tafsir, and remembers your place and settings', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'surah'; });
+  await page.waitForSelector('.surahs');
+  assert.equal(await page.locator('.surahs .surah').count(), 114);
+  await page.fill('#qfind', 'baqara');
+  assert.deepEqual(await page.locator('.surahs b').allInnerTexts(), ['Al-Baqara']);
+  await page.fill('#qfind', '2:255');
+  await page.click('.surahs .surah');
+  await page.waitForSelector('#v286');
+  await page.waitForTimeout(300);
+  const verse = page.locator('#v255'), tip = page.locator('#mean'), card = page.locator('#means'), top = async () => (await verse.boundingBox()).y;
+  const bar = async () => { const b = await page.locator('.qtop').boundingBox(); return b.y + b.height; };
+  assert.ok(Math.abs(await top() - await bar()) < 12, 'the verse asked for is at the top');
+  await verse.locator('.w').nth(5).hover();
+  await tip.waitFor();
+  assert.match(await tip.innerText(), /Ever-Living,\s+l-ḥayu/);
+  await verse.locator('[data-a=qtaf]').click();
+  assert.match(await verse.innerText(), /deserves to be worshipped[^]*Tafsir Center for Quranic Studies/);
+  /* A whole verse shows the published translation and where it is from. */
+  await page.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('#v255 .ayah')); getSelection().removeAllRanges(); getSelection().addRange(r); document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift' })); });
+  await card.waitFor();
+  assert.match(await card.innerText(), /there is no deity except Him[^]*Saheeh International, version [\d.]+, QuranEnc\.com/);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => getSelection().removeAllRanges());
+  /* Changing a setting keeps the same verse in view. */
+  const before = await top();
+  await page.evaluate(() => document.querySelector('[data-a=qpanel]').click());
+  await page.waitForTimeout(200);
+  await page.evaluate(() => document.querySelector('[data-a=qtrans][data-v=english_rwwad]').click());
+  await page.waitForTimeout(200);
+  assert.ok(Math.abs(await top() - before) < 40, 'the page stays at the same verse');
+  await page.waitForTimeout(800);
+  await page.reload();
+  await page.waitForSelector('#v255');
+  assert.match(await verse.innerText(), /none has the right to be worshiped/);
+  await page.evaluate(() => { location.hash = 'surah'; });
+  assert.match(await page.innerText('.goon'), /Al-Baqara, verse 25\d/);
+  /* A surah that can't be loaded says so, and can be tried again. */
+  await page.route('**/s112.js', r => r.abort());
+  await page.evaluate(() => { location.hash = 'surah/112'; });
+  await page.waitForSelector('[data-a=qretry]');
+  await page.unroute('**/s112.js');
+  await page.click('[data-a=qretry]');
+  await page.waitForSelector('#v4');
+  assert.deepEqual(errors().filter(e => !/ERR_FAILED/.test(e)), []);
 });
 
 test('flashcards: a missed card comes back, and the round is remembered', async t => {

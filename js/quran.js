@@ -1,0 +1,146 @@
+/* Arabic lab: the Qur'an reader. #surah is the list of surahs, #surah/2 a surah, #surah/2/255 a verse in it.
+   js/quran/index.js holds the surah names; each surah's text is in its own file (js/quran/s002.js), loaded when it is opened.
+   Those files are made by tools/quran/build.py from published sources (see QURAN-SOURCES.md). Never edit their text by hand. */
+(function (AL) {
+const E = AL.E, esc = E.esc, I = AL.L.I;
+const Q = window.AL_QURAN, S = () => E.S(), set = () => S().settings;
+const main = () => document.querySelector('#main');
+const url = (s, a) => `#surah/${s}${a ? '/' + a : ''}`;
+const where = () => { const [, s, a] = location.hash.slice(1).split('/').map(Number); const x = Q.surahs[s - 1]; return x ? { s, x, a: a >= 1 && a <= x.n ? a : 0 } : null; };
+
+/* ---------- loading a surah ---------- */
+const file = s => `js/quran/s${String(s).padStart(3, '0')}.js`, loading = {}, failed = {};
+const load = s => loading[s] = loading[s] || new Promise((done, fail) => {
+  const el = document.createElement('script'); el.src = file(s);
+  el.onload = () => Q.text[s] ? done() : fail(); el.onerror = fail; document.head.appendChild(el);
+}).catch(() => { delete loading[s]; failed[s] = true; });
+
+/* ---------- the list of surahs ---------- */
+let find = '';
+const plain = s => String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9: ]/g, '').replace(/^al /, 'al').replace(/\s+/g, ' ').trim();
+const card = x => `<a class="card surah" href="${url(x.id)}"><span class="snum">${x.id}</span><span class="sname"><b>${esc(x.tr)}</b><small>${esc(x.en)} · ${x.n} verses</small></span><span class="ar" lang="ar" aria-hidden="true">${esc(x.ar)}</span></a>`;
+const list = () => {
+  const q = find.trim(), ref = q.match(/^(\d{1,3})\s*[:.\s]\s*(\d{1,3})$/), to = ref && Q.surahs[ref[1] - 1];
+  if (to && +ref[2] >= 1 && +ref[2] <= to.n) return `<a class="card surah" href="${url(to.id, +ref[2])}"><span class="snum">${to.id}</span><span class="sname"><b>${esc(to.tr)}, verse ${+ref[2]}</b><small>Go to this verse</small></span></a>`;
+  const p = plain(q), squash = s => plain(s).replace(/ /g, ''), ar = E.norm(q);
+  const hit = !q ? Q.surahs : Q.surahs.filter(x => String(x.id) === q || (p && !/^\d+$/.test(q) && (squash(x.tr).includes(p.replace(/ /g, '')) || plain(x.en).includes(p))) || (ar && E.norm(x.ar).includes(ar)));
+  return hit.map(card).join('') || '<p class="mut">No surah matches. Try its name, its number, or a verse such as 2:255.</p>';
+};
+const home = () => {
+  const at = S().quran, x = at && Q.surahs[at.s - 1];
+  return `${AL.parts.libHead('surah', 'All 114 surahs, with a translation, the meaning of each word, and tafsir to explain each verse.')}
+  ${x ? `<a class="card yel goon" href="${url(at.s, at.a)}"><span><small>Carry on reading</small><b>${esc(x.tr)}, verse ${at.a}</b></span><span class="ar" lang="ar" aria-hidden="true">${esc(x.ar)}</span></a>` : ''}
+  <div class="ctls"><input type="search" id="qfind" placeholder="Surah name or number, or a verse such as 2:255" value="${esc(find)}" aria-label="Find a surah or verse"></div>
+  <div class="surahs" id="qlist">${list()}</div>${credits()}`;
+};
+
+/* ---------- settings ---------- */
+const trans = () => { const t = set().quranTrans; return t === 'none' || Q.sources[t] ? t : Object.keys(Q.trans)[0]; };
+const under = () => ['en', 'tr', 'both'].includes(set().quranUnder) ? set().quranUnder : 'none';
+const size = () => ['s', 'l'].includes(set().quranSize) ? set().quranSize : 'm';
+let panel = false;
+const display = () => {
+  const seg = AL.parts.seg, row = (l, h) => `<div class="qset"><span>${l}</span>${h}</div>`;
+  return `<div class="card qpanel" id="qpanel">
+    ${row('Translation', seg('Translation', [...Object.entries(Q.trans), ['none', 'None']], trans(), 'qtrans', 'v'))}
+    ${row('Under each word', seg('Under each word', [['none', 'Nothing'], ['en', 'Meaning'], ['tr', 'Transliteration'], ['both', 'Both']], under(), 'qunder', 'v'))}
+    ${row('When you point at a word', seg('When you point at a word', [['tr', 'Meaning and transliteration'], ['en', 'Meaning only']], set().hoverTr === false ? 'en' : 'tr', 'qhover', 'v'))}
+    ${row('Arabic size', seg('Arabic size', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], size(), 'qsize', 'v'))}
+  </div>`;
+};
+const SETS = { qtrans: 'quranTrans', qunder: 'quranUnder', qsize: 'quranSize' };
+
+/* ---------- a surah ---------- */
+const LETTER = /[ء-يٱ]/;
+/* The verse exactly as published. Each word knows its meaning; signs that stand alone (pauses, sections) stay beside their word.
+   pair: the place of a word written in two parts, such as بَعْدَ مَا, if the verse has one. */
+const verse = (text, en, tr, pair) => {
+  const out = []; let i = 0, before = '';
+  for (const t of text.split(' ')) {
+    if (LETTER.test(t) && i - 1 === pair && !out[pair].two) Object.assign(out[pair], { t: `${out[pair].t} ${t}`, two: true });
+    else if (LETTER.test(t)) { out.push({ t: before + t, en: en[i] || '', tr: tr[i] || '' }); i++; before = ''; }
+    else if (out.length) out[out.length - 1].t += ' ' + t;
+    else before += t + ' ';
+  }
+  return out.map(w => `<span class="w" data-en="${esc(w.en)}" data-tr="${esc(w.tr)}">${esc(w.t)}</span>`).join(' ');
+};
+const num = n => n.toLocaleString('ar-EG', { useGrouping: false });
+/* The numbers that point to a translator's notes are drawn small. */
+const marks = s => esc(s).replace(/\[(\d+)\]/g, '<sup>$1</sup>'), notes = s => marks(s.trim()).replace(/\s*\r?\n\s*/g, '<br>');
+const opened = new Set();
+const tafsir = (s, a) => {
+  const src = Q.sources.tafsir;
+  return `<div class="taf" id="taf-${s}-${a}"><h3>Tafsir</h3>${Q.text[s].tafsir[a - 1].split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('')}
+    <p class="mut">${esc(src.title)}, ${esc(src.by)}. On Quran.com: <a href="https://quran.com/${s}:${a}/tafsirs/en-tafisr-ibn-kathir" target="_blank" rel="noopener">Ibn Kathir’s longer tafsir</a>, <a href="https://quran.com/${s}:${a}" target="_blank" rel="noopener">other translations</a></p></div>`;
+};
+const block = (s, a) => {
+  const T = Q.text[s], i = a - 1, t = trans(), open = opened.has(`${s}:${a}`);
+  const line = T[t === 'none' ? Object.keys(Q.trans)[0] : t][i], src = Q.sources[t === 'none' ? Object.keys(Q.trans)[0] : t], fn = t !== 'none' && T[t + 'Notes'][i];
+  return `<article class="vs" id="v${a}" data-v="${a}"><div class="vtop"><span class="snum">${s}:${a}</span></div>
+    <div class="ayah" lang="ar" data-line-en="${esc(line.replace(/\[\d+\]/g, ''))}" data-line-tr="${esc(T.wtr[i].join(' '))}" data-source="${esc(`${src.title}, version ${src.version}, QuranEnc.com`)}">${verse(T.ar[i], T.wen[i], T.wtr[i], T.pairs[a])} <span class="ayn">﴿${num(a)}﴾</span></div>
+    ${t === 'none' ? '' : `<p class="ven">${marks(line)}</p>${fn ? `<details class="vfn"><summary>Translator’s notes</summary><p>${notes(fn)}</p></details>` : ''}`}
+    <button class="btn sm" data-a="qtaf" data-v="${a}" aria-expanded="${open}">Tafsir</button>${open ? tafsir(s, a) : ''}</article>`;
+};
+const credits = () => { const s = Q.sources, link = x => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.site)}</a>`;
+  return `<details class="card fold about qsrc"><summary><b>Where the text comes from</b></summary>
+  <p><b>Arabic:</b> ${esc(s.arabic.title)}, ${link(s.arabic)}. ${esc(s.arabic.licence)}</p>
+  ${Object.keys(Q.trans).map(k => `<p><b>${esc(s[k].title)}</b>, version ${esc(s[k].version)}, ${link(s[k])}. ${esc(s[k].by)}</p>`).join('')}
+  <p><b>Word meanings and transliteration:</b> ${esc(s.words.title)}, ${link(s.words)}. ${esc(s.words.licence)}</p>
+  <p><b>Tafsir:</b> ${esc(s.tafsir.title)}, ${esc(s.tafsir.by)}, ${link(s.tafsir)}. ${esc(s.tafsir.licence)}</p>
+  <p class="mut">The texts are shown word for word as published. A translation gives the meaning, not the Qur’an itself.</p></details>`; };
+const surah = ({ s, x, a }) => {
+  const T = Q.text[s], near = (n, l) => Q.surahs[n - 1] ? `<a href="${url(n)}">${l === 'prev' ? '‹ ' : ''}${esc(Q.surahs[n - 1].tr)}${l === 'next' ? ' ›' : ''}</a>` : '<span></span>';
+  const head = `<header class="phead"><div class="ptop"><a class="crumb" href="#surah">All surahs</a><nav class="sub qnear" aria-label="Next to this surah">${near(s - 1, 'prev')}${near(s + 1, 'next')}</nav></div>
+    <div class="qhead"><div><h1>${esc(x.tr)}</h1><p class="lead">${esc(x.en)} · ${x.n} verses · Revealed in ${x.place}</p></div><span class="ar" lang="ar" aria-hidden="true">${esc(x.ar)}</span></div></header>`;
+  if (failed[s]) return `${head}<div class="card"><p>This surah didn’t load. Check your connection and try again.</p><button class="btn b" data-a="qretry">Try again</button></div>`;
+  if (!T) { load(s).then(() => { const w = where(); if (w && w.s === s) AL.render(); }); return `${head}<div class="card"><p class="mut">Opening the surah…</p></div>`; }
+  jump(a);
+  return `${head}<div class="qtop"><div class="ctls qbar"><label>Verse <select id="qverse" aria-label="Go to verse">${T.ar.map((_, i) => `<option${i + 1 === (a || 1) ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></label><button class="btn sm" data-a="qpanel" aria-expanded="${panel}" aria-controls="qpanel">Display</button><span class="mut hint">Point at a word, or tap it, for its meaning.</span></div>${panel ? display() : ''}</div>
+    <div class="card quran z-${size()} u-${under()}">${T.basmala ? `<div class="ayah basmala" lang="ar">${verse(T.basmala, Q.basmala.en, Q.basmala.tr)}</div>` : ''}${T.ar.map((_, i) => block(s, i + 1)).join('')}</div>
+    <nav class="sub qnear qend" aria-label="Next to this surah">${near(s - 1, 'prev')}${near(s + 1, 'next')}</nav>${credits()}`;
+};
+
+/* ---------- where you are ---------- */
+let going = 0, idle = 0;
+/* Holds a verse at a place on the screen. Verses off the screen are only laid out as they come near, which moves things, so it looks again for a few frames. */
+const hold = (id, want) => {
+  const n = ++going; let still = 0, tries = 40;
+  const look = () => {
+    const el = document.getElementById(id); if (!el || n !== going) return; const off = el.getBoundingClientRect().top - want();
+    if (Math.abs(off) > 1) { window.scrollBy(0, off); still = 0; } else still++;
+    if (still < 5 && --tries) requestAnimationFrame(look);
+  };
+  look();
+};
+const barEnd = () => document.querySelector('.qtop').getBoundingClientRect().height + parseFloat(getComputedStyle(document.querySelector('.qtop')).top);
+/* To the verse in the address, once: drawing the same page again leaves you where you are. */
+let arrived = false; window.addEventListener('hashchange', () => { arrived = false; });
+const jump = a => { if (arrived) return; arrived = true; going++; if (a) setTimeout(() => hold('v' + a, () => barEnd() + 4)); };
+['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => going++, { passive: true }));
+const topVerse = () => { const line = barEnd() + 20; return [...document.querySelectorAll('.vs')].find(v => v.getBoundingClientRect().bottom > line); };
+window.addEventListener('scroll', () => {
+  clearTimeout(idle); idle = setTimeout(() => {
+    const w = AL.L.active() ? null : where(), v = w && topVerse(); if (!v) return; const a = +v.dataset.v, was = S().quran, pick = document.querySelector('#qverse');
+    if (pick) pick.value = a;
+    if (!was || was.s !== w.s || was.a !== a) { S().quran = { s: w.s, a, at: Date.now() }; E.save(); }
+  }, 600);
+}, { passive: true });
+/* Draws the page again with the same verse at the same place. */
+const redraw = () => { const v = topVerse(), top = v && v.getBoundingClientRect().top; AL.render(); going++; if (v) hold(v.id, () => top); };
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'), w = b && where(); if (!w) return; const a = b.dataset.a, v = b.dataset.v;
+  if (a === 'qpanel') { panel = !panel; redraw(); document.querySelector('[data-a=qpanel]').focus({ preventScroll: true }); }
+  else if (SETS[a]) { set()[SETS[a]] = v; E.save(); redraw(); }
+  else if (a === 'qhover') { set().hoverTr = v === 'tr'; E.save(); redraw(); }
+  else if (a === 'qretry') { delete failed[w.s]; AL.render(); }
+  else if (a === 'qtaf') {
+    const k = `${w.s}:${v}`, open = !opened.has(k); if (open) opened.add(k); else opened.delete(k);
+    b.setAttribute('aria-expanded', open); const was = document.getElementById(`taf-${w.s}-${v}`); if (was) was.remove(); if (open) b.insertAdjacentHTML('afterend', tafsir(w.s, v));
+  }
+});
+document.addEventListener('input', e => { if (e.target.id === 'qfind') { find = e.target.value; document.querySelector('#qlist').innerHTML = list(); } });
+document.addEventListener('change', e => { if (e.target.id !== 'qverse') return; const w = where(), h = url(w.s, e.target.value); if (location.hash === h) { arrived = false; jump(+e.target.value); } else location.hash = h; });
+
+AL.quran = { view: () => { const w = where(); return w ? surah(w) : home(); }, file, load };
+})(window.AL = window.AL || {});
