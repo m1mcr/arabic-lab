@@ -14,6 +14,7 @@ const need = src => loading[src] = loading[src] || new Promise((done, fail) => {
   s.onerror = () => { delete loading[src]; s.remove(); fail(problem('Part of the app didn’t load. Try again.')); };
   document.head.appendChild(s);
 });
+const headOf = data => String.fromCharCode(...data.subarray(0, 1024)), isPdf = data => headOf(data).includes('%PDF-');
 const bytes = base64 => Uint8Array.from(atob(base64), c => c.charCodeAt(0));
 
 /* ---------- PDF ---------- */
@@ -57,22 +58,38 @@ const drawText = (text, w, h, one) => {
   });
   return bytes(c.toDataURL('image/png').split(',')[1]);
 };
+/* A field's value as text. Some viewers save a tick as a name, others as text. */
+const valueOf = f => { const v = f.lookup(PDFLib.PDFName.of('V')); return v && v.decodeText ? v.decodeText() : ''; };
+/* Makes every field match the answers, and leaves the rest of the file, and fields that already match, as they are. */
 const fillPdf = async (file, a) => {
-  const { PDFDocument, PDFName, PDFHexString } = PDFLib;
-  const doc = await PDFDocument.load(file, { updateMetadata: false }); const texts = [];
+  const { PDFDocument, PDFName, PDFDict, PDFHexString } = PDFLib, N = PDFName.of;
+  const doc = await PDFDocument.load(file, { updateMetadata: false }), texts = [];
+  const form = (code, w, h, more = {}) => doc.context.register(doc.context.stream(code, Object.assign({ Type: 'XObject', Subtype: 'Form', BBox: [0, 0, w, h], Resources: {} }, more)));
+  let looks = null;
+  const tickLooks = () => {
+    const box = '1 1 1 rg 0.36 0.42 0.4 RG 0.9 w 0.5 0.5 11.47 11.47 re B ';
+    return looks = looks || { Off: form(box, 12.47, 12.47), Yes: form(box + '0.71 0.27 0.12 RG 1.9 w 1 J 1 j 2.8 6.4 m 5.3 3.4 l 9.8 9.4 l S', 12.47, 12.47) };
+  };
   eachField(doc, (name, w, f) => {
-    const [ref, k] = name.split('_');
-    const text = ref === 'reviewer' ? clean(a.who[k]) : k === 'note' ? clean((a.rows[ref] || {}).n) : '';
-    if (text) texts.push([w, f, text, ref === 'reviewer']);
-    else if (VERDICTS[k] && (a.rows[ref] || {}).v === k) { f.set(PDFName.of('V'), PDFName.of('Yes')); w.set(PDFName.of('AS'), PDFName.of('Yes')); }
+    const [ref, k] = name.split('_'), r = a.rows[ref] || {}, was = valueOf(f);
+    if (VERDICTS[k]) {
+      const want = r.v === k ? 'Yes' : 'Off'; f.set(N('V'), N(want)); w.set(N('AS'), N(want));
+      /* Preview replaces the two looks of a box it has changed with a single one. */
+      const ap = w.lookup(N('AP')), n = ap instanceof PDFDict && ap.lookup(N('N'));
+      if (!(n instanceof PDFDict && n.has(N('Yes')))) w.set(N('AP'), doc.context.obj({ N: tickLooks() }));
+      return;
+    }
+    if (k !== 'note' && ref !== 'reviewer') return;
+    const text = clean(ref === 'reviewer' ? a.who[k] : r.n);
+    if (text !== clean(was)) texts.push([w, f, text, ref === 'reviewer']);
   });
   for (const [w, f, text, one] of texts) {
-    const r = w.lookup(PDFName.of('Rect')).asRectangle(), W = r.width, H = r.height;
-    const img = await doc.embedPng(drawText(text, W, H, one));
-    f.set(PDFName.of('V'), PDFHexString.fromText(text));
-    const look = doc.context.stream(`.985 .98 .965 rg .72 .75 .72 RG .7 w .35 .35 ${(W - 0.7).toFixed(2)} ${(H - 0.7).toFixed(2)} re B /Tx BMC q ${W.toFixed(2)} 0 0 ${H.toFixed(2)} 0 0 cm /Im Do Q EMC`,
-      { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, W, H], Resources: { XObject: { Im: img.ref } } });
-    w.set(PDFName.of('AP'), doc.context.obj({ N: doc.context.register(look) }));
+    const r = w.lookup(N('Rect')).asRectangle(), W = r.width, H = r.height;
+    const box = `.985 .98 .965 rg .72 .75 .72 RG .7 w .35 .35 ${(W - 0.7).toFixed(2)} ${(H - 0.7).toFixed(2)} re B `;
+    f.set(N('V'), PDFHexString.fromText(text));
+    const img = text && await doc.embedPng(drawText(text, W, H, one));
+    const look = img ? form(box + `/Tx BMC q ${W.toFixed(2)} 0 0 ${H.toFixed(2)} 0 0 cm /Im Do Q EMC`, W, H, { Resources: { XObject: { Im: img.ref } } }) : form(box + '/Tx BMC EMC', W, H);
+    w.set(N('AP'), doc.context.obj({ N: look }));
   }
   return doc.save({ updateFieldAppearances: false });
 };
@@ -137,21 +154,26 @@ const eachAnswer = (list, fn) => {
   }
 };
 const setCell = (s, cells, col, text) => {
+  if ((cells[col] ? cells[col][1] : '') === text) return;
   let c = cells[col] && cells[col][0]; const ns = s.doc.documentElement.namespaceURI;
-  if (!c) { const left = cells[col - 1][0]; c = s.doc.createElementNS(ns, 'c'); c.setAttribute('r', String.fromCharCode(65 + col) + left.getAttribute('r').replace(/\D/g, '')); left.after(c); }
-  c.setAttribute('t', 'inlineStr'); c.textContent = '';
+  if (!c) { const left = cells.slice(0, col).filter(Boolean).pop()[0]; c = s.doc.createElementNS(ns, 'c'); c.setAttribute('r', String.fromCharCode(65 + col) + left.getAttribute('r').replace(/\D/g, '')); left.after(c); cells[col] = [c, text]; }
+  c.textContent = ''; c.removeAttribute('t'); if (!text) return;
+  c.setAttribute('t', 'inlineStr');
   const is = s.doc.createElementNS(ns, 'is'), t = s.doc.createElementNS(ns, 't');
   t.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve'); t.textContent = text; is.appendChild(t); c.appendChild(is);
 };
 const fillXlsx = (file, a) => {
   const zip = fflate.unzipSync(file), list = sheets(zip);
+  const write = (path, doc) => { zip[path] = fflate.strToU8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + new XMLSerializer().serializeToString(doc.documentElement)); };
   eachAnswer(list, (kind, key, cells, cols, s) => {
-    if (kind === 'who') { if (clean(a.who[key])) setCell(s, cells, cols.v, clean(a.who[key])); return; }
-    const r = a.rows[key]; if (!r) return;
-    if (r.v) setCell(s, cells, cols.v, VERDICTS[r.v]);
-    if (clean(r.n)) setCell(s, cells, cols.n, clean(r.n));
+    if (kind === 'who') return setCell(s, cells, cols.v, clean(a.who[key]));
+    const r = a.rows[key] || {};
+    setCell(s, cells, cols.v, VERDICTS[r.v] || ''); setCell(s, cells, cols.n, clean(r.n));
   });
-  for (const s of list) zip[s.path] = fflate.strToU8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + new XMLSerializer().serializeToString(s.doc.documentElement));
+  list.forEach(s => write(s.path, s.doc));
+  /* Have the totals on the first sheet worked out again when the file is opened. */
+  const book = xml(zip, 'xl/workbook.xml'), calc = tags(book, 'calcPr')[0];
+  if (calc) { calc.setAttribute('fullCalcOnLoad', '1'); write('xl/workbook.xml', book); }
   return fflate.zipSync(zip);
 };
 const readXlsx = file => {
@@ -178,9 +200,21 @@ AL.reviewFiles = {
     await need('js/fflate.min.js');
     return { name: window.AL_REVIEW.file, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', data: fillXlsx(bytes(window.AL_REVIEW.xlsx), answers) };
   },
+  /* Puts the answers into a copy of a file someone already has, and checks they all arrived before handing it back. */
+  async update(data, answers) {
+    const out = await (isPdf(data) ? (await need('js/pdf-lib.min.js'), fillPdf(data, answers)) : (await need('js/fflate.min.js'), fillXlsx(data, answers)));
+    if (this.same(await this.read(new Blob([out])), answers)) return out;
+    throw problem('The app couldn’t put every answer into that file, so it wasn’t changed. Download a new copy instead.');
+  },
+  /* The answers in one fixed order, without blanks, so two sets can be compared. */
+  key(a) {
+    const rows = Object.entries(a.rows).map(([ref, r]) => [ref, r.v || '', clean(r.n)]).filter(r => r[1] || r[2]).sort((x, y) => x[0] < y[0] ? -1 : 1);
+    return JSON.stringify([rows, Object.keys(WHO).map(k => clean(a.who[k])), a.twice || []]);
+  },
+  same(a, b) { return this.key(a) === this.key(b); },
   async read(file) {
-    const data = new Uint8Array(await file.arrayBuffer()), head = String.fromCharCode(...data.subarray(0, 1024));
-    if (head.includes('%PDF-')) { await need('js/pdf-lib.min.js'); return readPdf(data); }
+    const data = new Uint8Array(await file.arrayBuffer()), head = headOf(data);
+    if (isPdf(data)) { await need('js/pdf-lib.min.js'); return readPdf(data); }
     if (head.startsWith('PK')) { await need('js/fflate.min.js'); return readXlsx(data); }
     throw problem('Choose the review sheet as a PDF or an Excel (.xlsx) file.');
   },

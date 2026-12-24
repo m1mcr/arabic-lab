@@ -249,6 +249,7 @@ function teacher() {
   return `<h1>Library</h1>${libNav('teacher')}
   <h2>Teacher review</h2><p class="lead" style="max-width:64ch">The Arabic in this app that a native speaker still needs to check. Fill it in here, and your answers are saved in the app as you go. Or download the sheet: it includes the answers so far.</p>
   <div class="row"><button class="btn p" data-a="revpdf">Download as PDF</button><button class="btn" data-a="revsave">Download as Excel</button><button class="btn" data-a="revload">Load a filled-in file</button><input type="file" id="revfile" accept=".pdf,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
+  ${revLink ? `<div class="row" style="margin-top:12px"><button class="btn" data-a="revupdate">Update the loaded file</button><span class="mut">Puts the app’s answers into <b>${esc(revLink)}</b>. Close it in other apps first.</span></div>` : ''}
   <p class="mut" style="margin:10px 0 24px;max-width:72ch">Filled in the downloaded PDF or Excel file? Save it, then load it here to put its answers in the app. The sheet was made on ${esc(made)}, so later changes to the course aren’t in it.</p>
   <div class="card grid g3" style="margin-bottom:24px">${Object.entries(F.WHO).map(([k, l]) => `<label>${l}<input type="text" data-revwho="${k}" value="${esc((A.who[k] || {}).v || '')}" dir="auto"></label>`).join('')}</div>
   <div class="chips" role="group" aria-label="Part of the sheet" style="margin-bottom:12px">${R.tabs.map(x => `<button class="btn sm ${x === t ? 'b' : ''}" data-a="revtab" data-t="${x.id}" aria-pressed="${x === t}">${esc(x.name)} <span data-revn="${x.id}" style="font-weight:500">${revCount(x)}</span></button>`).join('')}</div>
@@ -267,10 +268,15 @@ async function revDownload(kind) {
   try { const f = await AL.reviewFiles[kind](revAnswers()); await saveFile(f.name, f.data, f.type); }
   catch (e) { AL.toast(e.forUser ? e.message : 'The file couldn’t be made. Try again.'); }
 }
-/* Adds a file's answers to the app's. Blank rows in the file never clear anything; where both have a different answer, ask. */
+/* Reads a file someone chose and adds its answers. */
 async function revLoad(file) {
   revNow();
-  let f; try { f = await AL.reviewFiles.read(file); } catch (e) { AL.toast(e.forUser ? e.message : 'That file couldn’t be read.'); return; }
+  try { const f = await AL.reviewFiles.read(file); await revMerge(f); return f; }
+  catch (e) { AL.toast(e.forUser ? e.message : 'That file couldn’t be read.'); return null; }
+}
+/* Adds a file's answers to the app's. Blank rows in the file never clear anything; where both have a different answer, ask.
+   Gives true once they are in and nothing is left to sort out. */
+const revMerge = f => new Promise(done => {
   const A = E.review(), known = new Set(window.AL_REVIEW.tabs.flatMap(t => t.rows.map(r => r[0])));
   const add = [], clash = [];
   const look = (have, got, put) => { if (got && got !== have) (have ? clash : add).push(put); };
@@ -283,11 +289,35 @@ async function revLoad(file) {
     const msg = n ? `Loaded ${n} answer${n === 1 ? '' : 's'} into the app.` : 'Nothing new in that file.';
     if (twice.length) AL.modal(msg, `<p>${twice.length === 1 ? 'This row has' : 'These rows have'} more than one box ticked in the file, so the verdict was left out: <b>${esc(twice.join(', '))}</b>. Please choose one here.</p>`);
     else AL.toast(msg);
+    done(!twice.length);
   };
   if (!clash.length) return finish(add);
   const refs = [...new Set(clash.map(c => c.ref || AL.reviewFiles.WHO[c.who]))];
   AL.modal('Some answers are different', `<p>The file and the app don’t agree on: <b>${esc(refs.slice(0, 12).join(', '))}${refs.length > 12 ? ` and ${refs.length - 12} more` : ''}</b>. Which should the app keep? Everything else in the file is added either way.</p>`,
     [{ l: 'Cancel' }, { l: 'Keep the app’s', fn: () => finish(add) }, { l: 'Use the file’s', c: 'b', fn: () => finish(add.concat(clash)) }]);
+});
+/* In the Mac app a loaded file stays linked, so the app's answers can be written back into it. A web page can't do that.
+   REVSEEN holds the answers the file had when the app last read or wrote it, to notice changes made in it since. */
+const REVSEEN = 'arabic-lab-review-file'; let revLink = null;
+const revFiles = async () => window.claude && window.claude.native ? window.claude.use('files') : null;
+const revSaw = f => { try { localStorage.setItem(REVSEEN, AL.reviewFiles.key(f)); } catch (e) { } };
+async function revPick() {
+  const files = await revFiles(); if (!files) return $('#revfile').click();
+  const got = await files.open(); if (!got) return;
+  const f = await revLoad(new Blob([got.data])); if (!f) return;
+  await files.link(); revLink = got.name; revSaw(f); AL.render();
+}
+async function revUpdate() {
+  revNow(); AL.toast('Updating the file…');
+  try {
+    const files = await revFiles(), data = await files.read();
+    if (!data) { AL.toast('The app can’t open that file any more. Load it again from where it is now.'); return; }
+    const f = await AL.reviewFiles.read(new Blob([data]));
+    if (AL.reviewFiles.key(f) !== localStorage.getItem(REVSEEN)) { const ok = await revMerge(f); revSaw(f); if (!ok) return; }
+    const answers = revAnswers(), out = await AL.reviewFiles.update(data, answers);
+    if (!await files.write(out)) throw new Error('write failed');
+    revSaw(answers); AL.toast(`Updated ${revLink}.`);
+  } catch (e) { AL.toast(e.forUser ? e.message : 'The file couldn’t be updated, so it wasn’t changed.'); }
 }
 /* Saves a file: through the Mac app or claude.ai when the page runs there, otherwise as a normal browser download. */
 async function saveFile(filename, bytes, type) {
@@ -627,7 +657,8 @@ document.addEventListener('click', async e => {
   else if (a === 'revshow') { revShow = b.dataset.k; AL.render(); }
   else if (a === 'revpdf') revDownload('pdf');
   else if (a === 'revsave') revDownload('xlsx');
-  else if (a === 'revload') $('#revfile').click();
+  else if (a === 'revload') revPick();
+  else if (a === 'revupdate') revUpdate();
   else if (a === 'revpick') {
     const ref = b.dataset.ref, v = b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.v;
     E.reviewSet(ref, { v }); E.save();
@@ -726,5 +757,6 @@ document.addEventListener('al-audio', () => { if (['me', 'talk'].includes(route(
 
 if (E.checkBadges().length) E.save();
 AL.render();
+revFiles().then(f => f && f.name()).then(n => { if (n) { revLink = n; if (route() === 'teacher') AL.render(); } }).catch(() => { });
 setTimeout(() => { E.initSync(); E.initAI(); E.initDictation(); E.initTTS(); }, 50);
 })(window.AL = window.AL || {});
