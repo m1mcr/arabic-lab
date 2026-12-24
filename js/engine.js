@@ -211,7 +211,7 @@ E.BADGES = [
   { id: 'vowels', t: 'Fully vowelled', d: 'Reads vowel marks and al-', test: () => !!(S.units.u5 && S.units.u5.passed) },
   { id: 'first-chat', t: 'First conversation', d: 'Passed First conversations', test: () => !!(S.units.u6 && S.units.u6.passed) },
   { id: 'roots', t: 'Root reader', d: 'Passed the roots unit', test: () => !!(S.units.u7 && S.units.u7.passed) },
-  { id: 'prayer', t: 'Prayer understood', d: 'Knows every phrase of ṣalāh', test: () => !!(S.units.a1 && S.units.a1.passed) },
+  { id: 'prayer', t: 'Prayer understood', d: 'Passed the prayer unit', test: () => !!(S.units.a1 && S.units.a1.passed) },
   { id: 'fatiha', t: 'Al-Fātiḥa', d: 'Understands every word of al-Fātiḥa', test: () => !!(S.units.a2 && S.units.a2.passed) },
   { id: 'w50', t: '50 words', d: 'Learned 50 items', test: () => Object.keys(S.items).length >= 50 },
   { id: 'w150', t: '150 words', d: 'Learned 150 items', test: () => Object.keys(S.items).length >= 150 },

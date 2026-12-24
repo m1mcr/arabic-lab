@@ -417,7 +417,8 @@ const PAIRS = [
   { id: 'pr-dh', a: w('pr-dh-a', 'ذَلَّ', 'dhalla', 'he was humbled'), b: w('pr-dh-b', 'ظَلَّ', 'ẓalla', 'he remained'), what: 'ذ light dh · ظ heavy dh' },
 ];
 
-/* Branch A: prayer and Qur'an. Check all Qur'anic text against a printed muṣḥaf. */
+/* Branch A: prayer and Qur'an. Check all Qur'anic text against a printed muṣḥaf.
+   The tashahhud is Ibn Masʿūd's wording (Ṣaḥīḥ al-Bukhārī 831) and the blessings after it are Ṣaḥīḥ al-Bukhārī 3370. Some schools teach slightly different wordings. */
 const PRAYER = [
   w('a-takbir', 'اللّٰهُ أَكْبَر', 'Allāhu akbar', 'God is the greatest', { tag: 'quran', when: 'Opening the prayer and moving between positions', speak: true }),
   w('a-basmala', 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيم', 'bismi llāhi r-raḥmāni r-raḥīm', 'In the name of God, the Most Merciful, the Especially Merciful', { tag: 'quran', when: 'Before al-Fātiḥa', speak: true }),
@@ -426,7 +427,16 @@ const PRAYER = [
   w('a-rabbana', 'رَبَّنَا وَلَكَ الْحَمْد', 'rabbanā wa laka l-ḥamd', 'Our Lord, and to You belongs the praise', { tag: 'quran', when: 'Standing after the bow', speak: true }),
   w('a-sujud', 'سُبْحَانَ رَبِّيَ الْأَعْلَى', 'subḥāna rabbiya l-aʿlā', 'Glory be to my Lord, the Most High', { tag: 'quran', when: 'Prostrating (sujūd)', speak: true }),
   w('a-ighfir', 'رَبِّ اغْفِرْ لِي', 'rabbi ghfir lī', 'My Lord, forgive me', { tag: 'quran', when: 'Sitting between the two prostrations', speak: true }),
+  w('a-tahiyyat', 'التَّحِيَّاتُ لِلّٰهِ وَالصَّلَوَاتُ وَالطَّيِّبَات', 'at-taḥiyyātu lillāhi wa ṣ-ṣalawātu wa ṭ-ṭayyibāt', 'All greetings, prayers and good things are for God', { tag: 'quran', when: 'The tashahhud, while sitting', speak: true }),
+  w('a-salam-nabi', 'السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُه', 'as-salāmu ʿalayka ayyuhā n-nabiyyu wa raḥmatu llāhi wa barakātuh', 'Peace be upon you, O Prophet, and the mercy of God and His blessings', { tag: 'quran', when: 'The tashahhud, while sitting', speak: true }),
+  w('a-salam-alayna', 'السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللّٰهِ الصَّالِحِين', 'as-salāmu ʿalaynā wa ʿalā ʿibādi llāhi ṣ-ṣāliḥīn', 'Peace be upon us, and upon the righteous servants of God', { tag: 'quran', when: 'The tashahhud, while sitting', speak: true }),
   w('a-shahada', 'أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰه', 'ashhadu an lā ilāha illā llāh', 'I bear witness that there is no god but God', { tag: 'quran', when: 'The tashahhud, while sitting', speak: true }),
+  w('a-shahada-2', 'وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُه', 'wa ashhadu anna Muḥammadan ʿabduhu wa rasūluh', 'and I bear witness that Muhammad is His servant and His messenger', { tag: 'quran', when: 'The tashahhud, while sitting', speak: true }),
+  w('a-salli', 'اللّٰهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّد', 'Allāhumma ṣalli ʿalā Muḥammadin wa ʿalā āli Muḥammad', 'O God, send Your mercy on Muhammad and on the family of Muhammad', { tag: 'quran', when: 'After the tashahhud, in the last sitting', speak: true }),
+  w('a-kama-sallayta', 'كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيم', 'kamā ṣallayta ʿalā Ibrāhīma wa ʿalā āli Ibrāhīm', 'as You sent Your mercy on Abraham and on the family of Abraham', { tag: 'quran', when: 'After the tashahhud, in the last sitting', speak: true }),
+  w('a-innaka-hamid', 'إِنَّكَ حَمِيدٌ مَجِيد', 'innaka ḥamīdun majīd', 'You are indeed worthy of all praise, full of glory', { tag: 'quran', when: 'After the tashahhud, in the last sitting (said twice: after the line on mercy, and again after the line on blessing)', speak: true }),
+  w('a-barik', 'اللّٰهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّد', 'Allāhumma bārik ʿalā Muḥammadin wa ʿalā āli Muḥammad', 'O God, bless Muhammad and the family of Muhammad', { tag: 'quran', when: 'After the tashahhud, in the last sitting', speak: true }),
+  w('a-kama-barakta', 'كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيم', 'kamā bārakta ʿalā Ibrāhīma wa ʿalā āli Ibrāhīm', 'as You blessed Abraham and the family of Abraham', { tag: 'quran', when: 'After the tashahhud, in the last sitting', speak: true }),
   w('a-taslim', 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰه', 'as-salāmu ʿalaykum wa raḥmatu llāh', 'Peace be upon you, and the mercy of God', { tag: 'quran', when: 'Closing the prayer, turning right then left', speak: true }),
 ];
 
@@ -606,7 +616,7 @@ const UNITS = [
   { id: 'u18', title: 'Comparing and ordering', goal: 'Say bigger, best, first and second', words: 'u18', req: 'u17',
     intro: 'One pattern, afʿal, gives both “bigger” and “biggest”: you already say it in every prayer, اللّٰهُ أَكْبَرُ.' },
   { id: 'a1', n: 'A1', branch: 'A', title: 'The words of the prayer', goal: 'Understand what you say in ṣalāh', items: 'prayer', req: 'u5',
-    intro: 'Nine phrases carry the whole prayer. Learn what each means and where it comes, and the prayer becomes words you understand rather than sounds.' },
+    intro: 'Eighteen phrases take you from the opening takbīr to the closing salām, including the tashahhud and the blessings on the Prophet ﷺ. Al-Fātiḥa has its own unit next. The wording varies a little between schools, so follow your teacher where it differs.' },
   { id: 'a2', n: 'A2', branch: 'A', title: 'Al-Fātiḥa, word by word', goal: 'Understand every word of al-Fātiḥa', sura: 'fatiha', req: 'a1',
     intro: 'Al-Fātiḥa is recited in every unit of every prayer. Its 29 words use roots you have already met: r-ḥ-m (mercy), ḥ-m-d (praise), ʿ-l-m.' },
   { id: 'a3', n: 'A3', branch: 'A', title: 'Short sūras: al-Ikhlāṣ', goal: 'Understand al-Ikhlāṣ', sura: 'ikhlas', req: 'a2',
