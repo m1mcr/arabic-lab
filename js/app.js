@@ -351,7 +351,7 @@ const revMerge = f => new Promise(done => {
     <table class="stack"><thead><tr><th></th><th>In the app</th><th>In the file</th></tr></thead><tbody>${lines.slice(0, 8).join('')}</tbody></table>${lines.length > 8 ? `<p class="mut">And ${lines.length - 8} more.</p>` : ''}`,
     [{ l: 'Cancel' }, { l: 'Keep the app’s', fn: () => finish(add) }, { l: 'Use the file’s', c: 'b', fn: () => finish(add.concat(clash)) }]);
 });
-/* In the Mac app a loaded file stays linked, so the app's answers can be written back into it. A web page can't do that.
+/* In the Mac, Windows and Android apps a loaded file stays linked, so the app's answers can be written back into it. A web page can't do that.
    REVSEEN holds the answers the file had when the app last read or wrote it, to notice changes made in it since. */
 const REVSEEN = 'arabic-lab-review-file'; let revLink = null;
 const revFiles = async () => window.claude && window.claude.native ? window.claude.use('files') : null;
@@ -374,7 +374,7 @@ async function revUpdate() {
     revSaw(answers); AL.toast(`Updated ${revLink}.`);
   } catch (e) { AL.toast(e.forUser ? e.message : 'The file couldn’t be updated, so it wasn’t changed.'); }
 }
-/* Saves a file: through the Mac app or claude.ai when the page runs there, otherwise as a normal browser download. */
+/* Saves a file: through the app or claude.ai when the page runs there, otherwise as a normal browser download. */
 async function saveFile(filename, bytes, type) {
   const data = new Blob([bytes], { type });
   if (window.claude && window.claude.use) {
@@ -642,7 +642,8 @@ function talk() {
   const ai = E.canAI(), scene = SCEN.find(s => s.id === chat.scen);
   const prep = E.knownWords().filter(x => x.speak || x.kind === 'word').slice(-24);
   return `${pageHead('', null, 'talk', 'Talk', 'Claude plays a partner who uses only the Arabic you have unlocked, corrects you gently and gives you the next thing to say.')}
-  ${!ai ? `<div class="card"><h3>Conversation needs Claude</h3><p>The partner works when this page is open on claude.ai or in the Claude app and you allow it to ask Claude. ${E.S().settings.ai === false ? 'You turned it off in Me → Settings.' : 'It isn’t available in this view.'}</p></div>`
+  ${!ai && appHere() && S().settings.ai !== false ? `<div class="card"><h3>Conversation needs Claude</h3><p>The partner runs on Claude with your own Anthropic API key. What you use is billed to that account. The rest of the app works without it.</p><button class="btn p" data-a="app" data-do="setKey">Add a key</button></div>`
+    : !ai ? `<div class="card"><h3>Conversation needs Claude</h3><p>The partner works when this page is open on claude.ai or in the Claude app and you allow it to ask Claude. ${E.S().settings.ai === false ? 'You turned it off in Me → Settings.' : 'It isn’t available in this view.'}</p></div>`
     : scene ? `<div class="card"><div class="chead"><div><p class="over">${VARIETY[variety]}</p><h2>${esc(scene.t)}</h2></div><button class="btn sm" data-a="scenback">Change scene</button></div>
     <div class="chat" id="chat">${chat.msgs.map(msgHtml).join('')}${chat.busy ? '<div class="msg"><span class="mut">Typing…</span></div>' : ''}</div>
     <form id="talkf" class="row" autocomplete="off"><input type="text" id="talkin" lang="ar" dir="auto" placeholder="Reply in Arabic, transliteration or English" aria-label="Your reply">${E.canDictate() ? `<button type="button" class="btn" data-a="talkmic" id="talkmic" aria-label="Speak your reply">${I('mic')}</button>` : ''}<button class="btn p" ${chat.busy ? 'disabled' : ''}>Send</button></form></div>`
@@ -676,6 +677,22 @@ Answer ONLY with JSON: {"ar": "...", "tr": "...", "en": "...", "fix": "... or em
   const c = $('#chat'); if (c) c.lastElementChild && c.lastElementChild.scrollIntoView({ block: 'nearest' });
   const inp = $('#talkin'); if (inp) inp.focus();
 }
+
+/* ---------- the Windows and Android apps ----------
+   What the Mac app keeps in its menus. */
+const appHere = () => ['windows', 'android'].includes(E.app());
+AL.noVoice = () => appHere() ? 'There’s no Arabic voice on this device yet. Me → Settings shows how to add one.' : 'No Arabic voice found. Try another voice in Me → Settings.';
+const VOICE = { windows: 'In Windows Settings, open Time & language, then Language & region. Choose Add a language, pick Arabic (Egypt) or Arabic (Saudi Arabia), and leave Text-to-speech ticked. Then close Arabic lab and open it again.',
+  android: 'In the settings that open, choose Google’s speech services as the engine (it’s free in the Play Store if it’s missing), then install its Arabic voice. Then close Arabic lab and open it again.' };
+let appInfo = null;
+const appCard = () => {
+  if (!appHere()) return '';
+  if (!appInfo) { appInfo = {}; window.claude.use('app').then(a => a.info()).then(i => { appInfo = i; if (route() === 'settings') AL.render(); }).catch(() => { }); }
+  return `<div class="sec"><h2>This app</h2><div class="grid g2">
+    <div class="card"><h3>Arabic voice</h3><p>${E.audio.ok() ? 'This device has an Arabic voice, so words and sentences can be played.' : `This device has no Arabic voice yet, so nothing can be played. ${VOICE[E.app()]}`}</p><button class="btn sm${E.audio.ok() ? '' : ' p'}" data-a="app" data-do="voice">Open voice settings</button></div>
+    <div class="card"><h3>Conversation partner</h3><p>${appInfo.key ? 'Talk is on. It runs on Claude with your own Anthropic API key.' : 'Talk runs on Claude and needs your own Anthropic API key. What you use is billed to that account. Everything else in the app works without it.'}</p><div class="row"><button class="btn sm" data-a="app" data-do="setKey">${appInfo.key ? 'Change the key' : 'Add a key'}</button>${appInfo.key ? '<button class="btn sm" data-a="app" data-do="removeKey">Remove the key</button>' : ''}</div></div></div>
+    <div class="card row" style="justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:16px"><p style="margin:0">Arabic lab for ${E.app() === 'windows' ? 'Windows' : 'Android'}${appInfo.build ? `, build ${appInfo.build}` : ''}.</p><button class="btn sm" data-a="app" data-do="updates">Check for updates</button></div></div>`;
+};
 
 /* ---------- Me: four pages, each about one thing ---------- */
 const ME = [['me', 'Overview'], ['skills', 'Skills'], ['badges', 'Badges and points'], ['settings', 'Settings']];
@@ -729,6 +746,7 @@ function settings() {
   <div class="sec"><h2>Where your progress is saved</h2><div class="card">${AL.saving.status()}
     <div class="row"><button class="btn sm p" data-save="open">Choose where to save</button><button class="btn sm" data-a="copyprog">Copy my progress</button><button class="btn sm" data-a="pasteprog">Paste progress from another device</button></div>
     <textarea id="progin" hidden placeholder="Paste the copied progress here, then press Merge" aria-label="Progress to merge"></textarea><button class="btn sm b" data-a="mergeprog" id="mergebtn" hidden style="margin-top:8px">Merge</button></div></div>
+  ${appCard()}
   <div class="sec"><h2>Your level</h2><div class="card row" style="justify-content:space-between;gap:16px;flex-wrap:wrap"><p style="margin:0;max-width:56ch">${S().placement ? `Last level test: ${new Date(S().placement.at).toLocaleDateString()}, ${esc(S().placement.score)} right. It placed you at ${S().placement.level ? esc((D.PLACEMENT.find(x => x.id === S().placement.level) || {}).label || 'the start') : 'the start'}.` : 'You haven’t taken the level test.'} Retaking it can skip units you already know; it never takes progress away.</p><button class="btn p" data-a="place">Take the level test</button></div></div>
   <div class="sec"><h2>About this course</h2><div class="card"><p>Built from a review of Duolingo, Busuu, Pimsleur, Rosetta Stone, Memrise, Kaleela, Qur’an-word apps and dialect apps. <a href="${RESEARCH}" target="_blank" rel="noopener">Read the research</a>.</p><p class="mut">Audio comes from your device’s Arabic voice or Claude’s, not a native recording. Qur’anic text was typed for study: check it against a printed muṣḥaf.</p><button class="btn sm" data-a="reset">Start again from zero</button></div></div>`;
 }
@@ -743,7 +761,7 @@ document.addEventListener('click', async e => {
   if (await L.onClick(e)) return;
   const b = e.target.closest('[data-a]'); if (!b) return;
   const a = b.dataset.a;
-  if (a === 'say') { E.initTTS(); const ok = await E.say(b.dataset.t); if (!ok) AL.toast('No Arabic voice found. Try another voice in Me → Settings.'); }
+  if (a === 'say') { E.initTTS(); const ok = await E.say(b.dataset.t); if (!ok) AL.toast(AL.noVoice()); }
   else if (a === 'unit') unitSheet(b.dataset.u);
   else if (a === 'go') { const k = b.dataset.k, u = b.dataset.u; if (k === 'check' && E.checkWait(u)) { AL.toast(`Practise this unit first, or wait ${Math.ceil(E.checkWait(u) / 60000)} min.`); return; } L.start(k === 'check' ? L.checkpoint(u) : k === 'practice' ? L.practice(u) : L.lesson(u)); }
   else if (a === 'place') L.start(L.placement());
@@ -817,6 +835,7 @@ document.addEventListener('click', async e => {
     try { const t = await E.listen(x => { inp.value = x; }); inp.value = t; } catch (err) { AL.toast('Speech recognition isn’t available. Type instead.'); }
     b.classList.remove('b');
   }
+  else if (a === 'app') window.claude.use('app').then(x => x[b.dataset.do]()).catch(() => { });
   else if (a === 'copyprep') { const t = E.knownWords().slice(-24).map(x => `${E.bare(x.ar)} (${x.tr}): ${x.en}`).join('\n'); try { await navigator.clipboard.writeText(t); AL.toast('Copied. Paste it into your chat with the tutor.'); } catch (err) { AL.toast('Couldn’t copy here.'); } }
   else if (a === 'copyprog') { try { await navigator.clipboard.writeText(JSON.stringify(E.snapshot())); AL.toast('Copied. Paste it into Me on the other device.'); } catch (err) { AL.toast('Couldn’t copy here.'); } }
   else if (a === 'pasteprog') { $('#progin').hidden = false; $('#mergebtn').hidden = false; $('#progin').focus(); }

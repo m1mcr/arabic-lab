@@ -201,7 +201,7 @@ function ayahHtml(it, hide) {
 }
 
 /* After an attempt: play it back, to compare with the example. */
-const hearMe = st => st.take ? `<button class="btn" data-a="replay">${I('play')} Hear yourself</button>` : '';
+const hearMe = st => (st.take ? `<button class="btn" data-a="replay">${I('play')} Hear yourself</button>` : '') + (E.canDictate() && E.canRecord() ? `<button class="btn" data-a="take">${I('mic')} Record yourself</button>` : '');
 
 function ask(st) {
   const it = st.it, t = st.type; let h = '';
@@ -318,7 +318,7 @@ L.onClick = async e => {
   if (!R) return false;
   const b = e.target.closest('[data-a]'); if (!b || !layer().contains(b)) return false;
   const a = b.dataset.a, st = cur();
-  if (a === 'say') { E.initTTS(); const ok = await E.say(b.dataset.t, !!b.dataset.slow); if (!ok) AL.toast('No Arabic voice found on this device. In Settings you can choose another voice.'); return true; }
+  if (a === 'say') { E.initTTS(); const ok = await E.say(b.dataset.t, !!b.dataset.slow); if (!ok) AL.toast(AL.noVoice()); return true; }
   if (a === 'quit' && R.mode === 'place') { const done = R.place.passed.length; AL.modal('Stop the test?', `<p>${done ? 'You will be placed on what you have passed so far.' : 'You will start from the first unit. You can take the test later from Me → Settings.'}</p>`, [{ l: 'Keep going' }, { l: 'Stop here', c: 'b', fn: () => { R.steps.length = R.i; R.i = R.steps.length; draw(); } }]); return true; }
   if (a === 'quit') { AL.modal('Leave this ' + (R.mode === 'check' ? 'checkpoint' : 'session') + '?', `<p>Points you earned so far stay. ${R.mode === 'check' ? 'The checkpoint won’t count.' : ''}</p>`, [{ l: 'Keep going' }, { l: 'Leave', c: 'b', fn: () => { R = null; draw(); AL.render(); } }]); return true; }
   if (a === 'next') { if (st.kind === 'teach') E.learn(st.it.id); R.i++; R.state = 'ask'; R.answer = null; R.tries = 0; draw(); return true; }
@@ -339,7 +339,7 @@ L.onClick = async e => {
   if (a === 'replay') { if (!await E.replay()) AL.toast('There’s no recording to play. Try saying it again.'); return true; }
   if (a === 'take') {
     if (b.classList.contains('on')) { E.stopTake(); return true; }
-    const tip = document.getElementById('speak-tip'); b.classList.add('on'); tip.textContent = 'Recording… tap again when you’ve finished.';
+    const tip = document.getElementById('speak-tip'); b.classList.add('on'); if (!b.classList.contains('mic')) b.textContent = 'Stop recording'; tip.textContent = 'Recording… tap again when you’ve finished.';
     try {
       st.take = await E.recordTake(); if (cur() !== st) return true;
       tip.textContent = st.take ? 'Play the example, then yourself. Try again if they don’t match.' : 'Nothing was recorded. Try again.';
