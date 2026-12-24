@@ -36,6 +36,24 @@ test('ids are unique, because saved progress points at them', () => {
   none(repeats(D.GRAMMAR.map(g => g.id)), 'repeated grammar ids');
 });
 
+test('every unit from Unit 6 on has things to say aloud', () => {
+  const said = Object.entries(D.SAY).flatMap(([u, ids]) => ids.split(' ').map(id => [u, id]));
+  none(said.filter(([u, id]) => !E.ITEMS[id] || E.ITEMS[id].unit !== u).map(x => x.join(' ')), 'say-it-aloud ids that are not in that unit');
+  none(repeats(said.map(x => x[1])), 'say-it-aloud ids listed twice');
+  const path = D.UNITS.filter(u => !u.branch), from = path.findIndex(u => u.id === 'u6');
+  none(path.slice(from).filter(u => E.unitItems[u.id].filter(x => x.speak).length < 6).map(u => u.id), 'units with fewer than six things to say');
+  none(Object.values(E.ITEMS).filter(x => x.speak && x.ar.includes('…')).map(x => x.id), 'unfinished phrases to say');
+});
+
+test('speech is compared fairly', () => {
+  const close = (said, id) => E.similar(said, E.ITEMS[id].ar) >= 0.7;
+  assert.ok(close('ثلاثة كتب', 'n-3kutub'));
+  assert.ok(close('٣ كتب', 'n-3kutub') && close('3 كتب', 'n-3kutub'), 'numbers written as digits');
+  assert.ok(close('الساعة ٤:٣٠', 'tm-half'), 'times written as digits');
+  assert.ok(close('10', 'n10') && close('١٠٠', 'n100') && !close('٧', 'n10'));
+  assert.ok(!close('شكرا', 'ps-market') && !close('', 'n1'));
+});
+
 test('suggested replies point at a real phrase', () => {
   none(vocab.filter(x => x.reply && !E.ITEMS[x.reply]).map(x => `${x.id} -> ${x.reply}`), 'replies that lead nowhere');
 });

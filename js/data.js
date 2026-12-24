@@ -1424,5 +1424,37 @@ const GCHECK = {
   'g-case': ['in the house: فِي ___', ['الْبَيْتُ', 'الْبَيْتَ', 'الْبَيْتِ'], 2, 'After a preposition the noun ends in -i.'],
 };
 
-AL.D = { GLOSS, STORIES, mkLookup, GRAMMAR, VFORMS, WEAKV, PRON_EXTRA, ARTIC, REGISTER, GCHECK, LETTER_EX, LETTER_DIA, BUILD_ROOTS, BUILD_PATTERNS, CONJS, THREE, LETTERS, EXTRAS, NONJOIN, forms, MARKS, VOCAB, ROOTS, PATTERNS, PAIRS, PRAYER, SURAS, QWORDS, DIALECT, DIALECT_NAMES, CONJ, BOOKS, IMMERSE, UNITS, PLACEMENT };
+/* Say it aloud: which items from Unit 7 on are also asked as speaking questions (Unit 6 and the branches mark their own).
+   Whole phrases first, then words long enough for speech recognition to catch. Left out: phrases that stop halfway ("before …")
+   and very short words. */
+const SAY = {
+  u7: 'r-ktb-2 r-ktb-3 r-ktb-4 r-ktb-6 r-drs-3 r-drs-4 r-3lm-4 r-slm-1 r-slm-2 r-slm-3 r-hmd-2',
+  u8: 'nahnu s-ana-talib s-hiya-taliba s-bayt-kabir kitabi kitabuka kitabuhu kitabuha kitabuna',
+  u10: 'q-ma-hadha q-ma-hadhihi q-hadha-qalam q-hadhihi-haqiba q-man-hadha q-hal q-naam-bayt q-kayfa q-limadha',
+  u11: 'adj-kabir adj-saghir adj-jadid adj-jamil adj-tawil adj-barid adj-bayt-kabir adj-albayt-alkabir adj-sayyara',
+  u12: 'pos-amam pos-janib pos-huna pos-hunaka pos-kitab-ala pos-qitta pos-hal-hunaka',
+  u13: 'fam-jadda fam-zawja fam-aila fam-abi fam-mudarrisa fam-masri',
+  u9: 'katabtu katabna katabu darastu dhahabtu aktubu yaktubu taktubu naktubu',
+  u14: 'n1 n2 n3 n4 n5 n6 n7 n8 n9 n10 n20 n100 n-3kutub',
+  u15: 'pl-kitaban pl-muallimun pl-muallimat pl-buyut pl-aqlam pl-awlad col-ahmar col-azraq col-akhdar col-abyad col-aswad col-asfar',
+  u16: 'id-bab-bayt id-kitab-talib id-ism-mudarris id-sayyara-abi id-jamia id-indi id-indaka id-indahu id-indi-akh id-laysa',
+  u17: 'pr-adhhabu pr-yadhhabuna pr-lam pr-sa pr-uktub pr-ijlis pr-isma pr-la-taktub',
+  u18: 'cmp-ahsan cmp-min cmp-sup cmp-allahu ord-1 ord-2 ord-3 ord-day',
+  u19: 'dy-ahad dy-ithnayn dy-thulatha dy-arbia dy-khamis dy-juma dy-sabt tm-3 tm-half rt-wake rt-7 rt-bus rt-return rt-sleep rt-everyday',
+  u20: 'fu-will-go fu-travel fu-sawfa fu-lan fu-want-learn fu-cant fu-must fu-maybe fu-ticket',
+  u21: 'ps-market ps-visit ps-finish ps-born ps-ago kn-was kn-i-was kn-had kn-hadnt kn-became kn-still kn-laysa kn-layla',
+  u22: 'lk-because-ill lk-man-know lk-city-live lk-when lk-if lk-also lk-so',
+  u23: 'vf-allama vf-saada vf-arsala vf-taallama vf-taawana vf-inqataa vf-turn vf-meet vf-ijtima vf-use',
+  u24: 'sg-noentry sg-nosmoke sg-toilets sg-pharmacy sg-hours sg-opendoor ms-late ms-arrived ms-callme ms-wrote',
+  u25: 'wk-company wk-meeting wk-appointment wk-agree wk-disagree wk-lecture wk-exam wk-graduated',
+  u26: 'nw-gov nw-president nw-world nw-economy nw-elections nw-conference nw-announced',
+  u27: 'rp-notfast rp-mean rp-yani rp-honestly rp-btw rp-ofcourse rp-nobother rp-help rp-right',
+  u28: 'md-learning md-reading md-writing md-conversation md-translation md-regularly md-needs-time md-useful',
+};
+{
+  const say = new Set(Object.values(SAY).join(' ').split(' '));
+  [...Object.values(VOCAB).flat(), ...ROOTS.flatMap(r => r.words)].forEach(x => { if (say.has(x.id)) x.speak = true; });
+}
+
+AL.D = { SAY, GLOSS, STORIES, mkLookup, GRAMMAR, VFORMS, WEAKV, PRON_EXTRA, ARTIC, REGISTER, GCHECK, LETTER_EX, LETTER_DIA, BUILD_ROOTS, BUILD_PATTERNS, CONJS, THREE, LETTERS, EXTRAS, NONJOIN, forms, MARKS, VOCAB, ROOTS, PATTERNS, PAIRS, PRAYER, SURAS, QWORDS, DIALECT, DIALECT_NAMES, CONJ, BOOKS, IMMERSE, UNITS, PLACEMENT };
 })(window.AL = window.AL || {});

@@ -16,7 +16,10 @@ const HARAKAT = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
 E.bare = s => String(s || '').replace(HARAKAT, '');
 E.norm = s => E.bare(s).replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[ؤئ]/g, 'ء').replace(/[^ء-ي\s]/g, '').replace(/\s+/g, ' ').trim();
 E.lev = (a, b) => { const m = a.length, n = b.length; if (!m) return n; if (!n) return m; let p = Array.from({ length: n + 1 }, (_, i) => i); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; };
-E.similar = (said, target) => { const a = E.norm(said).replace(/\s/g, ''), b = E.norm(target).replace(/\s/g, ''); if (!b) return 0; return Math.max(0, 1 - E.lev(a, b) / Math.max(a.length, b.length)); };
+/* Speech recognition writes numbers as digits ("٣ كتب", "7:30"), so turn them back into words before comparing. */
+const NUM = { 1: 'واحد', 2: 'اثنان', 3: 'ثلاثة', 4: 'أربعة', 5: 'خمسة', 6: 'ستة', 7: 'سبعة', 8: 'ثمانية', 9: 'تسعة', 10: 'عشرة', 20: 'عشرون', 100: 'مئة' };
+const spellNums = s => String(s || '').replace(/[٠-٩]/g, c => c.charCodeAt(0) - 0x660).replace(/:30\b/g, ' والنصف').replace(/\d+/g, n => NUM[n] || '');
+E.similar = (said, target) => { const a = E.norm(spellNums(said)).replace(/\s/g, ''), b = E.norm(target).replace(/\s/g, ''); if (!b) return 0; return Math.max(0, 1 - E.lev(a, b) / Math.max(a.length, b.length)); };
 /* The base letters of a word, in order, for the spelling tiles. */
 E.letters = s => [...E.bare(s).replace(/[\s؟،.!?]/g, '')];
 
@@ -333,6 +336,7 @@ E.stopListening = () => { if (cur) cur.finish(); };
 E.listen = (onPartial, onState) => new Promise((resolve, reject) => {
   if (!dict) return reject({ code: 'unavailable' });
   if (cur) cur.finish();
+  try { speechSynthesis.cancel(); } catch (e) { }   /* so the example isn't what gets heard */
   let text = '', done = false, timer = null;
   const me = {
     partial: t => { if (!done) onPartial && onPartial((text + ' ' + t).trim()); },
@@ -345,6 +349,36 @@ E.listen = (onPartial, onState) => new Promise((resolve, reject) => {
   Promise.resolve(p).catch(e => { if (!done) { done = true; cur = null; reject(e || { code: 'failed' }); } });
   timer = setTimeout(me.finish, 10000);
 });
+
+/* ---------- hearing yourself ----------
+   The Mac app keeps the last attempt while it listens. In a browser with no speech recognition, the page records instead.
+   Either way only the last attempt is kept, on this device, and it is never saved with progress or sent anywhere by the app. */
+let rec = null, take = null, noMic = false, player = null;
+E.canReplay = () => !!(dict && dict.replay);
+E.canRecord = () => { try { return !dict && !noMic && !!navigator.mediaDevices.getUserMedia && !!window.MediaRecorder; } catch (e) { return false; } };
+/* Records until E.stopTake(), or 10 seconds. Resolves true once there is something to play. */
+E.recordTake = async () => {
+  E.stopTake(); if (player) player.pause(); try { speechSynthesis.cancel(); } catch (e) { }
+  let stream; const me = rec = { stop: () => { me.off = true; } };
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { if (rec === me) rec = null; noMic = true; throw e; }
+  const end = () => stream.getTracks().forEach(t => t.stop());
+  if (me.off) { end(); return false; }
+  return new Promise((resolve, reject) => {
+    try {
+      const m = new MediaRecorder(stream), parts = [];
+      const timer = setTimeout(() => me.stop(), 10000);
+      m.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+      m.onstop = () => { clearTimeout(timer); end(); if (rec === me) rec = null; if (take) URL.revokeObjectURL(take); take = parts.length ? URL.createObjectURL(new Blob(parts, { type: m.mimeType })) : null; resolve(!!take); };
+      me.stop = () => { if (m.state !== 'inactive') m.stop(); };
+      m.start();
+    } catch (e) { end(); if (rec === me) rec = null; reject(e); }
+  });
+};
+E.stopTake = () => { if (rec) rec.stop(); };
+E.replay = async () => {
+  try { speechSynthesis.cancel(); } catch (e) { }
+  try { if (E.canReplay()) return await dict.replay(); if (!take) return false; if (player) player.pause(); player = new Audio(take); await player.play(); return true; } catch (e) { return false; }
+};
 
 /* ---------- Claude as tutor and conversation partner ---------- */
 let sample = null, sampleTried = false;
