@@ -17,5 +17,5 @@ An English speaker learning Arabic from zero.
 
 ## Conventions
 - Plain UK English, sentence case. Arabic fully vowelled in Fuṣḥā; the vowel setting (`E.vow`) thins marks after Unit 13.
-- New progress fields must be added to the merge in `engine.js` and to the sample progress in `tests/sync.test.js`. Run `node --test` before releasing.
+- New progress fields must be added to the merge in `engine.js` and to the sample progress in `tests/sync.test.js`. Run `npm test` before releasing (`npm ci` first, once), or check that GitHub’s Checks passed on `main`.
 - After changing Standard Arabic, check it against the books' OCR before publishing.

@@ -33,12 +33,12 @@ An Arabic course for English speakers that goes from the alphabet to early B1. Y
 | `js/engine.js` | State, storage and sync, spaced repetition, points, skills, audio and speech helpers |
 | `js/lesson.js` | Lessons, practice, checkpoints, placement test, every question type and grading |
 | `js/app.js` | Views (Path, Review, Library pages, Talk, Me) and actions; boots the app |
-| `tests/` | Checks that run on GitHub after every push (`.github/workflows/checks.yml`): the course data is sound, and every page, story and question opens. Here: `npm ci` once, then `npm test` |
+| `tests/` | Automatic checks (see Tests) |
 | `macapp/` | Mac app: `main.swift` (window, menus, updates, sync folder), `Shared.swift` (Claude or on-device AI, Arabic speech, the `window.claude` shim), build and DMG scripts, icon |
 
 ## Tests
 
-`node --test` from this folder checks progress sync (`tests/sync.test.js`). It needs Node 20 or later and nothing to install.
+GitHub runs these after every push (`.github/workflows/checks.yml`): the course data has no gaps, every page, story and question opens, and progress sync keeps everything. To run them here, with Node 22 or later: `npm ci` once, then `npm test`. The page checks use Chrome.
 
 ## Content checks
 
