@@ -12,9 +12,10 @@ fs.mkdirSync('shots', { recursive: true });
 const screen = name => ps(`Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; $g=[Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0,0,0,0,$i.Size); $i.Save('${path.resolve('shots', name + '.png')}')`);
 
 const start = async () => {
+  let why = '';
   spawn(EXE, [], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222 --use-fake-device-for-media-stream' }, detached: true, stdio: 'ignore' }).unref();
-  for (let i = 0; i < 60; i++) { try { const b = await chromium.connectOverCDP('http://127.0.0.1:9222'); const p = b.contexts()[0].pages()[0]; if (p && p.url().includes('index.html')) return { b, p }; await b.close(); } catch (e) { } await wait(1000); }
-  screen('did-not-start'); throw new Error('the app did not open');
+  for (let i = 0; i < 40; i++) { try { const b = await chromium.connectOverCDP('http://127.0.0.1:9222'); const p = b.contexts()[0].pages()[0]; if (p && p.url().includes('index.html')) return { b, p }; await b.close(); } catch (e) { why = e; } await wait(1000); }
+  screen('did-not-start'); console.log(String(why).slice(0, 600), await fetch('http://127.0.0.1:9222/json').then(r => r.text(), e => String(e))); throw new Error('the app did not open');
 };
 const stop = async ({ b }) => { await b.close().catch(() => { }); ps(`Get-Process 'Arabic lab' | % { $_.CloseMainWindow() | Out-Null }; Start-Sleep 3`); };
 const items = p => p.evaluate(() => Object.keys(AL.E.S().items).sort().join());
