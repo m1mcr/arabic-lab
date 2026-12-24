@@ -1,4 +1,4 @@
-/* The native-speaker review sheet, as it stood on the date in `made`: a copy to read in the Library, and the same sheet as an Excel file.
+/* The native-speaker review sheet, as it stood on the date in `made`: a copy to read in Review, and the same sheet as an Excel file.
    Rows: [ref, Arabic, said as, meaning, point to check, where it is in the app, the form to check (Fuṣḥā only)].
    Refs match the first column of the Excel file. Make both again together, never one alone. */
 window.AL_REVIEW = {"made":"2026-12-24","file":"Arabic Lab native-speaker review.xlsx","tabs":[{"id":"egy","name":"Egyptian","who":"An Egyptian speaker, ideally from Cairo","rows":[
