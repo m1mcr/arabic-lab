@@ -1,0 +1,31 @@
+# Temporary: what GitHub's Windows and Linux machines have. Removed before the pull request.
+name: Probe
+on:
+  push:
+    branches: [claude/project-thread-3kdg8s]
+permissions:
+  contents: read
+jobs:
+  win:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - shell: pwsh
+        continue-on-error: true
+        run: |
+          [Environment]::OSVersion.VersionString
+          Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' | Select-Object pv
+          Test-Path 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full').Release
+          dotnet --list-sdks
+          Add-Type -AssemblyName System.Speech
+          (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | % { $_.VoiceInfo.Name + ' ' + $_.VoiceInfo.Culture }
+          Get-WindowsCapability -Online -Name 'Language.*ar-*' | % { $_.Name + ' ' + $_.State }
+          Get-WindowsCapability -Online -Name 'Language.Speech*' | % Name
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: |
+          echo $ANDROID_HOME; ls $ANDROID_HOME $ANDROID_HOME/platforms $ANDROID_HOME/build-tools; ls -l /dev/kvm; gradle --version | head -5; java -version
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list 2>/dev/null | grep -E "system-images.*(35|36|34|29|26);.*x86_64|emulator" | head -40
