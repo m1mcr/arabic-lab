@@ -13,6 +13,7 @@ An English speaker learning Arabic from zero.
 ## Open items
 - Native audio: all audio is synthetic. Recordings by native speakers would be the biggest upgrade.
 - Review by a native speaker: Egyptian units and phrases, the register ladder's dialect lines, Qur'anic text against a printed muṣḥaf, and ~110 Fuṣḥā forms not printed in any of the books.
+- Also unchecked, and not in the teacher review sheet yet: `js/practice-data.js` (vowels and meanings of the 500 commonest news words, the wrong answers in the gap passages, and four new passages).
 - Mac app: built and released locally with `./macapp/release.sh` after each change (GitHub never assigns Mac runners to this account; Linux works). The page uses the same `window.claude.use()` capabilities in the app (shimmed natively) as on claude.ai, so web code needs no app-specific branches beyond `E.sync.mode === 'folder'`.
 
 ## Conventions
@@ -22,6 +23,7 @@ An English speaker learning Arabic from zero.
 - Pointing at Arabic shows its meaning and selecting it shows the English (`js/meaning.js`), everywhere except inside lessons, where it would give answers away. Put Arabic in an element with class `ar`, `ayah` or `stext` and it works; a page can give its own meanings with `data-en`, `data-tr`, `data-line-en`, `data-line-tr` and `data-source`. The transliteration choice is `settings.hoverTr`. The meanings in `WORDS` and the English verses in `SURAS` were written for study and still need a teacher's check.
 - Text people may want to select must not sit in a `<button>`: use `<span role="button" tabindex="0">`.
 - Verb forms has a switch for each section, all on to begin with (`settings.formsHide` lists the ones turned off).
+- Practice page: `js/practice.js`, with its words and passages in `js/practice-data.js`. Each gap needs one right answer that the text around it decides, in Arabic and in English, because the same gaps serve all three levels.
 - Plain UK English, sentence case. Arabic fully vowelled in Fuṣḥā; the vowel setting (`E.vow`) thins marks after Unit 13.
 - New progress fields must be added to the merge in `engine.js` and to the sample progress in `tests/sync.test.js`. Run `npm test` before releasing (`npm ci` first, once), or check that GitHub’s Checks passed on `main`.
 - A synced copy is only written after it has been read and merged (`connect` in `engine.js`). Keep it that way: a copy that can’t be read must raise an error, never look like “no copy yet”, or a new device wipes it.

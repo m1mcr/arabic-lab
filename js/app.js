@@ -25,14 +25,14 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
 const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = S().points.toLocaleString(); const r = E.rank(); $('#h-rank').innerHTML = `<span class="ar" style="font-size:17px;line-height:1">${esc(r.ar)}</span>&nbsp;${esc(r.en)}`; };
 document.addEventListener('al-points', e => { hud(); const n = e.detail.n; if (!n) return; const p = document.createElement('div'); p.className = 'pop' + (n < 0 ? ' neg' : ''); p.textContent = (n > 0 ? '+' : '') + n; document.body.appendChild(p); setTimeout(() => p.remove(), 1100); });
 
-const ROUTES = ['path', 'course', 'review', 'library', 'mywords', 'stories', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'top', 'quran', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'settings'];
+const ROUTES = ['path', 'course', 'review', 'library', 'mywords', 'practice', 'stories', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'top', 'quran', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'settings'];
 const route = () => { const h = location.hash.slice(1); return ROUTES.includes(h) ? h : 'path'; };
 AL.render = () => {
   if (L.active()) return;
   const r = route(); const top = r === 'teacher' ? 'review' : r === 'course' ? 'path' : ME.some(x => x[0] === r) ? 'me' : LIB.includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud();
-  const v = { path, course, review, library, mywords, stories, letters, build, sounds, roots, verbs, forms, grammar, top: topWords, quran, phrases, books, teacher, talk, me, skills, badges, settings }[r];
+  const v = { path, course, review, library, mywords, practice: AL.practice.page, stories, letters, build, sounds, roots, verbs, forms, grammar, top: topWords, quran, phrases, books, teacher, talk, me, skills, badges, settings }[r];
   main().className = r === 'path' ? '' : 'tidy';
   main().innerHTML = v();
   if (r === 'letters') setupPad();
@@ -166,13 +166,15 @@ function review() {
 const vowBar = () => { const m = S().settings.vowels || 'auto'; return `<div class="ctl"><span class="mut">Vowel marks</span>${seg('Vowel marks', [['auto', 'Auto'], ['full', 'Full'], ['light', 'Light'], ['none', 'None']], m, 'vow', 'v')}<span class="mut hint">${m === 'auto' ? (E.vowMode() === 'full' ? 'Full until Unit 13, then light' : 'Light since Unit 13') : m === 'light' ? 'Only the marks a reader needs' : m === 'none' ? 'Like a newspaper' : 'Every mark shown'}</span></div>`; };
 /* Every Library page: address, name, sign on its card, and what it's for. */
 const LIBG = [
-  ['Practise', [['mywords', 'My words', 'كلمة', 'Everything you have met, and how well you know it'], ['stories', 'Stories', 'قصة', 'Short stories to read or follow by ear']]],
+  ['Practise', [['mywords', 'My words', 'كلمة', 'Everything you have met, and how well you know it'], ['practice', 'Practice', 'تمرين', 'Flashcards, matching pairs and paragraphs with gaps'], ['stories', 'Stories', 'قصة', 'Short stories to read or follow by ear']]],
   ['Script and sounds', [['letters', 'Letters', 'أ ب', 'Shapes, sounds and a pad to trace them'], ['build', 'Word builder', 'بـيـت', 'Join letters and see them change shape'], ['sounds', 'Sounds', 'ع', 'How to make the sounds English doesn’t have']]],
   ['Grammar', [['roots', 'Roots', 'ك ت ب', 'Three letters and the words they make'], ['grammar', 'Grammar', 'نحو', 'Every grammar point, with a quick check'], ['verbs', 'Verb table', 'كتب', 'Past and present for every person'], ['forms', 'Verb forms I–X', 'فعل', 'Ten patterns that shift a verb’s meaning']]],
   ['Words and texts', [['phrases', 'Phrasebook', 'مرحبا', 'Everyday phrases in three kinds of Arabic'], ['top', 'Top 10,000', '١٠٠٠', 'The commonest words in the news'], ['quran', 'Prayer and Qur’an', 'سورة', 'The words of the prayer, one by one'], ['books', 'Textbooks', 'كتاب', 'Books and videos that go with the course']]],
 ];
 const LIB = LIBG.flatMap(([, items]) => items.map(x => x[0]));
 const libHead = (r, lead) => { const [, items] = LIBG.find(([, xs]) => xs.some(x => x[0] === r)); return pageHead('<a class="crumb" href="#library">Library</a>', items, r, items.find(x => x[0] === r)[1], lead); };
+/* Lent to practice.js. */
+AL.parts = { libHead, wrow, wlist, say, mix, tags: t => `<span class="tag-${t}">${esc(TAGN[t])}</span>` };
 function library() {
   const met = Object.keys(S().items).length, open = D.STORIES.filter(E.storyOpen).length;
   const now = { mywords: `${met} met`, stories: `${open} of ${D.STORIES.length} open`, letters: `${Object.keys(D.LETTERS).filter(c => E.seen('L' + c)).length} of 28 learned` };
@@ -500,11 +502,12 @@ function topWords() {
   const cov = [100, 500, 1000, 2000].map(n => [n, E.topCoverage(n)]);
   return `${top}
   <div class="grid covgrid">${cov.map(([n, c]) => `<div class="card"><div class="mut">Top ${n.toLocaleString()}</div><b class="num">${c}</b> <span class="mut">known</span><div class="bar"><i style="width:${Math.round(100 * c / n)}%"></i></div></div>`).join('')}</div>
+  ${topQ.trim() ? '' : AL.practice.strip(topBand)}
   <div class="ctls"><input type="search" id="tq" placeholder="Search all 10,000" value="${esc(topQ)}" aria-label="Search the word list">${q ? '' : seg('Rank', BANDS.map(([x, y], i) => [i, `${x.toLocaleString()}–${y.toLocaleString()}`]), topBand, 'topband', 'i')}
     <button class="btn sm ${topNew ? 'b' : ''}" data-a="topnew" aria-pressed="${topNew}">Only words I don’t know</button></div>
   <div class="card">${rows.length ? wlist(rows.map(([rank, r, kn]) => `<li class="wr"><span class="w-lead rank">${rank}</span><div class="w-en">${r[1] ? mix(r[1]) : '<span class="mut">meaning not in the dictionary</span>'}</div>${kn ? '<div class="w-side have">✓ <span>known</span></div>' : ''}<div class="w-ar"><span class="ar">${esc(r[0])}</span></div>${say(r[0])}</li>`), 'news') : '<p class="mut">No words match.</p>'}
   ${total > topShow ? `<div class="tfoot"><button class="btn" data-a="topmore">Show more</button><span class="mut">${(total - topShow).toLocaleString()} left</span></div>` : ''}</div>
-  <details class="card fold about"><summary><b>About this list</b></summary><p>It counts word forms in news text (2020–2022), so it leans to politics and the economy, and the same word can appear with and without al-. The words are unvowelled, as in newspapers. Meanings were extracted by machine from English Wiktionary and no one has checked them: one can belong to a different word spelled the same way. “Known” counts the Standard Arabic words in your lessons, so dialect words aren’t matched.</p><p class="mut">Ranks: Leipzig Corpora Collection (CC BY 4.0). Meanings: Wiktionary contributors (CC BY-SA 4.0); this list is shared under the same licence.</p></details>`;
+  <details class="card fold about"><summary><b>About this list</b></summary><p>It counts word forms in news text (2020–2022), so it leans to politics and the economy, and the same word can appear with and without al-. The words are unvowelled, as in newspapers. The meanings of the first 500 were written for this course and are waiting for a teacher’s check. The rest were extracted by machine from English Wiktionary and no one has checked them: one can belong to a different word spelled the same way. “Known” counts the Standard Arabic words in your lessons, so dialect words aren’t matched.</p><p class="mut">Ranks: Leipzig Corpora Collection (CC BY 4.0). Meanings: Wiktionary contributors (CC BY-SA 4.0); this list is shared under the same licence.</p></details>`;
 }
 
 /* ---------- Stories: graded reading and listening ---------- */

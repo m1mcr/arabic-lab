@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const load = require('./load');
 
-const { AL, AL_FREQ } = load('js/data.js', 'js/freq.js', 'js/engine.js');
+const { AL, AL_FREQ } = load('js/data.js', 'js/freq.js', 'js/engine.js', 'js/practice-data.js');
 const { D, E } = AL;
 D.UNITS.forEach(u => E.buildUnit(u, {}));
 
@@ -132,4 +132,23 @@ test('words that differ only in their vowels keep their own meanings', () => {
   Object.values(D.SURAS).forEach(s => assert.equal(s.verses.length, s.ayat.length));
   const s = Object.values(D.SURAS)[0], two = s.ayat.slice(0, 2).flat().map(w => w[0]).join(' ');
   assert.deepEqual(Array.from(book.read(two).parts, p => p.en), Array.from(s.verses.slice(0, 2)));
+});
+
+test('the commonest words keep the spelling of the list they come from', () => {
+  const top = Object.entries(D.TOP);
+  assert.ok(top.length > 450, `only ${top.length} words`);
+  none(top.filter(([r, x]) => E.norm(x.ar) !== E.norm(AL_FREQ[r - 1][0])).map(([r, x]) => `${r} ${x.ar}`), 'words that differ from the list');
+  none(top.filter(([r, x]) => !text(x.en) || AL_FREQ[r - 1][1] !== x.en).map(([r]) => r), 'meanings missing from the Top 10,000 page');
+});
+
+test('every gap is in both languages of its passage, with different choices', () => {
+  const once = (line, x) => line.split(new RegExp(`(?<![\\p{L}\\p{M}’])${x}(?![\\p{L}\\p{M}’])`, 'u')).length === 2;
+  none(repeats(D.GAPS.map(p => p.id)), 'repeated passage ids');
+  for (const p of D.GAPS) {
+    assert.ok(unitIds.has(p.req) && text(p.t) && text(p.ar) && p.lines.length, `${p.id} is incomplete`);
+    none(p.lines.filter(l => l.length !== 3 || !ARABIC.test(l[1]) || LATIN.test(l[1]) || !LATIN.test(l[2])).map(l => l[1]), `${p.id}: broken lines`);
+    none(p.lines.filter(l => l[0] && !D.GAP_NAMES[l[0]]).map(l => l[0]), `${p.id}: speakers with no English name`);
+    none(p.gaps.filter(([l, ar, en]) => !once(p.lines[l][1], ar) || !once(p.lines[l][2], en)).map(g => g[1]), `${p.id}: gaps not found once in their line`);
+    none(p.gaps.filter(([, ar, en, ars, ens, why]) => [[ar, ars], [en, ens]].some(([x, more]) => { const all = [x, ...more.split('|')]; return all.length < 3 || !all.every(text) || repeats(all).length; }) || !text(why)).map(g => g[1]), `${p.id}: broken choices`);
+  }
 });
