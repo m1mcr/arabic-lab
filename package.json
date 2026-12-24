@@ -1,0 +1,11 @@
+{
+  "name": "arabic-lab",
+  "private": true,
+  "description": "Only for the automatic checks: the app itself needs no install or build step.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
