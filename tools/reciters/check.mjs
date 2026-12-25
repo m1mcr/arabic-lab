@@ -17,9 +17,10 @@ const answer = async () => {
     const r = await fetch(`https://${host}/oauth2/token`, { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(`${id.trim()}:${secret.trim()}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' }, body: `grant_type=client_credentials${scope}` });
     const d = await r.json().catch(() => ({})); return { ok: r.ok, status: r.status, token: d.access_token, why: String(d.error || '').replace(/[^a-z_]/g, '') };
   };
-  let t = await signIn('oauth2.quran.foundation', '&scope=content'); if (t.why === 'invalid_scope') t = await signIn('oauth2.quran.foundation', '');
+  const need = '&scope=' + encodeURIComponent('content.sync.read content.audio.read');
+  const t = await signIn('oauth2.quran.foundation', need);
   if (!t.ok) {
-    const test = t.status < 500 && await signIn('prelive-oauth2.quran.foundation', '').catch(() => ({}));
+    const test = t.status < 500 && await signIn('prelive-oauth2.quran.foundation', need).catch(() => ({}));
     throw Object.assign(new Error(`No access: the sign-in answered ${t.status} ${t.why}.${test && test.ok ? ' These are keys for the test service (pre-live), not production.' : ''}`), { refused: t.status === 400 || t.status === 401 || t.status === 403 });
   }
   const headers = { 'x-auth-token': t.token, 'x-client-id': id };
@@ -47,6 +48,7 @@ const answer = async () => {
       for (const x of s.records || d.records || []) if (x.record_type === 'chapter_audio_file') { const f = x.data || x; files[f.chapter_id] = f; }
       next = s.has_more ? s.next_page_url : null;
     }
+    if (!Object.keys(files).length) throw new Error(`The copy of ${r.id} held no recordings we could read.`);
     const same = await Promise.all(Array.from({ length: 114 }, async (_, i) => {
       const f = files[i + 1], url = r.url.replace('{s}', i + 1).replace('{sss}', String(i + 1).padStart(3, '0')); if (!r.bytes[i] || !f || !f.audio_url) return 0;
       if (new URL(f.audio_url, 'https://download.quranicaudio.com/').pathname !== new URL(url).pathname) return 0;
