@@ -60,7 +60,6 @@ main{max-width:1240px;margin:0 auto;padding:24px var(--gut) 72px}
 .band{background:radial-gradient(110% 150% at 90% 0%,#2a64ad 0%,var(--lapis) 48%,var(--lapis-d) 100%);color:#fff;margin:-24px calc(-1*var(--gut)) 28px;padding:clamp(26px,4vw,48px) var(--gut);position:relative;overflow:hidden}
 .band .mut{color:var(--band-t,#c9d7ee)}
 
-@media(min-width:900px){.band-in{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
 .kick{font-weight:600;color:var(--band-t,#c9d7ee);margin:0 0 8px;font-size:15px}
 .big-ar{font-family:var(--arf);direction:rtl;font-size:clamp(84px,13vw,150px);line-height:1.15;color:#fff;text-align:center;text-shadow:0 6px 30px rgba(0,0,0,.25)}
 .big-ar small{display:block;font:600 15px var(--uif);color:var(--band-t,#c9d7ee);direction:ltr;text-shadow:none;margin-top:4px}
@@ -549,7 +548,6 @@ input[type=date]{flex:1;min-height:36px;padding:4px 10px;border-radius:10px;bord
 .theme:hover{border-color:var(--orange)}.theme[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .th{display:flex;height:104px;border-radius:12px;overflow:hidden;background:var(--bg);border:1px solid var(--line)}.th i{display:block}.th-side{width:34px;padding:7px;background:var(--pan);border-right:1px solid var(--line)}.th-side b{display:grid;place-items:center;height:20px;border-radius:6px;background:var(--orange);color:var(--on-p);font:14px/1 var(--arf)}
 .th-main{flex:1;padding:9px}.th-band{height:50px;padding:27px 8px 0;border-radius:9px;background:var(--lapis)}.th-band i{width:40px;height:14px;border-radius:5px;background:var(--orange)}.th-row{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:7px}.th-row i{height:26px;border-radius:6px;border:1px solid var(--line);background:linear-gradient(135deg,var(--card),var(--peach))}.th-row i:nth-child(2){background:linear-gradient(135deg,var(--card),var(--gold))}.th-row i:nth-child(3){background:linear-gradient(135deg,var(--card),var(--sky))}
-@media(min-width:900px){.mycol{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}}
 .crow{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--line)}.crow:first-child{border:0;padding-top:0}.crow:last-child{padding-bottom:0}
 .c-n{flex:1 1 170px}.c-n small{display:block;color:var(--mut);font-size:13px}.c-pick{display:flex;gap:8px}.c-pick input[type=text]{width:104px;min-height:40px;padding:6px 10px;font-size:15px;font-variant-numeric:tabular-nums}
 input[type=color]{width:52px;height:40px;padding:3px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:7px}
@@ -625,7 +623,7 @@ input[type=color]{width:52px;height:40px;padding:3px;border:1.5px solid var(--li
 :root{--soft:color-mix(in srgb,var(--line) 65%,transparent)}
 h1{font-size:clamp(28px,3.2vw,38px);margin-bottom:10px}h2{font-size:21px;letter-spacing:-.025em}h3{font-size:17px}
 .card{border-color:var(--soft);box-shadow:none}.tidy .sec{margin-top:34px}.tidy .sec>h2,.tidy .chead{margin-bottom:12px}
-.btn{min-height:42px;padding:8px 16px;border-radius:12px;border-color:transparent;background:var(--pan)}.btn:hover{background:var(--pan2)}.btn.sm{min-height:34px}.card .btn:not(.p,.b,.right,.wrong,.have,.ghost){background:var(--pan)}.card .btn:not(.p,.b,.right,.wrong,.have,.ghost):hover{background:var(--pan2)}
+.btn{min-height:42px;padding:8px 16px;border-radius:12px;border-color:var(--btn-line,transparent);background:var(--pan)}.btn:hover{background:var(--pan2)}.btn.sm{min-height:34px}.card .btn:not(.p,.b,.right,.wrong,.have,.ghost){background:var(--pan)}.card .btn:not(.p,.b,.right,.wrong,.have,.ghost):hover{background:var(--pan2)}
 :is(.peach,.sage,.yel,.nudge) .btn:not(.p,.b,.right,.wrong){background:var(--card)!important}.btn.p{border-color:var(--orange)}
 @media(min-width:1100px){main{max-width:1160px;padding:36px 48px 64px}}
 /* The top of a page: the title and its neighbours share a line */
@@ -647,7 +645,7 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 /* Three steps */
 .weekrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 22px;margin-bottom:14px;padding:12px 20px}.weekrow h2{margin:0;font-size:16px;letter-spacing:-.01em}.tidy .weekrow .wkfoot{margin:0;font-size:13px}.wk{gap:4px}.wk li{gap:6px;padding:7px 2px;border-radius:10px;font-size:13px}.pips i{width:9px;height:9px}.pips{gap:4px}
 .stepc{gap:12px;padding:20px}.stepc-top{gap:12px}.tidy .stepc h2{font-size:20px}.stepc-n{flex:none;width:36px;height:36px;font-size:17px}.stepc-top{min-height:36px}.stepc-now{margin:0;padding:12px 14px}.stepc .foot{gap:8px}.tidy .stepc .stepc-t{margin:0;font-size:13px}.stepc .btn:not(.p){background:color-mix(in srgb,var(--card) 75%,transparent)!important}
-.stepmore{margin:18px 2px 0}.tidy .stepall{margin-bottom:14px}.pace>.btn{float:right}.pacebox .pace-f{padding-top:2px}#tlist+.about,.topicl+.about{margin-top:20px}
+.stepmore{margin:18px 2px 0}.tidy .stepall{margin-bottom:14px}.pace>.btn{float:right}.pacebox .pace-f{padding-top:2px}.topicl .surah .sname{flex:1 1 45%;min-width:min-content}.topicl .surah .ar{flex:0 1 auto}#tlist+.about,.topicl+.about{margin-top:20px}
 @media(max-width:720px){.weekrow{grid-template-columns:1fr auto;padding:12px 14px}.weekrow .wk{grid-area:2/1/3/3}}
 /* The blocks of the Library and the Qur'an section, a row always filled */
 .lib{display:flex;flex-wrap:wrap;gap:12px}.lib>*{flex:1 1 calc((100% - 12px*(var(--n) - 1))/var(--n) - 1px)}.lib>div{display:flex}.lib>div>*{flex:1}

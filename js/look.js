@@ -25,7 +25,7 @@ const THEMES = {
   henna: { name: 'Saffron and henna', about: 'Warm browns', paper: ['#fff8e6', '#1c140c'], ink: ['#3a2413', '#f5e9d6'], accent: '#b8501c', second: '#7a3b1d', gold: '#e8a90f' },
   plain: { name: 'Plain', about: 'White, grey and blue', paper: ['#ffffff', '#141517'], ink: ['#1d1f22', '#ececee'], accent: '#2563c9', second: '#3f4753', gold: '#d9a53a' },
   contrast: { name: 'High contrast', about: 'Easiest to see', paper: ['#ffffff', '#000000'], ink: ['#000000', '#ffffff'], accent: ['#a82c08', '#ff9166'], second: '#0b3d91', gold: '#ffc21a',
-    fixed: [{ line: '#6a6a6a', mut: '#333333' }, { line: '#9a9a9a', mut: '#dcdcdc' }] },
+    fixed: [{ line: '#6a6a6a', mut: '#333333', 'btn-line': '#6a6a6a' }, { line: '#9a9a9a', mut: '#dcdcdc', 'btn-line': '#9a9a9a' }] },
 };
 const PARTS = {
   accent: ['Main colour', 'Buttons and highlights'], second: ['Second colour', 'The banner, links and progress'], gold: ['Third colour', 'Points and where you are'],
