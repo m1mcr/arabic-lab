@@ -17,11 +17,13 @@ const voiced = s => s.normalize('NFC').replace(/آ/g, 'ا').replace(/ـ?َٔا|�
   .replace(/ٱ/g, 'ا').replace(/ى(?=[َ-ْ])|(?<=ِّ?)ى/g, 'ي').replace(/[ٓۖ-ۭـ]/g, '').replace(/^(.[َ-ِ]?)ّ/, '$1');
 let qur = null;
 const quran = () => qur = qur || window.AL_QURAN.words.list.map(([ar, tr, en, n, ...eg]) => ({ key: ar, ar, tr, en, n, eg, say: voiced(ar), box: 'qwords' }));
-const words = k => k === 'mine' ? mine() : k === 'qur' ? quran() : top(TOPS[k]);
+/* s12 is the words of surah 12 (surah-words.js). */
+const ofSurah = k => /^s\d+$/.test(k || '') && +k.slice(1);
+const words = k => ofSurah(k) ? AL.surahWords.cards(ofSurah(k)) : k === 'mine' ? mine() : k === 'qur' ? quran() : top(TOPS[k]);
 const seenAs = c => (S()[c.box || 'cards'] || {})[c.key] || {};
 const known = c => c.item ? E.strength(c.key) >= .4 : !!seenAs(c).k;
 const lastSeen = c => (c.item ? (E.rec(c.key) || {}).last : seenAs(c).t) || 0;
-const chosen = () => set || (mine().length >= PAIRS ? 'mine' : 't1');
+const chosen = () => ofSurah(set) ? 'qur' : set || (mine().length >= PAIRS ? 'mine' : 't1');
 /* Two cards with the same Arabic letters or an overlapping meaning would make a pair with two right answers. */
 /* What to practise next: words missed last time, then new ones in order, then known ones, each longest ago first. */
 const stage = c => known(c) ? 2 : lastSeen(c) ? 0 : 1;
@@ -52,7 +54,7 @@ X.common = () => { const all = [...words('t1'), ...words('t2')]; return { met: a
 /* The same for the Qur'an's commonest words, for the Qur'an version of Three steps. */
 X.commonQuran = () => ({ met: quran().filter(lastSeen).length, all: quran().length });
 /* For the Qur'an words page. */
-X.quran = quran; X.known = known;
+X.quran = quran; X.known = known; X.voiced = voiced;
 const sayWords = n => { const t = new Set(E.cardsToday(inQ() ? 'qwords' : 'cards')); return E.pick(stepWords().filter(c => t.has(c.key)), n); };
 const startSteps = (list, more) => { if (list.length) go(Object.assign({ kind: 'cards', set: 'steps', steps: true, all: list, left: list.slice(), first: {}, open: false }, more)); };
 X.leave = () => { if (run && run.steps) run = null; };
@@ -69,7 +71,7 @@ const startGaps = (id, lv) => { const p = passage(id); if (!p || !isOpen(p)) ret
 
 /* ---------- pages ---------- */
 const crumb = '<button class="crumb" data-px="home">Practice</button>';
-const head = (t, right, lead) => `<header class="phead"><div class="ptop">${AL.steps.on ? '<a class="crumb" href="#steps">Three steps</a>' : run && run.set === 'qur' ? '<a class="crumb" href="#qwords">Qur’an words</a>' : crumb}${right || ''}</div><h1>${t}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</header>`;
+const head = (t, right, lead) => `<header class="phead"><div class="ptop">${AL.steps.on ? '<a class="crumb" href="#steps">Three steps</a>' : run && ofSurah(run.set) ? `<a class="crumb" href="#surahwords/${ofSurah(run.set)}">Words of ${esc(window.AL_QURAN.surahs[ofSurah(run.set) - 1].tr)}</a>` : run && run.set === 'qur' ? '<a class="crumb" href="#qwords">Qur’an words</a>' : crumb}${right || ''}</div><h1>${t}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</header>`;
 const seg = (label, items, cur, act) => `<div class="seg" role="group" aria-label="${label}">${items.map(([k, l]) => `<button data-px="${act}" data-v="${k}" aria-pressed="${k === cur}">${l}</button>`).join('')}</div>`;
 const arab = (c, big) => `<span class="ar${big ? ' big' : ''}">${esc(c.item ? E.vow(c.ar, c.item) : c.ar)}</span>`;
 

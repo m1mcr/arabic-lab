@@ -169,6 +169,21 @@ test('the Qur’an is complete: every verse has its Arabic, both translations an
   assert.equal(verses, 6236);
 });
 
+test('every surah has a full introduction, and its passages fit its verses', () => {
+  const { AL, AL_QURAN: Q } = load('js/quran/index.js', 'js/quran/goals.js', 'js/intros.js'), { all, when, MOST, DIFFER, MIXED } = AL.intros, problems = [];
+  assert.equal(Object.keys(all).length, 114); assert.equal(Q.goals.length, 114);
+  assert.deepEqual([...Q.order].sort((a, b) => a - b), Array.from({ length: 114 }, (_, i) => i + 1));
+  Q.surahs.forEach(x => {
+    const I = all[x.id], at = I.parts.map(p => p[0]);
+    if (![I.idea, I.link, I.name, I.look, Q.goals[x.id - 1], ...I.parts.map(p => p[1])].every(text)) problems.push(`${x.id}: empty`);
+    if (at[0] !== 1 || at.some((v, i) => v > x.n || (i && v <= at[i - 1]))) problems.push(`${x.id}: passages ${at}`);
+    if ((I.link + I.name + I.look).match(/verses? (\d+)/g)?.some(v => +v.match(/\d+/)[0] > x.n)) problems.push(`${x.id}: names a verse it doesn’t have`);
+    if (/undefined/.test(when(x.id, x.place))) problems.push(`${x.id}: when`);
+  });
+  none(problems);
+  const listed = [...Object.keys(MOST).map(Number), ...DIFFER, ...MIXED]; assert.equal(new Set(listed).size, listed.length);
+});
+
 test('the Qur’an’s commonest words are spelled as published, and their examples use them', () => {
   const files = Array.from({ length: 114 }, (_, i) => `js/quran/s${String(i + 1).padStart(3, '0')}.js`), { AL_QURAN: Q } = load('js/quran/index.js', 'js/quran/words.js', ...files);
   const { total, list } = Q.words, bad = [];
@@ -181,6 +196,24 @@ test('the Qur’an’s commonest words are spelled as published, and their examp
     if (!tr || !en || /[()[\]]/.test(en) || (at && n > list[at - 1][3])) bad.push(ar);
   });
   assert.deepEqual(bad, []);
+});
+
+test('words of each surah: every one is where the list says, with its meaning, and the counts agree', () => {
+  const { AL_QURAN: Q } = load('js/quran/index.js', 'js/quran/surah-words.js', ...Array.from({ length: 114 }, (_, i) => `js/quran/s${String(i + 1).padStart(3, '0')}.js`));
+  const { surahs, prophets } = Q.surahWords, problems = [], named = {};
+  const wordsOf = (s, a) => { const out = [], pair = Q.text[s].pairs[a]; let joined = false; Q.text[s].ar[a - 1].split(' ').filter(t => /[ء-يٱ]/.test(t)).forEach(t => { if (!joined && out.length - 1 === pair) { out[pair] += ' ' + t; joined = true; } else out.push(t); }); return out; };
+  Q.surahs.forEach(({ id: s, n }) => {
+    const d = surahs[s], list = [...d.main, ...d.only]; let count = 0; for (let a = 1; a <= n; a++) count += wordsOf(s, a).length;
+    if (count !== d.words) problems.push(`${s}: ${d.words} words, not ${count}`);
+    if (!d.main.length || d.only.length > d.alone || d.alone > d.roots) problems.push(`${s}: counts`);
+    if (repeats(list.map(r => r[0])).length || repeats(list.map(r => r[1])).length) problems.push(`${s}: a root or word twice`);
+    list.forEach(([root, ar, tr, en, here, all, a, i]) => { const w = a <= n && wordsOf(s, a)[i]; if (!root || !tr || !en || /[()[\]]/.test(en) || !w || w.replace(/[ۖ-ۜ]+$/, '') !== ar || here > all) problems.push(`${s}:${a} ${ar}`); });
+    none(d.only.filter(r => r[4] !== r[5]).map(r => r[1]), `${s}: words said to be only here`);
+    d.names.forEach(([i, k, a]) => { named[i] = (named[i] || 0) + k; if (!prophets[i] || a > n) problems.push(`${s}: prophet ${i}`); });
+  });
+  none(problems);
+  /* How often the Qur'an names each of the 25 prophets, counting Aḥmad (61:6) with Muḥammad. */
+  assert.deepEqual([...prophets.map((_, i) => named[i])], [25, 2, 43, 7, 9, 69, 27, 12, 17, 16, 27, 4, 11, 136, 20, 2, 16, 17, 2, 2, 4, 7, 5, 25, 5]);
 });
 
 test('the commonest words keep the spelling of the list they come from', () => {
@@ -265,4 +298,17 @@ test('reciters: every verse and word has a time, in order, inside its file', () 
     });
     assert.ok(heard / all > 0.995, `${r.id}: ${heard} of ${all} words`);
   }
+});
+
+test('every Qur’an topic has a name, a group and real verses', () => {
+  const { AL_QURAN: Q } = load('js/quran/index.js', 'js/quran/topics.js'), { list, groups, first, version } = Q.topics, problems = [];
+  assert.match(version, /^\d{4}-\d\d-\d\d$/); assert.equal(new Set(list.map(x => x.id)).size, list.length); assert.equal(new Set(list.map(x => x.en)).size, list.length);
+  first.forEach(id => { if (!list.some(x => x.id === id)) problems.push(`first ${id}`); });
+  groups.forEach(g => { if (!list.some(x => x.g === g)) problems.push(`${g} is empty`); });
+  list.forEach(x => {
+    if (!x.en || !/[ء-ي]/.test(x.ar) || !groups.includes(x.g)) problems.push(x.en || x.id);
+    let last = 0;
+    x.v.split(',').forEach(r => { const m = r.match(/^(\d+):(\d+)(?:-(\d+))?$/); if (!m) return problems.push(`${x.en} ${r}`); const [s, a, b] = [+m[1], +m[2], +(m[3] || m[2])], n = (Q.surahs[s - 1] || {}).n; if (a < 1 || b < a || !(b <= n) || s * 1000 + a <= last) problems.push(`${x.en} ${r}`); last = s * 1000 + b; });
+  });
+  assert.deepEqual(problems, []);
 });

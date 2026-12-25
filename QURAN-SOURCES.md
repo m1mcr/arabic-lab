@@ -1,6 +1,6 @@
 # Sources for the Qur'an reader
 
-The reader (`#surah`, `js/quran.js`) shows published texts word for word. They are in `js/quran/`, one file for each of the 114 surahs, and are made by the scripts in `tools/quran/`. Nothing in them was written or changed for this app. Everything was downloaded from the publishers on 24 December 2026.
+The reader (`#surah`, `js/quran.js`) shows published texts word for word. They are in `js/quran/`, one file for each of the 114 surahs, and are made by the scripts in `tools/quran/`. Nothing in them was written or changed for this app. (The introductions to the surahs, in `js/intros.js`, are ours: see below.) Everything was downloaded from the publishers on 24 December 2026.
 
 ## Arabic: Tanzil (CC BY 3.0)
 
@@ -21,9 +21,18 @@ QuranEnc lets anyone download and republish these if the content is not modified
 
 Quranic Arabic Corpus, Kais Dukes, University of Leeds, https://corpus.quran.com/ . Available under the GNU General Public License with its terms of use (https://corpus.quran.com/download/): it can be used in any website or application provided its source is clearly indicated, with a link. The word-by-word English is derived from work by Shehnaz Shaikh and Kausar Khatri. The files in `js/quran/` that contain it are shared under the same licence, for that part. Its FAQ describes the data as free for non-commercial use, so ask first if this app is ever sold.
 
+**Words of a surah** (`js/quran/surah-words.js`, made by `tools/quran/surah_words.py`): counted from the texts above and the root pages of the corpus's dictionary (https://corpus.quran.com/qurandictionary.jsp), read 25 December 2026. Every word listed in the dictionary was matched to the same place in the reader by its transliteration. Word counts were compared with those printed in The Qur'an Companion (see “Not included”): 108 of the 110 read from it agree. Same licence as the corpus.
+
 ## Tafsir: Al-Mukhtasar in English (CC BY 4.0)
 
 Tafsir Center for Quranic Studies (Markaz Tafsir), https://tafsir.net/ , from the centre's own data set https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data . Licence: https://creativecommons.org/licenses/by/4.0/ . No changes were made.
+
+## Introductions to the surahs: ours, with one line from the Tafsir Center
+
+“About this surah” is made of two files:
+
+- `js/quran/goals.js`: one line in Arabic on the aim of each surah, exactly as published, and the traditional order of revelation. From the same Tafsir Center data set as the tafsir, CC BY 4.0, made by `tools/quran/goals.py`. Read 25 December 2026.
+- `js/intros.js`: written for this app by Claude. The main idea is a translation of the Tafsir Center's line, so it is a changed version of their work. Which surahs scholars place differently, Mecca or Medina, is taken from the notes in the same data set. The link to the surah before, name, passages (also shown as headings between verses) and what to look out for are from general knowledge; the verse numbers were compared with the Saheeh International translation. **Nobody with knowledge of the Qur'an has checked any of it yet**, and the app says so. Reported virtues of surahs are left out on purpose. The layout (where it was revealed, how it follows on, its theme, then verses under short headings) is like that of many printed translations; no book's introductions or headings were copied or reworded.
 
 ## Recitation: King Fahd Glorious Qur'an Printing Complex
 
@@ -43,8 +52,17 @@ None of these recordings are in this repository or the app. `js/recite.js` plays
 - Tawqit Quran Timings, https://huggingface.co/datasets/kkamranxyz/tawqit-quran-timings , CC0: al-Ḥuṣarī, al-Minshāwī, ʿAbd al-Bāsiṭ, as-Sudays, ash-Shuraym. Made for these same files.
 - Quran word timings on mp3quran.net recordings, Voltaro Studio, https://huggingface.co/datasets/voltarostudio/quran-word-timings-mp3quran , CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: moved to fit our files, for al-Muʿayqilī and Ayyūb verse by verse, and for al-ʿAfāsī by matching the sound of two releases (`tools/reciters/alafasy.py`). Twelve of his surahs (3, 5, 7, 11, 14, 17, 26, 28, 37, 45, 74, 81) didn't fit and aren't offered.
 
+## Topics: Quranpedia.net
+
+Which verses belong to a topic (`js/quran/topics.js`, shown on `#topics`) comes from the topics index of Quranpedia.net (الموسوعة القرآنية), https://quranpedia.net/ , version 2026-12-25, https://quranpedia.net/dumps/topics-index.json.gz . Its licence (https://quranpedia.net/dumps/LICENSE.md , read 25 December 2026) makes the data free to use inside apps, and asks anyone republishing it, in full or in part, as downloadable data to credit Quranpedia.net with a link and state the version. It is corrected continuously, so **get the new file now and then** and run `tools/quran/topics.py`.
+
+Ours, made with AI and not checked by anyone with knowledge of the Qur'an: which of its topics are shown and how they are joined and grouped, their English names, and leaving out 13 references that didn't match their topic (listed as `OUT` in the script). The verses around a listed verse are added by the app and marked "Around it". The verses themselves are the reader's own texts, above.
+
 ## Not included
 
 - The recordings of Quran Foundation's reciters: they may be played and kept by the learner, but not shared from here (see above).
+- Mawdudi's introductions to the surahs, in the abridged English of The Qur'an Project (2013): its notice says no rights are reserved, but the text comes from “Towards Understanding the Qur'an”, published by the Islamic Foundation (now an imprint of Kube Publishing), and nothing was found that shows it may be passed on. Ask both before adding it. Each introduction links to Quran.com's instead.
+- The text of The Qur'an Companion (A.B. al-Mehri, Qur'an Wiki, 2021, https://www.quranproject.org/go_files/pdf/913524-The-Quran-Companion-Quran-Wiki.pdf ): its notice says no rights are reserved if nothing is changed and the publisher is told. But its introduction says the background to each surah comes mainly from Mawdudi's “Tafheem al-Qur'an”, and other parts name no source, so it isn't clear the publisher can pass them on. Only its idea of key words for each surah is used.
+- The Majestic Quran's introductions and headings: copyrighted, and no permission was found.
 - Tafsir Ibn Kathir in English: no licence to include it was found, so each verse links to it on Quran.com.
 - Texts from Quran.com's own service: its terms do not allow them in a public repository.

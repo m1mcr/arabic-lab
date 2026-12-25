@@ -3,7 +3,9 @@
    python3 tools/quran/fetch.py /tmp/quran-raw"""
 import re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
+from html import unescape
 from pathlib import Path
+from urllib.parse import quote, unquote
 
 RAW = Path(sys.argv[1]); RAW.mkdir(parents=True, exist_ok=True)
 ENC = 'https://quranenc.com/api/v1'
@@ -32,4 +34,8 @@ with ThreadPoolExecutor(5) as pool:
     while todo:
         found = pool.map(lambda p: (p[0], get('corpus/%d-%d.html' % p, WORDS % p).read_text('utf8')), sorted(todo)); seen |= todo
         todo = {(s, int(v)) for s, h in found for c, v in re.findall(r'\?chapter=(\d+)&verse=(\d+)"', h) if int(c) == s} - seen
+    # The corpus's dictionary: a page for each letter lists its roots, and each root's page lists every place it is used (for surah_words.py).
+    entry = lambda q: get('roots/%s.html' % q.encode().hex(), 'https://corpus.quran.com/qurandictionary.jsp?q=' + quote(q)).read_text('utf8')
+    roots = {unquote(unescape(q)) for h in pool.map(entry, 'AbtvjHxd*rzs$SDTZEgfqklmnhwy') for q in re.findall(r'<option value="([^"]+)"', h)}
+    list(pool.map(entry, sorted(roots)))
 print('Done:', len(list((RAW / 'corpus').glob('*.html'))), 'corpus pages')
