@@ -374,3 +374,16 @@ test('every verb has its past, present and commands, and no two mean the same', 
   none(D.CONJS.filter(c => c.cmd && c.cmd.length && (c.cmd.length !== 3 || !c.cmd.flat().every(text))).map(c => c.en), 'broken commands');
   none(D.CONJS.filter(c => c.more && (!text(c.group) || c.rows.some(r => r[6]))).map(c => c.en), 'extra verbs with no group, or with Egyptian that nobody wrote');
 });
+
+test('every review row has one place in the stages, and stories stay whole', () => {
+  const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path');
+  const window = { AL: { E: { esc: x => x } }, addEventListener() { } }, box = vm.createContext({ window, document: { addEventListener() { } }, location: { hash: '' } });
+  for (const f of ['js/review.js', 'js/teacher.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), box);
+  const X = window.AL.teacher, spaces = X.build(window.AL_REVIEW), all = window.AL_REVIEW.tabs.flatMap(t => t.rows.map(r => r[0]));
+  const placed = spaces.flatMap(s => s.stages.flatMap(x => x.sets.flatMap(y => y.rows.map(r => r[0]))));
+  assert.equal(placed.length, all.length); assert.deepEqual([...placed].sort(), [...all].sort());
+  const at = {}; spaces.forEach(s => s.stages.forEach((x, i) => x.sets.forEach(y => y.rows.forEach(r => { const m = /^((?:Story|Short text|New text): .+?), line/.exec(r[5]); if (m) (at[s.id + m[1]] = at[s.id + m[1]] || new Set()).add(i + y.name); }))));
+  assert.deepEqual(Object.entries(at).filter(([, x]) => x.size > 1).map(([k]) => k), [], 'texts split between sets');
+  const odd = spaces.flatMap(s => s.rows).map(X.task).filter(q => q && (!/[ء-ي]/.test(q.ar) || /\n|✗|^(Note|Root|Used)/.test(q.ar + q.en) || !X.right(q.en, q.en)));
+  assert.equal(odd.map(q => q.ref).join(' '), '', 'rows that can’t be asked as a translation');
+});

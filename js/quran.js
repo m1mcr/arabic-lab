@@ -252,7 +252,7 @@ const endBox = (s, x) => above(s, x.n + 1).length ? `<span>${counted(s, x)}</spa
 /* Only the buttons change, so the page stays where it is. */
 const marked = (s, x, was) => {
   document.querySelectorAll('.vs').forEach(v => { v.querySelector('.qrbox').innerHTML = readBtn(s, +v.dataset.v); }); document.querySelector('#qend').innerHTML = endBox(s, x);
-  const n = E.qreadStats().today, g = goal(); if (was < g && n >= g) { AL.toast(`That’s today’s ${vs(g)}.`); E.stepDone('read'); E.save(); }
+  const n = E.qreadStats().today, g = goal(); if (was < g && n >= g) { AL.toast(`That’s today’s ${vs(g)}.`); E.stepDone('read', true); E.save(); }
 };
 /* The verse and its translation. */
 const texts = (s, a) => {
@@ -373,7 +373,7 @@ document.addEventListener('click', e => {
   else if (a === 'qplay') { set().quranPlay = v; E.save(); const now = going1() && run; if (now && now.v) listen(w.s, now.v, single()); else if (run) stop(); redraw(); }
   else if (a === 'qtimes') { times = +v; redraw(); }
   else if (a === 'qhide') { hide = v; redraw(); }
-  else if (a === 'qheart') { E.hifzSet(w.s, v === '1'); if (v === '1' && AL.steps.on && set().stepsQuran) { E.stepDone('say'); E.save(); } redraw(); AL.toast(v === '1' ? `${w.x.tr}: recited today.` : `${w.x.tr} is back on your list to learn.`); }
+  else if (a === 'qheart') { E.hifzSet(w.s, v === '1'); if (v === '1' && AL.steps.on && AL.steps.q) { E.stepDone('say', true); E.save(); } redraw(); AL.toast(v === '1' ? `${w.x.tr}: recited today.` : `${w.x.tr} is back on your list to learn.`); }
   else if (a === 'qvoice') { voice = !voice; if (voice) { learn = panel = context = false; hide = 'none'; } redraw(); document.querySelector('[data-a=qvoice]').focus({ preventScroll: true }); }
   else if (a === 'qkeep') R.download(R.who(), [w.s]);
   else if (a === 'qcancel') R.cancel(R.who(), w.s);

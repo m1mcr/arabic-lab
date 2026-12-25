@@ -25,7 +25,7 @@ const THEMES = {
   henna: { name: 'Saffron and henna', about: 'Warm browns', paper: ['#fff8e6', '#1c140c'], ink: ['#3a2413', '#f5e9d6'], accent: '#b8501c', second: '#7a3b1d', gold: '#e8a90f' },
   plain: { name: 'Plain', about: 'White, grey and blue', paper: ['#ffffff', '#141517'], ink: ['#1d1f22', '#ececee'], accent: '#2563c9', second: '#3f4753', gold: '#d9a53a' },
   contrast: { name: 'High contrast', about: 'Easiest to see', paper: ['#ffffff', '#000000'], ink: ['#000000', '#ffffff'], accent: ['#a82c08', '#ff9166'], second: '#0b3d91', gold: '#ffc21a',
-    fixed: [{ line: '#6a6a6a', mut: '#333333' }, { line: '#9a9a9a', mut: '#dcdcdc' }] },
+    fixed: [{ line: '#6a6a6a', mut: '#333333', 'btn-line': '#6a6a6a' }, { line: '#9a9a9a', mut: '#dcdcdc', 'btn-line': '#9a9a9a' }] },
 };
 const PARTS = {
   accent: ['Main colour', 'Buttons and highlights'], second: ['Second colour', 'The banner, links and progress'], gold: ['Third colour', 'Points and where you are'],
@@ -121,43 +121,51 @@ const apply = () => {
 
 /* ---------- the Appearance page ---------- */
 const NAMES = { ui: ['English', 'Menus, meanings and transliteration'], ar: ['Arabic', 'Words, sentences and stories'], qf: ['Qur’an', 'Verses only. The words and marks stay the same in every font'] };
-const themeCard = (k, l) => {
-  const t = THEMES[k], own = (l.own || {})[k], on = themeOf(l.theme) === k, paint = [0, 1].map(d => palette(seeds(k, own || {}, d), d, t.fixed));
-  const style = ['bg', 'card', 'pan', 'line', 'lapis', 'orange', 'on-p', 'gold', 'peach', 'sky', 'sage'].map(n => `--${n}:light-dark(${paint[0][n]},${paint[1][n]})`).join(';');
-  return `<button class="theme" data-look="theme" data-v="${k}" aria-pressed="${on}"><span class="th" style="${style}" aria-hidden="true"><i class="th-side"><b>ض</b></i><i class="th-main"><i class="th-band"><i></i></i><i class="th-row"><i></i><i></i><i></i></i></i></span>
-    <b>${t.name}</b><small>${own ? 'Changed by you' : t.about}</small></button>`;
-};
+const themeVars = (k, l) => { const paint = [0, 1].map(d => palette(seeds(k, (l.own || {})[k] || {}, d), d, THEMES[k].fixed)); return ['bg', 'card', 'pan', 'line', 'lapis', 'orange', 'on-p', 'gold', 'peach', 'sky', 'sage'].map(n => `--${n}:light-dark(${paint[0][n]},${paint[1][n]})`).join(';'); };
+const themeNote = (k, l) => (l.own || {})[k] ? 'Changed by you' : THEMES[k].about;
+const themeCard = (k, l) => `<button class="theme" data-look="theme" data-v="${k}" aria-pressed="${themeOf(l.theme) === k}"><span class="th" style="${themeVars(k, l)}" aria-hidden="true"><i class="th-side"><b>ض</b></i><i class="th-main"><i class="th-band"><i></i></i><i class="th-row"><i></i><i></i><i></i></i></i></span>
+    <b>${THEMES[k].name}</b><small>${themeNote(k, l)}</small></button>`;
 const colourRow = (k, l, d) => {
   const v = seeds(themeOf(l.theme), ownOf(l), d)[k], [name, about] = PARTS[k], per = Array.isArray(SWATCHES[k][0]);
   return `<div class="crow" role="group" aria-label="${name}"><span class="c-n"><b>${name}</b><small>${per ? `For the ${d ? 'dark' : 'light'} look` : about}</small></span>
-    <span class="c-pick"><input type="color" data-col="${k}" value="${v}" aria-label="${name}: choose any colour"><input type="text" data-col="${k}" value="${v}" maxlength="7" spellcheck="false" autocapitalize="off" aria-label="${name}: colour code"></span>
-    <span class="c-sw">${(per ? SWATCHES[k][d] : SWATCHES[k]).map(c => `<button data-look="swatch" data-col="${k}" data-v="${c}" style="background:${c}" aria-label="${name} ${c}" aria-pressed="${c === v}"></button>`).join('')}</span></div>`;
+    <span class="c-sw">${(per ? SWATCHES[k][d] : SWATCHES[k]).map(c => `<button data-look="swatch" data-col="${k}" data-v="${c}" style="background:${c}" aria-label="${name} ${c}" aria-pressed="${c === v}"></button>`).join('')}</span>
+    <span class="c-pick"><input type="color" data-col="${k}" value="${v}" aria-label="${name}: choose any colour" title="Choose any colour"><input type="text" data-col="${k}" value="${v}" maxlength="7" spellcheck="false" autocapitalize="off" aria-label="${name}: colour code"></span></div>`;
 };
 const colourRows = () => { const l = look(), d = dark(); return Object.keys(PARTS).map(k => colourRow(k, l, d)).join(''); };
 const sample = k => {
   const { D, E } = AL, hi = E.ITEMS['p-sabah'];
   return k === 'ui' ? `Good morning <span class="tr">${hi.tr}</span>` : k === 'ar' ? hi.ar : D.SURAS.fatiha.ayat[0].map(w => w[0]).join(' ');
 };
-const fontSet = (k, l) => `<div class="card"><h3>${NAMES[k][0]}</h3><p class="mut">${NAMES[k][1]}.</p><div class="fonts">${Object.entries(FONTS[k]).map(([id, [name, about, stack]]) =>
-  `<button class="pick" data-look="font" data-k="${k}" data-v="${id}" aria-pressed="${fontOf(l, k) === id}"><span class="f-s f-${k}" style="${VARS[k]}:${stack.replace(/"/g, '')}"${k === 'ui' ? '' : ' lang="ar" dir="rtl"'}>${sample(k)}</span><b>${name}</b><small>${about}</small></button>`).join('')}</div></div>`;
+const fontSet = (k, l) => `<div class="fontset"><h3>${NAMES[k][0]}</h3><p class="mut">${NAMES[k][1]}.</p><div class="fonts">${Object.entries(FONTS[k]).map(([id, [name, about, stack]]) =>
+  `<button class="pick" data-look="font" data-k="${k}" data-v="${id}" aria-pressed="${fontOf(l, k) === id}"><span class="f-s f-${k}" style="${VARS[k]}:${stack.replace(/"/g, '')}"${k === 'ui' ? '' : ' lang="ar" dir="rtl"'}>${sample(k)}</span><span class="f-n"><b>${name}</b><small>${about}</small></span></button>`).join('')}</div></div>`;
+/* One part at a time on the left; a small copy of the app on the right, which stays in view and changes with every press. */
+const TABS = [['theme', 'Theme'], ['colours', 'Colours'], ['fonts', 'Fonts']];
+let tab = 'theme';
+const PANES = {
+  theme: l => `<div class="themes">${Object.keys(THEMES).map(k => themeCard(k, l)).join('')}</div>`,
+  colours: () => `<div id="crows">${colourRows()}</div><p class="mut hint">A colour that would be hard to read is made a little lighter or darker where it’s used. Each theme keeps its own changes.</p><button class="btn sm" data-look="undo">Put this theme’s colours back</button>`,
+  fonts: l => Object.keys(FONTS).map(k => fontSet(k, l)).join(''),
+};
+const mini = () => `<div class="card mini" role="img" aria-label="A small copy of the app in the look you have chosen"><div class="mini-side"><b class="ar">ض</b><i class="on"></i><i></i><i></i><i></i></div><div class="mini-main">
+  <div class="mini-band"><span class="ar" lang="ar" dir="rtl">${sample('ar')}</span><span>Good morning <span class="tr">${AL.E.ITEMS['p-sabah'].tr}</span></span><span class="bar"><i style="width:62%"></i></span><span class="btn p sm">Start lesson</span></div>
+  <div class="mini-t"><span class="t1">New</span><span class="t2">Due</span><span class="t3">Known</span><span class="t4">Read</span></div>
+  <p class="q" lang="ar" dir="rtl">${sample('qf')}</p><p>Your text, <a>a link</a> and <span class="mut">a quieter note</span>.</p></div></div>`;
 const page = head => {
   const l = look(); Object.keys(FILES).forEach(loadFont);
-  return `${head('appearance', 'Appearance', 'Pick a theme, then change any colour or font. Changes save as you make them, and go with your progress to your other devices.')}
-  <div class="ctl"><span class="mut">Light or dark</span>${AL.parts.seg('Light or dark', [['auto', 'Match my device'], ['light', 'Light'], ['dark', 'Dark']], ['light', 'dark'].includes(l.mode) ? l.mode : 'auto', 'look', 'v').replace(/data-a="look"/g, 'data-look="mode"')}</div>
-  <div class="themes">${Object.keys(THEMES).map(k => themeCard(k, l)).join('')}</div>
-  <div class="sec"><div class="chead"><h2>Your colours</h2><button class="btn sm" data-look="undo"${(l.own || {})[themeOf(l.theme)] ? '' : ' hidden'}>Undo my changes to this theme</button></div>
-    <div class="grid mycol"><div class="card" id="crows">${colourRows()}</div>
-    <div class="card seen"><h3>How it looks</h3><div class="seen-b"><span class="ar" lang="ar" dir="rtl">${sample('ar')}</span><span class="bar"><i style="width:62%"></i></span></div>
-      <div class="row"><span class="btn p">Main button</span><span class="btn">Button</span></div>
-      <div class="seen-t"><span class="t1">New</span><span class="t2">Due</span><span class="t3">Known</span><span class="t4">Read</span></div>
-      <p>Your text, with <a href="#appearance">a link</a> and <span class="mut">a quieter note</span>.</p></div></div>
-    <p class="mut hint">A colour that would be hard to read is made a little lighter or darker where it’s used. Each theme keeps its own changes.</p></div>
-  <div class="sec"><h2>Fonts</h2><div class="grid">${Object.keys(FONTS).map(k => fontSet(k, l)).join('')}</div></div>
-  <div class="sec"><div class="card row" style="justify-content:space-between"><p style="margin:0">Go back to how the app looked at first: the Cream theme, its colours and its fonts.</p><button class="btn" data-look="reset">Use the original look</button></div></div>`;
+  return `${head('appearance', 'Appearance', '')}
+  <div class="looks"><div class="looks-l"><div class="ctls">${AL.parts.seg('What to change', TABS, tab, 'look', 'v').replace(/data-a="look"/g, 'data-look="tab"')}<div class="row lookundo"><button class="btn sm" data-look="back" aria-label="Undo">↶ Undo</button><button class="btn sm" data-look="fwd" aria-label="Redo">↷ Redo</button></div></div>
+    <div id="lookpane">${PANES[tab](l)}</div></div>
+  <aside class="looks-r">${mini()}<div class="ctl">${AL.parts.seg('Light or dark', [['auto', 'Match my device'], ['light', 'Light'], ['dark', 'Dark']], modeOf(l), 'look', 'v').replace(/data-a="look"/g, 'data-look="mode"')}</div>
+    <p class="mut hint">Changes save as you make them and go with your progress to your other devices. <button class="lnk" data-look="reset">Use the original look</button></p></aside></div>`;
 };
+const modeOf = l => ['light', 'dark'].includes(l.mode) ? l.mode : 'auto';
 
 /* ---------- changes ---------- */
-const change = x => { const st = AL.E.S().settings; st.look = Object.assign({}, st.look, x); };
+/* Undo goes back one change at a time, for as long as the app is open. */
+const steps = { back: [], fwd: [] };
+const mark = was => { if (was === JSON.stringify(look())) return; steps.back.push(was); if (steps.back.length > 50) steps.back.shift(); steps.fwd = []; };
+const change = x => { const st = AL.E.S().settings, was = JSON.stringify(look()); st.look = Object.assign({}, st.look, x); mark(was); };
+const step = (from, to) => { if (!steps[from].length) return; steps[to].push(JSON.stringify(look())); AL.E.S().settings.look = JSON.parse(steps[from].pop()); };
 const keep = () => AL.E.save();   /* and al-save puts it on the page */
 /* While a colour is being dragged, each step starts from the look before the drag, so a passing colour leaves nothing behind. */
 let before = null;
@@ -170,24 +178,29 @@ const colour = (k, v) => {
   AL.E.S().settings.look = l; const flip = k === 'paper' && d !== dark(); if (flip) l.mode = d ? 'dark' : 'light';
   return flip;
 };
-/* Redraws what a colour changes, but leaves alone the box in use: drawing it again would shut the colour chooser. */
+/* Shows the look on the page as it is, without drawing the page again: nothing jumps, and the keyboard stays where it is.
+   The colour box in use is left alone, because drawing it again would shut the colour chooser. */
 const redraw = using => {
-  const box = document.querySelector('#crows'); if (!box) return;
-  const at = using || document.activeElement, l = look(), now = seeds(themeOf(l.theme), ownOf(l), dark());
-  if (box.contains(at) && at.matches('input')) box.querySelectorAll('input').forEach(i => { if (i !== at || i.type === 'color') i.value = now[i.dataset.col]; });
-  else { const f = at && at.dataset.look === 'swatch' && [at.dataset.col, at.dataset.v]; box.innerHTML = colourRows(); if (f) { const b = box.querySelector(`[data-look=swatch][data-col=${f[0]}][data-v="${f[1]}"]`); if (b) b.focus(); } }
-  box.querySelectorAll('[data-look=swatch]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === now[b.dataset.col]));
-  document.querySelector('.themes').innerHTML = Object.keys(THEMES).map(k => themeCard(k, l)).join('');
-  document.querySelectorAll('[data-look=mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (l.mode || 'auto')));
-  document.querySelector('[data-look=undo]').hidden = !(l.own || {})[themeOf(l.theme)];
+  const pane = document.querySelector('#lookpane'); if (!pane) return;
+  const at = using || document.activeElement, l = look(), t = themeOf(l.theme), box = pane.querySelector('#crows'), now = seeds(t, ownOf(l), dark()), press = (b, on) => b.setAttribute('aria-pressed', on);
+  if (box && box.contains(at) && at.matches('input')) box.querySelectorAll('input').forEach(i => { if (i !== at || i.type === 'color') i.value = now[i.dataset.col]; });
+  else if (box) { const f = at && at.dataset.look === 'swatch' && [at.dataset.col, at.dataset.v]; box.innerHTML = colourRows(); if (f) { const b = box.querySelector(`[data-look=swatch][data-col=${f[0]}][data-v="${f[1]}"]`); if (b) b.focus({ preventScroll: true }); } }
+  pane.querySelectorAll('[data-look=swatch]').forEach(b => press(b, b.dataset.v === now[b.dataset.col]));
+  pane.querySelectorAll('[data-look=theme]').forEach(b => { const k = b.dataset.v; press(b, k === t); b.querySelector('.th').style.cssText = themeVars(k, l); b.querySelector('small').textContent = themeNote(k, l); });
+  pane.querySelectorAll('[data-look=font]').forEach(b => press(b, b.dataset.v === fontOf(l, b.dataset.k)));
+  pane.querySelectorAll('[data-look=undo]').forEach(b => { b.hidden = !(l.own || {})[t]; });
+  document.querySelectorAll('[data-look=mode]').forEach(b => press(b, b.dataset.v === modeOf(l)));
+  document.querySelectorAll('[data-look=back],[data-look=fwd]').forEach(b => { b.disabled = !steps[b.dataset.look].length; });
 };
+const opened = () => redraw();
 const pickColour = (k, v, done, using) => {
   if (colour(k, v)) AL.toast(`That goes with the ${dark() ? 'dark' : 'light'} look, so the app has switched to it.`);
-  if (done) { before = null; keep(); } else apply();
+  if (done) { const was = before; before = null; mark(was); keep(); } else apply();
   redraw(using);
 };
-/* After a button, draw the page again and put the keyboard back where it was. */
-const again = b => { keep(); AL.render(); const n = document.querySelector(['look', 'k', 'v'].filter(x => b.dataset[x]).map(x => `[data-${x}="${b.dataset[x]}"]`).join('')); if (n) n.focus({ preventScroll: true }); };
+/* A changed theme fades in, unless the device asks for less movement (index.html turns transitions off then). */
+let fading = 0;
+const again = () => { root.classList.add('recolour'); clearTimeout(fading); fading = setTimeout(() => root.classList.remove('recolour'), 450); keep(); redraw(); };
 
 if (root) {
   apply();
@@ -196,17 +209,19 @@ if (root) {
   document.addEventListener('al-save', apply); document.addEventListener('al-remote', apply);
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-look]'); if (!b) return; const { look: a, v, k } = b.dataset;
-    if (a === 'theme') change({ theme: v });
+    if (a === 'tab') { tab = v; document.querySelector('#lookpane').innerHTML = PANES[v](look()); document.querySelectorAll('[data-look=tab]').forEach(x => x.setAttribute('aria-pressed', x === b)); return redraw(); }
+    if (a === 'back') step('back', 'fwd'); else if (a === 'fwd') step('fwd', 'back');
+    else if (a === 'theme') change({ theme: v });
     else if (a === 'mode') change({ mode: v });
     else if (a === 'font') change({ [k]: v });
     else if (a === 'swatch') return pickColour(b.dataset.col, v, true);
     else if (a === 'undo') { const l = look(), own = Object.assign({}, l.own); delete own[themeOf(l.theme)]; change({ own }); }
     else if (a === 'reset') {
-      const go = () => { AL.E.S().settings.look = {}; again(b); window.scrollTo(0, 0); AL.toast('Back to the original look.'); };
+      const go = () => { const was = JSON.stringify(look()); AL.E.S().settings.look = {}; mark(was); again(); AL.toast('Back to the original look.'); };
       if (Object.keys(look().own || {}).length) AL.modal('Use the original look?', '<p>This also clears the colours you chose yourself, in every theme.</p>', [{ l: 'Cancel' }, { l: 'Use the original look', c: 'p', fn: go }]); else go();
       return;
     }
-    again(b);
+    again();
   });
   document.addEventListener('input', e => { const k = e.target.dataset.col, v = k && hex(e.target.value); if (v && (e.target.type === 'color' || e.target.value.length === 7)) pickColour(k, v, false, e.target); });
   document.addEventListener('change', e => {
@@ -216,5 +231,5 @@ if (root) {
   });
 }
 
-AL.look = { THEMES, FONTS, FILES, PARTS, palette, seeds, colours, contrast, hex, page, apply, loadFont };
+AL.look = { THEMES, FONTS, FILES, PARTS, palette, seeds, colours, contrast, hex, page, opened, apply, loadFont };
 })(window.AL = window.AL || {});

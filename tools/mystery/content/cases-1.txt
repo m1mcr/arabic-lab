@@ -206,7 +206,7 @@
 هٰذَا الْمَخْبَز. هُوَ كَبِير || This is the bakery. It is big || i=oven
 وَهٰذَا بَيْتُ الْخَبَّازِ حَسَن || And this is the house of Hassan the baker || i=house
 @doc bak2 | sketch | The bread | Drawn from life, and then eaten.
-خُبْزُ الْمَخْبَزِ كَبِير || The bakery’s bread is big || i=circle.fill
+خُبْزُ الْمَخْبَزِ كَبِير || The bakery’s bread is big || i=oven
 وَهٰذَا الْخُبْزُ صَغِير || And this bread is small || i=cookie
 هُوَ حَارٌّ وَلَذِيذ || It is hot and delicious || i=flame
 @doc bak3 | note | Notes from four doors | Four neighbours, one sheet of paper.

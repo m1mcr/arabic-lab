@@ -48,7 +48,7 @@ const distinct = (list, n) => {
 
 /* The Three steps page: n new common words the course hasn't taught, after some to look back at: ones missed last time (up to n)
    and a few known ones that are due for review. Words already answered today are left out. */
-const inQ = () => !!S().settings.stepsQuran, stepWords = (q = inQ()) => q ? quran() : [...words('t1'), ...words('t2')], met = (c, q = inQ()) => lastSeen(c) || !q && E.knowsNews(c.ar);
+const inQ = () => AL.steps.q, stepWords = (q = inQ()) => q ? quran() : [...words('t1'), ...words('t2')], met = (c, q = inQ()) => lastSeen(c) || !q && E.knowsNews(c.ar);
 const common = (n, q = inQ()) => {
   const today = new Set(E.cardsToday(q ? 'qwords' : 'cards')), all = stepWords(q).filter(c => !today.has(c.key));
   const seen = all.filter(lastSeen).sort((a, b) => lastSeen(a) - lastSeen(b)), learnt = seen.filter(known);
@@ -83,7 +83,7 @@ const startGaps = (id, lv) => { const p = passage(id); if (!p || !isOpen(p)) ret
 
 /* ---------- pages ---------- */
 const crumb = '<button class="crumb" data-px="home">Practice</button>';
-const head = (t, right, lead) => `<header class="phead"><div class="ptop">${AL.steps.on ? '<a class="crumb" href="#steps">Three steps</a>' : run && ofSurah(run.set) ? `<a class="crumb" href="#surahwords/${ofSurah(run.set)}">Words of ${esc(window.AL_QURAN.surahs[ofSurah(run.set) - 1].tr)}</a>` : run && run.set === 'qur' ? '<a class="crumb" href="#qwords">Qur’an words</a>' : crumb}${right || ''}</div><h1>${t}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</header>`;
+const head = (t, right, lead) => `<header class="phead"><div class="ptop">${AL.steps.on ? `<a class="crumb" href="${AL.steps.q ? '#quransteps' : '#steps'}">Three steps</a>` : run && ofSurah(run.set) ? `<a class="crumb" href="#surahwords/${ofSurah(run.set)}">Words of ${esc(window.AL_QURAN.surahs[ofSurah(run.set) - 1].tr)}</a>` : run && run.set === 'qur' ? '<a class="crumb" href="#qwords">Qur’an words</a>' : crumb}${right || ''}</div><h1>${t}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</header>`;
 const seg = (label, items, cur, act) => `<div class="seg" role="group" aria-label="${label}">${items.map(([k, l]) => `<button data-px="${act}" data-v="${k}" aria-pressed="${k === cur}">${l}</button>`).join('')}</div>`;
 const arab = (c, big) => `<span class="ar${big ? ' big' : ''}">${esc(c.item ? E.vow(c.ar, c.item) : c.ar)}</span>`;
 
@@ -114,7 +114,7 @@ function cards() {
   if (!r.left.length) {
     const miss = r.all.filter(c => !r.first[c.key]);
     return `${head('Round finished')}<div class="px"><div class="card pxend peach"><b class="num">${ok} of ${r.all.length}</b><p>recalled first time. They will come back in Review just before you would forget them.</p>
-      <div class="row">${r.steps ? '<a class="btn p" href="#steps">Back to your three steps</a>' : `<button class="btn p" data-px="cards" data-k="${r.set}">Next cards</button><button class="btn" data-px="matchthese">Match these words</button>`}</div></div>
+      <div class="row">${r.steps ? AL.steps.back('p') || '<a class="btn p" href="#path">Back to today’s plan</a>' : `<button class="btn p" data-px="cards" data-k="${r.set}">Next cards</button><button class="btn" data-px="matchthese">Match these words</button>`}</div></div>
       ${miss.length ? `<div class="card"><h3>Worth another look</h3>${AL.parts.wlist(miss.map(c => AL.parts.wrow({ ar: c.ar, tr: c.tr, en: c.en })))}</div>` : ''}</div>`;
   }
   const c = r.left[0], a = `${arab(c, true)}`, en = `<span class="en">${esc(c.en)}</span>`;
@@ -187,12 +187,12 @@ const answer = ok => {
   const r = run, c = r.left.shift();
   if (!(c.key in r.first)) {
     r.first[c.key] = ok;
-    if (c.item) E.grade(c.key, ok, { how: r.say ? 'say' : 'card' }); else { E.cardDone(c.key, ok, c.box, r.say ? 'say' : 'card'); if (!!c.box === inQ()) AL.steps.check(); }
+    if (c.item) E.grade(c.key, ok, { how: r.say ? 'say' : 'card' }); else { E.cardDone(c.key, ok, c.box, r.say ? 'say' : 'card'); AL.steps.check(!!c.box); }
     E.skill('vocab', ok);
   }
   if (!ok) r.left.splice(Math.min(3, r.left.length), 0, c);
   r.open = false;
-  if (!r.left.length) { if (r.steps) E.stepDone(r.say ? 'say' : 'words'); E.award(5, 'Finished a round of flashcards'); E.checkBadges(); }
+  if (!r.left.length) { if (r.steps) E.stepDone(r.say ? 'say' : 'words', r.all.every(c => c.box)); E.award(5, 'Finished a round of flashcards'); E.checkBadges(); }
   E.save();
 };
 const tap = (side, key) => {

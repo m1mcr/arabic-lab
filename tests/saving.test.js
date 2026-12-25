@@ -99,7 +99,7 @@ test('on claude.ai, “only in this browser” stops saving to the account until
 test('the welcome screen offers the choice, and a plain browser says where cloud saving is', async t => {
   const a = await openApp(t, 'browser', null);
   await a.page.evaluate(() => { location.hash = 'path'; });
-  await a.page.click('.hero [data-save=open]');
+  await a.page.click('.setup [data-save=open]');
   assert.match(await a.page.innerText('.sheet'), /Continue as a guest[\s\S]*use the Mac, Windows or Android app/);
   assert.deepEqual(a.errors, []);
 });

@@ -126,6 +126,8 @@ E.merge = o => {
   for (const [b, v] of Object.entries(o.badges || {})) if (!S.badges[b]) { S.badges[b] = v; n++; }
   const ahead = (o.earned || 0) - (S.earned || 0) || (o.lost || 0) - (S.lost || 0);
   if (ahead > 0) { S.earned = o.earned || 0; S.lost = o.lost || 0; S.points = o.points || 0; n++; }
+  /* Hours in the app: every device counts only its own, upwards, so the larger number is the later one. */
+  for (const [id, x] of Object.entries(o.time || {})) { const m = (S.time = S.time || {})[id] || {}, most = (a, b) => { const r = Object.assign({}, a); for (const [k, v] of Object.entries(b || {})) r[k] = Math.max(r[k] || 0, v); return r; }; put(S.time, id, { d: most(m.d, x.d), p: most(m.p, x.p) }); }
   /* The learning engine's weekly check-ins, by day: the one written last wins. */
   for (const [d, v] of Object.entries(o.checks || {})) { const m = (S.checks = S.checks || {})[d]; if (!m || v.t > m.t || (v.t === m.t && JSON.stringify(canon(v)) > JSON.stringify(canon(m)))) put(S.checks, d, v); }
   put(S, 'log', mergeList(S.log, o.log, x => x[0], LOG_MAX));
@@ -137,8 +139,8 @@ E.merge = o => {
   const ps = S.pairStats || { n: 0, ok: 0 }, op = o.pairStats || { n: 0, ok: 0 };
   if ((op.n - ps.n || op.ok - ps.ok) > 0) put(S, 'pairStats', op);
   for (const [k, v] of Object.entries(o.stories || {})) { const m = S.stories[k] || {}; const r = { read: Math.max(m.read || 0, v.read || 0), listen: Math.max(m.listen || 0, v.listen || 0) }; if (!same(r, { read: m.read || 0, listen: m.listen || 0 })) { S.stories[k] = r; n++; } }
-  /* Words and verb forms practised on cards: the newest answer wins, and the day each was first met is kept. */
-  for (const box of ['cards', 'qwords', 'conj', 'endings', 'many', 'swords']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
+  /* Words and verb forms practised on cards, and review rows translated (trans): the newest answer wins, and the day each was first met is kept. */
+  for (const box of ['cards', 'qwords', 'conj', 'endings', 'many', 'swords', 'trans']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
   for (const [d, v] of Object.entries(o.steps || {})) put(S.steps = S.steps || {}, d, Object.assign({}, S.steps[d], v));
   /* Ear training: the copy with more answers wins. Stories told back: the most times, and the latest day. */
   for (const [k, v] of Object.entries(o.ears || {})) { const m = (S.ears = S.ears || {})[k]; if (!m || v.n > m.n || (v.n === m.n && v.t > m.t)) put(S.ears, k, v); }
@@ -176,8 +178,8 @@ E.merge = o => {
   return n;
 };
 E.snapshot = () => JSON.parse(JSON.stringify(S));
-/* Starting again clears the learning, not a teacher's review answers. */
-E.reset = () => { const { review } = S; S = fresh(); if (review) S.review = review; E.save(); };
+/* Starting again clears the learning, not a teacher's review answers or the hours spent. */
+E.reset = () => { const { review, time } = S; S = fresh(); if (review) S.review = review; if (time) S.time = time; E.save(); };
 
 /* Answers on the Teacher review page, kept by the date of the sheet because its row numbers can change when it is made again.
    Each answer has the time it was given, and a cleared one stays as a blank, so the newest wins between devices. */
@@ -504,8 +506,9 @@ E.earDone = (id, ok, ms) => { const all = S.ears = S.ears || {}, r = all[id] = a
 E.retoldDone = id => { const all = S.retold = S.retold || {}, r = all[id] = all[id] || { n: 0 }; r.n++; r.t = Date.now(); };
 /* Three steps page. steps[day] marks which of words, read and say were done that day, wherever in the app they were done. */
 E.stepsOn = day => (S.steps || {})[day] || {};
-E.stepDone = k => {
-  const all = S.steps = S.steps || {}, t = E.today(), d = all[t] = all[t] || {}; if (d[k]) return;
+/* q: it was done with the Qur'an. The Qur'an round goes by those marks (qwords, qread, qsay); the ordinary ones count both kinds. */
+E.stepDone = (k, q) => {
+  const all = S.steps = S.steps || {}, t = E.today(), d = all[t] = all[t] || {}; if (q) d['q' + k] = 1; if (d[k]) return;
   d[k] = 1; const c = studyDay(); if (!E.waiting().length) dayCounts(c);
   const round = !!(d.words && d.read && d.say);
   if (round) E.award(10, 'Finished the three steps');
@@ -581,6 +584,7 @@ E.playUrl = async (src, at, onCut) => {
 /* Pauses what is playing, or carries on. E.clock() is how far it has got, in seconds. */
 E.pause = on => { if (!player) return; if (on) player.pause(); else player.play().catch(() => { }); };
 E.clock = () => player ? player.currentTime : 0;
+E.audible = () => { try { if (speechSynthesis.speaking && !speechSynthesis.paused) return true; } catch (e) { } return !!player && !player.paused && !player.ended; };
 let voices = null;
 E.loadVoices = () => voices = voices || new Promise(done => {
   const el = document.createElement('script'); el.src = 'js/voices.js'; el.onload = done;
