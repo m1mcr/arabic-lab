@@ -165,7 +165,7 @@ function paceCard() {
     if (fewer > x.met && fewer < x.target) fix.push(act(`Aim for ${fewer} words`, { target: fewer }));
   } else say = `At ${count(x.goal, 'new word')} a day you would reach ${x.target} words around <b>${nice(x.ends)}</b>${p.by ? `, in time for ${nice(p.by)}` : ''}.${!p.words && x.need && x.fit > x.goal ? ` You have time for up to ${x.fit} a day if you want to finish sooner.` : ''}`;
   return `<div class="sec"><div class="chead"><h2>Your pace</h2><button class="btn sm" data-a="stepask">Change my plan</button></div><div class="card pace">
-    <dl class="pace-f"><div><dt>Learning for</dt><dd>${WHY[p.why || 'both'][0]}</dd></div><div><dt>Time a day</dt><dd>${p.min} minutes</dd></div><div><dt>Most of</dt><dd>${LIKES[p.like][0]}</dd></div><div><dt>Goal</dt><dd>${x.target} words</dd></div><div><dt>Deadline</dt><dd>${p.by ? nice(p.by) : 'None'}</dd></div></dl>
+    <dl class="pace-f"><div><dt>Learning for</dt><dd>${WHY[p.why || 'both'][0]}</dd></div><div><dt>Time a day</dt><dd>${p.min} minutes</dd></div><div><dt>Study time</dt><dd>${AL.habit.cue() || 'Not chosen'}<br><button class="lnk" data-habit="time">${AL.habit.cue() ? 'Change' : 'Choose'}</button></dd></div><div><dt>Most of</dt><dd>${LIKES[p.like][0]}</dd></div><div><dt>Goal</dt><dd>${x.target} words</dd></div><div><dt>Deadline</dt><dd>${p.by ? nice(p.by) : 'None'}</dd></div></dl>
     <div class="pace-w"><div><b>New words a day</b><small class="mut">${p.words ? 'Your own number' : 'Worked out from your plan'}${total > p.min ? `. Today comes to about ${total} minutes.` : ''}</small></div>
       <div class="row"><div class="stepper" role="group" aria-label="New words a day"><button data-a="stepplan" data-set='{"words":${x.goal - 1}}' aria-label="Fewer words" ${x.goal > 1 ? '' : 'disabled'}>−</button><b aria-live="polite">${x.goal}</b><button data-a="stepplan" data-set='{"words":${x.goal + 1}}' aria-label="More words" ${x.goal < MOST ? '' : 'disabled'}>+</button></div>${p.words ? act('Use the suggested pace', { words: 0 }) : ''}</div></div>
     <div class="bar" role="img" aria-label="${x.met} of ${x.target} words met"><i style="width:${Math.min(100, Math.round(100 * x.met / x.target))}%"></i></div><p class="mut pace-m">${Math.min(x.met, x.target)} of ${x.target} common words met, in lessons or here</p>
@@ -209,7 +209,7 @@ X.page = () => {
   const g = D.GRAMMAR.find(x => x.units.some(u => E.unit(u) && !E.passed(u)));
   const watch = D.IMMERSE.filter(x => x.easy), canWatch = E.passed(watch[0].req);
   return `${AL.parts.pageHead('', null, 'steps', 'Three steps', 'A short round to repeat every day: learn a few common words, meet Arabic you can follow, then say it aloud.')}
-  ${c.all ? '<p class="note stepall"><b>That’s today’s round finished.</b> Come back tomorrow and do it again. Repeating it is what makes it work.</p>' : ''}
+  ${c.all ? '<p class="note stepall"><b>That’s today’s round finished.</b> This is a good place to stop: more today adds little, and coming back tomorrow is what makes it work.</p>' : ''}
   ${TOGGLE()}
   ${lookBack()}
   ${c.html}

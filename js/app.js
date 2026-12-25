@@ -89,15 +89,15 @@ function path() {
   const pr = nu ? E.unitProgress(nu.id) : null;
   const cta = !nu ? '' : E.allLearned(nu.id) ? `<button class="btn p" data-a="go" data-k="check" data-u="${nu.id}">Take the checkpoint</button><button class="btn ghost" data-a="go" data-k="practice" data-u="${nu.id}">Practise first</button>` : `<button class="btn p" data-a="go" data-k="lesson" data-u="${nu.id}">${pr.seen ? 'Continue' : 'Start'} lesson</button>`;
   const now = TRACKS.find(t => nu && t[2].includes(nu)) || TRACKS[2];
-  return `<section class="band"><div class="deco" aria-hidden="true">ع</div><div class="band-in"><div>
+  return `${AL.habit.back() ? AL.habit.card() : ''}<section class="band"><div class="deco" aria-hidden="true">ع</div><div class="band-in"><div>
       <p class="kick">${learned ? `Day ${E.streak() || 1} · ${learned} items learned` : 'Welcome. Your first word is ten minutes away.'}</p>
       <h1>${nu ? `Unit ${esc(nu.n)}: ${esc(nu.title)}` : 'Every unit passed'}</h1>
       <p style="max-width:52ch;color:var(--band-t,#dce6f5)">${nu ? esc(nu.goal) + '. ' + (pr && pr.total ? `${pr.seen} of ${pr.total} items met.` : '') : 'Keep your reviews going and talk with Claude to stay sharp.'}</p>
-      <div class="row" style="margin-top:18px">${cta}${due ? `<button class="btn ghost" data-a="daily">Daily 5 · ${due} due</button>` : ''}</div>
-      <div class="stats"><div class="stat"><b>${tp}<small style="font-size:14px;font-weight:600;color:var(--band-t,#c9d7ee)"> / ${goal}</small></b><span>points today</span></div><div class="stat"><b>${E.streak()}</b><span>day streak${S().freezes ? ` · ${S().freezes} rest day${S().freezes > 1 ? 's' : ''}` : ''}</span></div><div class="stat"><b>${due}</b><span>reviews due</span></div></div>
+      <div class="row" style="margin-top:18px">${cta}</div>
+      <div class="stats"><div class="stat"><b>${tp}<small style="font-size:14px;font-weight:600;color:var(--band-t,#c9d7ee)"> / ${goal}</small></b><span>points today</span></div><div class="stat"><b>${E.streak()}</b><span>day streak</span></div><div class="stat"><b>${due}</b><span>reviews due</span></div></div>
       <div class="lvl"><b class="ar" style="font-size:20px">${esc(r.ar)}</b> ${esc(r.en)} · ${S().points.toLocaleString()} points${r.next ? ` · ${(r.next[0] - S().points).toLocaleString()} to ${esc(r.next[2])}` : ''}<div class="bar"><i style="width:${pct}%"></i></div></div>
     </div><div class="big-ar" aria-hidden="true">${esc(hero)}<small>${nu ? esc(nu.title) : 'Well done'}</small></div></div></section>
-    <div class="today">${E.retainDue() ? `<div class="card nudge retain"><div><p class="over">Weekly retention check</p><h3 style="margin:2px 0">Is it still there?</h3><p class="mut" style="margin:0">14 questions from units you passed a week or more ago. No hints. Anything that has faded gets marked for a refresh.</p></div><button class="btn p" data-a="retain">Start the check</button></div>` : ''}${wordOfDay(nu)}${storyNudge()}</div>
+    <div class="today">${AL.habit.back() ? '' : AL.habit.card()}${E.retainDue() ? `<div class="card nudge retain"><div><p class="over">Weekly retention check</p><h3 style="margin:2px 0">Is it still there?</h3><p class="mut" style="margin:0">14 questions from units you passed a week or more ago. No hints. Anything that has faded gets marked for a refresh.</p></div><button class="btn p" data-a="retain">Start the check</button></div>` : ''}${wordOfDay(nu)}${storyNudge()}</div>
     <div class="paths"><div class="paths-h"><div><h2>Your path</h2><p class="mut">The part of the course you’re on now.</p></div><a class="btn" href="#course">See the whole course</a></div>
       ${track(...now)}
     </div>`;
@@ -726,7 +726,7 @@ function me() {
   const passed = D.UNITS.filter(u => E.passed(u.id)).length;
   return `${meHead('me', 'Me', 'How you’re doing, at a glance.')}
   <div class="grid g4 metiles"><div class="card"><div class="mut">Rank</div><b style="font-size:24px"><span class="ar">${esc(r.ar)}</span> ${esc(r.en)}</b></div><div class="card"><div class="mut">Points</div><b style="font-size:28px">${s.points.toLocaleString()}</b><div class="mut">+${(s.earned || 0).toLocaleString()} earned · −${(s.lost || 0).toLocaleString()} lost</div></div>
-  <div class="card"><div class="mut">Streak</div><b style="font-size:28px">${E.streak()} day${E.streak() === 1 ? '' : 's'}</b><div class="mut">${s.freezes || 0} rest day${s.freezes === 1 ? '' : 's'} saved (earn one each 7 days)</div></div><div class="card"><div class="mut">Learned</div><b style="font-size:28px">${learned}</b><div class="mut">${passed} of ${D.UNITS.length} units passed · ${s.speakPasses || 0} spoken</div></div></div>
+  <div class="card"><div class="mut">Streak</div><b style="font-size:28px">${E.streak()} day${E.streak() === 1 ? '' : 's'}</b><div class="mut">${E.daysStudied()} day${E.daysStudied() === 1 ? '' : 's'} studied in all · ${E.skipsLeft()} of ${E.SKIPS} days off left this week</div></div><div class="card"><div class="mut">Learned</div><b style="font-size:28px">${learned}</b><div class="mut">${passed} of ${D.UNITS.length} units passed · ${s.speakPasses || 0} spoken</div></div></div>
   <div class="sec"><h2>Your level</h2>${skillParts().level}</div>
   <div class="sec"><h2>Last 21 days</h2><div class="card"><div class="hist" id="hist"></div><p class="mut" style="margin:8px 0 0">Points per day. Daily goal: ${st.goal}.</p></div></div>`;
 }
@@ -768,6 +768,7 @@ function settings() {
     <label>Speaking speed ${sel('rate', st.rate, [[0.7, 'Slow'], [0.85, 'Steady'], [1, 'Natural']])}</label></div>
     <div class="card"><h3>Claude</h3>
     <label>Claude features ${sel('ai', st.ai === false ? 'off' : 'on', [['on', 'On: explanations and conversation'], ['off', 'Off']])}</label></div></div>
+  ${AL.habit.settings()}
   <div class="sec"><h2>Where your progress is saved</h2><div class="card">${AL.saving.status()}
     <div class="row"><button class="btn sm p" data-save="open">Choose where to save</button><button class="btn sm" data-a="copyprog">Copy my progress</button><button class="btn sm" data-a="pasteprog">Paste progress from another device</button></div>
     <textarea id="progin" hidden placeholder="Paste the copied progress here, then press Merge" aria-label="Progress to merge"></textarea><button class="btn sm b" data-a="mergeprog" id="mergebtn" hidden style="margin-top:8px">Merge</button></div></div>

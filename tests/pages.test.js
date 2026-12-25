@@ -1204,3 +1204,42 @@ test('Translate with Claude: clicking a word offers others, and picking one chan
   assert.match(await page.innerText('.trswap'), /كِتَابٌ/, 'the translation stays when Claude can’t be reached');
   assert.deepEqual(errors(), []);
 });
+
+test('the day card welcomes people back, sets a study time and says when to stop', async t => {
+  const { page, errors } = await openApp(t);
+  const setUp = (due, ...ago) => page.evaluate(([due, ago]) => { const { E } = window.AL; E.reset(); const S = E.S(); [...E.unitItems.u1, ...E.unitItems.u2].slice(0, due).forEach(x => { S.items[x.id] = { lvl: 2, reps: 3, lapses: 0, first: 1, last: 1, due: E.today() }; }); ago.forEach(k => { S.days[E.addDays(E.today(), -k)] = 50; }); E.save(); location.hash = 'path'; window.AL.render(); }, [due, ago]);
+  const card = () => page.innerText('.daycard');
+  await setUp(14, 8, 9, 10);
+  assert.match(await card(), /Welcome back[\s\S]*about two minutes[\s\S]*3 days studied in all/); assert.doesNotMatch(await card(), /lost|broke|0 of 2/i);
+  assert.ok(await page.evaluate(() => document.querySelector('.daycard').compareDocumentPosition(document.querySelector('.band')) & 4), 'it comes first on the page');
+  await page.click('[data-habit=round]'); assert.equal(await page.evaluate(() => window.AL.L.active()), true);
+  await page.click('.runh [data-a=quit]'); await page.click('.sheet .btn.b');
+  await page.evaluate(() => { const { E } = window.AL; E.waiting().slice(0, 10).forEach(id => E.grade(id, true)); E.save(); window.AL.render(); });
+  assert.match(await card(), /Today counts\s[\s\S]*4 words can wait/);
+  await page.evaluate(() => { const { E } = window.AL; E.waiting().forEach(id => E.grade(id, true)); E.save(); window.AL.render(); });
+  assert.match(await card(), /You’re done for today[\s\S]*good place to stop/);
+  assert.match(await page.evaluate(() => window.AL.habit.end({ kept: [{ id: 'a' }, { id: 'a' }, { id: 'b' }] })), /2 words<\/b> you hadn’t seen for a week[\s\S]*Nothing is left/);
+  /* A day off */
+  await setUp(5, 1); const left = await page.evaluate(() => window.AL.E.skipsLeft()); assert.equal(left, 2);
+  await page.click('[data-habit=off]'); assert.match(await card(), /A day off/);
+  /* A browser has no reminders, so it offers the calendar. */
+  await page.click('.daycard [data-habit=time]'); await page.click('[data-habit=cue][data-k=own]'); await page.fill('.dayown input', 'After <b>school</b>'); await page.fill('.dayat input', '15:40');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('[data-habit=calendar]')]); assert.equal(file.suggestedFilename(), 'Arabic study time.ics');
+  await page.click('.sheet .btn.p'); assert.match(await card(), /Study time: After <b>school<\/b>, 15:40/);
+  await page.evaluate(() => { location.hash = 'settings'; }); assert.match(await page.innerText('.daytime'), /After <b>school<\/b>, 15:40/);
+  assert.deepEqual(errors(), []);
+});
+
+test('a reminder is set through the app, and is only on once the device allows it', async t => {
+  const { page, errors } = await openApp(t);
+  await page.addInitScript(() => { window.sent = []; window.claude = { native: true, platform: 'mac', use: async k => k === 'reminders' ? { ask: async () => window.allow, set: async l => { window.sent.push(l); return true; } } : null }; });
+  await page.reload(); await page.evaluate(() => { window.AL.E.learn('La'); window.AL.E.save(); window.AL.render(); });
+  await page.click('.daycard [data-habit=time]'); await page.click('[data-k=fajr]'); await page.click('[data-habit=remind]');
+  await page.waitForSelector('#toast:not([hidden])'); assert.match(await page.innerText('#toast'), /System Settings/);
+  assert.equal(await page.getAttribute('[data-habit=remind]', 'aria-checked'), 'false');
+  await page.evaluate(() => { window.allow = true; }); await page.click('[data-habit=remind]');
+  await page.waitForSelector('[data-habit=remind][aria-checked=true]'); await page.waitForFunction(() => window.sent.length);
+  assert.equal(await page.evaluate(() => window.sent.pop().length), 5);
+  await page.click('[data-habit=remind]'); await page.waitForFunction(() => window.sent.length && !window.sent[window.sent.length - 1].length);
+  assert.deepEqual(errors(), []);
+});

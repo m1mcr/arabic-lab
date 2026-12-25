@@ -6,6 +6,7 @@ import WebKit
 import Security
 import Speech
 import AVFoundation
+import UserNotifications
 #if canImport(FoundationModels)
 import FoundationModels
 #endif
@@ -159,6 +160,8 @@ let shim = """
     return H.sync.postMessage({ op: 'saveFile', name: filename, base64 }); } };
   // Where progress is saved: the cloud drives on this Mac, or a folder the person picks.
   const saving = { places: () => H.sync.postMessage({ op: 'places' }), use: id => H.sync.postMessage({ op: 'use', id }), choose: () => H.sync.postMessage({ op: 'choose' }), off: () => H.sync.postMessage({ op: 'off' }) };
+  // One study reminder a day (js/habit.js): the page works out the next few, and they replace the last ones set.
+  const reminders = { ask: () => H.remind.postMessage({ op: 'ask' }), set: list => H.remind.postMessage({ op: 'set', list }) };
   // The review sheet file someone loaded: read it, and write the app's answers back into it.
   const toBytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
   const files = {
@@ -175,11 +178,43 @@ let shim = """
       if (cap === 'downloads') return downloads;
       if (cap === 'files') return files;
       if (cap === 'saving') return saving;
+      if (cap === 'reminders') return reminders;
       if (cap === 'db' || cap === 'user') { const st = await H.sync.postMessage({ op: 'status' }); if (!st) return null; return cap === 'db' ? db : { id: async () => 'mac' }; }
     } catch (_) {}
     return null; } };
 })();
 """
+
+// The study reminder. macOS keeps the ones set here and shows them at their time, also when the app is closed.
+final class ReminderBridge: NSObject, WKScriptMessageHandlerWithReply {
+    func userContentController(_ uc: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard let body = message.body as? [String: Any], let op = body["op"] as? String else { return replyHandler(nil, "bad request") }
+        let center = UNUserNotificationCenter.current()
+        if op == "ask" {
+            // Only the first time shows macOS's own question. After that this answers with what was chosen.
+            center.requestAuthorization(options: [.alert, .sound]) { ok, _ in DispatchQueue.main.async { replyHandler(ok, nil) } }
+            return
+        }
+        guard op == "set", let list = body["list"] as? [[String: Any]] else { return replyHandler(nil, "unknown op") }
+        center.removeAllPendingNotificationRequests()
+        center.removeAllDeliveredNotifications()
+        let group = DispatchGroup(), lock = NSLock()
+        var ok = true
+        for (i, r) in list.enumerated() {
+            guard let at = r["at"] as? Double else { continue }
+            let c = UNMutableNotificationContent()
+            c.title = r["title"] as? String ?? "Arabic lab"; c.body = r["body"] as? String ?? ""; c.sound = .default
+            let when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: Date(timeIntervalSince1970: at / 1000))
+            group.enter()
+            center.add(UNNotificationRequest(identifier: "study-\(i)", content: c, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false))) { e in
+                if e != nil { lock.lock(); ok = false; lock.unlock() }
+                group.leave()
+            }
+        }
+        group.notify(queue: .main) { replyHandler(ok, nil) }
+    }
+}
 
 // Arabic speech recognition (speaking practice and Talk) and Arabic text-to-speech.
 final class SpeechBridge: NSObject, WKScriptMessageHandlerWithReply {

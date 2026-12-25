@@ -29,6 +29,8 @@
     link: () => call('sync', 'reviewLink'), name: () => call('sync', 'reviewName'),
     read: async () => { const b = await call('sync', 'reviewRead'); return b ? toBytes(b) : null; },
     write: async data => call('sync', 'reviewWrite', { base64: await toBase64(new Blob([data])) }) };
+  /* One study reminder a day (js/habit.js): the page works out the next few, and the app sets them on the device in place of the last ones. */
+  const reminders = { ask: () => call('remind', 'ask'), set: list => call('remind', 'set', { list }) };
   /* The app itself: { build, voice, key }, and what its menus do. */
   const app = { info: () => call('app', 'info'), setKey: () => call('app', 'setKey'), removeKey: () => call('app', 'removeKey'), updates: () => call('app', 'updates'), voice: () => call('app', 'voice') };
 
@@ -38,7 +40,7 @@
       if (cap === 'dictation') return platform === 'android' && await call('speech', 'canListen') ? dictation : null;
       if (cap === 'tts') return platform === 'android' && await call('speech', 'canSay') ? tts : null;
       if (cap === 'db' || cap === 'user') { if (!await call('sync', 'status')) return null; return cap === 'db' ? db : { id: async () => platform }; }
-      return { downloads, files, saving, app }[cap] || null;
+      return { downloads, files, saving, reminders, app }[cap] || null;
     } catch (_) { return null; }
   } };
 

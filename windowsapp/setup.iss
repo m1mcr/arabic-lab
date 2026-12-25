@@ -28,7 +28,13 @@ Type: filesandordirs; Name: "{app}\web"
 [Files]
 Source: "build\app\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 [Icons]
-Name: "{autoprograms}\Arabic lab"; Filename: "{app}\Arabic lab.exe"
-Name: "{autodesktop}\Arabic lab"; Filename: "{app}\Arabic lab.exe"; Tasks: desktopicon
+; The ID lets Windows show the study reminder as coming from this app (Reminders in Program.cs).
+Name: "{autoprograms}\Arabic lab"; Filename: "{app}\Arabic lab.exe"; AppUserModelID: "ArabicLab.App"
+Name: "{autodesktop}\Arabic lab"; Filename: "{app}\Arabic lab.exe"; AppUserModelID: "ArabicLab.App"; Tasks: desktopicon
+; Clicking the study reminder opens this address, which opens the app.
+[Registry]
+Root: HKCU; Subkey: "Software\Classes\arabiclab"; ValueType: string; ValueData: "URL:Arabic lab"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\arabiclab"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\arabiclab\shell\open\command"; ValueType: string; ValueData: """{app}\Arabic lab.exe"""
 [Run]
 Filename: "{app}\Arabic lab.exe"; Description: "Open Arabic lab"; Flags: nowait postinstall skipifsilent
