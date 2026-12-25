@@ -1086,3 +1086,30 @@ test('the Qur’an version of the three steps switches on and off, with its own 
   const back = await pace(); assert.deepEqual([back.goal, back.met], [was.goal, was.met]); assert.doesNotMatch(await page.innerText('.stepcs'), /Recite a short surah/);
   assert.deepEqual(errors(), []);
 });
+
+test('Translate with Claude: clicking a word offers others, and picking one changes only its sentence', async t => {
+  const { page, errors } = await openApp(t);
+  await page.addInitScript(() => {
+    window.asked = [];
+    const sample = async p => { window.asked.push(p); if (window.fails) throw { code: 'x' }; return { text: JSON.stringify(/other choices/.test(p)
+      ? { options: [{ word: 'سَيَّارَة', sentence: 'هٰذِهِ سَيَّارَةٌ جَدِيدَةٌ.', tr: 'hādhihi', why: 'a <i>car</i>' }, { word: '', sentence: 'x' }] }
+      : { text: 'صَبَاحُ الخَيْرِ. هٰذَا كِتَابٌ جَدِيدٌ.', tr: 'ṣabāḥ', more: [], note: 'A note.' }) }; };
+    window.claude = { use: async cap => cap === 'sample' ? sample : null };
+  });
+  await page.evaluate(() => { location.hash = 'translate'; }); await page.reload(); await page.waitForSelector('[data-a=trkind]');
+  await page.fill('#trin', 'Good morning. This is a new book.'); await page.click('[data-tl=go]');
+  await page.locator('.trswap [role=button]', { hasText: 'كِتَابٌ' }).click(); await page.waitForSelector('.tralt');
+  assert.match(await page.evaluate(() => window.asked[1]), /Sentence to change: هٰذَا كِتَابٌ جَدِيدٌ\.\n[^]*The word: كِتَابٌ\n/);
+  assert.equal(await page.locator('.tralt').count(), 1, 'a choice with no word is left out');
+  assert.equal(await page.locator('.tralt i').count(), 0);
+  await page.click('.tralt');
+  assert.equal((await page.innerText('.trswap')).trim(), 'صَبَاحُ الخَيْرِ. هٰذِهِ سَيَّارَةٌ جَدِيدَةٌ.');
+  assert.equal(await page.evaluate(() => window.asked.length), 2, 'picking a word sends nothing');
+  await page.click('[data-tl=undo]');
+  assert.equal((await page.innerText('.trswap')).trim(), 'صَبَاحُ الخَيْرِ. هٰذَا كِتَابٌ جَدِيدٌ.');
+  await page.evaluate(() => { window.fails = true; });
+  await page.locator('.trswap [role=button]').first().press('Enter');
+  await page.waitForSelector('.tralts [role=alert]');
+  assert.match(await page.innerText('.trswap'), /كِتَابٌ/, 'the translation stays when Claude can’t be reached');
+  assert.deepEqual(errors(), []);
+});
