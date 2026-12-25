@@ -369,7 +369,7 @@ nav.sub a[aria-current]{background:var(--ink);color:var(--bg)}.seg button[aria-p
 /* Verb tables */
 .tidy th small{display:block;font-weight:500}.end{text-align:right}
 .conj td{vertical-align:middle}.conj td:first-child .ar{display:inline-block;min-width:52px;font-size:22px}.conj .tr{display:block;font-size:13px}
-.tap{display:inline-block;cursor:pointer}.tap .ar{font-size:23px;line-height:1.7}.tap:hover{color:var(--orange)}
+.tap{display:inline-block;cursor:pointer}button.tap{padding:0;border:0;background:none}.tap .ar{font-size:23px;line-height:1.7}.tap:hover{color:var(--orange)}
 .pick>b{display:block;padding-top:4px;font-size:15px}
 .rw-root{display:flex;align-items:baseline;gap:14px;margin-bottom:12px}.rw-root .ar{font-size:44px;line-height:1.4}.rw-root b{font-size:20px}.rootwhy .grid{margin:18px 0}
 .rw-word{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px;border-radius:16px;background:linear-gradient(135deg,var(--card) 25%,var(--peach));text-align:center}.rw-word .ar{font-size:44px;line-height:1.5}.rw-word b{font-size:17px}.rw-word .say{margin-top:8px}
@@ -431,6 +431,19 @@ nav.sub a[aria-current]{background:var(--ink);color:var(--bg)}.seg button[aria-p
 .ven{margin:0 0 12px;font-size:17px;line-height:1.7;max-width:70ch}.vfn{margin:-4px 0 12px;font-size:14px;line-height:1.6;color:var(--mut);max-width:80ch}.vfn summary{cursor:pointer}.vfn p{margin:6px 0 0}.ven sup,.vfn sup{font-size:.68em;line-height:0;color:var(--mut)}
 .taf{margin-top:14px;padding:16px 20px;border-radius:14px;background:var(--sage)}.taf h3{margin:0 0 6px}.taf p{margin:0 0 10px;max-width:75ch;line-height:1.7}.taf p.mut{margin:0;font-size:13px;color:color-mix(in srgb,var(--ink) 78%,transparent)}
 .qnear{display:flex;justify-content:space-between}.qend{margin:20px 0}.qsrc p{line-height:1.6}
+/* How much has been read, and marking verses */
+.qprog{margin-bottom:20px}.qprog .num{font-size:34px}.qprog p{margin:0 0 10px}.qprog>.mut:last-child{margin:0}.qgoal{display:flex;justify-content:space-between;align-items:center;gap:14px 20px;flex-wrap:wrap;margin:16px 0;padding:14px 0;border:solid var(--line);border-width:1px 0}.qgoal small{display:block}
+.snum.full{background:var(--ok);color:#fff}.qr.on{background:var(--sage);border-color:transparent;color:var(--ok)}.qrbox{display:contents}.qrbox .btn{margin-right:4px}.qendbox{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap}.tidy .qendbox{margin:20px 0;padding:14px 18px}.qendbox .btn{flex:none}
+/* The Qur'an words page, and its verse on the back of a card */
+.qshare .num{font-size:60px;line-height:1.1}.tidy .qshare p{margin:0 0 6px}.qshare .mut{color:color-mix(in srgb,var(--ink) 78%,transparent)}.tidy .qshare .bar{margin:14px 0 12px}.qshare .bar>i{background:var(--orange)}.qwpick{display:flex;align-items:center;gap:8px}.qwpick select{width:auto}.btn.have{background:var(--sage);border-color:transparent;color:var(--ok)}
+.fverse{max-width:640px;padding-top:14px;border-top:1px solid var(--line)}.fverse .ayah{font-family:var(--arf);direction:rtl;font-size:26px;line-height:2}.fverse .hit{border-radius:8px;background:var(--yel);padding:2px 5px}.fverse p{margin:4px 0;font-size:15px}
+/* Read your own text */
+.tidy .ownnote{margin:12px 0 0}
+#owntext{min-height:220px;margin:8px 0 14px;font-size:20px;line-height:1.9}.owntext{padding:26px}.oline{display:flex;justify-content:space-between;align-items:flex-start;flex-direction:row-reverse;gap:16px}.oline+.oline{margin-top:10px}.oline>p{flex:1;margin:0}.oline .ar{font-size:27px;line-height:2.1;text-align:right}
+.ow.no{border-bottom:2px dotted color-mix(in srgb,var(--mut) 60%,transparent)}.under .ow{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 4px 12px;line-height:1.9;border:0}.under .ow:after{content:attr(data-own);max-width:130px;direction:ltr;text-align:center;font:13px/1.35 'DM Sans',sans-serif;color:var(--mut)}.under .ow.no:after{content:'—'}
+/* The verb quiz */
+.tidy .vquiz{margin-bottom:20px}.vquiz h2{margin:0}.vquiz .chead p{margin:4px 0 0;color:color-mix(in srgb,var(--ink) 78%,transparent)}.vqset{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin-top:14px}.vqset label{display:flex;align-items:center;gap:8px}.vqset select{width:auto}
+.vqopts .right:disabled,.vqopts .wrong:disabled{opacity:1}.vqask{text-align:center;padding:34px 20px}.vqask .big{font-size:clamp(40px,7vw,58px);line-height:1.6}.vqask .en{font-size:clamp(22px,3.4vw,30px)}.vqwhy{display:flex;justify-content:space-between;align-items:center;gap:16px}.vqwhy .ar{font-size:26px;line-height:1.6}.vqwhy p{margin:6px 0 0}
 /* Learning by heart: words are hidden with colour only, and show when pointed at or tapped */
 .hifz{margin-bottom:20px}.hifz-in{padding:0 24px 20px}.hifz a.pill{color:inherit;text-decoration:none}.hifz a.pill:hover{outline:1.5px solid var(--orange)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .h-rest .ayah:not(.basmala) .w:not(:first-child),.h-all .ayah:not(.basmala) .w{color:transparent;background:linear-gradient(var(--pan2),var(--pan2)) center 72%/100% 52% no-repeat;border-radius:0;cursor:pointer}
@@ -531,7 +544,11 @@ input[type=date]{flex:1;min-height:36px;padding:4px 10px;border-radius:10px;bord
 <script src="js/steps.js"></script>
 <script src="js/saving.js"></script>
 <script src="js/quran/index.js"></script>
+<script src="js/quran/words.js"></script>
 <script src="js/quran.js"></script>
+<script src="js/qwords.js"></script>
+<script src="js/own.js"></script>
+<script src="js/verbquiz.js"></script>
 <script src="js/app.js"></script>
 <script src="js/meaning.js"></script>
 </body>

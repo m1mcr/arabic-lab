@@ -738,3 +738,97 @@ test('a recited surah plays to its end, verse by verse, and can be stopped', asy
   assert.equal(await page.locator('[data-a=qlisten],[data-a=qsay]').count(), 0);
   assert.deepEqual(errors(), []);
 });
+
+test('Qur’an words: cards show the word in a verse, and the share of the Qur’an goes up', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'qwords'; });
+  await page.waitForSelector('#qshare');
+  assert.equal(await page.innerText('#qshare'), '0%');
+  await page.click('[data-qw=know][data-i="0"]');
+  assert.equal(await page.innerText('#qshare'), '3%');
+  await page.click('.opt-card [data-px=cards]');
+  for (let i = 0; i < 10; i++) {
+    await page.click('[data-px=turn]');
+    await page.waitForSelector('.fverse .hit');
+    assert.equal(await page.evaluate(() => { const bare = s => s.replace(/[ۖ-ۜ]+$/, ''); return bare(document.querySelector('.fverse .hit').textContent) === document.querySelector('.flash .ar.big').textContent; }), true);
+    await page.click('[data-px=yes]');
+  }
+  await page.click('.crumb');
+  await page.waitForSelector('#qshare');
+  assert.match(await page.innerText('.qshare'), /11 of 500 words known/);
+  assert.equal(await page.evaluate(() => window.AL.E.cardsToday().length), 0, 'they don’t count as common news words');
+  assert.deepEqual(errors(), []);
+});
+
+test('verses marked as read add up, and the daily goal moves the finish date', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'surah/2/5'; });
+  await page.click('#v5 .qr');
+  await page.click('#v5 [data-a=qabove]');
+  assert.equal(await page.innerText('#v1 .qr'), '✓ Read');
+  await page.click('#v3 .qr');
+  assert.match(await page.innerText('#qend'), /4 of 286 verses read/);
+  await page.evaluate(() => { location.hash = 'surah/112'; });
+  await page.click('[data-a=qall]');
+  assert.match(await page.innerText('#qend'), /All 4 verses read/);
+  await page.click('#qend a');
+  await page.waitForSelector('#qprog');
+  assert.match(await page.innerText('#qprog'), /8 of 6,236 verses, 1 surah finished[^]*Today: 8 of 10/);
+  const before = await page.innerText('#qprog b >> nth=-1');
+  await page.click('[aria-label="More verses"]');
+  assert.match(await page.innerText('#qprog'), /Today: 8 of 15[^]*At 15 verses a day/);
+  assert.ok(before);
+  assert.match(await page.innerText('.surahs [href="#surah/2"]'), /4 of 286 verses read/);
+  /* Once everything is read, a new reading starts from nothing. */
+  await page.evaluate(() => { window.AL_QURAN.surahs.forEach(x => window.AL.E.qreadSet(x.id, Array.from({ length: x.n }, (_, i) => i + 1), true)); window.AL.render(); });
+  await page.click('[data-a=qagain]');
+  assert.match(await page.innerText('#qprog'), /Read through once already[^]*0 of 6,236/);
+  assert.deepEqual(errors(), []);
+});
+
+test('Read your own: pasted text gets meanings, unknown words stay blank, and it is kept on this device only', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'own'; });
+  await page.fill('#owntext', 'ذهب الولد إلى المدرسة\nHello <b>x</b> زقفطك');
+  await page.click('[data-own-a=read]');
+  assert.match(await page.innerText('.ownbar'), /Meanings for 4 of 5 words/);
+  assert.equal(await page.innerText('.ow.no'), 'زقفطك');
+  assert.equal(await page.locator('.owntext b').count(), 0, 'pasted markup is shown as text');
+  await page.locator('.ow').nth(3).hover();
+  await page.locator('#mean').waitFor();
+  assert.match(await page.innerText('#mean'), /school/);
+  await page.click('[data-own-a=under]');
+  assert.equal(await page.locator('.owntext.under').count(), 1);
+  assert.equal(await page.evaluate(() => JSON.stringify(window.AL.E.snapshot()).includes('زقفطك')), false);
+  await page.reload();
+  await page.waitForSelector('.owntext .ow');
+  assert.deepEqual(errors(), []);
+});
+
+test('the verb quiz has one right answer for each question, and brings back the ones missed', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'verbs'; });
+  for (const tense of ['past', 'both', 'egy']) {
+    await page.click(`[data-a=vqtense][data-v=${tense}]`);
+    await page.click('[data-vq=start]');
+    for (let i = 0; i < 11; i++) {
+      await page.waitForSelector('.opts .opt');
+      const texts = await page.locator('.opts .opt').allInnerTexts();
+      assert.equal(texts.length, 4); assert.equal(new Set(texts).size, 4, texts.join(' | '));
+      /* Miss the first one, then read the right answer from the table to get the rest right. */
+      const right = await page.evaluate(() => {
+        const { D, verbEn } = window.AL, opts = [...document.querySelectorAll('.opts .opt')], ask = document.querySelector('.vqask b'), ar = document.querySelector('.vqask .big');
+        const all = D.CONJS.flatMap(c => c.rows.flatMap(r => [[2, true], [4, false], [6, false]].map(([k, past]) => ({ ar: r[k], en: verbEn(r[1], c.en, past), egy: k === 6 })))).filter(f => f.egy === /Egyptian/.test(document.querySelector('.vqask').innerText));
+        const fits = opts.map((o, i) => [o.innerText.trim(), i]).filter(([x]) => all.some(f => ask ? f.en === ask.innerText && f.ar === x : f.ar === ar.innerText && f.en === x));
+        return fits.map(f => f[1]);
+      });
+      assert.equal(right.length, 1, `${right.length} right answers`);
+      await page.locator('.opts .opt').nth(i ? right[0] : (right[0] + 1) % 4).click();
+      assert.match(await page.innerText('.vqwhy'), i ? /^Right/ : /^Not this time/);
+      await page.click('[data-vq=next]');
+    }
+    assert.match(await page.innerText('.pxend'), /9 of 10/);
+    await page.click('[data-vq=stop] >> nth=-1');
+  }
+  assert.deepEqual(errors(), []);
+});

@@ -169,6 +169,20 @@ test('the Qur’an is complete: every verse has its Arabic, both translations an
   assert.equal(verses, 6236);
 });
 
+test('the Qur’an’s commonest words are spelled as published, and their examples use them', () => {
+  const files = Array.from({ length: 114 }, (_, i) => `js/quran/s${String(i + 1).padStart(3, '0')}.js`), { AL_QURAN: Q } = load('js/quran/index.js', 'js/quran/words.js', ...files);
+  const { total, list } = Q.words, bad = [];
+  assert.equal(list.length, 500); assert.equal(new Set(list.map(r => r[0])).size, 500);
+  assert.equal(total, Object.values(Q.text).reduce((n, T) => n + T.wen.reduce((m, v) => m + v.length, 0), 0));
+  list.forEach(([ar, tr, en, n, s, a, i], at) => {
+    const T = Q.text[s], ws = T && T.ar[a - 1].split(' ').filter(w => /[ء-يٱ]/.test(w)), pair = T && T.pairs[a];
+    if (pair !== undefined && i >= pair) return bad.push(`${ar}: pick an example without a word in two parts`);
+    if (!ws || ws[i].replace(/[ۖ-ۜ]+$/, '') !== ar) bad.push(`${ar} is not word ${i + 1} of ${s}:${a}`);
+    if (!tr || !en || /[()[\]]/.test(en) || (at && n > list[at - 1][3])) bad.push(ar);
+  });
+  assert.deepEqual(bad, []);
+});
+
 test('the commonest words keep the spelling of the list they come from', () => {
   const top = Object.entries(D.TOP);
   assert.ok(top.length > 450, `only ${top.length} words`);

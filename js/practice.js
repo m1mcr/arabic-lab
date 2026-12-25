@@ -12,9 +12,15 @@ const TOPS = { t1: [1, 100, 'Top 100'], t2: [101, 500, '101–500'] };
 const mine = () => E.knownWords().filter(x => x.ar && x.en && !x.ar.includes('…') && x.ar.trim().split(/\s+/).length <= 4)
   .map(x => ({ key: x.id, ar: x.ar, tr: x.tr, en: x.en, item: x }));
 const top = ([a, b]) => Object.entries(D.TOP).filter(([r]) => r >= a && r <= b).map(([r, x]) => ({ key: window.AL_FREQ[r - 1][0], ar: x.ar, tr: '', en: x.en }));
-const words = k => k === 'mine' ? mine() : top(TOPS[k]);
-const known = c => c.item ? E.strength(c.key) >= .4 : !!((S().cards || {})[c.key] || {}).k;
-const lastSeen = c => (c.item ? (E.rec(c.key) || {}).last : ((S().cards || {})[c.key] || {}).t) || 0;
+/* Qur'an words keep the published spelling on the card. For the computer voice alone, it is turned into everyday spelling. */
+const voiced = s => s.normalize('NFC').replace(/آ/g, 'ا').replace(/ـ?َٔا|ءَا/g, 'آ').replace(/ـ([ً-ِْ]?)ٔ([ً-ِْ]?)/g, 'ئ$1$2').replace(/وٰ|ـ?ٰ(?!ى)/g, (m, i, t) => t[i - 1] === 'ى' ? '' : 'ا')
+  .replace(/ٱ/g, 'ا').replace(/ى(?=[َ-ْ])|(?<=ِّ?)ى/g, 'ي').replace(/[ٓۖ-ۭـ]/g, '').replace(/^(.[َ-ِ]?)ّ/, '$1');
+let qur = null;
+const quran = () => qur = qur || window.AL_QURAN.words.list.map(([ar, tr, en, n, ...eg]) => ({ key: ar, ar, tr, en, n, eg, say: voiced(ar), box: 'qwords' }));
+const words = k => k === 'mine' ? mine() : k === 'qur' ? quran() : top(TOPS[k]);
+const seenAs = c => (S()[c.box || 'cards'] || {})[c.key] || {};
+const known = c => c.item ? E.strength(c.key) >= .4 : !!seenAs(c).k;
+const lastSeen = c => (c.item ? (E.rec(c.key) || {}).last : seenAs(c).t) || 0;
 const chosen = () => set || (mine().length >= PAIRS ? 'mine' : 't1');
 /* Two cards with the same Arabic letters or an overlapping meaning would make a pair with two right answers. */
 /* What to practise next: words missed last time, then new ones in order, then known ones, each longest ago first. */
@@ -42,6 +48,8 @@ const common = n => {
 };
 /* Of the common words, how many have been met on a card or in a lesson, and how many there are. */
 X.common = () => { const all = [...words('t1'), ...words('t2')]; return { met: all.filter(c => lastSeen(c) || E.knowsNews(c.ar)).length, all: all.length }; };
+/* For the Qur'an words page. */
+X.quran = quran; X.known = known;
 const sayWords = n => { const t = new Set(E.cardsToday()); return E.pick([...words('t1'), ...words('t2')].filter(c => t.has(c.key)), n); };
 const startSteps = (list, more) => { if (list.length) go(Object.assign({ kind: 'cards', set: 'steps', steps: true, all: list, left: list.slice(), first: {}, open: false }, more)); };
 X.leave = () => { if (run && run.steps) run = null; };
@@ -58,7 +66,7 @@ const startGaps = (id, lv) => { const p = passage(id); if (!p || !isOpen(p)) ret
 
 /* ---------- pages ---------- */
 const crumb = '<button class="crumb" data-px="home">Practice</button>';
-const head = (t, right, lead) => `<header class="phead"><div class="ptop">${AL.steps.on ? '<a class="crumb" href="#steps">Three steps</a>' : crumb}${right || ''}</div><h1>${t}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</header>`;
+const head = (t, right, lead) => `<header class="phead"><div class="ptop">${AL.steps.on ? '<a class="crumb" href="#steps">Three steps</a>' : run && run.set === 'qur' ? '<a class="crumb" href="#qwords">Qur’an words</a>' : crumb}${right || ''}</div><h1>${t}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</header>`;
 const seg = (label, items, cur, act) => `<div class="seg" role="group" aria-label="${label}">${items.map(([k, l]) => `<button data-px="${act}" data-v="${k}" aria-pressed="${k === cur}">${l}</button>`).join('')}</div>`;
 const arab = (c, big) => `<span class="ar${big ? ' big' : ''}">${esc(c.item ? E.vow(c.ar, c.item) : c.ar)}</span>`;
 
@@ -71,7 +79,7 @@ function home() {
   const { libHead, tags, wlist } = AL.parts;
   return `${libHead('practice', 'Recall words from memory, match them to their meanings, and pick the right form to finish a paragraph.')}
   <div class="sec"><h2>Words</h2>
-    <div class="ctl">${seg('Which words', [['mine', 'My words'], ['t1', TOPS.t1[2]], ['t2', TOPS.t2[2]]], k, 'set')}<span class="mut hint">${list.length ? `${n} of ${list.length} known${k === 'mine' ? '' : ' · the commonest words in the news'}` : 'Words you meet in lessons collect here. Until then, try the Top 100.'}</span></div>
+    <div class="ctl">${seg('Which words', [['mine', 'My words'], ['t1', TOPS.t1[2]], ['t2', TOPS.t2[2]], ['qur', 'Qur’an']], k, 'set')}<span class="mut hint">${list.length ? `${n} of ${list.length} known${k === 'mine' ? '' : k === 'qur' ? ' · the commonest words in the Qur’an' : ' · the commonest words in the news'}` : 'Words you meet in lessons collect here. Until then, try the Top 100.'}</span></div>
     <div class="grid g2">
       <div class="card opt-card peach"><h3>Flashcards</h3><p class="mut">Say the answer from memory, then turn the card. Ones you miss come back until you get them.</p><button class="btn p" data-px="cards" data-k="${k}" ${list.length ? '' : 'disabled'}>Start ${Math.min(ROUND, next(k, ROUND).length) || ''} cards</button></div>
       <div class="card opt-card sage"><h3>Match the pairs</h3><p class="mut">Six Arabic words and six meanings. Tap the two that belong together.</p><button class="btn p" data-px="match" data-k="${k}" ${next(k, 2).length > 1 ? '' : 'disabled'}>Start matching</button></div></div></div>
@@ -98,9 +106,16 @@ function cards() {
   <div class="px run-off">${pager(r.all.length - r.left.length, r.all.length)}
     <div class="card flash${r.open ? ' open' : ''}"><div class="fside">${arFirst ? a : en}</div>
       ${r.open ? `<div class="fside back">${arFirst ? en : a}${c.tr ? `<span class="tr">${esc(c.tr)}</span>` : ''}</div>` : `<p class="mut">${r.say ? 'Say it in Arabic, out loud. Then check.' : arFirst ? 'What does it mean?' : 'How do you say it in Arabic?'}</p>`}
-      ${r.open || arFirst ? AL.parts.say(c.ar) : ''}</div>
+      ${r.open && c.eg ? example(c) : ''}${r.open || arFirst ? AL.parts.say(c.say || c.ar) : ''}</div>
     <div class="row pxbtns">${r.open ? `<button class="btn" data-px="no">Still learning</button><button class="btn p" data-px="yes">${r.say ? 'I said it' : 'I knew it'}</button>` : '<button class="btn p" data-px="turn">Show the answer</button>'}</div></div>`;
 }
+
+/* A verse that uses the word, from the surah's own file. */
+const example = c => {
+  const [s, a, i] = c.eg, Q = window.AL_QURAN;
+  if (!Q.text[s]) { AL.quran.load(s).then(() => { if (Q.text[s] && run && run.open && run.left[0] === c) AL.render(); }); return '<p class="mut">In a verse…</p>'; }
+  return `<div class="fverse">${AL.quran.example(s, a, i)}</div>`;
+};
 
 function match() {
   const r = run, n = Object.keys(r.done).length, of = r.ar.length, clean = r.ar.filter(c => !r.missed[c.key]).length;
@@ -155,7 +170,7 @@ const answer = ok => {
   const r = run, c = r.left.shift();
   if (!(c.key in r.first)) {
     r.first[c.key] = ok;
-    if (c.item) E.grade(c.key, ok); else { E.cardDone(c.key, ok); AL.steps.check(); }
+    if (c.item) E.grade(c.key, ok); else { E.cardDone(c.key, ok, c.box); if (!c.box) AL.steps.check(); }
     E.skill('vocab', ok);
   }
   if (!ok) r.left.splice(Math.min(3, r.left.length), 0, c);
@@ -195,9 +210,9 @@ document.addEventListener('click', e => {
   if (a === 'set') set = v;
   else if (a === 'level') level = v;
   else if (a === 'front') { front = v; run.open = false; }
-  else if (a === 'turn') { run.open = true; if (face() === 'en') E.say(run.left[0].ar); }
+  else if (a === 'turn') { run.open = true; if (face() === 'en') E.say(run.left[0].say || run.left[0].ar); }
   else if (a === 'yes' || a === 'no') answer(a === 'yes');
-  else if (a === 'tile') { tap(b.dataset.side, b.dataset.key); if (b.dataset.side === 'ar') E.say(run.ar.find(c => c.key === b.dataset.key).ar); }
+  else if (a === 'tile') { tap(b.dataset.side, b.dataset.key); if (b.dataset.side === 'ar') { const c = run.ar.find(c => c.key === b.dataset.key); E.say(c.say || c.ar); } }
   else if (a === 'gap') run.at = +b.dataset.g;
   else if (a === 'pick') { run.ans[run.at] = +v; const o = reading(run), i = o.indexOf(run.at), to = o.slice(i + 1).concat(o).find(g => !(g in run.ans)); if (to != null) run.at = to; }
   else if (a === 'check') { check(); AL.render(); return window.scrollTo(0, 0); }

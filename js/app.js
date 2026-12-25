@@ -25,7 +25,7 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
 const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = S().points.toLocaleString(); const r = E.rank(); $('#h-rank').innerHTML = `<span class="ar" style="font-size:17px;line-height:1">${esc(r.ar)}</span>&nbsp;${esc(r.en)}`; };
 document.addEventListener('al-points', e => { hud(); const n = e.detail.n; if (!n) return; const p = document.createElement('div'); p.className = 'pop' + (n < 0 ? ' neg' : ''); p.textContent = (n > 0 ? '+' : '') + n; document.body.appendChild(p); setTimeout(() => p.remove(), 1100); });
 
-const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'mywords', 'practice', 'stories', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'top', 'quran', 'surah', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'settings'];
+const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'mywords', 'practice', 'stories', 'own', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'top', 'qwords', 'quran', 'surah', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'settings'];
 const route = () => { const h = location.hash.slice(1).split('/')[0]; return ROUTES.includes(h) ? h : 'path'; };
 AL.render = () => {
   if (L.active()) return;
@@ -33,7 +33,7 @@ AL.render = () => {
   const top = AL.steps.links(r) ? 'steps' : r === 'teacher' ? 'review' : r === 'course' ? 'path' : ME.some(x => x[0] === r) ? 'me' : LIB.includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud();
-  const v = { path, course, steps: AL.steps.page, review, library, mywords, practice: AL.practice.page, stories, letters, build, sounds, roots, verbs, forms, grammar, top: topWords, quran, surah: AL.quran.view, phrases, books, teacher, talk, me, skills, badges, settings }[r];
+  const v = { path, course, steps: AL.steps.page, review, library, mywords, practice: AL.practice.page, stories, own: AL.own.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, top: topWords, quran, surah: AL.quran.view, phrases, books, teacher, talk, me, skills, badges, settings }[r];
   main().className = r === 'path' ? '' : 'tidy';
   main().innerHTML = v();
   if (r === 'letters') setupPad();
@@ -167,10 +167,10 @@ function review() {
 const vowBar = () => { const m = S().settings.vowels || 'auto'; return `<div class="ctl"><span class="mut">Vowel marks</span>${seg('Vowel marks', [['auto', 'Auto'], ['full', 'Full'], ['light', 'Light'], ['none', 'None']], m, 'vow', 'v')}<span class="mut hint">${m === 'auto' ? (E.vowMode() === 'full' ? 'Full until Unit 13, then light' : 'Light since Unit 13') : m === 'light' ? 'Only the marks a reader needs' : m === 'none' ? 'Like a newspaper' : 'Every mark shown'}</span></div>`; };
 /* Every Library page: address, name, sign on its card, and what it's for. */
 const LIBG = [
-  ['Practise', [['mywords', 'My words', 'كلمة', 'Everything you have met, and how well you know it'], ['practice', 'Practice', 'تمرين', 'Flashcards, matching pairs and paragraphs with gaps'], ['stories', 'Stories', 'قصة', 'Short stories to read or follow by ear']]],
+  ['Practise', [['mywords', 'My words', 'كلمة', 'Everything you have met, and how well you know it'], ['practice', 'Practice', 'تمرين', 'Flashcards, matching pairs and paragraphs with gaps'], ['stories', 'Stories', 'قصة', 'Short stories to read or follow by ear'], ['own', 'Read your own', 'نص', 'Paste any Arabic and point at a word to see what it means']]],
   ['Script and sounds', [['letters', 'Letters', 'أ ب', 'Shapes, sounds and a pad to trace them'], ['build', 'Word builder', 'بـيـت', 'Join letters and see them change shape'], ['sounds', 'Sounds', 'ع', 'How to make the sounds English doesn’t have']]],
-  ['Grammar', [['roots', 'Roots', 'ك ت ب', 'Three letters and the words they make'], ['grammar', 'Grammar', 'نحو', 'Every grammar point, with a quick check'], ['verbs', 'Verb table', 'كتب', 'Past and present for every person'], ['forms', 'Verb forms I–X', 'فعل', 'Ten patterns that shift a verb’s meaning']]],
-  ['Words and texts', [['phrases', 'Phrasebook', 'مرحبا', 'Everyday phrases in three kinds of Arabic'], ['top', 'Top 10,000', '١٠٠٠', 'The commonest words in the news'], ['quran', 'Prayer and Qur’an', 'سورة', 'The words of the prayer, one by one'], ['surah', 'Read the Qur’an', 'قرآن', 'Every surah, with translation, word meanings and tafsir'], ['books', 'Books and courses', 'كتاب', 'Textbooks, free courses and videos to go with the app']]],
+  ['Grammar', [['roots', 'Roots', 'ك ت ب', 'Three letters and the words they make'], ['grammar', 'Grammar', 'نحو', 'Every grammar point, with a quick check'], ['verbs', 'Verb table', 'كتب', 'Past and present for every person, with a quiz'], ['forms', 'Verb forms I–X', 'فعل', 'Ten patterns that shift a verb’s meaning']]],
+  ['Words and texts', [['phrases', 'Phrasebook', 'مرحبا', 'Everyday phrases in three kinds of Arabic'], ['top', 'Top 10,000', '١٠٠٠', 'The commonest words in the news'], ['qwords', 'Qur’an words', '٪', 'The commonest words in the Qur’an, and how much of it you recognise'], ['quran', 'Prayer and Qur’an', 'سورة', 'The words of the prayer, one by one'], ['surah', 'Read the Qur’an', 'قرآن', 'Every surah, with translation, word meanings and tafsir'], ['books', 'Books and courses', 'كتاب', 'Textbooks, free courses and videos to go with the app']]],
 ];
 const LIB = LIBG.flatMap(([, items]) => items.map(x => x[0]));
 const libHead = (r, lead) => { const [, items] = LIBG.find(([, xs]) => xs.some(x => x[0] === r)); return pageHead('<a class="crumb" href="#library">Library</a>', items, r, items.find(x => x[0] === r)[1], lead); };
@@ -180,7 +180,7 @@ function library() {
   const met = Object.keys(S().items).length, open = D.STORIES.filter(E.storyOpen).length;
   const now = { mywords: `${met} met`, stories: `${open} of ${D.STORIES.length} open`, letters: `${Object.keys(D.LETTERS).filter(c => E.seen('L' + c)).length} of 28 learned` };
   return `${pageHead('', null, 'library', 'Library', 'Everything in the course to look up, read and practise in your own time.')}
-  ${LIBG.map(([g, items], i) => `<section class="sec g-${['practise', 'script', 'grammar', 'texts'][i]}"><h2>${g}</h2><div class="lib" style="--n:${items.length}">${items.map(([k, l, ar, about]) => `<a class="card libcard" href="#${k}"><span class="ar" aria-hidden="true">${ar}</span><b>${esc(l)}</b><span class="mut">${esc(about)}</span>${now[k] ? `<small>${now[k]}</small>` : ''}</a>`).join('')}</div></section>`).join('')}`;
+  ${LIBG.map(([g, items], i) => `<section class="sec g-${['practise', 'script', 'grammar', 'texts'][i]}"><h2>${g}</h2><div class="lib" style="--n:${items.length > 5 ? 3 : items.length}">${items.map(([k, l, ar, about]) => `<a class="card libcard" href="#${k}"><span class="ar" aria-hidden="true">${ar}</span><b>${esc(l)}</b><span class="mut">${esc(about)}</span>${now[k] ? `<small>${now[k]}</small>` : ''}</a>`).join('')}</div></section>`).join('')}`;
 }
 let curLetter = 'ب';
 function letters() {
@@ -270,8 +270,10 @@ function roots() {
 let verbSel = 0, all13 = false;
 const extraRows = c => { const he = c.rows[3]; const st = he[2].replace(/َ$/, ''), sT = he[3].replace(/a$/, ''); const core = he[4].replace(/^يَ/, '').replace(/ُ$/, ''), cT = he[5].replace(/^ya/, '').replace(/u$/, ''); return D.PRON_EXTRA.map(p => [p[0], p[1], st + p[2], sT + p[3], p[4] + core + p[6], p[5] + cT + p[7], '—', 'uses the plural']); };
 function verbs() {
+  if (AL.verbq.on()) return AL.verbq.page();
   const c = D.CONJS[verbSel]; const open = E.unlocked('u17'); const stem = c.rows[0][2].slice(0, -2);
   return `${libHead('verbs', `A regular verb in every common person. The endings and prefixes are the same on almost every regular verb, so one table unlocks thousands. Copy ${mix('دَرَسَ')} into a notebook first, then check yourself on the others.`)}
+  ${AL.verbq.bar()}
   <div class="picks" role="group" aria-label="Verb">${D.CONJS.map((x, i) => `<button class="pick" data-a="verb" data-i="${i}" aria-pressed="${i === verbSel}"><span class="ar">${esc(x.verb)}</span><small>${esc(x.en)}</small></button>`).join('')}</div>
   ${c.note ? `<p class="note gold">${mix(c.note)}</p>` : ''}
   ${open ? '' : `<p class="note gold">Unit ${esc(E.unit('u9').n)} drills the past tense and Unit ${esc(E.unit('u17').n)} the present. The table is here now so you can start copying it.</p>`}
