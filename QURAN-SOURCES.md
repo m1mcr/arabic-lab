@@ -21,6 +21,8 @@ QuranEnc lets anyone download and republish these if the content is not modified
 
 Quranic Arabic Corpus, Kais Dukes, University of Leeds, https://corpus.quran.com/ . Available under the GNU General Public License with its terms of use (https://corpus.quran.com/download/): it can be used in any website or application provided its source is clearly indicated, with a link. The word-by-word English is derived from work by Shehnaz Shaikh and Kausar Khatri. The files in `js/quran/` that contain it are shared under the same licence, for that part. Its FAQ describes the data as free for non-commercial use, so ask first if this app is ever sold.
 
+**Words of a surah** (`js/quran/surah-words.js`, made by `tools/quran/surah_words.py`): counted from the texts above and the root pages of the corpus's dictionary (https://corpus.quran.com/qurandictionary.jsp), read 25 December 2026. Every word listed in the dictionary was matched to the same place in the reader by its transliteration. Word counts were compared with those printed in The Qur'an Companion (see “Not included”): 108 of the 110 read from it agree. Same licence as the corpus.
+
 ## Tafsir: Al-Mukhtasar in English (CC BY 4.0)
 
 Tafsir Center for Quranic Studies (Markaz Tafsir), https://tafsir.net/ , from the centre's own data set https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data . Licence: https://creativecommons.org/licenses/by/4.0/ . No changes were made.
@@ -60,6 +62,7 @@ Ours, made with AI and not checked by anyone with knowledge of the Qur'an: which
 
 - The recordings of Quran Foundation's reciters: they may be played and kept by the learner, but not shared from here (see above).
 - Mawdudi's introductions to the surahs, in the abridged English of The Qur'an Project (2013): its notice says no rights are reserved, but the text comes from “Towards Understanding the Qur'an”, published by the Islamic Foundation (now an imprint of Kube Publishing), and nothing was found that shows it may be passed on. Ask both before adding it. Each introduction links to Quran.com's instead.
+- The text of The Qur'an Companion (A.B. al-Mehri, Qur'an Wiki, 2021, https://www.quranproject.org/go_files/pdf/913524-The-Quran-Companion-Quran-Wiki.pdf ): its notice says no rights are reserved if nothing is changed and the publisher is told. But its introduction says the background to each surah comes mainly from Mawdudi's “Tafheem al-Qur'an”, and other parts name no source, so it isn't clear the publisher can pass them on. Only its idea of key words for each surah is used.
 - The Majestic Quran's introductions and headings: copyrighted, and no permission was found.
 - Tafsir Ibn Kathir in English: no licence to include it was found, so each verse links to it on Quran.com.
 - Texts from Quran.com's own service: its terms do not allow them in a public repository.
