@@ -64,7 +64,7 @@ L.stage = it => { const n = (E.rec(it.id) || {}).lvl || 0; return n >= 3 ? 2 : n
 const recallTypes = (it, mode) => {
   const t = L.typesFor(it, mode).filter(x => x !== 'dict' || E.canPlay());
   if (['quran', 'qword'].includes(it.kind)) t.push('card');
-  else if (['word', 'root', 'news', 'verb'].includes(it.kind) && it.typed !== false && L.canDict(it)) t.push('type');
+  else if (['word', 'root', 'news', 'verb', 'story'].includes(it.kind) && it.typed !== false && L.canDict(it)) t.push('type');
   return t;
 };
 L.typeAt = (it, stage, mode, last) => {

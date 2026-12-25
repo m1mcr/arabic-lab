@@ -1390,6 +1390,13 @@ test('words tapped in a story come back in review', async t => {
   assert.equal(await page.evaluate(() => Object.keys(window.AL.E.S().items).filter(id => id.startsWith('story:')).length), 1);
   await page.evaluate(() => { location.hash = 'mywords'; }); await page.waitForSelector('#main .phead');
   assert.match(await page.innerText('#main'), /Words from stories/);
+  /* It moves up to typing like any other word, and ear training counts as study. */
+  const joined = await page.evaluate(() => {
+    const { E, L, D, reads } = window.AL, ids = D.STORIES.flatMap(st => E.pieces(st).flat().map(p => reads.wordId(p, st))).filter(id => id && id.startsWith('story:') && L.canDict(E.item(id)));
+    const types = new Set(Array.from({ length: 60 }, () => L.typeAt(E.item(ids[0]), 2, 'review'))), n = () => ((E.S().study || {})[E.today()] || {}).n || 0, before = n();
+    E.earDone('h-H', true, 1000); return { typed: types.has('type'), more: n() - before };
+  });
+  assert.deepEqual(joined, { typed: true, more: 1 });
   assert.deepEqual(errors(), []);
 });
 

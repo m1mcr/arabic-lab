@@ -485,7 +485,7 @@ E.cardDone = (w, ok, box = 'cards', how = 'card') => E.grade(boxId(box, w), ok, 
 E.claim = (w, on, box) => { const id = boxId(box, w); if (on && !E.learned(id)) S.items[id] = Object.assign({ reps: 0, lapses: 0, first: Date.now() }, S.items[id], { lvl: 1, upDay: '', due: E.today() }); E.grade(id, on, { how: 'claim' }); };
 E.gapDone = (id, level, pct) => { const all = S.gaps = S.gaps || {}, r = all[id] = all[id] || {}, was = r[level] || 0; r[level] = Math.max(was, pct); return was; };
 /* Ear training (js/ears.js), by contrast: n answers, ok right ones, h the last 40 (1 right, 0 wrong), ms spent, t when. */
-E.earDone = (id, ok, ms) => { const all = S.ears = S.ears || {}, r = all[id] = all[id] || { n: 0, ok: 0, h: '', ms: 0 }; r.n++; if (ok) r.ok++; r.h = (r.h + (ok ? '1' : '0')).slice(-40); r.ms += ms; r.t = Date.now(); };
+E.earDone = (id, ok, ms) => { const all = S.ears = S.ears || {}, r = all[id] = all[id] || { n: 0, ok: 0, h: '', ms: 0 }; r.n++; if (ok) r.ok++; r.h = (r.h + (ok ? '1' : '0')).slice(-40); r.ms += ms; r.t = Date.now(); E.studied(id); };
 E.retoldDone = id => { const all = S.retold = S.retold || {}, r = all[id] = all[id] || { n: 0 }; r.n++; r.t = Date.now(); };
 /* Three steps page. steps[day] marks which of words, read and say were done that day, wherever in the app they were done. */
 E.stepsOn = day => (S.steps || {})[day] || {};
