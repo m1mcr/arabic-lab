@@ -137,8 +137,8 @@ E.merge = o => {
   const ps = S.pairStats || { n: 0, ok: 0 }, op = o.pairStats || { n: 0, ok: 0 };
   if ((op.n - ps.n || op.ok - ps.ok) > 0) put(S, 'pairStats', op);
   for (const [k, v] of Object.entries(o.stories || {})) { const m = S.stories[k] || {}; const r = { read: Math.max(m.read || 0, v.read || 0), listen: Math.max(m.listen || 0, v.listen || 0) }; if (!same(r, { read: m.read || 0, listen: m.listen || 0 })) { S.stories[k] = r; n++; } }
-  /* Words and verb forms practised on cards: the newest answer wins, and the day each was first met is kept. */
-  for (const box of ['cards', 'qwords', 'conj', 'endings', 'many', 'swords']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
+  /* Words and verb forms practised on cards, and review rows translated (trans): the newest answer wins, and the day each was first met is kept. */
+  for (const box of ['cards', 'qwords', 'conj', 'endings', 'many', 'swords', 'trans']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
   for (const [d, v] of Object.entries(o.steps || {})) put(S.steps = S.steps || {}, d, Object.assign({}, S.steps[d], v));
   /* Ear training: the copy with more answers wins. Stories told back: the most times, and the latest day. */
   for (const [k, v] of Object.entries(o.ears || {})) { const m = (S.ears = S.ears || {})[k]; if (!m || v.n > m.n || (v.n === m.n && v.t > m.t)) put(S.ears, k, v); }
