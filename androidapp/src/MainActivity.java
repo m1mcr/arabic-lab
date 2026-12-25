@@ -156,6 +156,7 @@ public class MainActivity extends Activity {
     @Override protected void onResume() { super.onResume(); run("window.AL && AL.E && AL.E.initSync && AL.E.initSync()"); }
     @Override protected void onStop() { super.onStop(); stopListening(); }
     @Override protected void onDestroy() {
+        Listen.stop(this);
         if (tts != null) tts.shutdown();
         if (ear != null) ear.destroy();
         web.destroy();
@@ -262,6 +263,11 @@ public class MainActivity extends Activity {
 
             case "remind ask": askNotes(yes -> reply.send(yes, null)); break;
             case "remind set": Reminder.set(this, m.getJSONArray("list")); reply.send(true, null); break;
+
+            case "listening start": Listen.start(this, m.optString("title"), m.optString("text")); reply.send(true, null); break;
+            case "listening state": Listen.state(this, m.optBoolean("playing")); reply.send(true, null); break;
+            case "listening stop": Listen.stop(this); reply.send(true, null); break;
+            case "listening wait": frame.postDelayed(() -> reply.send(true, null), Math.max(0, Math.min(60000, m.optLong("ms")))); break;
 
             case "app info": reply.send(new JSONObject().put("build", build()).put("key", key() != null), null); break;
             case "app setKey": setKey(reply); break;

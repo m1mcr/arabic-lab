@@ -43,7 +43,7 @@ const full = () => ({
   log: [[NOW - DAY, 10, 'Read'], [NOW - MIN, -2, 'Missed']],
   pairStats: { n: 12, ok: 9 }, skills: { vocab: { n: 5, ok: 4, h: '11101', last: NOW } }, stories: { s1: { read: 80, listen: 60 } },
   cards: { 'في': { k: 1, t: NOW, f: '2026-12-19' } }, gaps: { 'g-uni': { 1: 83, 2: 50 } }, steps: { '2026-12-19': { words: 1, read: 1 } },
-  ears: { h: { n: 30, ok: 21, h: '1101', ms: 90000, t: NOW } }, retold: { 's-hello': { n: 2, t: NOW - DAY } },
+  ears: { h: { n: 30, ok: 21, h: '1101', ms: 90000, t: NOW } }, heard: { 'cafe-words': { n: 9, ok: 7, h: '110111011', lvl: 2, t: NOW } }, retold: { 's-hello': { n: 2, t: NOW - DAY } },
   mystery: { c: { 1: { w: ['bab', 'miftah'], s: ['0'], p: [0], z: 1, r: [0], g: 1, d: NOW - DAY }, 'bag.1': { w: ['haqiba'], s: ['0'] } }, x: { lp1: NOW - DAY }, h: { kufi: 7 }, l: { 0: 6 } },
   retention: [{ at: NOW - DAY, pct: 64, n: 14, flagged: ['u1'] }],
   review: { '2026-12-24': { rows: { E1: { v: 'change', n: 'x', t: NOW } }, who: { name: { v: 'A', t: NOW } } } },

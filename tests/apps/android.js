@@ -101,6 +101,23 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
   await tapText(/Time for Arabic/); await wait(2500); check(sh('dumpsys activity activities').split('\n').some(l => /ResumedActivity/.test(l) && l.includes(PKG)), 'tapping it opens the app');
   sh('cmd statusbar collapse'); p = await start(); await wait(1500);
 
+  /* Listen on the go with the screen off. The emulator may have no Arabic voice, so a line without a recording stands in for one that takes a moment. Recordings are really played: they must not count as another app taking the sound. */
+  await p.evaluate(() => { AL.E.applyPlacement(AL.D.UNITS.map(u => u.id)); AL.E.S().settings.listen = { mins: 5, gap: 'short' }; location.hash = 'listen'; }); await wait(800); shot('12-listen');
+  await p.evaluate(async () => { const app = await claude.use('listening'); await AL.E.loadVoices(); window.heard = []; AL.E.sayDone = async t => { heard.push([Date.now(), t]); const r = AL.E.recording(t); if (r) { heard.clips = (heard.clips || 0) + 1; AL.E.playClip(r.mp3); } await app.wait(1200); return true; }; });
+  await p.click('[data-lgo=start]'); await wait(1500); shot('13-listening');
+  sh('input keyevent 223'); await wait(75000);
+  const gone = await p.evaluate(() => ({ n: heard.length, clips: heard.clips || 0, longest: Math.max(...heard.slice(1).map((x, i) => x[0] - heard[i][0])), hidden: document.hidden })); console.log('with the screen off:', gone);
+  check(gone.hidden && gone.n >= 15 && gone.longest < 10000, 'Listen on the go keeps its pace with the screen off');
+  check(/ArabicLab:listen/.test(sh('dumpsys power')) && sh('dumpsys activity services').includes(`${PKG}/.Listen`), 'and Android knows it is playing');
+  const said = () => p.evaluate(() => heard.length);
+  sh('input keyevent 127'); await wait(2500); let n0 = await said(); await wait(8000); check(await said() === n0, 'the headphones’ pause button pauses it');
+  sh('input keyevent 126'); await wait(6000); check(await said() > n0, 'and the play button carries on');
+  sh('input keyevent 224'); await wait(500); sh('wm dismiss-keyguard'); await wait(1500);
+  sh('cmd statusbar expand-notifications'); await wait(2000); shot('14-listen-notification'); sh('cmd statusbar collapse'); await wait(1000);
+  await p.evaluate(() => { window.__alListen('stop'); }); await wait(1500); shot('15-listen-end');
+  check(await p.evaluate(() => !!document.querySelector('[data-lgo=save]')) && !sh('dumpsys activity services').includes(`${PKG}/.Listen`), 'stopping shows the words and ends the notification');
+  await p.evaluate(() => { location.hash = 'path'; }); p = await start();
+
   /* A lesson, the Back button in it, dark mode and a turned phone */
   await p.evaluate(() => { location.hash = 'path'; AL.render(); }); await wait(600);
   await p.evaluate(() => { AL.E.applyPlacement(AL.D.UNITS.map(u => u.id)); location.hash = 'review'; }); await wait(600);
