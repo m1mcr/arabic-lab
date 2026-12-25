@@ -90,6 +90,17 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
   check(await take === true, 'the microphone records, for Hear yourself');
   console.log('copying:', await p.evaluate(() => navigator.clipboard.writeText('x').then(() => 'works', e => String(e))));
 
+  /* The study reminder, with the app closed */
+  const asked = p.evaluate(async () => (await claude.use('reminders')).ask()); await wait(1500); shot('8d-reminder-permission'); await tapText(/^allow$/i);
+  check(await asked === true, 'Android asks before reminders are turned on');
+  await p.evaluate(async () => (await claude.use('reminders')).set([{ at: Date.now() + 15000, title: 'Time for Arabic', body: '12 reviews are ready.' }, { at: Date.now() + 864e5, title: 'Tomorrow', body: 'x' }]));
+  sh('input keyevent 3'); await wait(500); sh(`am kill ${PKG}`);
+  const notes = () => sh('dumpsys notification --noredact');
+  check(await until(() => /Time for Arabic/.test(notes()), 90), 'a reminder comes at its time with the app closed'); sh('cmd statusbar expand-notifications'); await wait(1500); shot('8e-reminder');
+  check(!/Tomorrow/.test(notes()) && sh('dumpsys alarm').includes(`${PKG}/.Reminder`), 'and the next one waits for its own time');
+  await tapText(/Time for Arabic/); await wait(2500); check(sh('dumpsys activity activities').split('\n').some(l => /ResumedActivity/.test(l) && l.includes(PKG)), 'tapping it opens the app');
+  sh('cmd statusbar collapse'); p = await start(); await wait(1500);
+
   /* A lesson, the Back button in it, dark mode and a turned phone */
   await p.evaluate(() => { location.hash = 'path'; AL.render(); }); await wait(600);
   await p.evaluate(() => { AL.E.applyPlacement(AL.D.UNITS.map(u => u.id)); location.hash = 'review'; }); await wait(600);

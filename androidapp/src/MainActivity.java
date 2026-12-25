@@ -258,6 +258,9 @@ public class MainActivity extends Activity {
             case "sync reviewRead": work.execute(() -> { try { Uri u = kept("review"); reply.send(u == null ? null : Base64.encodeToString(read(u), Base64.NO_WRAP), null); } catch (Exception e) { reply.send(null, null); } }); break;
             case "sync reviewWrite": work.execute(() -> { try { Uri u = kept("review"); if (u != null) write(u, Base64.decode(m.getString("base64"), Base64.DEFAULT)); reply.send(u != null, null); } catch (Exception e) { reply.send(false, null); } }); break;
 
+            case "remind ask": askNotes(yes -> reply.send(yes, null)); break;
+            case "remind set": Reminder.set(this, m.getJSONArray("list")); reply.send(true, null); break;
+
             case "app info": reply.send(new JSONObject().put("build", build()).put("key", key() != null), null); break;
             case "app setKey": setKey(reply); break;
             case "app removeKey": prefs.edit().remove("key").apply(); web.reload(); reply.send(true, null); break;
@@ -297,6 +300,14 @@ public class MainActivity extends Activity {
         int code = nextCode++;
         asks.put(code, then);
         requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, code);
+    }
+    // Before Android 13 notifications are on from the start, so there is nothing to ask.
+    void askNotes(Allowed then) {
+        Reminder.channel(this);
+        if (Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) { then.answer(Reminder.allowed(this)); return; }
+        int code = nextCode++;
+        asks.put(code, then);
+        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, code);
     }
     @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
         Allowed then = asks.remove(code);

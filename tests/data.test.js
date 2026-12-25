@@ -315,7 +315,7 @@ test('every Qur’an topic has a name, a group and real verses', () => {
 
 test('the short texts open in course order, and every word of theirs can be looked up and reviewed', () => {
   const { AL: { D, E, reads } } = load('js/data.js', 'js/reads-data.js', 'js/freq.js', 'js/engine.js', 'js/practice-data.js', 'js/reads.js');
-  D.UNITS.forEach(u => E.buildUnit(u, {}));
+  D.UNITS.forEach(u => E.buildUnit(u, {})); E.knowsNews = () => false; /* js/app.js has the real one */
   const short = D.STORIES.filter(s => s.set === 'short');
   assert.equal(short.length, 39);
   none(repeats(D.STORIES.map(s => s.id)), 'story ids used twice');

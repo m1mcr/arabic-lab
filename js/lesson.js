@@ -530,7 +530,7 @@ function finish() {
     extra = pct >= 80 ? `<div class="note gold" style="margin-top:12px"><b>${pct}%: it stuck.</b> The next check is in a week.</div>`
       : `<div class="note" style="margin-top:12px"><b>${pct}%: some of it has faded.</b> ${flagged.length ? `${flagged.map(id => '“' + esc(E.unit(id).title) + '”').join(', ')} ${flagged.length > 1 ? 'are' : 'is'} marked <b>needs a refresh</b>: their words are due today, and the mark clears when you pass that checkpoint again.` : 'The words you missed are due today.'}</div>`;
     const badges = E.checkBadges(); E.save();
-    AL.modal(pct >= 80 ? 'Retention check passed' : 'Time for a refresh', `<div class="grid sum" style="margin:6px 0 4px"><div class="card"><b style="font-size:28px">${pct}%</b><div class="mut">remembered</div></div><div class="card"><b style="font-size:28px">${r.kept.length}</b><div class="mut">right after a week or more</div></div><div class="card"><b style="font-size:28px">${total}</b><div class="mut">questions</div></div></div>${extra}${AL.habit ? AL.habit.end(r) : ''}`, [{ l: 'Done', c: 'p', fn: () => AL.render() }]);
+    AL.modal(pct >= 80 ? 'Retention check passed' : 'Time for a refresh', `<div class="grid sum" style="margin:6px 0 4px"><div class="card"><b style="font-size:28px">${pct}%</b><div class="mut">remembered</div></div><div class="card"><b style="font-size:28px">${r.kept.length}</b><div class="mut">right after a week or more</div></div><div class="card"><b style="font-size:28px">${total}</b><div class="mut">questions</div></div></div>${extra}${AL.habit.end(r)}`, [{ l: 'Done', c: 'p', fn: () => AL.render() }]);
     return draw();
   }
   if (r.mode === 'check') {
@@ -544,15 +544,14 @@ function finish() {
     } else { st.failAt = Date.now(); extra = `<div class="note" style="margin-top:12px"><b>${pct}%: you need 80% to pass.</b> The items you missed are now due for review. The checkpoint opens again after a practice round on this unit, or in 15 minutes. The questions are drawn fresh each time.</div>`; }
   } else if (r.mode === 'lesson' && total) { E.award(5, 'Finished a lesson'); r.pts += 5; }
   const badges = E.checkBadges(); E.save();
-  /* A review runs on into the next one while there is more to do, and says plainly when there isn't. */
+  /* A review can run on into the next one while there is more to do. Once the day counts, stopping is the first choice. */
   const left = r.mode === 'review' && !r.easy ? E.dueItems().filter(id => !r.kind || E.kindOf(id) === r.kind).length : 0;
-  const done = { l: 'Done', c: left ? '' : 'p', fn: () => AL.render() }, more = left ? [done, { l: `Next ${Math.min(left, r.limit || 15)}`, c: 'p', fn: () => { AL.render(); L.start(L.review(r.limit || 15, { kind: r.kind })); } }] : [done];
-  if (r.mode === 'review' && !r.easy && !left && !AL.habit) extra += '<div class="note gold" style="margin-top:12px"><b>Nothing more is due today.</b> A good place to stop.</div>';
+  const enough = !left || E.day().done, done = { l: 'Done', c: enough ? 'p' : '', fn: () => AL.render() }, more = left ? [done, { l: `Next ${Math.min(left, r.limit || 15)}`, c: enough ? '' : 'p', fn: () => { AL.render(); L.start(L.review(r.limit || 15, { kind: r.kind })); } }] : [done];
   if (r.mode !== 'check' && total >= 5 && pct < 75) extra += '<p class="mut" style="margin:12px 0 0">That was a hard round. Having to search for a word is part of how it stays with you.</p>';
   const miss = [...new Map(r.mistakes.map(x => [x.id, x])).values()].slice(0, 8);
   AL.modal(r.mode === 'check' ? (pct >= 80 ? 'Checkpoint passed' : 'Not yet') : 'Session complete',
-    `<div class="grid sum" style="margin:6px 0 4px"><div class="card"><b style="font-size:28px">${pct}%</b><div class="mut">correct</div></div><div class="card"><b style="font-size:28px">${r.up.length}</b><div class="mut">newly learned</div></div><div class="card"><b style="font-size:28px">${E.streak()}</b><div class="mut">day streak</div></div></div>${extra}${AL.habit ? AL.habit.end(r) : ''}
-     ${r.up.length ? `<p class="mut" style="margin:12px 0 0">Learned means right on three separate days: ${r.up.slice(0, 6).map(x => `<span class="ar" style="font-size:20px">${esc(x.ar)}</span> ${esc(x.en)}`).join(' · ')}</p>` : ''}${left ? `<p class="mut" style="margin:12px 0 0">${left} more due today.</p>` : ''}
+    `<div class="grid sum" style="margin:6px 0 4px"><div class="card"><b style="font-size:28px">${pct}%</b><div class="mut">correct</div></div><div class="card"><b style="font-size:28px">${r.up.length}</b><div class="mut">newly learned</div></div><div class="card"><b style="font-size:28px">${E.streak()}</b><div class="mut">day streak</div></div></div>${extra}${AL.habit.end(r)}
+     ${r.up.length ? `<p class="mut" style="margin:12px 0 0">Learned means right on three separate days: ${r.up.slice(0, 6).map(x => `<span class="ar" style="font-size:20px">${esc(x.ar)}</span> ${esc(x.en)}`).join(' · ')}</p>` : ''}
      ${miss.length ? `<h4 style="margin-top:16px">To review</h4><div class="chips">${miss.map(x => `<span class="pill"><span class="ar" style="font-size:20px">${esc(x.ar)}</span> ${esc(x.en)}</span>`).join('')}</div>` : ''}
      ${badges.length ? `<h4 style="margin-top:16px">New badge${badges.length > 1 ? 's' : ''}</h4><div class="chips">${badges.map(b => `<span class="pill s">${esc(b.t)}</span>`).join('')}</div>` : ''}`,
     more);

@@ -17,6 +17,8 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
+using Windows.Data.Xml.Dom;
+using Windows.UI.Notifications;
 
 namespace ArabicLab
 {
@@ -28,6 +30,7 @@ namespace ArabicLab
             using (var one = new Mutex(true, "ArabicLab.app", out var first))
             {
                 if (!first) { Native.ShowRunning(); return; }
+                Native.SetCurrentProcessExplicitAppUserModelID(Reminders.AppId);   // the same as the shortcut's, so the taskbar shows one icon
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 Application.Run(new Main());
@@ -41,6 +44,7 @@ namespace ArabicLab
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int how);
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
         [System.Runtime.InteropServices.DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int what, ref int value, int size);
+        [System.Runtime.InteropServices.DllImport("shell32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] public static extern int SetCurrentProcessExplicitAppUserModelID(string id);
         public static void ShowRunning()
         {
             var me = Process.GetCurrentProcess();
@@ -139,6 +143,34 @@ namespace ArabicLab
             if (Folder == null || !Directory.Exists(Folder)) return false;
             var data = new UTF8Encoding(false).GetBytes(text);
             using (var s = new FileStream(FilePath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read)) { s.Write(data, 0, data.Length); s.SetLength(data.Length); s.Flush(true); }
+            return true;
+        }
+    }
+
+    // The study reminder. The page (js/habit.js) works out the next few, one a day at most, and Windows keeps them and shows them
+    // at their time, also when the app is closed. The ID must match the Start menu shortcut's in setup.iss.
+    static class Reminders
+    {
+        public const string AppId = "ArabicLab.App";
+        static ToastNotifier Notifier => ToastNotificationManager.CreateToastNotifier(AppId);
+        // Until an app has shown its first notification Windows has no setting for it, and says so with this error.
+        public static bool Allowed()
+        {
+            try { return Notifier.Setting == NotificationSetting.Enabled; } catch (Exception e) when ((uint)e.HResult == 0x80070490) { return true; }
+        }
+        public static bool Set(System.Collections.IEnumerable list)
+        {
+            var n = Notifier;
+            foreach (var old in n.GetScheduledToastNotifications()) n.RemoveFromSchedule(old);
+            foreach (Dictionary<string, object> r in list)
+            {
+                var x = new XmlDocument();
+                x.LoadXml("<toast activationType=\"protocol\" launch=\"arabiclab:open\"><visual><binding template=\"ToastGeneric\"><text/><text/></binding></visual></toast>");
+                var t = x.GetElementsByTagName("text"); t[0].InnerText = (string)r["title"]; t[1].InnerText = (string)r["body"];
+                var at = DateTimeOffset.FromUnixTimeMilliseconds(Convert.ToInt64(r["at"]));
+                // A computer that was off shows a missed one for the rest of that part of the day, not the next morning.
+                n.AddToSchedule(new ScheduledToastNotification(x, at) { ExpirationTime = at.AddHours(3) });
+            }
             return true;
         }
     }
@@ -278,6 +310,8 @@ namespace ArabicLab
                         try { File.Replace(tmp, f, null); } catch { File.Delete(tmp); throw; }
                         return true;
                     }
+                case "remind ask": return Reminders.Allowed();
+                case "remind set": return Reminders.Set((System.Collections.IEnumerable)m["list"]);
                 case "app info": return new { build = Updates.Current, key = Settings.Key != null };
                 case "app setKey": return SetKey();
                 case "app removeKey": Settings.Key = null; web.Reload(); return true;
