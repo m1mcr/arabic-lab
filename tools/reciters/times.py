@@ -122,6 +122,6 @@ for who, name, ar, frm, folder, qf, key in WHO:
     js = {s: pack(s, ev[s], end[s]) if secs[s - 1] else 0 for s in range(1, 115)}
     (OUT / f't-{who}.js').write_text(f'{HEAD}(window.AL_QURAN.times=window.AL_QURAN.times||{{}}).{who}={json.dumps([js[s] for s in range(1, 115)], separators=(",", ":"))};\n', 'utf8')
     p = {'id': who, 'name': name, 'ar': ar, 'from': frm, 'secs': secs}
-    p |= {'url': f'{QDC}{folder}/{{s}}.mp3', 'qf': qf, 'bytes': sizes[who]} if frm == 'qf' else {'url': f'https://m1mcr.github.io/arabic-lab/recitation/{who}/{{sss}}.mp3', 'bytes': [round(x * 4000) for x in secs]}
+    p |= {'url': f'{QDC}{folder}/{{{"sss" if who == "shuraym" else "s"}}}.mp3', 'qf': qf, 'bytes': sizes[who]} if frm == 'qf' else {'url': f'https://m1mcr.github.io/arabic-lab/recitation/{who}/{{sss}}.mp3', 'bytes': [round(x * 4000) for x in secs]}
     people.append(p); print(who, (OUT / f't-{who}.js').stat().st_size // 1000, 'KB', round(sum(secs) / 3600, 1), 'hours', round(sum(p['bytes']) / 1e6), 'MB')
 (OUT / 'reciters.js').write_text(f'{HEAD}window.AL_QURAN.reciters={json.dumps(people, ensure_ascii=False, separators=(",", ":"))};\n', 'utf8')
