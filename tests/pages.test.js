@@ -1526,3 +1526,47 @@ test('lettering, words you already know and the extra verbs work', async t => {
   assert.ok(gap.length > 40, `${gap.length} words with a line`); assert.deepEqual(gap.filter(g => g[1] !== 4 || g[2] !== 1 || g[3] !== 4), []);
   assert.deepEqual(errors(), []);
 });
+
+test('the first opening asks four questions, makes a plan at the chosen pace, and then finds the level', async t => {
+  const { page, errors } = await openApp(t);
+  const main = () => page.innerText('#main'), plan = () => page.evaluate(() => { const { E, coach } = window.AL; return { ...E.S().settings.plan, start: coach.start(), pace: coach.pace() }; });
+  assert.match(await main(), /Question 1 of 4/); assert.equal(await page.locator('.askopt.sel').count(), 0, 'nothing looks chosen yet');
+  await page.click('[data-setup=pick][data-v=talk]'); await page.click('[data-setup=back]'); assert.equal(await page.getAttribute('[data-v=talk]', 'aria-pressed'), 'true');
+  await page.click('[data-v=talk]'); await page.click('[data-setup=pick][data-v="30"]'); await page.click('[data-setup=pick][data-v=say]');
+  const n = (await page.locator('.askopt b').allInnerTexts()).map(x => +x.match(/\d+/)[0]); assert.ok(n[0] < n[1] && n[1] < n[2], `the three starts differ: ${n}`);
+  await page.click('[data-setup=pick][data-v=easy]');
+  const p = await plan(); assert.deepEqual([p.why, p.min, p.like, p.start, p.pace], ['talk', 30, 'say', 'easy', n[0]]);
+  assert.match(await main(), /Find my level/);
+  await page.reload(); assert.match(await main(), /Your plan[\s\S]*Find my level/i, 'the plan is kept if the app closes here');
+  await page.click('[data-a=zero]'); await page.waitForSelector('.plancard');
+  await page.evaluate(() => { location.hash = 'steps'; }); await page.waitForSelector('.stepc'); assert.equal(await page.locator('.ask').count(), 0, 'Three steps does not ask again');
+  /* Later: another start, from the learning engine. */
+  await page.evaluate(() => { location.hash = 'start'; }); await page.waitForSelector('[data-v=talk].sel');
+  for (const v of ['talk', '30', 'say', 'quick']) await page.click(`[data-setup=pick][data-v="${v}"]`);
+  assert.equal((await plan()).pace, n[2]); assert.match(await main(), /See today’s plan/);
+  await page.click('.planready a[href="#path"]'); await page.waitForSelector('.plancard');
+  await page.evaluate(() => { location.hash = 'start'; }); await page.waitForSelector('.ask'); await page.click('[data-setup=skip]'); await page.waitForFunction(() => location.hash === '#engine'); assert.equal((await plan()).pace, n[2], 'cancelling changes nothing');
+  assert.doesNotMatch(await main(), BROKEN); assert.deepEqual(errors(), []);
+});
+
+test('skipping the first questions still gives a plan', async t => {
+  const { page, errors } = await openApp(t);
+  await page.click('[data-setup=skip]'); assert.match(await page.innerText('.planready'), /20 minutes/); assert.deepEqual(errors(), []);
+});
+
+test('hours count while the app is used or playing, and stop when it is left alone', async t => {
+  const { page, errors } = await openApp(t);
+  await page.clock.install(); await page.evaluate(() => { window.AL.E.S().skipPlace = true; }); await page.reload();
+  const total = () => page.evaluate(() => { window.AL.hours.count(); return window.AL.hours.sums().total; });
+  const saved = await page.evaluate(() => localStorage.getItem('arabic-lab-v1'));
+  await page.clock.runFor(60e3); let n = await total(); assert.ok(n >= 59 && n <= 62, `a minute: ${n}`);
+  assert.equal(await page.evaluate(() => localStorage.getItem('arabic-lab-v1')), saved, 'counting never saves the progress');
+  await page.clock.runFor(20 * 60e3); n = await total(); assert.ok(n >= 165 && n <= 200, `stops after three minutes: ${n}`);
+  await page.evaluate(() => { window.AL.E.audible = () => true; location.hash = 'surah/112'; }); await page.clock.runFor(10 * 60e3); const m = await total(); assert.ok(Math.abs(m - n - 600) < 20, `counts while playing: ${m - n}`);
+  assert.ok(await page.evaluate(() => window.AL.hours.sums().parts.quran) > 580);
+  await page.evaluate(() => { window.AL.E.audible = () => false; }); await page.reload(); assert.ok(await total() >= m, 'kept without a save');
+  await page.evaluate(() => { const { E } = window.AL; E.S().time.phone = { d: { '2026-01-05': 7200 }, p: { read: 7200 } }; E.S().study = { '2026-01-06': { s: 600, d: 1 } }; location.hash = 'me'; });
+  await page.waitForSelector('.hours'); const text = await page.innerText('.hours'); assert.match(text, /2 h 2\d min[\s\S]*5 January 2026/); assert.match(text, /Stories and listening/); assert.doesNotMatch(text, BROKEN);
+  assert.deepEqual(await page.evaluate(() => [0, 40, 1500, 3600, 11100, 475200].map(window.AL.hours.say)), ['0 min', 'Under a minute', '25 min', '1 h', '3 h 5 min', '132 hours']);
+  assert.deepEqual(errors(), []);
+});

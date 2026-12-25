@@ -25,16 +25,16 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
 const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = E.measures().learned.toLocaleString(); };
 document.addEventListener('al-points', () => hud());
 
-const ROUTES = ['path', 'course', 'steps', 'plan', 'alongside', 'review', 'library', 'quranhome', 'quransteps', 'mywords', 'practice', 'stories', 'mystery', 'retell', 'own', 'many', 'translate', 'letters', 'write', 'build', 'sounds', 'ears', 'labels', 'hands', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'byheart', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'appearance', 'settings', 'engine'];
+const ROUTES = ['path', 'course', 'steps', 'plan', 'alongside', 'review', 'library', 'quranhome', 'quransteps', 'mywords', 'practice', 'stories', 'mystery', 'retell', 'own', 'many', 'translate', 'letters', 'write', 'build', 'sounds', 'ears', 'labels', 'hands', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'byheart', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'appearance', 'settings', 'engine', 'start'];
 const route = () => { const h = location.hash.slice(1).split('/')[0]; return ROUTES.includes(h) ? h : 'path'; };
 AL.render = () => {
   if (L.active()) return;
   const r = route(); if (r !== 'steps' && r !== 'quransteps' && !AL.steps.links(r)) AL.steps.on = false;
   if (!AL.steps.links(r)) AL.steps.q = r === 'quransteps';
-  const top = AL.steps.links(r) ? AL.steps.q ? 'quranhome' : 'steps' : ['plan', 'alongside'].includes(r) ? 'steps' : r === 'teacher' ? 'review' : r === 'course' ? 'path' : ME.some(x => x[0] === r) ? 'me' : QUR.includes(r) || (r === 'practice' && AL.practice.ofQuran()) ? 'quranhome' : LIB.includes(r) ? 'library' : r;
+  const top = AL.steps.links(r) ? AL.steps.q ? 'quranhome' : 'steps' : ['plan', 'alongside'].includes(r) ? 'steps' : r === 'teacher' ? 'review' : r === 'course' ? 'path' : r === 'start' || ME.some(x => x[0] === r) ? 'me' : QUR.includes(r) || (r === 'practice' && AL.practice.ofQuran()) ? 'quranhome' : LIB.includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud(); AL.surahWords.need();
-  const v = { path, course, steps: AL.steps.page, plan: AL.steps.planPage, alongside: AL.steps.alongside, quransteps: AL.steps.quranPage, review, library, quranhome, mywords, practice: AL.practice.page, stories, mystery: AL.mystery.page, labels: AL.labels.page, hands: AL.hands.page, retell: AL.retell.page, write: AL.write.page, ears: AL.ears.page, own: AL.own.page, many: AL.senses.page, translate: AL.translate.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, byheart: AL.quran.heart, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings, engine: AL.coach.page }[r];
+  const v = { path, course, steps: AL.steps.page, plan: AL.steps.planPage, alongside: AL.steps.alongside, quransteps: AL.steps.quranPage, review, library, quranhome, mywords, practice: AL.practice.page, stories, mystery: AL.mystery.page, labels: AL.labels.page, hands: AL.hands.page, retell: AL.retell.page, write: AL.write.page, ears: AL.ears.page, own: AL.own.page, many: AL.senses.page, translate: AL.translate.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, byheart: AL.quran.heart, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings, engine: AL.coach.page, start: AL.setup.page }[r];
   main().className = r === 'path' ? '' : 'tidy';
   main().innerHTML = v();
   if (r === 'letters') setupPad(); if (r === 'write') AL.write.setup();
@@ -76,14 +76,9 @@ function course() {
   <div class="sec"><h2>Branches</h2><p class="mut">These open as you go. Take them in any order.</p>${tracks(TRACKS.slice(3))}</div>
   <div class="card how"><h3>How this works</h3><p class="mut">Each unit: meet the items, hear them, read and spell them, say them aloud, then pass a checkpoint at 80% to unlock the next. A miss costs nothing and comes back a few questions later. Answers given too fast to have read the question don’t count.</p><div class="row"><button class="btn sm" data-a="place">Retake the level test</button><a href="${RESEARCH}" target="_blank" rel="noopener">The research behind the design</a></div></div>`;
 }
-function welcome() {
-  return `<section class="hero" style="text-align:center"><div class="ar" style="font-size:clamp(54px,9vw,88px);line-height:1.4">أَهْلًا وَسَهْلًا</div><p class="over" style="margin-top:6px">Your daily journey</p><h1 style="margin:0 0 8px">Make Arabic part of your <em>everyday.</em></h1>
-    <p class="lead" style="max-width:56ch;margin:0 auto 20px">Some people start with no Arabic at all; others can already read, or know the prayer, or did a year at school. Take a five-minute test and start at the right unit, or begin from the alphabet.</p>
-    <div class="row" style="justify-content:center"><button class="btn p" data-a="place">Find my level (5 min)</button><button class="btn" data-a="zero">I’m new: start from zero</button></div>${AL.saving.welcome()}</section>`;
-}
 const shortDay = key => { const [y, mo, d] = key.split('-').map(Number); return new Date(y, mo - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }); };
 function path() {
-  if (!E.met().length && !S().placement && !S().skipPlace) return welcome();
+  if (AL.setup.fresh()) return AL.setup.page();
   const nu = E.nextUnit(), learned = E.measures().met;
   const hero = nu ? (nu.letters ? D.VOCAB[nu.words][0].ar : nu.id === 'u5' ? 'بَ بِ بُ' : nu.id === 'u7' ? 'ك ت ب' : nu.id === 'u6' ? 'مَرْحَبًا' : nu.id === 'a1' ? 'اللّٰهُ أَكْبَر' : nu.id === 'a2' ? 'ٱلْحَمْدُ' : nu.id === 'u8' ? 'أَنَا' : nu.id === 'u9' ? 'كَتَبَ' : nu.id === 'u10' ? 'مَا هٰذَا؟' : nu.id === 'u11' ? 'كَبِيرٌ' : nu.id === 'u12' ? 'أَيْنَ؟' : nu.id === 'u13' ? 'عَائِلَةٌ' : nu.id === 'u14' ? '١ ٢ ٣' : nu.id === 'u15' ? 'كُتُبٌ' : nu.id === 'u16' ? 'عِنْدِي' : nu.id === 'u17' ? 'أَذْهَبُ' : nu.id === 'u18' ? 'أَكْبَرُ' : nu.branch === 'D' ? 'ظَهْرٌ' : nu.branch === 'B' ? 'إِزَّيَّك' : nu.branch === 'C' ? 'كِيفَك' : 'عَرَبِي') : 'أَحْسَنْتَ';
   const pr = nu ? E.unitProgress(nu.id) : null;
@@ -761,6 +756,7 @@ function me() {
   return `${meHead('me', 'Me', 'How you’re doing, at a glance.')}
   <div class="grid g4 metiles"><div class="card"><div class="mut">Remembered after 30 days</div><b style="font-size:28px">${m.asked ? m.kept : '–'}</b><div class="mut">${m.asked ? `of ${m.asked} words asked again a month or more later` : m.from ? `first result on ${shortDay(m.from)}` : 'starts with your first words'}</div></div><div class="card"><div class="mut">Learned</div><b style="font-size:28px">${m.learned}</b><div class="mut">of ${m.met} words met · right on three separate days</div></div>
   <div class="card"><div class="mut">Streak</div><b style="font-size:28px">${E.streak()} day${E.streak() === 1 ? '' : 's'}</b><div class="mut">${E.daysStudied()} day${E.daysStudied() === 1 ? '' : 's'} studied in all · ${E.skipsLeft()} of ${E.SKIPS} days off left this week</div></div><div class="card"><div class="mut">Units passed</div><b style="font-size:28px">${passed}</b><div class="mut">of ${D.UNITS.length} · ${s.speakPasses || 0} phrases spoken</div></div></div>
+  <div class="sec"><h2>Your hours</h2>${AL.hours.card()}</div>
   <div class="sec"><h2>Your level</h2>${skillParts().level}</div>
   <div class="sec"><h2>Last 21 days</h2><div class="card"><div class="hist" id="hist"></div><p class="mut" style="margin:8px 0 0">Points per day. Daily goal: ${st.goal}.</p></div></div>`;
 }
@@ -920,7 +916,7 @@ document.addEventListener('click', async e => {
   else if (a === 'copyprog') { try { await navigator.clipboard.writeText(JSON.stringify(E.snapshot())); AL.toast('Copied. Paste it into Me on the other device.'); } catch (err) { AL.toast('Couldn’t copy here.'); } }
   else if (a === 'pasteprog') { $('#progin').hidden = false; $('#mergebtn').hidden = false; $('#progin').focus(); }
   else if (a === 'mergeprog') { try { const n = E.merge(JSON.parse($('#progin').value)); E.save(); AL.toast(n ? 'Merged.' : 'Nothing new in that progress.'); AL.render(); } catch (err) { AL.toast('That isn’t Arabic lab progress.'); } }
-  else if (a === 'reset') AL.modal('Start again from zero?', '<p>This clears every word learned, your points, streak and badges on this device and your account. It can’t be undone.</p>', [{ l: 'Cancel' }, { l: 'Erase my progress', c: 'b', fn: () => { E.reset(); AL.render(); AL.toast('Progress cleared.'); } }]);
+  else if (a === 'reset') AL.modal('Start again from zero?', '<p>This clears every word learned, your points, streak and badges on this device and your account. Your hours stay. It can’t be undone.</p>', [{ l: 'Cancel' }, { l: 'Erase my progress', c: 'b', fn: () => { E.reset(); AL.render(); AL.toast('Progress cleared.'); } }]);
 });
 /* Which folds are open, so a redraw keeps them that way. */
 document.addEventListener('click', e => { const f = e.target.closest('summary[data-fold]'); if (f) folds[f.dataset.fold] = !f.parentElement.open; });

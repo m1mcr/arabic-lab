@@ -126,6 +126,8 @@ E.merge = o => {
   for (const [b, v] of Object.entries(o.badges || {})) if (!S.badges[b]) { S.badges[b] = v; n++; }
   const ahead = (o.earned || 0) - (S.earned || 0) || (o.lost || 0) - (S.lost || 0);
   if (ahead > 0) { S.earned = o.earned || 0; S.lost = o.lost || 0; S.points = o.points || 0; n++; }
+  /* Hours in the app: every device counts only its own, upwards, so the larger number is the later one. */
+  for (const [id, x] of Object.entries(o.time || {})) { const m = (S.time = S.time || {})[id] || {}, most = (a, b) => { const r = Object.assign({}, a); for (const [k, v] of Object.entries(b || {})) r[k] = Math.max(r[k] || 0, v); return r; }; put(S.time, id, { d: most(m.d, x.d), p: most(m.p, x.p) }); }
   /* The learning engine's weekly check-ins, by day: the one written last wins. */
   for (const [d, v] of Object.entries(o.checks || {})) { const m = (S.checks = S.checks || {})[d]; if (!m || v.t > m.t || (v.t === m.t && JSON.stringify(canon(v)) > JSON.stringify(canon(m)))) put(S.checks, d, v); }
   put(S, 'log', mergeList(S.log, o.log, x => x[0], LOG_MAX));
@@ -176,8 +178,8 @@ E.merge = o => {
   return n;
 };
 E.snapshot = () => JSON.parse(JSON.stringify(S));
-/* Starting again clears the learning, not a teacher's review answers. */
-E.reset = () => { const { review } = S; S = fresh(); if (review) S.review = review; E.save(); };
+/* Starting again clears the learning, not a teacher's review answers or the hours spent. */
+E.reset = () => { const { review, time } = S; S = fresh(); if (review) S.review = review; if (time) S.time = time; E.save(); };
 
 /* Answers on the Teacher review page, kept by the date of the sheet because its row numbers can change when it is made again.
    Each answer has the time it was given, and a cleared one stays as a blank, so the newest wins between devices. */
@@ -582,6 +584,7 @@ E.playUrl = async (src, at, onCut) => {
 /* Pauses what is playing, or carries on. E.clock() is how far it has got, in seconds. */
 E.pause = on => { if (!player) return; if (on) player.pause(); else player.play().catch(() => { }); };
 E.clock = () => player ? player.currentTime : 0;
+E.audible = () => { try { if (speechSynthesis.speaking && !speechSynthesis.paused) return true; } catch (e) { } return !!player && !player.paused && !player.ended; };
 let voices = null;
 E.loadVoices = () => voices = voices || new Promise(done => {
   const el = document.createElement('script'); el.src = 'js/voices.js'; el.onload = done;
