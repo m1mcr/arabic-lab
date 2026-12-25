@@ -504,8 +504,9 @@ E.earDone = (id, ok, ms) => { const all = S.ears = S.ears || {}, r = all[id] = a
 E.retoldDone = id => { const all = S.retold = S.retold || {}, r = all[id] = all[id] || { n: 0 }; r.n++; r.t = Date.now(); };
 /* Three steps page. steps[day] marks which of words, read and say were done that day, wherever in the app they were done. */
 E.stepsOn = day => (S.steps || {})[day] || {};
-E.stepDone = k => {
-  const all = S.steps = S.steps || {}, t = E.today(), d = all[t] = all[t] || {}; if (d[k]) return;
+/* q: it was done with the Qur'an. The Qur'an round goes by those marks (qwords, qread, qsay); the ordinary ones count both kinds. */
+E.stepDone = (k, q) => {
+  const all = S.steps = S.steps || {}, t = E.today(), d = all[t] = all[t] || {}; if (q) d['q' + k] = 1; if (d[k]) return;
   d[k] = 1; const c = studyDay(); if (!E.waiting().length) dayCounts(c);
   const round = !!(d.words && d.read && d.say);
   if (round) E.award(10, 'Finished the three steps');

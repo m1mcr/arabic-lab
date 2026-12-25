@@ -183,10 +183,10 @@ const I = n => AL.L.I(n), pct = x => `${Math.round(100 * x)}%`, btn = (act, l, c
 const nice = key => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }); };
 const planCard = full => {
   const x = X.today(), n = x.list.filter(i => !i.done && !i.extra).length;
-  return `<section class="card plancard"><div class="chead"><div><p class="over">Today’s plan</p><h2>${n ? `About ${x.mins} minutes` : 'All done for today'}</h2></div>${full ? '' : '<a class="btn sm" href="#engine">How it’s worked out</a>'}</div>
-    ${x.heavy ? `<p class="mut">${count(E.waiting().length, 'word')} are waiting, so there are fewer new ones until the pile is smaller.</p>` : ''}
-    <ol class="planl">${x.list.map(i => `<li class="${i.done ? 'done' : i === x.next ? 'next' : ''}"><span class="pn" aria-hidden="true">${i.done ? I('ok') : ''}</span><span class="pt"><b>${esc(i.t)}</b><small>${i.done ? 'Done today' : esc(i.about)}</small></span><span class="pm">${i.done ? '' : `${i.mins} min`}</span>${btn(i.go, i.done ? 'More' : esc(i.l), `sm${i === x.next ? ' p' : ''}`).replace('<button', `<button aria-label="${esc(i.done ? 'More' : i.l)}: ${esc(i.t)}"`)}</li>`).join('')}</ol>
-    ${n ? '' : '<p class="mut">This is a good place to stop. Coming back tomorrow does more than carrying on now.</p>'}</section>`;
+  return `<section class="card plancard"><div class="chead"><h2>Today’s plan</h2><span class="mut">${n ? `About ${x.mins} minutes` : 'All done'}</span></div>
+    ${x.heavy ? `<p class="mut">${count(E.waiting().length, 'word')} are waiting, so there are fewer new ones for now.</p>` : ''}
+    <ol class="planl">${x.list.map(i => `<li class="${i.done ? 'done' : i === x.next ? 'next' : ''}"><span class="pn" aria-hidden="true">${i.done ? I('ok') : ''}</span><span class="pt"><b>${esc(i.t)}</b>${i.done ? '' : `<small>${esc(i.about)}</small>`}</span><span class="pm">${i.done ? 'Done' : `${i.mins} min`}</span>${btn(i.go, i.done ? 'More' : esc(i.l), `sm${i === x.next ? ' p' : ''}`).replace('<button', `<button aria-label="${esc(i.done ? 'More' : i.l)}: ${esc(i.t)}"`)}</li>`).join('')}</ol>
+    ${full ? '' : AL.habit.line()}</section>`;
 };
 /* The check-in: what happened, what changes and why. After an automatic change it stays for a few days, until it is closed. */
 const why = (a, b, s) => {
@@ -209,8 +209,9 @@ X.checkin = () => {
     <p>${why(a, b, s)}</p><p class="mut">Since the last one: ${count(s.days, 'study day')}, ${count(s.w, 'new word')} and ${count(s.r, 'review')}${s.right !== null ? `, with ${pct(s.right)} of words remembered` : ''}.</p>
     <div class="row">${asking ? `${btn(`data-coach="pace" data-n="${b}"`, b === a ? 'Carry on' : `Change to ${b}`, 'p')}${b === a ? '' : btn(`data-coach="pace" data-n="${a}"`, `Keep ${a}`)}` : `${btn('data-coach="seen"', 'OK', 'p')}${b === a ? '' : btn(`data-coach="pace" data-n="${a}"`, `Go back to ${a}`)}`}${more ? btn(`data-a="stepplan" data-set='${JSON.stringify({ min: up })}'`, `You study about ${all} minutes: plan for ${up}`) : ''}</div></section>`;
 };
-/* On Path: the check-in, if there is one, and today's plan. */
-X.home = () => { if (!plan()) return `<section class="card nudge plancard"><div><h2>Get a plan for each day</h2><p class="mut">Answer five quick questions about your time and goals. The app then works out how much to learn each day, and adjusts it as you go.</p></div><a class="btn p" href="#steps">Make my plan</a></section>`; X.tick(); return X.checkin() + planCard(); };
+/* For Path: the weekly check-in, if there is one, and today's plan, or a way to make one. */
+X.news = () => { if (!plan()) return ''; X.tick(); return X.checkin(); };
+X.card = () => plan() ? planCard() : `<section class="card nudge plancard"><div><h2>Get a plan for each day</h2><p class="mut">Five quick questions about your time and goals. The app then works out how much to learn each day.</p></div><a class="btn p" href="#steps">Make my plan</a></section>`;
 
 const seg = (label, items, cur, act) => `<div class="seg" role="group" aria-label="${label}">${items.map(([k, l]) => `<button data-coach="${act}" data-v="${k}" aria-pressed="${k === cur}">${l}</button>`).join('')}</div>`;
 function knows(m) {
@@ -258,20 +259,20 @@ const claude = () => !E.canAI() ? '' : `<div class="sec"><h2>Say it in your own 
 const WHY_FOR = q => q === 0 ? 'talk' : q === 100 ? 'quran' : 'both';
 const setMix = v => { const why = WHY_FOR(v); AL.steps.setPlan({ why }); S().settings.coach = Object.assign({}, S().settings.coach, { mix: v, why }); };
 X.page = () => {
-  const head = AL.parts.meHead('engine', 'Learning engine', 'It works out how much to learn each day from your own answers, plans everyday and Qur’anic Arabic together, and checks itself once a week.');
-  if (!plan()) return head + X.home();
+  const head = AL.parts.meHead('engine', 'Learning engine', 'It works out how much to learn each day from your own answers, and checks itself once a week.');
+  if (!plan()) return head + X.card();
   X.tick();
   const x = X.now(), p = plan(), n = X.pace(), lo = Math.round(x.low), hi = Math.round(x.high), wide = lo === hi ? count(lo, 'new word') : `${lo} to ${hi} new words`, own = p.words || (p.q || {}).words;
   return `${head}${X.checkin()}${planCard(true)}
   <div class="sec"><h2>What you’re learning</h2><div class="card">${seg('What you’re learning', MIX, X.mix(), 'mix')}<p class="mut segnote">${letters() ? 'Both kinds start with the letters, so for now every new item comes from the course. Your choice takes over after Unit 5.' : X.mix() % 100 ? 'New words, reading and speaking are shared out in this proportion. Both kinds use one review schedule, so doing both doesn’t double your reviews.' : 'You can change this at any time. Words you have learned of the other kind still come back in review.'}</p></div></div>
-  <div class="sec"><h2>Your pace</h2><div class="card pace"><div class="pace-w"><div><b>New words a day</b><small class="mut">In ${p.min} minutes a day, ${wide} fit. <a href="#steps">Change my time</a></small></div>
+  <div class="sec"><h2>Your pace</h2><div class="card pace"><div class="pace-w"><div><b>New words a day</b><small class="mut">In ${p.min} minutes a day, ${wide} fit. <a href="#plan">Change my time</a></small></div>
     <div class="stepper" role="group" aria-label="New words a day"><button data-coach="pace" data-n="${n - 1}" aria-label="Fewer words" ${n > 1 ? '' : 'disabled'}>−</button><b aria-live="polite">${n}</b><button data-coach="pace" data-n="${n + 1}" aria-label="More words" ${n < MOST ? '' : 'disabled'}>+</button></div></div>
     ${n > hi + 1 ? `<div class="note gold"><p>More than fits. Expect about ${Math.round((load(X.ahead(n, SPAN, x.model.memory.off).reviews) * x.model.review.value + n * x.model.fresh.value) / 60)} minutes a day on words alone in the coming weeks, where your plan leaves ${Math.round(planned(p) / 60)}.</p><div class="row">${btn(`data-coach="pace" data-n="${Math.max(1, Math.round(x.n))}"`, `Use ${Math.max(1, Math.round(x.n))}`, 'sm')}</div></div>` : ''}
-    ${own ? `<div class="note"><p>You set your own number of flashcards on Three steps, and that stands there.</p><div class="row">${btn('data-coach="follow"', 'Use this pace there too', 'sm')}</div></div>` : ''}
+    ${own ? `<div class="note"><p>You set your own number of flashcards on Your plan, under Three steps, and that stands there.</p><div class="row">${btn('data-coach="follow"', 'Use this pace there too', 'sm')}</div></div>` : ''}
     <div class="styles">${seg('Who sets the pace', Object.entries(STYLES).map(([k, [l]]) => [k, l]), X.style(), 'style')}<p class="mut segnote">${STYLES[X.style()][1]}${X.style() === 'own' ? '' : ' A quiet week changes nothing, and missed days are never added on.'}</p></div></div></div>
-  <div class="sec"><h2>What it has learned about you</h2>${knows(x.model)}</div>
-  <div class="sec"><h2>Where this pace leads</h2><div class="card">${future(x)}<p class="mut">If you carry on as you are. With made-up learners, the three-month range held about eight times in ten. Real life is less tidy, so take it as a rough guide.</p></div></div>
-  <div class="sec"><h2>How good are its guesses?</h2><div class="card">${record()}</div></div>
+  <div class="sec shelves"><details class="card fold shelf" open><summary><b>Where this pace leads</b></summary><div class="shelf-in">${future(x)}<p class="mut">If you carry on as you are. With made-up learners, the three-month range held about eight times in ten. Real life is less tidy, so take it as a rough guide.</p></div></details>
+  <details class="card fold shelf"><summary><b>What it has learned about you</b></summary><div class="shelf-in">${knows(x.model)}</div></details>
+  <details class="card fold shelf"><summary><b>How good are its guesses?</b></summary><div class="shelf-in">${record()}</div></details></div>
   ${claude()}
   <details class="card fold about"><summary><b>How it works, and how far to trust it</b></summary>
     <p>It keeps a few numbers about you: how long a review and a new word take, how often words come back right, and how many days a week you study. Each starts from a typical value and moves towards your own as you answer. It then plays your review schedule forward eight weeks and finds the number of new words that fills your time without running over.</p>

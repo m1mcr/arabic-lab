@@ -37,6 +37,11 @@ X.card = () => {
   }
   return `<div class="card daycard${d.done ? ' done' : ''}"><p class="over">${over}</p><h3>${title}</h3><p>${text}</p>${bar}${btns ? `<div class="row">${btns}</div>` : ''}${footer()}</div>`;
 };
+/* The same in one line, for the foot of today's plan on Path. */
+X.line = () => {
+  const d = E.day(), left = E.skipsLeft(), n = `${count(d.need, d.waiting ? 'review' : 'answer')}`;
+  return `<div class="dayline"><span>${d.done ? '<b>Today counts.</b> A good place to stop.' : d.off ? '<b>A day off.</b> A round still counts if you change your mind.' : `<b>${d.got ? n.replace(' ', ' more ') : n}</b> and today counts`}</span><span class="row">${!d.done && !d.off && !d.got && E.daysStudied() && left ? `<button class="lnk" data-habit="off" title="${left} of ${E.SKIPS} days off left this week">Take today off</button>` : ''}<button class="lnk" data-habit="time">${X.cue() || 'Choose a study time'}</button></span></div>`;
+};
 /* For the end of a round (lesson.js): what was remembered, and whether this is a good place to stop. r.kept holds words remembered after a week or more. */
 X.end = (r = {}) => {
   const d = E.day(), kept = [...new Set((r.kept || []).map(x => x.id))].length, min = (E.S().settings.plan || {}).min, full = min && d.secs >= min * 60, out = [];
