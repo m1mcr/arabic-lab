@@ -281,3 +281,16 @@ test('reciters: every verse and word has a time, in order, inside its file', () 
     assert.ok(heard / all > 0.995, `${r.id}: ${heard} of ${all} words`);
   }
 });
+
+test('every Qur’an topic has a name, a group and real verses', () => {
+  const { AL_QURAN: Q } = load('js/quran/index.js', 'js/quran/topics.js'), { list, groups, first, version } = Q.topics, problems = [];
+  assert.match(version, /^\d{4}-\d\d-\d\d$/); assert.equal(new Set(list.map(x => x.id)).size, list.length); assert.equal(new Set(list.map(x => x.en)).size, list.length);
+  first.forEach(id => { if (!list.some(x => x.id === id)) problems.push(`first ${id}`); });
+  groups.forEach(g => { if (!list.some(x => x.g === g)) problems.push(`${g} is empty`); });
+  list.forEach(x => {
+    if (!x.en || !/[ء-ي]/.test(x.ar) || !groups.includes(x.g)) problems.push(x.en || x.id);
+    let last = 0;
+    x.v.split(',').forEach(r => { const m = r.match(/^(\d+):(\d+)(?:-(\d+))?$/); if (!m) return problems.push(`${x.en} ${r}`); const [s, a, b] = [+m[1], +m[2], +(m[3] || m[2])], n = (Q.surahs[s - 1] || {}).n; if (a < 1 || b < a || !(b <= n) || s * 1000 + a <= last) problems.push(`${x.en} ${r}`); last = s * 1000 + b; });
+  });
+  assert.deepEqual(problems, []);
+});

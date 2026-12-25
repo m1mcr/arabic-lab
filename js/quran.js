@@ -121,7 +121,7 @@ const home = () => {
   return `${AL.parts.libHead('surah', 'All 114 surahs, with a translation, the meaning of each word, and tafsir to explain each verse.')}
   ${x ? `<a class="card yel goon" href="${url(at.s, at.a)}"><span><small>Carry on reading</small><b>${esc(x.tr)}, verse ${at.a}</b></span><span class="ar" lang="ar" aria-hidden="true">${esc(x.ar)}</span></a>` : ''}
   ${progress(st)}<div class="ctls"><input type="search" id="qfind" placeholder="Surah name or number, or a verse such as 2:255" value="${esc(find)}" aria-label="Find a surah or verse"></div>
-  ${downloads()}${heart()}<div class="surahs" id="qlist">${list()}</div>${credits()}`;
+  ${AL.topics.teaser()}${downloads()}${heart()}<div class="surahs" id="qlist">${list()}</div>${credits()}`;
 };
 
 /* ---------- how much has been read ---------- */
@@ -246,12 +246,17 @@ const marked = (s, x, was) => {
   document.querySelectorAll('.vs').forEach(v => { v.querySelector('.qrbox').innerHTML = readBtn(s, +v.dataset.v); }); document.querySelector('#qend').innerHTML = endBox(s, x);
   const n = E.qreadStats().today, g = goal(); if (was < g && n >= g) { AL.toast(`That’s today’s ${vs(g)}.`); E.stepDone('read'); E.save(); }
 };
-const block = (s, a) => {
-  const T = Q.text[s], i = a - 1, t = trans(), open = opened.has(`${s}:${a}`);
+/* The verse and its translation. */
+const texts = (s, a) => {
+  const T = Q.text[s], i = a - 1, t = trans();
   const line = T[t === 'none' ? Object.keys(Q.trans)[0] : t][i], src = Q.sources[t === 'none' ? Object.keys(Q.trans)[0] : t], fn = t !== 'none' && T[t + 'Notes'][i];
+  return `<div class="ayah" lang="ar" data-line-en="${esc(line.replace(/\[\d+\]/g, ''))}" data-line-tr="${esc(T.wtr[i].join(' '))}" data-source="${esc(`${src.title}, version ${src.version}, QuranEnc.com`)}">${verse(T.ar[i], T.wen[i], T.wtr[i], T.pairs[a])} <span class="ayn">﴿${num(a)}﴾</span></div>
+    ${t === 'none' ? '' : `<p class="ven">${marks(line)}</p>${fn ? `<details class="vfn"><summary>Translator’s notes</summary><p>${notes(fn)}</p></details>` : ''}`}`;
+};
+const block = (s, a) => {
+  const open = opened.has(`${s}:${a}`);
   return `<article class="vs" id="v${a}" data-v="${a}"><div class="vtop"><span class="snum">${s}:${a}</span>${RECITED(s) ? `<button class="play sm" data-a="qsay" data-v="${a}" aria-label="${single() ? `Play verse ${a}` : `Play from verse ${a}`}">${I('play')}</button>` : ''}</div>
-    <div class="ayah" lang="ar" data-line-en="${esc(line.replace(/\[\d+\]/g, ''))}" data-line-tr="${esc(T.wtr[i].join(' '))}" data-source="${esc(`${src.title}, version ${src.version}, QuranEnc.com`)}">${verse(T.ar[i], T.wen[i], T.wtr[i], T.pairs[a])} <span class="ayn">﴿${num(a)}﴾</span></div>
-    ${t === 'none' ? '' : `<p class="ven">${marks(line)}</p>${fn ? `<details class="vfn"><summary>Translator’s notes</summary><p>${notes(fn)}</p></details>` : ''}`}
+    ${texts(s, a)}
     <button class="btn sm" data-a="qtaf" data-v="${a}" aria-expanded="${open}">Tafsir</button> ${readBox(s, a)}${open ? tafsir(s, a) : ''}</article>`;
 };
 const credits = () => { const s = Q.sources, link = x => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.site)}</a>`;
@@ -287,7 +292,7 @@ const heads = () => set().quranHeads !== 'none' && !learn;
 const headAt = (s, v) => { const p = heads() && AL.intros.all[s].parts.find(p => p[0] === v); return p ? `<h2 class="qpart">${esc(p[1])}</h2>` : ''; };
 const surah = ({ s, x, a }) => {
   const T = Q.text[s], near = (n, l) => Q.surahs[n - 1] ? `<a href="${url(n)}">${l === 'prev' ? '‹ ' : ''}${esc(Q.surahs[n - 1].tr)}${l === 'next' ? ' ›' : ''}</a>` : '<span></span>';
-  const head = `<header class="phead"><div class="ptop"><a class="crumb" href="#surah">All surahs</a><nav class="sub qnear" aria-label="Next to this surah">${near(s - 1, 'prev')}${near(s + 1, 'next')}</nav></div>
+  const head = `<header class="phead"><div class="ptop"><div class="qback"><a class="crumb" href="#surah">All surahs</a>${AL.topics.back()}</div><nav class="sub qnear" aria-label="Next to this surah">${near(s - 1, 'prev')}${near(s + 1, 'next')}</nav></div>
     <div class="qhead"><div><h1>${esc(x.tr)}</h1><p class="lead">${esc(x.en)} · ${x.n} verses · Revealed in ${x.place}</p></div><span class="ar" lang="ar" aria-hidden="true">${esc(x.ar)}</span></div></header>`;
   if (failed[s]) return `${head}<div class="card"><p>This surah didn’t load. Check your connection and try again.</p><button class="btn b" data-a="qretry">Try again</button></div>`;
   if (!T) { load(s).then(() => { const w = where(); if (w && w.s === s) AL.render(); }); return `${head}<div class="card"><p class="mut">Opening the surah…</p></div>`; }
@@ -397,5 +402,5 @@ const example = (s, a, i) => {
   box.innerHTML = verse(T.ar[a - 1], T.wen[a - 1], T.wtr[a - 1], T.pairs[a]); box.querySelectorAll('.w')[i].classList.add('hit');
   return `<div class="ayah" lang="ar">${box.innerHTML}</div><p>${marks(T[t][a - 1].replace(/\[\d+\]/g, ''))}</p><small class="mut"><a href="${url(s, a)}">${esc(x.tr)} ${s}:${a}</a> · ${esc(Q.sources[t].title)}</small>`;
 };
-AL.quran = { example, byHeart, listen: s => { if (going1() && run.s === s) return stop(); const p = document.querySelector('#qverse'); return where() && single() ? listen(s, p ? +p.value : 1, true) : listen(s, s === 1 ? 1 : 0); }, view: () => { const w = where(); return w ? surah(w) : home(); }, file, load };
+AL.quran = { example, texts, tafsir, size, url, byHeart, listen: s => { if (going1() && run.s === s) return stop(); const p = document.querySelector('#qverse'); return where() && single() ? listen(s, p ? +p.value : 1, true) : listen(s, s === 1 ? 1 : 0); }, view: () => { const w = where(); return w ? surah(w) : home(); }, file, load };
 })(window.AL = window.AL || {});

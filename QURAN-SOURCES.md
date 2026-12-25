@@ -50,6 +50,12 @@ None of these recordings are in this repository or the app. `js/recite.js` plays
 - Tawqit Quran Timings, https://huggingface.co/datasets/kkamranxyz/tawqit-quran-timings , CC0: al-Ḥuṣarī, al-Minshāwī, ʿAbd al-Bāsiṭ, as-Sudays, ash-Shuraym. Made for these same files.
 - Quran word timings on mp3quran.net recordings, Voltaro Studio, https://huggingface.co/datasets/voltarostudio/quran-word-timings-mp3quran , CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: moved to fit our files, for al-Muʿayqilī and Ayyūb verse by verse, and for al-ʿAfāsī by matching the sound of two releases (`tools/reciters/alafasy.py`). Twelve of his surahs (3, 5, 7, 11, 14, 17, 26, 28, 37, 45, 74, 81) didn't fit and aren't offered.
 
+## Topics: Quranpedia.net
+
+Which verses belong to a topic (`js/quran/topics.js`, shown on `#topics`) comes from the topics index of Quranpedia.net (الموسوعة القرآنية), https://quranpedia.net/ , version 2026-12-25, https://quranpedia.net/dumps/topics-index.json.gz . Its licence (https://quranpedia.net/dumps/LICENSE.md , read 25 December 2026) makes the data free to use inside apps, and asks anyone republishing it, in full or in part, as downloadable data to credit Quranpedia.net with a link and state the version. It is corrected continuously, so **get the new file now and then** and run `tools/quran/topics.py`.
+
+Ours, made with AI and not checked by anyone with knowledge of the Qur'an: which of its topics are shown and how they are joined and grouped, their English names, and leaving out 13 references that didn't match their topic (listed as `OUT` in the script). The verses around a listed verse are added by the app and marked "Around it". The verses themselves are the reader's own texts, above.
+
 ## Not included
 
 - The recordings of Quran Foundation's reciters: they may be played and kept by the learner, but not shared from here (see above).

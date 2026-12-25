@@ -696,6 +696,27 @@ test('a surah’s introduction opens before it is begun, leads to its passages a
   assert.deepEqual(errors(), []);
 });
 
+test('a Qur’an topic shows its verses with the ones around them, opens them in the surah and leads back', async t => {
+  const { page, errors } = await openApp(t); const go = h => page.evaluate(x => { location.hash = x; }, h);
+  await go('surah'); await page.click('.teaser a[href="#topics"]'); await page.waitForSelector('.topicg');
+  await page.fill('#tfind', 'talaq'); assert.deepEqual(await page.locator('.topicl b').allInnerTexts(), ['Divorce']);
+  await page.fill('#tfind', 'zzz'); assert.match(await page.innerText('#tlist'), /No topic matches/);
+  await page.fill('#tfind', 'divorce'); await page.click('.topicl a'); await page.waitForSelector('.tpass .vs');
+  assert.match(await page.innerText('#main'), /ask a scholar[^]*Al-Baqara, verses/);
+  const n = await page.locator('.tpass').count(); if (await page.locator('[data-topic-a=more]').count()) { await page.click('[data-topic-a=more]'); assert.ok(await page.locator('.tpass').count() > n); }
+  await page.waitForFunction(() => !/Opening the verses/.test(document.querySelector('#main').innerText));
+  /* The text is the reader's own, word for word. */
+  assert.ok(await page.evaluate(() => { const v = [...document.querySelectorAll('.tpass .vs')].find(x => x.querySelector('.snum').textContent === '2:229'); return v.classList.contains('on') && v.querySelector('.ven').textContent.replace(/\d/g, '') === window.AL_QURAN.text[2].english_saheeh[228].replace(/\[?\d+\]?/g, ''); }));
+  const whole = page.locator('[data-topic-a=whole]').first(), box = page.locator('.tpass').filter({ has: whole }).first(), id = await box.getAttribute('id'), before = await box.locator('.vs').count();
+  await whole.click(); assert.ok(await page.locator(`[id="${id}"] .vs`).count() > before);
+  await page.click('.tpass .snum:text-is("2:229")'); await page.waitForSelector('#v229');
+  await page.click('.qback a:has-text("Back to Divorce")'); await page.waitForSelector('.tpass');
+  await go('surah'); await page.waitForSelector('.surahs'); await go('surah/112'); await page.waitForSelector('#v4'); assert.equal(await page.locator('.qback a').count(), 1);
+  /* No verse stands alone: 107:4 always comes with 107:5, for every topic. */
+  const cut = await page.evaluate(() => window.AL_QURAN.topics.list.flatMap(x => window.AL.topics.passages(x).flatMap(p => { const a = window.AL.topics.around(p); return p.has.filter(v => !a.includes(v) || (v < p.to && !a.includes(v + 1))).map(v => `${x.en} ${p.s}:${v}`); })));
+  assert.deepEqual(cut, []); assert.deepEqual(errors(), []);
+});
+
 test('learning a surah by heart: words hide and show, the text is unchanged, and it comes back after a week', async t => {
   const { page, errors } = await openApp(t);
   await page.evaluate(() => { location.hash = 'surah'; });
