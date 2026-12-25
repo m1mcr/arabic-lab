@@ -1,11 +1,13 @@
 /* What the Windows and Android checks share: open every page in the real app and look for problems. */
-const HASHES = ['path', 'course', 'steps', 'review', 'teacher', 'library', 'talk', 'me', 'skills', 'badges', 'settings'];
+const HASHES = ['path', 'course', 'steps', 'review', 'teacher', 'library', 'quranhome', 'talk', 'me', 'skills', 'badges', 'settings'];
 exports.visit = async (page, shot) => {
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.waitForFunction(() => window.AL && AL.render && document.querySelector('#main').innerText.length > 40);
   await page.evaluate(() => { location.hash = 'library'; });
   await page.waitForSelector('.libcard');
-  const more = await page.$$eval('.libcard', as => as.map(a => a.getAttribute('href').slice(1)));
+  const cards = () => page.$$eval('.libcard', as => as.map(a => a.getAttribute('href').slice(1))), more = await cards();
+  await page.evaluate(() => { location.hash = 'quranhome'; });
+  await page.waitForSelector('.qnow'); more.push(...await cards());
   const problems = [];
   for (const h of [...new Set([...HASHES, ...more])]) {
     await page.evaluate(h => { location.hash = h; }, h);

@@ -61,9 +61,10 @@ const visitAll = async (page, errors) => {
   const linksIn = sel => page.$$eval(sel, as => as.map(a => a.getAttribute('href')));
   const tabs = await linksIn('#tabs a');
   await page.evaluate(() => { location.hash = 'library'; });
-  await page.waitForSelector('.libcard');
-  const pages = [...new Set([...tabs, ...await linksIn('.libcard'), '#teacher', '#course', '#skills', '#badges', '#appearance', '#settings'])];
-  assert.ok(pages.length >= 23, `only found ${pages.length} pages: ${pages.join(' ')}`);
+  await page.waitForSelector('.libcard'); const inLibrary = await linksIn('.libcard');
+  await page.evaluate(() => { location.hash = 'quranhome'; }); await page.waitForSelector('.qnow');
+  const pages = [...new Set([...tabs, ...inLibrary, ...await linksIn('.libcard'), '#teacher', '#course', '#skills', '#badges', '#appearance', '#settings'])];
+  assert.ok(pages.length >= 32, `only found ${pages.length} pages: ${pages.join(' ')}`);
   const problems = [];
   for (const hash of pages) {
     const shown = await page.evaluate(h => {
@@ -717,6 +718,28 @@ test('a Qur’an topic shows its verses with the ones around them, opens them in
   assert.deepEqual(cut, []); assert.deepEqual(errors(), []);
 });
 
+test('the Qur’an has its own section: a tab, a page of its own, and every Qur’an page inside it and not in the Library', async t => {
+  const { page, errors } = await openApp(t), tab = () => page.getAttribute('#tabs a[aria-current]', 'data-r'), go = h => page.evaluate(x => { location.hash = x; }, h);
+  const cards = () => page.$$eval('.libcard', as => as.map(a => a.getAttribute('href')));
+  await page.click('#tabs a[data-r=quranhome]'); await page.waitForSelector('.qnow');
+  assert.match(await page.innerText('.qnow'), /Start reading[^]*Al-Faatiha[^]*0 of 10/);
+  const inside = await cards(); assert.deepEqual(inside, ['#surah', '#topics', '#quran', '#qwords', '#surahwords', '#byheart']);
+  /* Every one of them, a surah, a topic and the Qur'an flashcards keep the Qur'an tab lit, and lead back. */
+  for (const h of [...inside.map(x => x.slice(1)), 'surah/112', 'topics/12', 'surahwords/12']) { await go(h); await page.waitForTimeout(30); assert.equal(await tab(), 'quranhome', h); }
+  for (const h of inside) { await go(h.slice(1)); await page.click('#main .crumb[href="#quranhome"]'); await page.waitForSelector('.qnow'); }
+  await go('qwords'); await page.click('[data-px=cards]'); await page.waitForSelector('.flash'); assert.equal(await tab(), 'quranhome');
+  await page.click('.crumb[href="#qwords"]'); await page.waitForSelector('#qshare');
+  await go('surah/2/255'); await page.waitForFunction(() => { const q = window.AL.E.S().quran; return q && q.s === 2 && q.a === 255; }); await go('quranhome'); await page.waitForSelector('.qnow'); assert.match(await page.innerText('.qnow'), /Carry on reading[^]*Al-Baqara, verse 255/);
+  await go('library'); await page.waitForSelector('.lead a[href="#quranhome"]'); assert.deepEqual((await cards()).filter(x => inside.includes(x)), []);
+  /* The menu fits on every width, with nothing cut off or on top of its neighbour. */
+  for (const width of [320, 360, 390, 768, 861, 960, 1099, 1100, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const bad = await page.evaluate(() => { const as = [...document.querySelectorAll('#tabs a, .hud')].filter(x => x.offsetWidth).map(x => [x.textContent.trim().slice(0, 12), x.getBoundingClientRect(), x.scrollWidth - x.clientWidth]); return [document.documentElement.scrollWidth > innerWidth && 'page too wide', ...as.map(([n, b, over], i) => (b.left < 0 || b.right > innerWidth + .5 || over > 1 || as.slice(0, i).some(([, c]) => b.left < c.right - .5 && c.left < b.right - .5 && b.top < c.bottom - .5 && c.top < b.bottom - .5)) && n)].filter(Boolean); });
+    assert.deepEqual(bad, [], `at ${width}px`);
+  }
+  assert.deepEqual(errors(), []);
+});
+
 test('the words of a surah: opened from the reader, learnt with cards, and counted with the other Qur’an words', async t => {
   const { page, errors } = await openApp(t);
   await page.evaluate(() => { location.hash = 'surah/12'; }); await page.waitForSelector('#v111');
@@ -737,8 +760,8 @@ test('the words of a surah: opened from the reader, learnt with cards, and count
 
 test('learning a surah by heart: words hide and show, the text is unchanged, and it comes back after a week', async t => {
   const { page, errors } = await openApp(t);
-  await page.evaluate(() => { location.hash = 'surah'; });
-  await page.click('.hifz summary'); await page.click('.hifz a.pill[href="#surah/112"]');
+  await page.evaluate(() => { location.hash = 'byheart'; });
+  await page.click('.hifz a.pill[href="#surah/112"]');
   await page.waitForSelector('#v4');
   const text = () => page.locator('.quran .ayah').allTextContents(), was = await text();
   const color = n => page.locator('#v1 .w').nth(n).evaluate(x => getComputedStyle(x).color), clear = 'rgba(0, 0, 0, 0)';
@@ -750,10 +773,9 @@ test('learning a surah by heart: words hide and show, the text is unchanged, and
   assert.notEqual(await color(1), clear);
   assert.deepEqual(await text(), was);
   await page.click('[data-a=qheart][data-v="1"]');
-  await page.evaluate(() => { location.hash = 'surah'; }); await page.waitForSelector('.hifz');
-  assert.match(await page.innerText('.hifz summary'), /1 of 17/);
+  await page.evaluate(() => { location.hash = 'byheart'; }); await page.waitForSelector('.hifz');
+  assert.match(await page.innerText('.hifz .chead'), /1 of 17/);
   await page.evaluate(() => { window.AL.E.S().hifz[112].t -= 8 * 864e5; window.AL.render(); });
-  await page.click('.hifz summary');
   assert.match(await page.innerText('.hifz'), /Go back over Al-Ikhlaas\s+Last recited 8 days ago/);
   assert.deepEqual(errors(), []);
 });
