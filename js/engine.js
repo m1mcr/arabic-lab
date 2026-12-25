@@ -315,9 +315,8 @@ E.applyPlacement = unitIds => {
   });
 };
 E.learn = id => { if (!S.items[id]) S.items[id] = { lvl: 0, reps: 0, lapses: 0, due: E.today(), first: Date.now() }; };
-<<<<<<< HEAD
 /* Everything due, of every kind, the longest overdue for its gap first. */
-E.dueItems = (day = E.today()) => { const t = dayNo(E.today()), late = id => { const r = S.items[id]; return (t - dayNo(r.due)) / Math.max(1, E.gap(r.lvl || 0, r)); }; return Object.keys(S.items).filter(id => S.items[id].due <= day && E.item(id)).map(id => [late(id), id]).sort(([a, i], [b, j]) => b - a || (i < j ? -1 : 1)).map(x => x[1]); };
+E.dueItems = () => { const t = dayNo(E.today()), late = id => { const r = S.items[id]; return (t - dayNo(r.due)) / Math.max(1, E.gap(r.lvl || 0, r)); }; return Object.keys(S.items).filter(id => E.isDue(id) && E.item(id)).map(id => [late(id), id]).sort(([a, i], [b, j]) => b - a || (i < j ? -1 : 1)).map(x => x[1]); };
 /* Course items met, and the real measures: words right on three separate days, and words still right 30 days or more after they were first met. */
 E.met = () => Object.keys(S.items).filter(id => ITEMS[id]);
 const MONTH = 30;
@@ -329,9 +328,6 @@ E.measures = () => {
   const firsts = words.map(id => S.items[id].first).filter(Boolean), from = firsts.length ? E.addDays(E.today(new Date(Math.min(...firsts))), MONTH) : '';
   return { met: words.length, learned: words.filter(E.learned).length, asked: asked.length, kept: kept.length, from };
 };
-=======
-E.dueItems = () => Object.keys(S.items).filter(id => ITEMS[id] && E.isDue(id)).sort((a, b) => (S.items[a].due > S.items[b].due ? 1 : -1));
->>>>>>> origin/claude/project-thread-hujc6k
 E.strength = id => { const r = S.items[id]; return r ? Math.min(1, (r.lvl || 0) / 5) : 0; };
 
 /* ---------- points, study days, badges ---------- */
@@ -356,7 +352,7 @@ const monday = d => { const [y, m, n] = d.split('-').map(Number); return E.addDa
 /* The words due on a day, by default today. Today's leaves out words met or answered today, so a word missed a minute ago isn't waiting again. */
 E.waiting = (day = E.today()) => {
   const t = E.today(), on = x => x && E.today(new Date(x)) === t;
-  if (day !== t) return Object.keys(S.items).filter(id => (E.item ? E.item(id) : ITEMS[id]) && S.items[id].due <= day);
+  if (day !== t) return Object.keys(S.items).filter(id => E.item(id) && S.items[id].due <= day);
   return E.dueItems().filter(id => { const r = S.items[id]; return !on(r.last) && !on(r.first); });
 };
 const dayCounts = c => { if (c.d) return; c.d = 1; document.dispatchEvent(new Event('al-day')); };
