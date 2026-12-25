@@ -1,6 +1,6 @@
 # Sources for the Qur'an reader
 
-The reader (`#surah`, `js/quran.js`) shows published texts word for word. They are in `js/quran/`, one file for each of the 114 surahs, and are made by the scripts in `tools/quran/`. Nothing in them was written or changed for this app. Everything was downloaded from the publishers on 24 December 2026.
+The reader (`#surah`, `js/quran.js`) shows published texts word for word. They are in `js/quran/`, one file for each of the 114 surahs, and are made by the scripts in `tools/quran/`. Nothing in them was written or changed for this app. (The introductions to the surahs, in `js/intros.js`, are ours: see below.) Everything was downloaded from the publishers on 24 December 2026.
 
 ## Arabic: Tanzil (CC BY 3.0)
 
@@ -25,6 +25,13 @@ Quranic Arabic Corpus, Kais Dukes, University of Leeds, https://corpus.quran.com
 
 Tafsir Center for Quranic Studies (Markaz Tafsir), https://tafsir.net/ , from the centre's own data set https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data . Licence: https://creativecommons.org/licenses/by/4.0/ . No changes were made.
 
+## Introductions to the surahs: ours, with one line from the Tafsir Center
+
+“About this surah” is made of two files:
+
+- `js/quran/goals.js`: one line in Arabic on the aim of each surah, exactly as published, and the traditional order of revelation. From the same Tafsir Center data set as the tafsir, CC BY 4.0, made by `tools/quran/goals.py`. Read 25 December 2026.
+- `js/intros.js`: written for this app by Claude. The main idea is a translation of the Tafsir Center's line, so it is a changed version of their work. Which surahs scholars place differently, Mecca or Medina, is taken from the notes in the same data set. The link to the surah before, name, passages (also shown as headings between verses) and what to look out for are from general knowledge; the verse numbers were compared with the Saheeh International translation. **Nobody with knowledge of the Qur'an has checked any of it yet**, and the app says so. Reported virtues of surahs are left out on purpose. The layout (where it was revealed, how it follows on, its theme, then verses under short headings) is like that of many printed translations; no book's introductions or headings were copied or reworded.
+
 ## Recitation: King Fahd Glorious Qur'an Printing Complex
 
 Shaikh Muhammad Ayyub, Ḥafṣ from ʿĀṣim, recorded in 1410 AH, in `js/quran/r001.js` and `r099.js` to `r114.js`: al-Fātiḥa and the 16 short surahs the reader offers to learn by heart. The Complex, https://qurancomplex.gov.sa/ , offers its recitations free for general use, naming computer apps and websites, to government and private users inside and outside Saudi Arabia (https://qurancomplex.gov.sa/en/?p=3979 , read 24 December 2026). Each file also carries this note: “The recitation recording is free and is available on the Complex's website”.
@@ -46,5 +53,7 @@ None of these recordings are in this repository or the app. `js/recite.js` plays
 ## Not included
 
 - The recordings of Quran Foundation's reciters: they may be played and kept by the learner, but not shared from here (see above).
+- Mawdudi's introductions to the surahs, in the abridged English of The Qur'an Project (2013): its notice says no rights are reserved, but the text comes from “Towards Understanding the Qur'an”, published by the Islamic Foundation (now an imprint of Kube Publishing), and nothing was found that shows it may be passed on. Ask both before adding it. Each introduction links to Quran.com's instead.
+- The Majestic Quran's introductions and headings: copyrighted, and no permission was found.
 - Tafsir Ibn Kathir in English: no licence to include it was found, so each verse links to it on Quran.com.
 - Texts from Quran.com's own service: its terms do not allow them in a public repository.
