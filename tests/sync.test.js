@@ -45,7 +45,8 @@ const full = () => ({
   cards: { 'في': { k: 1, t: NOW, f: '2026-12-19' } }, gaps: { 'g-uni': { 1: 83, 2: 50 } }, steps: { '2026-12-19': { words: 1, read: 1 } },
   retention: [{ at: NOW - DAY, pct: 64, n: 14, flagged: ['u1'] }],
   review: { '2026-12-24': { rows: { E1: { v: 'change', n: 'x', t: NOW } }, who: { name: { v: 'A', t: NOW } } } },
-  quran: { s: 2, a: 255, at: NOW - MIN }, hifz: { 112: { on: 1, t: NOW - DAY }, 114: { on: 0, t: NOW } },
+  quran: { s: 2, a: 255, at: NOW - MIN }, qwords: { 'مِن': { k: 1, t: NOW, f: '2026-12-19' } }, endings: { 'prep:0': { k: 1, t: NOW, f: '2026-12-21' } }, conj: { 'study:past:0': { k: 0, t: NOW, f: '2026-12-20' } },
+  qread: { s: { 1: '29t029t2', 112: '000029t0' }, from: 4, ends: ['2026-12-01'] }, hifz: { 112: { on: 1, t: NOW - DAY }, 114: { on: 0, t: NOW } },
   placement: { at: NOW - 9 * DAY, level: 'u2', units: ['u1', 'u2'], score: '8/10' },
   settings: { translit: 'never', voice: 'auto', rate: 0.7, goal: 90, ai: false, vowels: 'light', hoverTr: false, plan: { why: 'quran', look: '2026-12-19', min: 30, like: 'say', target: 250, by: '2027-03-24', words: 0 }, formsHide: ['look'], nameAr: 'سَارَة' },
 });
@@ -152,4 +153,21 @@ test('flashcards and gap scores from both devices are kept', () => {
     { cards: { a: { k: 0, t: NOW }, c: { k: 1, t: NOW }, b: { k: 0, t: NOW } }, gaps: { g: { 1: 50, 3: 100 }, h: { 1: 40 } } });
   assert.deepEqual(A.state().cards, { a: { k: 0, t: NOW }, b: { k: 0, t: NOW }, c: { k: 1, t: NOW } });
   assert.deepEqual(A.state().gaps, { g: { 1: 80, 2: 20, 3: 100 }, h: { 1: 40 } });
+});
+
+test('verses read on either device are kept, and the newest mark wins on the same verse', () => {
+  const A = device(), B = device();
+  A.E.qreadSet(2, [1, 2, 3], true); B.E.qreadSet(2, [3, 5], true); B.E.qreadSet(112, [1], true);
+  A.E.qreadSet(2, [3], false); A.E.qreadSet(2, [3], true); A.E.qreadSet(2, [2], false);
+  const S = sync(A.state(), B.state()).E;
+  assert.deepEqual([1, 2, 3, 4, 5].map(a => !!S.qread(2, a)), [true, false, true, false, true]);
+  assert.deepEqual(copy(S.qreadStats().by), { 2: 3, 112: 1 });
+  /* A mark taken off stays off when an older copy of this device's own progress comes back. */
+  const old = A.state(); A.E.qreadSet(2, [1], false); A.merge(old); assert.equal(A.E.qread(2, 1), 0);
+});
+
+test('a new reading of the Qur’an starts from nothing on both devices, and keeps count', () => {
+  const A = device(); A.E.qreadSet(1, [1, 2, 3], true); const B = device(A.state()); B.E.qreadAgain(); B.E.qreadSet(1, [2], true);
+  const S = sync(A.state(), B.state()).E.qreadStats();
+  assert.equal(S.n, 1); assert.equal(S.ends.length, 1);
 });

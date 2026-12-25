@@ -29,11 +29,22 @@ Tafsir Center for Quranic Studies (Markaz Tafsir), https://tafsir.net/ , from th
 
 Shaikh Muhammad Ayyub, Ḥafṣ from ʿĀṣim, recorded in 1410 AH, in `js/quran/r001.js` and `r099.js` to `r114.js`: al-Fātiḥa and the 16 short surahs the reader offers to learn by heart. The Complex, https://qurancomplex.gov.sa/ , offers its recitations free for general use, naming computer apps and websites, to government and private users inside and outside Saudi Arabia (https://qurancomplex.gov.sa/en/?p=3979 , read 24 December 2026). Each file also carries this note: “The recitation recording is free and is available on the Complex's website”.
 
-The Complex's own files, one for each verse, were taken from the copy at https://huggingface.co/datasets/fawazahmed0/quran-audio (reciter `ayyoub-ayat`), because the Complex's site couldn't be reached from where this was built. They were made smaller (mono, 32 kbps) by `tools/voices/recite.py` and are otherwise as published. The opening “In the name of God” before surahs 99 to 114 plays verse 1:1. The whole Qur'an would add about 400 MB, so the other surahs link to Quran.com instead.
+The Complex's own files, one for each verse, were taken from the copy at https://huggingface.co/datasets/fawazahmed0/quran-audio (reciter `ayyoub-ayat`), because the Complex's site couldn't be reached from where this was built. They were made smaller (mono, 32 kbps) by `tools/voices/recite.py` and are otherwise as published. The opening “In the name of God” before surahs 99 to 114 plays verse 1:1. The whole Qur'an would add about 400 MB, so the other surahs are played or downloaded from outside the app, as below.
+
+## Reciters of the whole Qur'an
+
+None of these recordings are in this repository or the app. `js/recite.js` plays them from the address in `js/quran/reciters.js`, or downloads a surah into the app's own storage when the learner asks. A reciter shows only while `status.json` on the `recitation-status` branch says yes (made every three days by `.github/workflows/reciters.yml`).
+
+**King Fahd Glorious Qur'an Printing Complex:** Maher al-Muaiqly (recorded 1430 to 1440 AH) and Muhammad Ayyub (1410 AH). Terms as above: free for general use, apps included. `.github/workflows/recitation.yml` takes the Complex's own files (one for each verse, reciters `ayat-12-1-2020` and `ayyoub-ayat` in the same Hugging Face copy) and makes one MP3 for each surah with `tools/reciters/complex.py`: mono, 32 kbps, with the silence between verses shortened and verse 1:1 as the opening line. They are published on this repository's GitHub Pages site. The same copy also has Ibrahim al-Akhdar, Ali al-Hudhaifi and Khalid al-Muhanna, left out because a Pages site may hold only 1 GB.
+
+**Quran Foundation:** al-Ḥuṣarī, al-ʿAfāsī, al-Minshāwī, ʿAbd al-Bāsiṭ, as-Sudays and ash-Shuraym, from download.quranicaudio.com. Its developer terms (https://api-docs.quran.foundation/legal/developer-terms/ , updated 20 November 2026, read 25 December 2026) let people keep recitations offline for as long as they want if they ask for the download, the files stay in the app's private storage, Quran Foundation and the reciter are credited, and the app stays in step with its Content Sync service at least every seven days, deleting what is withdrawn. They must not be rehosted, and nothing from its service may go in a public repository. So `tools/reciters/check.mjs` asks Content Sync with the keys in this repository's secrets (`QF_CLIENT_ID`, `QF_CLIENT_SECRET`) and publishes only a 1 or 0 for each surah. If access ends, everything turns to 0 and the apps delete those downloads. The privacy page and terms it requires are in `site/`.
+
+**When each word is said** (`js/quran/t-*.js`, made by `tools/reciters/times.py`, timed by computers and not checked by ear):
+- Tawqit Quran Timings, https://huggingface.co/datasets/kkamranxyz/tawqit-quran-timings , CC0: al-Ḥuṣarī, al-Minshāwī, ʿAbd al-Bāsiṭ, as-Sudays, ash-Shuraym. Made for these same files.
+- Quran word timings on mp3quran.net recordings, Voltaro Studio, https://huggingface.co/datasets/voltarostudio/quran-word-timings-mp3quran , CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: moved to fit our files, for al-Muʿayqilī and Ayyūb verse by verse, and for al-ʿAfāsī by matching the sound of two releases (`tools/reciters/alafasy.py`). Twelve of his surahs (3, 5, 7, 11, 14, 17, 26, 28, 37, 45, 74, 81) didn't fit and aren't offered.
 
 ## Not included
 
-- Other reciters: no clear permission to share the recordings of the best known ones (al-Ḥuṣarī, al-Minshāwī, al-ʿAfāsī) in an app was found. Sites that say “free” or “public domain” give no source for it.
-
+- The recordings of Quran Foundation's reciters: they may be played and kept by the learner, but not shared from here (see above).
 - Tafsir Ibn Kathir in English: no licence to include it was found, so each verse links to it on Quran.com.
 - Texts from Quran.com's own service: its terms do not allow them in a public repository.

@@ -15,6 +15,7 @@ const inEnglish = (who, verb, past, more) => {
   const note = [WHOM[x], more].filter(Boolean).join(', '); return `${p} ${form}${note ? ` (${note})` : ''}`;
 };
 
+AL.verbEn = inEnglish;
 AL.mkMeaning = (D, norm, freq) => {
   const byForm = new Map(), byLetters = new Map(), byExact = new Map(), trOf = new Map(), trExact = new Map(), said = new Map(), dict = new Map();
   let longest = 2;

@@ -151,7 +151,7 @@ let shim = """
   window.__alSpeech = d => { if (d.text != null) (d.final ? L.f : L.p).forEach(cb => cb({ text: d.text })); if (d.ended) L.s.forEach(cb => cb({ state: 'idle' })); if (d.started) L.s.forEach(cb => cb({ state: 'listening' })); };
   const dictation = { start: async () => { const r = await H.speech.postMessage({ op: 'start' }); if (r !== true) { const e = new Error(r || 'failed'); e.code = 'not_granted'; throw e; } window.__alSpeech({ started: true }); },
     stop: async () => { await H.speech.postMessage({ op: 'stop' }); }, replay: () => H.speech.postMessage({ op: 'replay' }), onPartial: cb => L.p.push(cb), onFinal: cb => L.f.push(cb), onState: cb => L.s.push(cb) };
-  const tts = { speak: async (text, o = {}) => { await H.speech.postMessage({ op: 'say', text: String(text), rate: o.rate || 1 }); } };
+  const tts = { speak: async (text, o = {}) => { await H.speech.postMessage({ op: 'say', text: String(text), rate: o.rate || 1, voice: o.voice || '' }); }, voices: () => H.speech.postMessage({ op: 'voices' }) };
   const db = { doc: () => ({ get: async () => { const t = await H.sync.postMessage({ op: 'read' }); if (!t) return { exists: false, data: () => null }; const d = JSON.parse(t); return { exists: !!d, data: () => d }; },
     set: async (o) => { const ok = await H.sync.postMessage({ op: 'write', text: JSON.stringify(o) }); if (!ok) throw new Error('write failed'); } }) };
   const downloads = { save: async ({ filename, data }) => {
@@ -202,9 +202,16 @@ final class SpeechBridge: NSObject, WKScriptMessageHandlerWithReply {
     func userContentController(_ uc: WKUserContentController, didReceive message: WKScriptMessage,
                                replyHandler: @escaping (Any?, String?) -> Void) {
         guard let body = message.body as? [String: Any], let op = body["op"] as? String else { return replyHandler(nil, "bad request") }
+        // The Arabic voices on this Mac, with any that another app has added (such as Fasih), for the choice in Settings.
+        if op == "voices" {
+            let all = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("ar") }
+            let list: [[String: Any]] = all.map { ["id": $0.identifier, "name": $0.name, "lang": $0.language, "better": $0.quality != .default] }
+            return replyHandler(list, nil)
+        }
         if op == "say" {
             let u = AVSpeechUtterance(string: body["text"] as? String ?? "")
-            u.voice = AVSpeechSynthesisVoice.speechVoices().first { $0.language.hasPrefix("ar") && $0.quality != .default } ?? AVSpeechSynthesisVoice(language: "ar-SA")
+            let wanted = body["voice"] as? String ?? ""
+            u.voice = (wanted.isEmpty ? nil : AVSpeechSynthesisVoice(identifier: wanted)) ?? AVSpeechSynthesisVoice.speechVoices().first { $0.language.hasPrefix("ar") && $0.quality != .default } ?? AVSpeechSynthesisVoice(language: "ar-SA")
             u.rate = Float(min(1.5, max(0.5, (body["rate"] as? Double) ?? 1))) * AVSpeechUtteranceDefaultSpeechRate
             synth.stopSpeaking(at: .immediate); synth.speak(u)
             return replyHandler(true, nil)

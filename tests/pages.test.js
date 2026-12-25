@@ -34,6 +34,7 @@ const openApp = async t => {
   const context = await browser.newContext();
   t.after(() => context.close());
   const page = await context.newPage();
+  await page.route('https://raw.githubusercontent.com/**', r => r.fulfill({ json: { ok: {} }, headers: { 'access-control-allow-origin': '*' } }));
   let found = [];
   page.on('pageerror', e => found.push(e.message));
   page.on('console', m => { if (m.type() === 'error') found.push(m.text()); });
@@ -736,5 +737,176 @@ test('a recited surah plays to its end, verse by verse, and can be stopped', asy
   /* A long surah has no recitation here, and links to one instead. */
   await page.evaluate(() => { location.hash = 'surah/2'; }); await page.waitForSelector('#v1');
   assert.equal(await page.locator('[data-a=qlisten],[data-a=qsay]').count(), 0);
+  assert.deepEqual(errors(), []);
+});
+
+test('the Mac’s Arabic voices can be chosen in Settings, and the choice is used', async t => {
+  const { page, errors } = await openApp(t);
+  await page.addInitScript(() => { window.asked = []; window.claude = { native: true, use: async c => c === 'tts' ? { speak: async (text, o) => { window.asked.push([text, o.voice]); }, voices: async () => [{ id: 'a.majed', name: 'Majed', lang: 'ar-SA', better: false }, { id: 'b.fasih', name: 'Fasih', lang: 'ar-SA', better: true }] } : null }; });
+  await page.reload(); await page.evaluate(() => { location.hash = 'settings'; });
+  await page.selectOption('#pcvoice', 'b.fasih'); await page.click('[data-a=tryvoice]');
+  await page.waitForFunction(() => window.asked.length === 1);
+  assert.equal((await page.evaluate(() => window.asked))[0][1], 'b.fasih');
+  await page.reload(); await page.waitForSelector('#pcvoice'); assert.equal(await page.inputValue('#pcvoice'), 'b.fasih');
+  assert.deepEqual(errors(), []);
+});
+
+/* A reciter whose recordings are answered here: a tone, with the times of the real one for surah 112. */
+const withReciters = async (page, ok) => {
+  const secs = 14, rate = 8000, n = secs * rate, wav = Buffer.alloc(44 + n * 2); wav.write('RIFF', 0); wav.writeUInt32LE(36 + n * 2, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(rate, 24); wav.writeUInt32LE(rate * 2, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(n * 2, 40);
+  const asked = [], head = { 'access-control-allow-origin': '*', 'accept-ranges': 'bytes' };
+  await page.route('https://raw.githubusercontent.com/**', r => r.fulfill({ json: { checked: '2026-12-25', ok }, headers: head }));
+  await page.route('https://download.quranicaudio.com/**', r => {
+    asked.push(r.request().url()); const range = /bytes=(\d+)-(\d*)/.exec(r.request().headers().range || ''), from = range ? +range[1] : 0, to = range && range[2] ? +range[2] : wav.length - 1;
+    return r.fulfill({ status: range ? 206 : 200, body: wav.subarray(from, to + 1), headers: { ...head, 'content-type': 'audio/wav', ...(range ? { 'content-range': `bytes ${from}-${to}/${wav.length}` } : {}) } });
+  });
+  /* The file's size is part of the check, so ours has to be the one expected. */
+  await page.route('**/js/quran/reciters.js', async r => { const b = await (await r.fetch()).text(); return r.fulfill({ contentType: 'text/javascript', body: `${b}\nwindow.AL_QURAN.reciters.forEach(r => { r.bytes[111] = ${wav.length}; });` }); });
+  return asked;
+};
+
+test('a famous reciter: each word lights up in turn, one verse can repeat, and the choice is kept', async t => {
+  const { page, errors } = await openApp(t);
+  await withReciters(page, { alafasy: '1'.repeat(114), husary: '1'.repeat(114) });
+  await page.evaluate(() => { window.AL.E.S().skipPlace = true; location.hash = 'surah/112'; });
+  await page.click('[data-a=qvoice]'); await page.selectOption('#qwho', 'alafasy');
+  assert.match(await page.innerText('#qvoice'), /Mishary Alafasy[^]*Quran Foundation/);
+  await page.evaluate(() => { window.lit = []; new MutationObserver(l => l.forEach(m => { const x = m.target; if (x.classList && x.classList.contains('now')) { const k = `${x.closest('.vs').id}/${[...x.parentNode.querySelectorAll('.w')].indexOf(x)}`; if (window.lit.at(-1) !== k) window.lit.push(k); } })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] }); });
+  await page.click('[data-a=qlisten]');
+  await page.waitForSelector('#v2.playing'); await page.waitForFunction(() => !document.querySelector('.vs.playing'), null, { timeout: 25000 });
+  assert.deepEqual(await page.evaluate(() => window.lit), [[1, 4], [2, 2], [3, 4], [4, 5]].flatMap(([v, n]) => Array.from({ length: n }, (_, i) => `v${v}/${i}`)));
+  assert.equal(await page.locator('.w.now').count(), 0);
+  await page.click('[data-a=qlearn]'); await page.click('[data-a=qtimes][data-v="3"]');
+  await page.evaluate(() => { window.lit = []; }); await page.click('[data-a=qsay][data-v="2"]');
+  await page.waitForSelector('#v2.playing'); await page.waitForFunction(() => !document.querySelector('.vs.playing'), null, { timeout: 25000 });
+  assert.deepEqual(await page.evaluate(() => window.lit), ['v2/0', 'v2/1', 'v2/0', 'v2/1', 'v2/0', 'v2/1']);
+  assert.equal(await page.evaluate(() => window.AL.E.S().settings.reciter), 'alafasy');
+  assert.deepEqual(errors(), []);
+});
+
+test('a downloaded surah plays with no connection, and goes when its recording is withdrawn', async t => {
+  const { page, errors } = await openApp(t), ok = { husary: '1'.repeat(114) }, asked = await withReciters(page, ok);
+  await page.evaluate(() => { window.AL.E.S().skipPlace = true; location.hash = 'surah/112'; });
+  await page.click('[data-a=qvoice]'); await page.click('[data-a=qkeep]');
+  await page.waitForSelector('#qvoice :text("On this device")');
+  asked.length = 0; await page.click('[data-a=qsay][data-v="1"]'); await page.waitForSelector('#v1 .w.now');
+  assert.deepEqual(asked, [], 'it was streamed again');
+  await page.reload(); await page.waitForSelector('#v4'); await page.evaluate(() => { location.hash = 'surah'; }); await page.click('#qshelf summary');
+  assert.match(await page.innerText('#qshelf'), /1 on this device[^]*Mahmoud Khalil al-Husary · 1 surah/);
+  /* The next check says no. */
+  ok.husary = '0'.repeat(114); await page.evaluate(() => { const k = 'arabic-lab-reciters', x = JSON.parse(localStorage.getItem(k)); x.at = 0; localStorage.setItem(k, JSON.stringify(x)); });
+  await page.reload(); await page.waitForFunction(() => window.AL && window.AL.recite && window.AL.recite.people().length === 0 && window.AL.recite.all().length === 0);
+  assert.equal(await page.locator('#qshelf').count(), 0);
+  assert.deepEqual(errors(), []);
+});
+
+test('Qur’an words: cards show the word in a verse, and the share of the Qur’an goes up', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'qwords'; });
+  await page.waitForSelector('#qshare');
+  assert.equal(await page.innerText('#qshare'), '0%');
+  await page.click('[data-qw=know][data-i="0"]');
+  assert.equal(await page.innerText('#qshare'), '3%');
+  await page.click('.opt-card [data-px=cards]');
+  for (let i = 0; i < 10; i++) {
+    await page.click('[data-px=turn]');
+    await page.waitForSelector('.fverse .hit');
+    assert.equal(await page.evaluate(() => { const bare = s => s.replace(/[ۖ-ۜ]+$/, ''); return bare(document.querySelector('.fverse .hit').textContent) === document.querySelector('.flash .ar.big').textContent; }), true);
+    await page.click('[data-px=yes]');
+  }
+  await page.click('.crumb');
+  await page.waitForSelector('#qshare');
+  assert.match(await page.innerText('.qshare'), /11 of 500 words known/);
+  assert.equal(await page.evaluate(() => window.AL.E.cardsToday().length), 0, 'they don’t count as common news words');
+  assert.deepEqual(errors(), []);
+});
+
+test('verses marked as read add up, and the daily goal moves the finish date', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'surah/2/5'; });
+  await page.click('#v5 .qr');
+  await page.click('#v5 [data-a=qabove]');
+  assert.equal(await page.innerText('#v1 .qr'), '✓ Read');
+  await page.click('#v3 .qr');
+  assert.match(await page.innerText('#qend'), /4 of 286 verses read/);
+  await page.evaluate(() => { location.hash = 'surah/112'; });
+  await page.click('[data-a=qall]');
+  assert.match(await page.innerText('#qend'), /All 4 verses read/);
+  await page.click('#qend a');
+  await page.waitForSelector('#qprog');
+  assert.match(await page.innerText('#qprog'), /8 of 6,236 verses, 1 surah finished[^]*Today: 8 of 10/);
+  const before = await page.innerText('#qprog b >> nth=-1');
+  await page.click('[aria-label="More verses"]');
+  assert.match(await page.innerText('#qprog'), /Today: 8 of 15[^]*At 15 verses a day/);
+  assert.ok(before);
+  assert.match(await page.innerText('.surahs [href="#surah/2"]'), /4 of 286 verses read/);
+  /* Once everything is read, a new reading starts from nothing. */
+  await page.evaluate(() => { window.AL_QURAN.surahs.forEach(x => window.AL.E.qreadSet(x.id, Array.from({ length: x.n }, (_, i) => i + 1), true)); window.AL.render(); });
+  await page.click('[data-a=qagain]');
+  assert.match(await page.innerText('#qprog'), /Read through once already[^]*0 of 6,236/);
+  assert.deepEqual(errors(), []);
+});
+
+test('Read your own: pasted text gets meanings, unknown words stay blank, and it is kept on this device only', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'own'; });
+  await page.fill('#owntext', 'ذهب الولد إلى المدرسة\nHello <b>x</b> زقفطك');
+  await page.click('[data-own-a=read]');
+  assert.match(await page.innerText('.ownbar'), /Meanings for 4 of 5 words/);
+  assert.equal(await page.innerText('.ow.no'), 'زقفطك');
+  assert.equal(await page.locator('.owntext b').count(), 0, 'pasted markup is shown as text');
+  await page.locator('.ow').nth(3).hover();
+  await page.locator('#mean').waitFor();
+  assert.match(await page.innerText('#mean'), /school/);
+  await page.click('[data-own-a=under]');
+  assert.equal(await page.locator('.owntext.under').count(), 1);
+  assert.equal(await page.evaluate(() => JSON.stringify(window.AL.E.snapshot()).includes('زقفطك')), false);
+  await page.reload();
+  await page.waitForSelector('.owntext .ow');
+  assert.deepEqual(errors(), []);
+});
+
+test('the verb quiz has one right answer for each question, and brings back the ones missed', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'verbs'; });
+  for (const tense of ['past', 'both', 'egy']) {
+    await page.click(`[data-a=vqtense][data-v=${tense}]`);
+    await page.click('[data-vq=start]');
+    for (let i = 0; i < 11; i++) {
+      await page.waitForSelector('.opts .opt');
+      const texts = await page.locator('.opts .opt').allInnerTexts();
+      assert.equal(texts.length, 4); assert.equal(new Set(texts).size, 4, texts.join(' | '));
+      /* Miss the first one, then read the right answer from the table to get the rest right. */
+      const right = await page.evaluate(() => {
+        const { D, verbEn } = window.AL, opts = [...document.querySelectorAll('.opts .opt')], ask = document.querySelector('.vqask b'), ar = document.querySelector('.vqask .big');
+        const all = D.CONJS.flatMap(c => c.rows.flatMap(r => [[2, true], [4, false], [6, false]].map(([k, past]) => ({ ar: r[k], en: verbEn(r[1], c.en, past), egy: k === 6 })))).filter(f => f.egy === /Egyptian/.test(document.querySelector('.vqask').innerText));
+        const fits = opts.map((o, i) => [o.innerText.trim(), i]).filter(([x]) => all.some(f => ask ? f.en === ask.innerText && f.ar === x : f.ar === ar.innerText && f.en === x));
+        return fits.map(f => f[1]);
+      });
+      assert.equal(right.length, 1, `${right.length} right answers`);
+      await page.locator('.opts .opt').nth(i ? right[0] : (right[0] + 1) % 4).click();
+      assert.match(await page.innerText('.vqwhy'), i ? /^Right/ : /^Not this time/);
+      await page.click('[data-vq=next]');
+    }
+    assert.match(await page.innerText('.pxend'), /9 of 10/);
+    await page.click('[data-vq=stop] >> nth=-1');
+  }
+  assert.deepEqual(errors(), []);
+});
+
+test('case endings: the ending is hidden until it is chosen, and a sentence missed comes back', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'endings'; });
+  await page.click('[data-ce=start][data-g=mood]');
+  for (let i = 0; i < 7; i++) {
+    const q = await page.evaluate(() => { const en = [...document.querySelectorAll('.vqask p')].pop().innerText, q = window.AL.endings.all.find(x => x.en === en); return { ...q, shown: document.querySelector('.esent .ask').innerText }; });
+    assert.notEqual(q.shown, q.form);
+    await page.click(`[data-ce=pick][data-i="${q.forms.indexOf(q.form)}"]`);
+    /* The first time, tap a word that isn't the cause. */
+    await page.click(`[data-ce=tap][data-i="${i ? q.by : [...q.ws.keys()].find(k => k !== q.by && k !== q.at)}"]`);
+    assert.match(await page.innerText('.vqwhy'), i ? /^Right/ : /^The ending is right, but not the cause/);
+    await page.click('[data-ce=next]');
+  }
+  assert.match(await page.innerText('.pxend'), /5 of 6/);
   assert.deepEqual(errors(), []);
 });

@@ -597,6 +597,52 @@ D.GAPS = [
     [2, 'بَرُوح', 'go', 'بِنْرُوح|بِيْرُوح', 'drink|write', 'After ana (I): ba-.'],
     [3, 'بِيِكْتِبُوا', 'write', 'بِيِكْتِب|بَكْتِب', 'drink|go', '“Our friends” are “they”: biy- at the front and -u at the end.']] },
 ];
+/* Case endings practice (#endings). In each sentence * marks the word whose ending is asked for and ^ the word that causes it.
+   A group has one rule. Written for this course and not yet checked by a teacher: rows P202 onwards of the review sheet. */
+D.ENDINGS = [
+  { id: 'prep', t: 'After a preposition', ar: 'فِي', rule: 'A noun straight after a preposition (in, on, to, from) ends in -i. Without “the” it is -in.', s: [
+    ['الْقَلَمُ ^عَلَى *الْمَكْتَبِ', 'al-qalamu ʿalā l-maktabi', 'The pen is on the desk.'],
+    ['الْوَلَدُ ^فِي *الْبَيْتِ', 'al-waladu fī l-bayti', 'The boy is in the house.'],
+    ['ذَهَبْتُ ^إِلَى *الْمَدْرَسَةِ أَمْسِ', 'dhahabtu ilā l-madrasati amsi', 'I went to the school yesterday.'],
+    ['خَرَجَ الرَّجُلُ ^مِنَ *الْمَسْجِدِ', 'kharaja r-rajulu mina l-masjidi', 'The man came out of the mosque.'],
+    ['هَذِهِ رِسَالَةٌ ^مِنْ *صَدِيقٍ', 'hādhihi risālatun min ṣadīqin', 'This is a letter from a friend.'],
+    ['سَأَلْتُ الْمُعَلِّمَ ^عَنِ *الدَّرْسِ', 'saʾaltu l-muʿallima ʿani d-darsi', 'I asked the teacher about the lesson.']] },
+  { id: 'owner', t: 'The owner', ar: 'كِتَابُ', rule: 'When two nouns sit together to say “the door of the house”, the second one, the owner, ends in -i. The noun before it causes this.', s: [
+    ['^بَابُ *الْبَيْتِ كَبِيرٌ', 'bābu l-bayti kabīrun', 'The door of the house is big.'],
+    ['هَذَا ^كِتَابُ *الطَّالِبِ', 'hādhā kitābu ṭ-ṭālibi', 'This is the student’s book.'],
+    ['قَرَأْتُ ^رِسَالَةَ *الْأُمِّ', 'qaraʾtu risālata l-ummi', 'I read the mother’s letter.'],
+    ['^سَيَّارَةُ *الطَّبِيبِ جَدِيدَةٌ', 'sayyāratu ṭ-ṭabībi jadīdatun', 'The doctor’s car is new.'],
+    ['هُوَ ^مُدِيرُ *مَدْرَسَةٍ', 'huwa mudīru madrasatin', 'He is the head of a school.'],
+    ['أَيْنَ ^مِفْتَاحُ *الْغُرْفَةِ؟', 'ayna miftāḥu l-ghurfati?', 'Where is the key to the room?']] },
+  { id: 'verb', t: 'Who does it, and what it is done to', ar: 'كَتَبَ', rule: 'The verb decides both. The one who does it ends in -u, and the thing it is done to ends in -a. Without “the” they are -un and -an.', s: [
+    ['^كَتَبَ *الطَّالِبُ الدَّرْسَ', 'kataba ṭ-ṭālibu d-darsa', 'The student wrote the lesson.', 'The student does it, so -u.'],
+    ['^شَرِبَ الْوَلَدُ *الْمَاءَ', 'shariba l-waladu l-māʾa', 'The boy drank the water.', 'The water is what was drunk, so -a.'],
+    ['^قَرَأَتِ الْبِنْتُ *كِتَابًا', 'qaraʾati l-bintu kitāban', 'The girl read a book.', 'A book is what was read, so -an.'],
+    ['^وَصَلَ *الْقِطَارُ أَمْسِ', 'waṣala l-qiṭāru amsi', 'The train arrived yesterday.', 'The train does it, so -u.'],
+    ['^يَفْتَحُ الرَّجُلُ *الْبَابَ', 'yaftaḥu r-rajulu l-bāba', 'The man opens the door.', 'The door is what is opened, so -a.'],
+    ['^جَاءَ *رَجُلٌ إِلَى الْبَيْتِ', 'jāʾa rajulun ilā l-bayti', 'A man came to the house.', 'A man does it, so -un.']] },
+  { id: 'inna', t: 'After inna and kāna', ar: 'إِنَّ', rule: 'A sentence like “the house is big” has -u on both words. After inna (indeed) or anna (that), the first becomes -a. After kāna (was) or laysa (is not), the second becomes -a.', s: [
+    ['^إِنَّ *الْبَيْتَ كَبِيرٌ', 'inna l-bayta kabīrun', 'Indeed, the house is big.', 'Inna changes the word after it, so -a.'],
+    ['^إِنَّ *الدَّرْسَ سَهْلٌ', 'inna d-darsa sahlun', 'Indeed, the lesson is easy.', 'Inna changes the word after it, so -a.'],
+    ['أَعْرِفُ ^أَنَّ *الطَّرِيقَ طَوِيلٌ', 'aʿrifu anna ṭ-ṭarīqa ṭawīlun', 'I know that the road is long.', 'Anna works like inna, so -a.'],
+    ['^كَانَ الْجَوُّ *بَارِدًا', 'kāna l-jawwu bāridan', 'The weather was cold.', 'Kāna changes what is said about the weather, so -an.'],
+    ['^كَانَ الْبَيْتُ *صَغِيرًا', 'kāna l-baytu ṣaghīran', 'The house was small.', 'Kāna changes what is said about the house, so -an.'],
+    ['^لَيْسَ الدَّرْسُ *صَعْبًا', 'laysa d-darsu ṣaʿban', 'The lesson is not hard.', 'Laysa works like kāna, so -an.']] },
+  { id: 'mood', t: 'Verbs after lan, an and lam', ar: 'لَنْ', verb: true, rule: 'A present verb normally ends in -u. After lan (will not) and an (to) it ends in -a. After lam (did not) it has no vowel at all.', s: [
+    ['^لَنْ *أَذْهَبَ إِلَى السُّوقِ', 'lan adhhaba ilā s-sūqi', 'I won’t go to the market.', 'Lan makes it -a.'],
+    ['أُرِيدُ ^أَنْ *أَشْرَبَ الْمَاءَ', 'urīdu an ashraba l-māʾa', 'I want to drink the water.', 'An makes it -a.'],
+    ['^لَمْ *يَكْتُبْ رِسَالَةً', 'lam yaktub risālatan', 'He did not write a letter.', 'Lam takes the vowel away.'],
+    ['^لَمْ *أَفْهَمْ هَذَا الدَّرْسَ', 'lam afham hādhā d-darsa', 'I did not understand this lesson.', 'Lam takes the vowel away.'],
+    ['يُحِبُّ ^أَنْ *يَقْرَأَ كُلَّ يَوْمٍ', 'yuḥibbu an yaqraʾa kulla yawmin', 'He likes to read every day.', 'An makes it -a.'],
+    ['^لَنْ *يَدْرُسَ الْيَوْمَ', 'lan yadrusa l-yawma', 'He won’t study today.', 'Lan makes it -a.']] },
+];
+/* The three endings a word could have, its own among them. */
+D.endingsOf = (w, verb) => {
+  const word = w.replace(/[؟.،]/g, '');
+  if (verb) return ['ُ', 'َ', 'ْ'].map(v => word.replace(/[ً-ْ]$/, v));
+  if (!/^ال/.test(word)) { const base = word.replace(/ًا$|[ٌٍ]$|ً$/, ''); return [base + 'ٌ', base + (base.endsWith('ة') ? 'ً' : 'ًا'), base + 'ٍ']; }
+  return ['ُ', 'َ', 'ِ'].map(v => word.replace(/[َ-ِ](ّ?)$/, v + '$1'));
+};
 /* Fill in what comes from a story, and mark the passages whose sentences are new. */
 D.GAPS.forEach(p => {
   const s = p.story && D.STORIES.find(x => x.id === p.story);

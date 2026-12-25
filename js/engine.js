@@ -97,6 +97,9 @@ const itemWins = (r, m) => {
   const d = (r.reps || 0) - (m.reps || 0) || (r.last || 0) - (m.last || 0) || (m.lvl || 0) - (r.lvl || 0);
   return d ? d > 0 : (r.due || '') < (m.due || '');
 };
+/* Verses read, four characters for each verse of a surah: a number in base 36, or 0000 if it was never marked. The number grows with time
+   (one step of 2 every ten minutes), and an odd one means the mark was taken off, so the bigger number is always the newer one. */
+const mergeRead = (a, b) => { let r = ''; for (let i = 0; i < Math.max(a.length, b.length); i += 4) { const x = a.slice(i, i + 4) || '0000', y = b.slice(i, i + 4) || '0000'; r += x > y ? x : y; } return r; };
 E.merge = o => {
   if (!o || o.app !== 'arabic-lab') return 0; let n = 0;
   const put = (box, k, v) => { if (v !== undefined && !same(box[k], v)) { box[k] = v; n++; } };
@@ -114,7 +117,8 @@ E.merge = o => {
   const ps = S.pairStats || { n: 0, ok: 0 }, op = o.pairStats || { n: 0, ok: 0 };
   if ((op.n - ps.n || op.ok - ps.ok) > 0) put(S, 'pairStats', op);
   for (const [k, v] of Object.entries(o.stories || {})) { const m = S.stories[k] || {}; const r = { read: Math.max(m.read || 0, v.read || 0), listen: Math.max(m.listen || 0, v.listen || 0) }; if (!same(r, { read: m.read || 0, listen: m.listen || 0 })) { S.stories[k] = r; n++; } }
-  for (const [k, v] of Object.entries(o.cards || {})) { const m = (S.cards = S.cards || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S.cards, k, f === c.f ? c : Object.assign({}, c, { f })); }
+  /* Words and verb forms practised on cards: the newest answer wins, and the day each was first met is kept. */
+  for (const box of ['cards', 'qwords', 'conj', 'endings']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
   for (const [d, v] of Object.entries(o.steps || {})) put(S.steps = S.steps || {}, d, Object.assign({}, S.steps[d], v));
   for (const [k, v] of Object.entries(o.gaps || {})) { const all = S.gaps = S.gaps || {}, r = Object.assign({}, all[k]); for (const [l, p] of Object.entries(v)) r[l] = Math.max(r[l] || 0, p); put(all, k, r); }
   /* A rest day used on one device is used up on both: take it off the count of a copy that hasn't heard about it. */
@@ -130,6 +134,12 @@ E.merge = o => {
   }
   if (o.quran && (!S.quran || o.quran.at > S.quran.at)) put(S, 'quran', o.quran);
   for (const [k, v] of Object.entries(o.hifz || {})) { const all = S.hifz = S.hifz || {}, m = all[k]; if (!m || v.t > m.t || (v.t === m.t && v.on > m.on)) put(all, k, v); }
+  if (o.qread) {
+    const m = S.qread || {}, r = { s: Object.assign({}, m.s) };
+    for (const [s, x] of Object.entries(o.qread.s || {})) r.s[s] = mergeRead(r.s[s] || '', x);
+    r.from = newer(m.from, o.qread.from); const ends = [...new Set([...(m.ends || []), ...(o.qread.ends || [])])].sort(); if (ends.length) r.ends = ends;
+    put(S, 'qread', JSON.parse(JSON.stringify(r)));
+  }
   if (o.skipPlace) put(S, 'skipPlace', true);
   if (o.placement && (!S.placement || o.placement.at > S.placement.at)) put(S, 'placement', o.placement);
   if ((o.t || 0) > (S.t || 0)) { if (o.settings) put(S, 'settings', Object.assign({}, S.settings, o.settings)); S.t = o.t; }
@@ -315,7 +325,7 @@ E.pieces = st => { if (!lookFn) lookFn = D.mkLookup(D, E.norm); return pieceCach
 E.storyOpen = st => E.passed(st.req);
 E.storyDone = (id, mode, pct) => { S.stories = S.stories || {}; const r = S.stories[id] || (S.stories[id] = {}); const prev = r[mode] || 0; r[mode] = Math.max(prev, pct); return prev; };
 /* Practice page. Flashcards of news words, which aren't course items: k is 1 if known last time, t when that was, f the day the word was first met. Gaps: the best score at each level. */
-E.cardDone = (w, ok) => { const all = S.cards = S.cards || {}, was = all[w]; all[w] = { k: ok ? 1 : 0, t: Date.now(), f: was ? was.f : E.today() }; };
+E.cardDone = (w, ok, box = 'cards') => { const all = S[box] = S[box] || {}, was = all[w]; all[w] = { k: ok ? 1 : 0, t: Date.now(), f: was ? was.f : E.today() }; };
 E.gapDone = (id, level, pct) => { const all = S.gaps = S.gaps || {}, r = all[id] = all[id] || {}, was = r[level] || 0; r[level] = Math.max(was, pct); return was; };
 /* Three steps page. steps[day] marks which of words, read and say were done that day, wherever in the app they were done. */
 E.stepsOn = day => (S.steps || {})[day] || {};
@@ -328,15 +338,45 @@ E.stepDone = k => {
 /* Surahs learned by heart. t is when it was last recited (or unticked), and an unticked one stays with on: 0, so the newest wins between devices. */
 E.hifz = s => { const r = (S.hifz || {})[s]; return r && r.on ? r : null; };
 E.hifzSet = (s, on) => { (S.hifz = S.hifz || {})[s] = { on: on ? 1 : 0, t: Date.now() }; E.save(); };
+/* Verses of the Qur'an marked as read. qread.from is when the present reading began: starting again keeps the old marks but stops counting them. */
+const READ0 = Date.UTC(2025, 0, 1), TEN = 6e5, readNow = () => 2 * Math.floor((Date.now() - READ0) / TEN), readTime = v => READ0 + v / 2 * TEN;
+const readMark = (s, a) => parseInt((((S.qread || {}).s || {})[s] || '').slice(4 * a - 4, 4 * a) || '0', 36);
+E.qread = (s, a) => { const v = readMark(s, a); return v && v % 2 === 0 && v >= ((S.qread || {}).from || 0) ? readTime(v) : 0; };
+E.qreadSet = (s, verses, on) => {
+  const q = S.qread = S.qread || { s: {} }; let x = q.s[s] || '';
+  for (const a of verses) {
+    if (!!E.qread(s, a) === !!on) continue;
+    const least = Math.max(readNow(), readMark(s, a) + 1, q.from || 0), v = least % 2 === (on ? 0 : 1) ? least : least + 1;
+    x = x.padEnd(4 * a, '0'); x = x.slice(0, 4 * a - 4) + v.toString(36).padStart(4, '0') + x.slice(4 * a);
+    q.s[s] = x;
+  }
+  E.save();
+};
+/* How many verses were read in this reading, in each surah and on each day. */
+E.qreadStats = () => {
+  const by = {}, days = {}; let n = 0;
+  for (const [s, x] of Object.entries((S.qread || {}).s || {})) for (let a = 1; a <= x.length / 4; a++) { const t = E.qread(s, a); if (!t) continue; n++; by[s] = (by[s] || 0) + 1; const d = E.today(new Date(t)); days[d] = (days[d] || 0) + 1; }
+  return { n, by, days, today: days[E.today()] || 0, ends: (S.qread || {}).ends || [] };
+};
+E.qreadAgain = () => {
+  const q = S.qread = S.qread || { s: {} }; let top = readNow();
+  for (const x of Object.values(q.s)) for (let i = 0; i < x.length; i += 4) top = Math.max(top, parseInt(x.slice(i, i + 4), 36));
+  q.from = top + 2 - top % 2; q.ends = [...new Set([...(q.ends || []), E.today()])].sort(); E.save();
+};
 E.cardsToday = () => { const t = E.today(); return Object.keys(S.cards || {}).filter(w => E.today(new Date(S.cards[w].t)) === t); };
 E.showTr = () => { const m = S.settings.translit; if (m === 'always') return true; if (m === 'never') return false; return !E.passed('u4'); };
 
 /* ---------- audio ---------- */
-let tts = null, ttsTried = false, arVoice = null;
-const pickVoice = () => { try { const vs = speechSynthesis.getVoices(); arVoice = vs.find(v => /^ar/i.test(v.lang) && /Maged|Majed|Tarik|Laila|Mariam/i.test(v.name)) || vs.find(v => /^ar/i.test(v.lang)) || null; } catch (e) { arVoice = null; } };
+let tts = null, ttsTried = false, arVoice = null, macVoices = [];
+/* The computer voice picked in Settings. Each device has its own voices, so the choice stays on the device and isn't synced. */
+const VOICE_KEY = 'arabic-lab-voice', chosen = () => { try { return localStorage.getItem(VOICE_KEY) || ''; } catch (e) { return ''; } };
+const pickVoice = () => { try { const vs = speechSynthesis.getVoices(); arVoice = vs.find(v => /^ar/i.test(v.lang) && v.voiceURI === chosen()) || vs.find(v => /^ar/i.test(v.lang) && /Maged|Majed|Tarik|Laila|Mariam/i.test(v.name)) || vs.find(v => /^ar/i.test(v.lang)) || null; } catch (e) { arVoice = null; } };
 try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { }
-E.audio = { ok: () => !!arVoice || !!tts, name: () => arVoice ? arVoice.name + ' (device voice)' : tts ? 'Claude voice' : 'none found' };
-E.initTTS = async () => { if (ttsTried) return; ttsTried = true; try { if (window.claude && window.claude.use) tts = await window.claude.use('tts'); } catch (e) { tts = null; } document.dispatchEvent(new Event('al-audio')); };
+/* The Arabic voices to choose from: in the Mac app the ones macOS lists, which include voices added by other apps, else the browser's. */
+E.voices = () => { if (macVoices.length) return macVoices; try { return speechSynthesis.getVoices().filter(v => /^ar/i.test(v.lang)).map(v => ({ id: v.voiceURI, name: v.name, lang: v.lang })); } catch (e) { return []; } };
+E.voice = id => { if (id !== undefined) { try { localStorage.setItem(VOICE_KEY, id); } catch (e) { } pickVoice(); } return E.voices().find(v => v.id === chosen()) || null; };
+E.audio = { ok: () => !!arVoice || !!tts, name: () => E.voice() ? E.voice().name : arVoice ? arVoice.name + ' (device voice)' : tts ? 'Claude voice' : 'none found' };
+E.initTTS = async () => { if (ttsTried) return; ttsTried = true; try { if (window.claude && window.claude.use) tts = await window.claude.use('tts'); } catch (e) { tts = null; } try { if (tts && tts.voices) macVoices = await tts.voices() || []; } catch (e) { } document.dispatchEvent(new Event('al-audio')); };
 /* Real recordings: js/voices.js holds words said by people (see VOICE-SOURCES.md), and js/quran/r*.js the recitation.
    Both are loaded when first needed. A word without a recording is read by the device's voice. */
 let player = null, playing = 0, cut = null;
@@ -351,6 +391,14 @@ E.playClip = async (b64, rate = 1, onEnd, onCut) => {
   a.onpause = () => URL.revokeObjectURL(url);
   a.onended = () => { if (me !== playing) return; cut = null; if (onEnd) onEnd(); };
   try { await a.play(); return true; } catch (e) { if (me !== playing) return true; cut = null; return false; }   /* stopped by the next sound is not a failure */
+};
+/* Plays a file from its address, from a point in seconds. Resolves to its audio element once it starts, or null if it can't. */
+E.playUrl = async (src, at, onCut) => {
+  quiet(); const me = playing; cut = onCut; const a = player = new Audio(); a.preload = 'auto'; a.src = src;
+  try {
+    if (at) await new Promise((ok, no) => { a.onloadedmetadata = () => { a.currentTime = at; ok(); }; a.onerror = no; a.load(); });
+    await a.play(); return a;
+  } catch (e) { if (me === playing) cut = null; return null; }
 };
 let voices = null;
 E.loadVoices = () => voices = voices || new Promise(done => {
@@ -369,6 +417,8 @@ E.say = async (text, slow) => {
   }
   const rate = (slow ? 0.6 : 1) * (S.settings.rate || 0.85);
   const useDevice = S.settings.voice === 'device' || (S.settings.voice === 'auto' && arVoice);
+  const mac = S.settings.voice !== 'claude' && tts && macVoices.find(v => v.id === chosen());
+  if (mac) { try { await tts.speak(text, { language: 'ar', voice: mac.id, rate: Math.max(0.5, Math.min(1.5, rate)) }); return true; } catch (e) { } }
   if (useDevice && arVoice) {
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = arVoice; u.lang = arVoice.lang; u.rate = rate; speechSynthesis.speak(u); return true; } catch (e) { }
   }
