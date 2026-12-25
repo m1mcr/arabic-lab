@@ -1,6 +1,6 @@
 /* Arabic lab: the Translate page (#translate). Arabic to English and English to Arabic, in one of two ways:
    - on this device: the models Firefox translates web pages with. Free, and nothing typed leaves the device. The engine is in
-     js/translate-engine.js; the models (about 51 MB) are fetched from Mozilla once, when the learner asks. See TRANSLATOR-SOURCES.md.
+     js/translate-engine.js; the models (about 50 MB) are fetched once, when the learner asks. See TRANSLATOR-SOURCES.md.
    - Claude, where the app has it: better with dialects, adds the vowels, and offers other ways to say it. Sends the text to Claude.
    The text and the choices stay on this device, outside the saved progress. */
 (function (AL) {
@@ -10,19 +10,13 @@ const MOST = 5000, KEY = 'arabic-lab-translate';
 const closed = () => !!window.claude && !window.claude.native;
 
 /* ---------- the models, kept in this app's own storage ---------- */
-const FROM = 'https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/';
-/* Each direction: its folder, then [part, file, bytes, SHA-256]. */
+/* Mozilla's own store answers only a few sites, so these come from npm, where the same files are packed one archive for each direction. */
+const FROM = 'https://registry.npmjs.org/@langle/';
 const MODELS = {
-  'en-ar': ['en-ar/retrain_base-memory_G3CmhwG_TZext3cys-udHg/exported/', [
-    ['model', 'model.enar.intgemm.alphas.bin.gz', 22857819, '88e85e33403cda6b1a529f32dc30c0977a4234285d6f8340e0d630da21b176e5'],
-    ['shortlist', 'lex.50.50.enar.s2t.bin.gz', 1639219, 'b7466406d7f5e0c493bc65dc7de221aa3e6cd7f95c6fc7dd1e73759520c937ac'],
-    ['vocab', 'vocab.enar.spm.gz', 418930, '3a4b9e81c0f73ef8ed02c254b3ae99d64f8265afa54a6b838a0870bb4f9d0369']]],
-  'ar-en': ['ar-en/retrain_base-memory_X9fDxFreTOCslPKzb1CXTg/exported/', [
-    ['model', 'model.aren.intgemm.alphas.bin.gz', 23224456, '31e032a402a8463a1e19c8e355529f73c0732926b22b1eadc8bade39ecc23a80'],
-    ['shortlist', 'lex.50.50.aren.s2t.bin.gz', 2259861, '59335a02934f19f5e9bf171de9db8b73b5e95a69dce03a7d2fe6e9e43e3f849e'],
-    ['vocab', 'vocab.aren.spm.gz', 416700, 'c379c52857c2f0886ae52a255ac770e5992524782ee20bb0966deca079e9595f']]],
+  'en-ar': { url: FROM + 'mt-en-ar/-/mt-en-ar-2026.1125.0.tgz', size: 24332766, sha: 'bf696fbaff5ee9b806dcd30d88ee60cd2cfc3230fe3bb08d9a83a4b8db97adb5' },
+  'ar-en': { url: FROM + 'mt-ar-en/-/mt-ar-en-2026.1211.0.tgz', size: 25367187, sha: '346c51ae14c0e12bfe143e5083be7842c3c57db33138076e75c247f76d029805' },
 };
-const FILES = Object.values(MODELS).flatMap(([dir, files]) => files.map(([, name, size, sha]) => ({ url: FROM + dir + name, name, size, sha })));
+const FILES = Object.values(MODELS);
 const TOTAL = FILES.reduce((n, f) => n + f.size, 0), MB = n => Math.round(n / 1e6);
 let db = null;
 const open = () => db = db || new Promise((ok, no) => { const r = indexedDB.open('arabic-lab-translate', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => ok(r.result); r.onerror = () => { db = null; no(r.error); }; });
@@ -46,7 +40,7 @@ const download = async () => {
     }
     have = true;
   } catch (e) {
-    if (e.name !== 'AbortError') trouble = /quota/i.test(e.name) ? 'This device has no room for the translator.' : e.message === 'gone' ? 'The translator isn’t available from Mozilla at the moment.' : 'The download stopped. Check your connection and try again: it carries on from where it was.';
+    if (e.name !== 'AbortError') trouble = /quota/i.test(e.name) ? 'This device has no room for the translator.' : e.message === 'gone' ? 'The translator isn’t available to download at the moment.' : 'The download stopped. Check your connection and try again: it carries on from where it was.';
   }
   getting = null; draw(); if (have) go();
 };
@@ -57,6 +51,13 @@ const script = src => new Promise((done, fail) => { const el = document.createEl
 const unzip = async data => {
   if (window.DecompressionStream) return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   if (!window.fflate) await script('js/fflate.min.js'); const u = fflate.gunzipSync(new Uint8Array(data)); return u.buffer.slice(u.byteOffset, u.byteOffset + u.length);
+};
+/* The model's three files, out of the archive. The model itself is in numbered parts, to be joined in order. */
+const unpack = tar => {
+  const all = new Uint8Array(tar), str = (a, n) => new TextDecoder().decode(all.subarray(a, a + n)).split('\0')[0].trim(), found = {};
+  for (let at = 0; at + 512 <= all.length && all[at];) { const size = parseInt(str(at + 124, 12), 8); found[str(at, 100).replace(/^.*\//, '')] = all.subarray(at + 512, at + 512 + size); at += 512 + 512 * Math.ceil(size / 512); }
+  const pick = start => { const parts = Object.keys(found).filter(k => k.startsWith(start)).sort().map(k => found[k]); if (!parts.length) throw new Error('missing'); const whole = new Uint8Array(parts.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of parts) { whole.set(x, i); i += x.length; } return whole.buffer; };
+  return { model: pick('model.'), shortlist: pick('lex.'), vocab: pick('vocab.') };
 };
 /* Runs inside the worker, just before the engine's own code. Only one direction is held at a time, to stay small on phones. */
 function inWorker() {
@@ -100,8 +101,8 @@ const eng = X.engine = {
     const job = async () => {
       clearTimeout(eng.idle); await eng.start();
       if (eng.pair !== pair) {
-        eng.pair = ''; const files = {};
-        for (const [part, , , sum] of MODELS[pair][1]) { const b = await work('readonly', s => s.get(sum)); if (!b) { have = false; throw new Error('missing'); } files[part] = await unzip(await b.arrayBuffer()); }
+        eng.pair = ''; const kept = await work('readonly', s => s.get(MODELS[pair].sha)); if (!kept) { have = false; throw new Error('missing'); }
+        const files = unpack(await unzip(await kept.arrayBuffer()));
         await eng.call('load', { files }, Object.values(files)); eng.pair = pair;
       }
       const said = await eng.call('translate', { text }); eng.idle = setTimeout(() => eng.stop(), 18e4); return said;
@@ -173,7 +174,7 @@ const result = () => {
   const { say, wlist, wrow, tags } = AL.parts, q = st.text.trim(), by = how(), words = known();
   const course = words.length ? `<div class="trknown"><h3>In your course</h3>${wlist(words.map(x => wrow({ ar: E.vow(x.ar, x), say: x.ar, tr: x.tr, en: x.en, note: x.tag ? tags(x.tag) : '' })))}</div>` : '';
   if (by === 'device' && have === false) return getting ? `<p><b>Getting the translator</b></p><div class="bar" role="progressbar" aria-label="Download" aria-valuemin="0" aria-valuemax="100" id="trbar"><i></i></div><p class="mut" id="trgot"></p><button class="btn sm" data-tl="cancel">Stop</button>${course}`
-    : `<p><b>Get the translator once, then use it without a connection.</b></p><p class="mut">It is a ${MB(TOTAL)} MB download from Mozilla, the makers of Firefox. It is free, and what you type never leaves this device.</p>${trouble ? `<p class="note" role="alert">${esc(trouble)}</p>` : ''}<button class="btn p" data-tl="get">${trouble ? 'Try again' : `Download (${MB(TOTAL)} MB)`}</button>${course}`;
+    : `<p><b>Get the translator once, then use it without a connection.</b></p><p class="mut">It is the translator from Firefox, a free ${MB(TOTAL)} MB download. What you type never leaves this device.</p>${trouble ? `<p class="note" role="alert">${esc(trouble)}</p>` : ''}<button class="btn p" data-tl="get">${trouble ? 'Try again' : `Download (${MB(TOTAL)} MB)`}</button>${course}`;
   if (by === 'claude' && !E.canAI()) return `<p>Translating here needs Claude. ${E.S().settings.ai === false ? 'You turned it off in <a href="#settings">Settings</a>.' : 'Open this page on claude.ai or in the Claude app, and allow it to ask Claude.'}</p>${course}`;
   if (!q) return '<p class="mut trempty">The translation appears here.</p>';
   const fresh = out && out.for === q && out.to === st.to && out.by === by;
