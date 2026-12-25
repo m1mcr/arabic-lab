@@ -15,6 +15,40 @@ const load = s => loading[s] = loading[s] || new Promise((done, fail) => {
   el.onload = () => Q.text[s] ? done() : fail(); el.onerror = fail; document.head.appendChild(el);
 }).catch(() => { delete loading[s]; failed[s] = true; });
 
+/* ---------- listening ----------
+   Al-Fātiḥa and the short surahs from 99 have a recitation (js/quran/r112.js, one MP3 for each verse), loaded on the first play. */
+const RECITED = s => s === 1 || s >= 99, recFile = s => `js/quran/r${String(s).padStart(3, '0')}.js`, recs = {};
+const loadRec = s => recs[s] = recs[s] || new Promise((done, fail) => {
+  const el = document.createElement('script'); el.src = recFile(s);
+  el.onload = () => Q.voice && Q.voice[s] ? done(Q.voice[s]) : fail(); el.onerror = fail; document.head.appendChild(el);
+}).catch(() => { recs[s] = null; return null; });
+let run = null, times = 1;   /* what is playing: { s, v, one }, with v 0 for the opening line */
+const mark = () => {
+  document.querySelectorAll('.vs.playing').forEach(x => x.classList.remove('playing'));
+  const w = where(), here = run && w && w.s === run.s;
+  if (here && run.v) { const v = document.getElementById('v' + run.v); if (v) { v.classList.add('playing'); const b = v.getBoundingClientRect(), bar = document.querySelector('.qtop'); if (!run.one && (b.top < (bar ? bar.getBoundingClientRect().bottom : 0) || b.bottom > innerHeight)) v.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } }
+  const b = document.querySelector('[data-a=qlisten],[data-a=recite]'); if (b) { const on = run && !run.one && (here || +b.dataset.s === run.s); b.setAttribute('aria-pressed', !!on); b.innerHTML = on ? 'Stop' : `${I('play')} Listen`; }
+};
+const stop = () => { if (run) { run = null; E.quiet(); mark(); } };
+/* Plays from verse v to the end of the surah, or only verse v. Each verse is said as many times as asked. */
+const listen = async (s, v, one) => {
+  const me = run = { s, v, one }; mark();
+  const [say, open] = await Promise.all([loadRec(s), v ? null : loadRec(1)]); if (run !== me) return;
+  const fail = () => { if (run === me) stop(); AL.toast('The recitation didn’t play. Check your connection and try again.'); };
+  if (!say || (!v && !open)) return fail();
+  let left = v ? times : 1;
+  const next = async () => {
+    mark();
+    if (!await E.playClip(me.v ? say[me.v - 1] : open[0], 1, () => {
+      if (--left > 0) return next();
+      if (one || me.v >= say.length) { run = null; return mark(); }
+      me.v++; left = times; next();
+    }, () => { if (run === me) { run = null; mark(); } })) fail();
+  };
+  next();
+};
+addEventListener('hashchange', () => { const w = where(); if (run && !(w && w.s === run.s)) stop(); });
+
 /* ---------- the list of surahs ---------- */
 let find = '';
 const plain = s => String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9: ]/g, '').replace(/^al /, 'al').replace(/\s+/g, ' ').trim();
@@ -50,7 +84,8 @@ const heart = () => {
 let learn = false, hide = 'none';
 const learnPanel = s => { const r = E.hifz(s); return `<div class="card qpanel">
   <div class="qset"><span>Hide the Arabic</span>${AL.parts.seg('Hide the Arabic', [['none', 'Show it all'], ['rest', 'Leave the first word'], ['all', 'Hide it all']], hide, 'qhide', 'v')}</div>
-  <p class="mut">${hide === 'none' ? 'Read it aloud a few times first.' : 'Say the verse aloud. Point at a word, or tap it, to check.'} <a href="https://quran.com/${s}" target="_blank" rel="noopener">Listen on Quran.com</a>, and recite to a teacher when you can, so mistakes don’t settle in.</p>
+  ${RECITED(s) ? `<div class="qset"><span>Say each verse</span>${AL.parts.seg('Say each verse', [[1, 'Once'], [3, '3 times'], [5, '5 times']], times, 'qtimes', 'v')}</div>` : ''}
+  <p class="mut">${hide === 'none' ? 'Listen, then read it aloud with the reciter a few times.' : 'Say the verse aloud. Point at a word, or tap it, to check.'} ${RECITED(s) ? 'Recite' : `<a href="https://quran.com/${s}" target="_blank" rel="noopener">Listen on Quran.com</a>, and recite`} to a teacher when you can, so mistakes don’t settle in.</p>
   <div class="row">${r ? `<button class="btn b sm" data-a="qheart" data-v="1">I recited it again</button><button class="btn sm" data-a="qheart" data-v="0">I don’t know it yet</button><span class="mut">Last recited ${since(r.t)}</span>` : '<button class="btn b sm" data-a="qheart" data-v="1">I can recite this surah</button>'}</div></div>`; };
 
 /* ---------- settings ---------- */
@@ -95,7 +130,7 @@ const tafsir = (s, a) => {
 const block = (s, a) => {
   const T = Q.text[s], i = a - 1, t = trans(), open = opened.has(`${s}:${a}`);
   const line = T[t === 'none' ? Object.keys(Q.trans)[0] : t][i], src = Q.sources[t === 'none' ? Object.keys(Q.trans)[0] : t], fn = t !== 'none' && T[t + 'Notes'][i];
-  return `<article class="vs" id="v${a}" data-v="${a}"><div class="vtop"><span class="snum">${s}:${a}</span></div>
+  return `<article class="vs" id="v${a}" data-v="${a}"><div class="vtop"><span class="snum">${s}:${a}</span>${RECITED(s) ? `<button class="play sm" data-a="qsay" data-v="${a}" aria-label="Play verse ${a}">${I('play')}</button>` : ''}</div>
     <div class="ayah" lang="ar" data-line-en="${esc(line.replace(/\[\d+\]/g, ''))}" data-line-tr="${esc(T.wtr[i].join(' '))}" data-source="${esc(`${src.title}, version ${src.version}, QuranEnc.com`)}">${verse(T.ar[i], T.wen[i], T.wtr[i], T.pairs[a])} <span class="ayn">﴿${num(a)}﴾</span></div>
     ${t === 'none' ? '' : `<p class="ven">${marks(line)}</p>${fn ? `<details class="vfn"><summary>Translator’s notes</summary><p>${notes(fn)}</p></details>` : ''}`}
     <button class="btn sm" data-a="qtaf" data-v="${a}" aria-expanded="${open}">Tafsir</button>${open ? tafsir(s, a) : ''}</article>`;
@@ -105,6 +140,7 @@ const credits = () => { const s = Q.sources, link = x => `<a href="${x.url}" tar
   <p><b>Arabic:</b> ${esc(s.arabic.title)}, ${link(s.arabic)}. ${esc(s.arabic.licence)}</p>
   ${Object.keys(Q.trans).map(k => `<p><b>${esc(s[k].title)}</b>, version ${esc(s[k].version)}, ${link(s[k])}. ${esc(s[k].by)}</p>`).join('')}
   <p><b>Word meanings and transliteration:</b> ${esc(s.words.title)}, ${link(s.words)}. ${esc(s.words.licence)}</p>
+  <p><b>Recitation</b> of al-Fātiḥa and surahs 99 to 114: Shaikh Muhammad Ayyub, King Fahd Glorious Qur’an Printing Complex, <a href="https://qurancomplex.gov.sa/en/" target="_blank" rel="noopener">qurancomplex.gov.sa</a>. Offered free for general use.</p>
   <p><b>Tafsir:</b> ${esc(s.tafsir.title)}, ${esc(s.tafsir.by)}, ${link(s.tafsir)}. ${esc(s.tafsir.licence)}</p>
   <p class="mut">The texts are shown word for word as published. A translation gives the meaning, not the Qur’an itself.</p></details>`; };
 const surah = ({ s, x, a }) => {
@@ -113,8 +149,8 @@ const surah = ({ s, x, a }) => {
     <div class="qhead"><div><h1>${esc(x.tr)}</h1><p class="lead">${esc(x.en)} · ${x.n} verses · Revealed in ${x.place}</p></div><span class="ar" lang="ar" aria-hidden="true">${esc(x.ar)}</span></div></header>`;
   if (failed[s]) return `${head}<div class="card"><p>This surah didn’t load. Check your connection and try again.</p><button class="btn b" data-a="qretry">Try again</button></div>`;
   if (!T) { load(s).then(() => { const w = where(); if (w && w.s === s) AL.render(); }); return `${head}<div class="card"><p class="mut">Opening the surah…</p></div>`; }
-  jump(a);
-  return `${head}<div class="qtop"><div class="ctls qbar"><label>Verse <select id="qverse" aria-label="Go to verse">${T.ar.map((_, i) => `<option${i + 1 === (a || 1) ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></label><button class="btn sm" data-a="qpanel" aria-expanded="${panel}" aria-controls="qpanel">Display</button><button class="btn sm" data-a="qlearn" aria-expanded="${learn}">Learn by heart</button><span class="mut hint">Point at a word, or tap it, for its meaning.</span></div>${panel ? display() : ''}${learn ? learnPanel(s) : ''}</div>
+  jump(a); setTimeout(mark);
+  return `${head}<div class="qtop"><div class="ctls qbar"><label>Verse <select id="qverse" aria-label="Go to verse">${T.ar.map((_, i) => `<option${i + 1 === (a || 1) ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></label>${RECITED(s) ? `<button class="btn b sm" data-a="qlisten" aria-pressed="false">${I('play')} Listen</button>` : ''}<button class="btn sm" data-a="qpanel" aria-expanded="${panel}" aria-controls="qpanel">Display</button><button class="btn sm" data-a="qlearn" aria-expanded="${learn}">Learn by heart</button><span class="mut hint">Point at a word, or tap it, for its meaning.</span></div>${panel ? display() : ''}${learn ? learnPanel(s) : ''}</div>
     ${AL.steps.reading()}
     <div class="card quran z-${size()} u-${under()}${learn ? ` h-${hide}` : ''}">${T.basmala ? `<div class="ayah basmala" lang="ar">${verse(T.basmala, Q.basmala.en, Q.basmala.tr)}</div>` : ''}${T.ar.map((_, i) => block(s, i + 1)).join('')}</div>
     <nav class="sub qnear qend" aria-label="Next to this surah">${near(s - 1, 'prev')}${near(s + 1, 'next')}</nav>${credits()}`;
@@ -151,6 +187,9 @@ const redraw = () => { const v = topVerse(), top = v && v.getBoundingClientRect(
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'), w = b && where(); if (!w) return; const a = b.dataset.a, v = b.dataset.v;
   if (a === 'qlearn') { learn = !learn; if (learn) panel = false; else hide = 'none'; redraw(); document.querySelector('[data-a=qlearn]').focus({ preventScroll: true }); }
+  else if (a === 'qlisten') AL.quran.listen(w.s);
+  else if (a === 'qsay') { if (run && run.one && run.v === +v) stop(); else listen(w.s, +v, true); }
+  else if (a === 'qtimes') { times = +v; redraw(); }
   else if (a === 'qhide') { hide = v; redraw(); }
   else if (a === 'qheart') { E.hifzSet(w.s, v === '1'); redraw(); AL.toast(v === '1' ? `${w.x.tr}: recited today.` : `${w.x.tr} is back on your list to learn.`); }
   else if (a === 'qpanel') { panel = !panel; if (panel) { learn = false; hide = 'none'; } redraw(); document.querySelector('[data-a=qpanel]').focus({ preventScroll: true }); }
@@ -167,5 +206,5 @@ document.addEventListener('click', e => { if (e.target.closest('[data-hifz]')) {
 document.addEventListener('input', e => { if (e.target.id === 'qfind') { find = e.target.value; document.querySelector('#qlist').innerHTML = list(); } });
 document.addEventListener('change', e => { if (e.target.id !== 'qverse') return; const w = where(), h = url(w.s, e.target.value); if (location.hash === h) { arrived = false; jump(+e.target.value); } else location.hash = h; });
 
-AL.quran = { view: () => { const w = where(); return w ? surah(w) : home(); }, file, load };
+AL.quran = { listen: s => run && !run.one && run.s === s ? stop() : listen(s, s === 1 ? 1 : 0), view: () => { const w = where(); return w ? surah(w) : home(); }, file, load };
 })(window.AL = window.AL || {});

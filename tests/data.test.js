@@ -2,6 +2,8 @@
    It can't tell whether the Arabic itself is right: that needs the books or a native speaker. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const load = require('./load');
 
 const { AL, AL_FREQ } = load('js/data.js', 'js/freq.js', 'js/engine.js', 'js/practice-data.js');
@@ -169,4 +171,23 @@ test('every gap is in both languages of its passage, with different choices', ()
     none(p.gaps.filter(([l, ar, en]) => !once(p.lines[l][1], ar) || !once(p.lines[l][2], en)).map(g => g[1]), `${p.id}: gaps not found once in their line`);
     none(p.gaps.filter(([, ar, en, ars, ens, why]) => [[ar, ars], [en, ens]].some(([x, more]) => { const all = [x, ...more.split('|')]; return all.length < 3 || !all.every(text) || repeats(all).length; }) || !text(why)).map(g => g[1]), `${p.id}: broken choices`);
   }
+});
+
+/* MP3 sound starts with eleven set bits. */
+const isMp3 = b64 => { const b = Buffer.from(b64, 'base64'); return b.length > 1000 && b[0] === 0xff && (b[1] & 0xe0) === 0xe0; };
+
+test('each recited surah has a recording for every verse', () => {
+  const recited = [1, ...Array.from({ length: 16 }, (_, i) => 99 + i)];
+  const { AL_QURAN: Q } = load('js/quran/index.js', ...recited.map(s => `js/quran/r${String(s).padStart(3, '0')}.js`));
+  assert.deepEqual(Object.keys(Q.voice).map(Number), recited);
+  none(recited.filter(s => Q.voice[s].length !== Q.surahs[s - 1].n || !Q.voice[s].every(isMp3)), 'surahs with a missing or broken recording');
+});
+
+test('every real recording says something in the app, and names who said it', () => {
+  const { AL_VOICES: V } = load('js/voices.js');
+  assert.ok(V.clips.length > 100, `only ${V.clips.length} recordings`);
+  none(V.clips.map((c, i) => [i, c]).filter(([i, [who, mp3]]) => !isMp3(mp3) || !V.people[who] || !Object.values(V.say).includes(i)).map(([i]) => i), 'broken or unused recordings');
+  none(V.people.filter(p => ![p.name, p.about, p.licence].every(text) || !/^https:/.test(p.licenceUrl)).map(p => p.name), 'people without a licence');
+  const course = fs.readFileSync(path.join(load.ROOT, 'js/data.js'), 'utf8') + fs.readFileSync(path.join(load.ROOT, 'js/practice-data.js'), 'utf8');
+  none(Object.keys(V.say).filter(w => !course.includes(w)), 'recordings of words the app does not have');
 });

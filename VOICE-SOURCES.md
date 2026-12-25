@@ -1,0 +1,297 @@
+# Sources for the voices
+
+`js/voices.js` holds real recordings of words in the course, played in place of the device's computer voice. The recitation of the Qur'an is in [QURAN-SOURCES.md](QURAN-SOURCES.md).
+
+The words come from the *Base audio libre de mots arabes* (Free audio base of Arabic words), recorded at the Rencontres Mondiales du Logiciel Libre in Nantes in July 2009 by the Shtooka project and Association Alis. Downloaded on 25 December 2026. Changes made: trimmed to the word, set to an even loudness, and converted to small MP3 files, by `tools/voices/words.py`.
+
+## How words were matched
+
+The packs name their recordings without vowel marks, so كتب could be *kataba* (he wrote) or *kutub* (books). Each recording was put through a speech recogniser that writes down sounds, and compared with the vowelled word in the app. Recordings that said another word, or could not be told apart, were left out. **No person has listened to them all yet**: ask a teacher or native speaker to. To take one out, delete its row in `tools/voices/words.json` and run `tools/voices/words.py` again.
+
+## Looked at and not used
+
+- **Wikimedia Commons** (Lingua Libre): over 11,000 more Arabic recordings, and a set of the letters (CC BY-SA). Commons limits automatic downloads, so they could not be fetched. The same words are often said by several people, some of whom are not native speakers.
+- **Arabic Speech Corpus** (CC BY 4.0): one speaker in a studio, but news sentences and hardly any single words.
+- **Arabic Letter Utterance** (Mendeley Data, CC BY 4.0): ten letters, and nothing says the speakers are native.
+
+<!-- list -->
+
+### Mohamed Zannane
+
+Native speaker from Rabat, Morocco. Copyright 2009 Association Shtooka (France) and Association Alis (Morocco). Licence: [Creative Commons Attribution 3.0 US](https://creativecommons.org/licenses/by/3.0/us/). Pack: https://fsi-languages.yojik.eu/audiocollections/archives/arb-balm-mohamed_flac.tar.xz .
+
+- شَابّ: `arb-04d32f6b.flac`
+- قَصِيرٌ: `arb-07caf4eb.flac`
+- كَيْفَ: `arb-0f0e83a3.flac`
+- قَدِيمٌ: `arb-1535be3c.flac`
+- أَشَارَ: `arb-17e35d3b.flac`
+- كَانَ: `arb-1943a4d6.flac`
+- جَرَى: `arb-199a0df5.flac`
+- شَرِبَ: `arb-1c78f0a9.flac`
+- مُخْتَلِف: `arb-1dffddb5.flac`
+- أَخْضَرُ: `arb-20571b5f.flac`
+- هُنَاكَ: `arb-21ca18a8.flac`
+- كُلّ: `arb-2344b5b9.flac`
+- صَغِيرٌ: `arb-24f4f878.flac`
+- أَرَادَ: `arb-250cef28.flac`
+- حَدِيث: `arb-25a7cb59.flac`
+- أَزْرَقُ: `arb-26c3270e.flac`
+- جَاءَ: `arb-2d9f4b8c.flac`
+- صَعْبٌ: `arb-2f0b88a1.flac`
+- أَيْضًا: `arb-33fc5cf2.flac`
+- رُبَّمَا: `arb-3513eae5.flac`
+- عَسْكَرِيّ: `arb-36727f05.flac`
+- دَخَلَ: `arb-37f1efd5.flac`
+- هُنَا: `arb-388268bb.flac`
+- تَحْتَ: `arb-389ae272.flac`
+- كَبِير · كَبِيرٌ: `arb-39cdac6c.flac`
+- مَرَّة: `arb-3c6282ac.flac`
+- سَنَة · سَنَةٌ: `arb-40c7885f.flac`
+- سَمَحَ: `arb-45ecf21f.flac`
+- خَاصّ: `arb-4d85cc91.flac`
+- أَضَافَ: `arb-52e10fb6.flac`
+- غَيْر: `arb-57a18b1c.flac`
+- حَصَلَ: `arb-5d42f024.flac`
+- دُونَ: `arb-5d83d3ce.flac`
+- تَلَقَّى: `arb-5f25197a.flac`
+- اِتِّحَاد: `arb-5f2f47ff.flac`
+- نَشَرَ: `arb-6e65a2c1.flac`
+- قَرَأَ: `arb-6e97b7a2.flac`
+- مِثْلَ: `arb-7117c93e.flac`
+- سَاكِن: `arb-712331b0.flac`
+- جَمِيلٌ: `arb-713728f5.flac`
+- بَنَى: `arb-75823f45.flac`
+- تَرَكَ: `arb-760f114b.flac`
+- أَوَّل: `arb-767d5fe3.flac`
+- فَهِمَ: `arb-7a7b8789.flac`
+- مَالِيّ: `arb-7ac3fbe8.flac`
+- كَثِير: `arb-7e6dd6bc.flac`
+- آخَر: `arb-80c9de06.flac`
+- دَرَسَ · دَرَّسَ: `arb-812d9fd6.flac`
+- جَدِيد · جَدِيدٌ: `arb-84bd04f4.flac`
+- عِدَّة: `arb-85578af4.flac`
+- رَفَعَ: `arb-8825cf4b.flac`
+- سَعَلَ: `arb-8b8820a3.flac`
+- غَرْبِيّ: `arb-8e09940e.flac`
+- سَجَّلَ: `arb-91654138.flac`
+- عَبْرَ: `arb-93740427.flac`
+- كَشَفَ: `arb-99472c5c.flac`
+- سَأَلَ: `arb-9a390605.flac`
+- وَصَلَ: `arb-9f3f83f5.flac`
+- أَبْيَضُ: `arb-a4be00cd.flac`
+- كَامِل: `arb-a7972598.flac`
+- مُشْتَرَك: `arb-aa433f07.flac`
+- سَلِيم: `arb-aac6ddf4.flac`
+- طَوَّرَ: `arb-acb59bc3.flac`
+- فَقَطْ: `arb-ad7c25a3.flac`
+- سِيَاسِيّ: `arb-ae949b8b.flac`
+- أَصْفَرُ: `arb-aeff29bc.flac`
+- رَفَضَ: `arb-b240c04f.flac`
+- أَنْهَى: `arb-b6b6cd22.flac`
+- رَئِيسِيّ: `arb-b6d8d86b.flac`
+- حَسَن: `arb-b7c1edba.flac`
+- قَبْلَ: `arb-c171ab77.flac`
+- قَتَلَ: `arb-c2f57f19.flac`
+- أَكْثَر: `arb-c6a4136c.flac`
+- كِتَابَةٌ: `arb-c77f05c7.flac`
+- جَادّ: `arb-ca27668b.flac`
+- قَالَ: `arb-ca2dec4a.flac`
+- مَفْتُوحٌ: `arb-ca793098.flac`
+- بَاعَ: `arb-cb73751a.flac`
+- أَعْلَنَ: `arb-cc629218.flac`
+- بَارِدٌ: `arb-d0000632.flac`
+- كَتَبَ: `arb-d4560b0b.flac`
+- أَسْوَدُ: `arb-d461daf0.flac`
+- ثُمَّ: `arb-daa1f512.flac`
+- مَسْؤُول: `arb-ddb69331.flac`
+- يَجِبُ: `arb-ddcb15c8.flac`
+- فَتَحَ: `arb-defcace4.flac`
+- أَمْسِ: `arb-df0358fe.flac`
+- صَحِيحٌ: `arb-e235efa5.flac`
+- أَفْضَل: `arb-e732854d.flac`
+- غَالِي: `arb-e8422ecd.flac`
+- وَاجَهَ: `arb-eb4796a8.flac`
+- مُغْلَقٌ: `arb-ec6820e9.flac`
+- طَوِيلٌ: `arb-ec7e2470.flac`
+- حَفِظَ: `arb-f0e897cb.flac`
+- أَحْمَرُ: `arb-f9665d23.flac`
+- سَابِق: `arb-faea3bcd.flac`
+
+### Mustapha Nhaily
+
+Native speaker from Tiznit, Morocco. Copyright 2009 Association Shtooka (France) and Association Alis (Morocco). Licence: [Creative Commons Attribution 3.0 US](https://creativecommons.org/licenses/by/3.0/us/). Pack: https://fsi-languages.yojik.eu/audiocollections/archives/arb-balm-mustapha_flac.tar.xz .
+
+- قَمَر: `arb-06f0ecc3.flac`
+- لُغَة: `arb-0d5744fd.flac`
+- شَمْس: `arb-0dc3136c.flac`
+- مَتَى: `arb-0e64dfb4.flac`
+- وَزِير · وَزِيرٌ: `arb-119a77b5.flac`
+- ذَكَرَ: `arb-12c0a832.flac`
+- مَرْحَلَة: `arb-12e77439.flac`
+- سُلْطَة: `arb-150a91f0.flac`
+- سِيَاسَة: `arb-15e8dbb8.flac`
+- زِيَادَة: `arb-17af95ef.flac`
+- بِنَاء: `arb-18ee21e6.flac`
+- شَرَاب: `arb-1911d8cb.flac`
+- مِنْ: `arb-19234b7c.flac`
+- مَدْرَسَة: `arb-198e7d59.flac`
+- مُنَظَّمَة: `arb-1a4b9dbe.flac`
+- حَرَكَة: `arb-1ba8b819.flac`
+- مُسْتَوَى: `arb-1c3751ed.flac`
+- سَلَام: `arb-22ef6f22.flac`
+- جَانِب: `arb-23b323f2.flac`
+- ظَهَرَ: `arb-25b94b2f.flac`
+- رُكْبَةٌ: `arb-27cfb884.flac`
+- خَارِج: `arb-2ad962b2.flac`
+- عَلَى: `arb-2b865519.flac`
+- لٰكِنَّ · لٰكِنْ: `arb-2c9bf19f.flac`
+- هُوَ: `arb-2dfb514e.flac`
+- مَعْلُومَات: `arb-2eb2a6fd.flac`
+- اِقْتِصَاد · اِقْتِصَادٌ: `arb-32b275ae.flac`
+- مَنْزِل: `arb-32dcfdb9.flac`
+- إِطَار: `arb-339312d1.flac`
+- مَوْعِدٌ: `arb-341e6438.flac`
+- حَتَّى: `arb-348968d4.flac`
+- مُعَلِّم · مُعَلِّمٌ: `arb-35accf9a.flac`
+- وُجُود: `arb-37c1b75b.flac`
+- الَّذِي: `arb-38a87f9b.flac`
+- سَمَاء: `arb-3a979302.flac`
+- وَسَط: `arb-3d79af10.flac`
+- عَضَلَةٌ: `arb-3f56ca51.flac`
+- قَلَم: `arb-3f9d4300.flac`
+- عَامِل: `arb-3fd07360.flac`
+- رَأْسٌ: `arb-415fc12b.flac`
+- عَائِلَةٌ: `arb-46feb424.flac`
+- هُمْ: `arb-471bae39.flac`
+- أُسْبُوع · أُسْبُوعٌ: `arb-471c9377.flac`
+- تَقْرِير: `arb-49ae22fb.flac`
+- مَجْلِس: `arb-4b0d73b0.flac`
+- أَسَاس: `arb-4bcde007.flac`
+- عَلَاقَة: `arb-4decc2b9.flac`
+- مَوْقِع: `arb-5048bc7d.flac`
+- إِجْرَاء: `arb-50a10dc7.flac`
+- فِكْرَة: `arb-50f185b7.flac`
+- يَدٌ: `arb-5148580c.flac`
+- رِسَالَة: `arb-53d78751.flac`
+- خِلَالَ: `arb-53e1a2ba.flac`
+- عَمَل: `arb-54f54393.flac`
+- جِهَاز: `arb-557f6d9b.flac`
+- خَطَر: `arb-56ceabf8.flac`
+- فَتْرَة: `arb-577c1b67.flac`
+- وَاجِبٌ: `arb-598d9ab0.flac`
+- دَعْم: `arb-599f6ab6.flac`
+- مُحَاوَلَة: `arb-5d83dd20.flac`
+- اِمْتِحَانٌ: `arb-5dea6d09.flac`
+- نَعَم: `arb-5e12f466.flac`
+- كَلْب: `arb-5e390784.flac`
+- عَاصِمَة: `arb-607c3341.flac`
+- أَخٌ: `arb-61156cab.flac`
+- طَرِيق: `arb-62708817.flac`
+- ثَلْج: `arb-63b974fd.flac`
+- النَّاس: `arb-654b945f.flac`
+- فَرِيق: `arb-656918e1.flac`
+- مَعَ: `arb-66bab45b.flac`
+- عَوْدَة: `arb-66bfd177.flac`
+- زَوْجَةٌ: `arb-66fe3bd4.flac`
+- شَخْص: `arb-6804783d.flac`
+- مَجَال: `arb-681c7822.flac`
+- جَرِيمَة: `arb-6a086179.flac`
+- قَاعِدَة: `arb-6b4c4f22.flac`
+- نِهَايَة: `arb-6c5deda1.flac`
+- ذَهَب · ذَهَبَ: `arb-71a2a82e.flac`
+- شُرْطَة: `arb-72304b2d.flac`
+- وَطَن: `arb-72b536b7.flac`
+- بَيْنَمَا: `arb-73620145.flac`
+- مَال: `arb-780d305a.flac`
+- أَمَامَ: `arb-7851da5c.flac`
+- قَرَار: `arb-7a63e0fd.flac`
+- سَمَك: `arb-8021ce91.flac`
+- ظَرْف: `arb-8221b485.flac`
+- سُكُون: `arb-826b8430.flac`
+- رَغْمَ: `arb-8409fd0c.flac`
+- مُؤْتَمَر · مُؤْتَمَرٌ: `arb-878fe921.flac`
+- ذِرَاعٌ: `arb-87eedc2a.flac`
+- رَجُل: `arb-8c37b391.flac`
+- إِلَى: `arb-8e962f9a.flac`
+- إِدَارَة: `arb-98992288.flac`
+- رَئِيس · رَئِيسٌ: `arb-9ba5c7c4.flac`
+- مِنْطَقَة: `arb-9d541cea.flac`
+- لَا: `arb-9d77e30f.flac`
+- بَرْنَامَج: `arb-9ddf2584.flac`
+- مَدِينَة: `arb-9e3f6775.flac`
+- مَرْكَز: `arb-a1350690.flac`
+- بَاب: `arb-a1c355e8.flac`
+- طَائِر: `arb-a2f06283.flac`
+- صَبَاح: `arb-a2fcd203.flac`
+- غَرْب: `arb-a3484ec8.flac`
+- عَمَلِيَّة: `arb-a8b51ec4.flac`
+- شَكْل: `arb-a8e8fb90.flac`
+- خُطْوَة: `arb-a955b8c5.flac`
+- مَرِيض: `arb-a989f906.flac`
+- لِأَنَّ: `arb-ac6ad01a.flac`
+- نُقْطَة: `arb-acbbee3b.flac`
+- شَمَال: `arb-ad2f488a.flac`
+- تَقْدِيم: `arb-aed1ceec.flac`
+- كِتَابٌ: `arb-af4fe51a.flac`
+- مَرَض: `arb-b16a8f59.flac`
+- عَيْن: `arb-b1a76582.flac`
+- كُرَة: `arb-b322770c.flac`
+- قَدَمٌ · قَدَّمَ: `arb-b3398d64.flac`
+- قَانُون: `arb-b41588c8.flac`
+- اِسْتِخْدَام: `arb-b5e1379e.flac`
+- بِجَانِبِ: `arb-b6a17ba4.flac`
+- وَلَد: `arb-b78da336.flac`
+- صُورَة: `arb-b7a73579.flac`
+- عَظْمٌ: `arb-b7fd62a3.flac`
+- نَقْل: `arb-b997a9e4.flac`
+- قِرَاءَة · قِرَاءَةٌ: `arb-ba0ce23f.flac`
+- غُرْفَة: `arb-ba55ce37.flac`
+- مُجْتَمَع: `arb-babb2f74.flac`
+- نِظَام: `arb-bb93636b.flac`
+- سَبَب: `arb-bdafb446.flac`
+- عُنُقٌ: `arb-bfd058ff.flac`
+- جَزِيرَة: `arb-c03e51cd.flac`
+- مُنْذُ: `arb-c191be1c.flac`
+- حَلِيب: `arb-c1e35753.flac`
+- مَكْتَب: `arb-c3cadda3.flac`
+- هِيَ: `arb-c3f53062.flac`
+- شَأْن: `arb-c617bb39.flac`
+- فِي: `arb-c7784cd0.flac`
+- أَنَا: `arb-c79f32da.flac`
+- بَيْت: `arb-c7e48612.flac`
+- جَيْش: `arb-c86b1db1.flac`
+- مُهِمَّة: `arb-cae02d4d.flac`
+- وَسِيلَة: `arb-cc8aa2f6.flac`
+- صَحِيفَة: `arb-cd1ccb35.flac`
+- إِذَا: `arb-d085393d.flac`
+- مُسْتَشْفَى: `arb-d3657043.flac`
+- أُمٌّ · أُمّ: `arb-d4b2a4aa.flac`
+- مَكْتَبَة: `arb-da7ac42d.flac`
+- أَعْمَال: `arb-dbbfefc1.flac`
+- نَحْنُ: `arb-dc34ae70.flac`
+- شَرْق: `arb-ded8083e.flac`
+- قَرْيَة: `arb-e126ca7d.flac`
+- عِنْدَ: `arb-e31435cb.flac`
+- مَسْكَن: `arb-e35a9004.flac`
+- اِنْتِخَاب: `arb-e60a1792.flac`
+- ضَغْط: `arb-e7e541dd.flac`
+- مُدِير · مُدِيرٌ: `arb-e83d4546.flac`
+- شَرِكَة: `arb-e9ee6104.flac`
+- صَيْف: `arb-ea331d20.flac`
+- بَيْنَ: `arb-ec27dbb0.flac`
+- نِسْبَة: `arb-ecdc48e5.flac`
+- ابْن: `arb-ed02b98a.flac`
+- زَيْت: `arb-edb40931.flac`
+- دَوْلَة · دَوْلَةٌ: `arb-ee15b6e7.flac`
+- حَالَة: `arb-f147ccbe.flac`
+- مَشْرُوع: `arb-f162c81d.flac`
+- وَ: `arb-f24067bb.flac`
+- مُبَارَاة: `arb-f2ce0ee1.flac`
+- حُكُومَة: `arb-f4e592bf.flac`
+- نَوْع: `arb-f5735162.flac`
+- إِضَافَة: `arb-f6087960.flac`
+- بِدَايَة: `arb-f954a8cb.flac`
+- قِطَاع: `arb-fbf89d6f.flac`
+- تَصْرِيح: `arb-fcc1e5f6.flac`
+- دَفَعَ: `arb-fd2ff43d.flac`
+- حَدَثَ: `arb-fe39da9a.flac`

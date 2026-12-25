@@ -328,7 +328,36 @@ const pickVoice = () => { try { const vs = speechSynthesis.getVoices(); arVoice 
 try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { }
 E.audio = { ok: () => !!arVoice || !!tts, name: () => arVoice ? arVoice.name + ' (device voice)' : tts ? 'Claude voice' : 'none found' };
 E.initTTS = async () => { if (ttsTried) return; ttsTried = true; try { if (window.claude && window.claude.use) tts = await window.claude.use('tts'); } catch (e) { tts = null; } document.dispatchEvent(new Event('al-audio')); };
+/* Real recordings: js/voices.js holds words said by people (see VOICE-SOURCES.md), and js/quran/r*.js the recitation.
+   Both are loaded when first needed. A word without a recording is read by the device's voice. */
+let player = null, playing = 0, cut = null;
+/* Stops whatever is playing, and tells its owner if it was cut short. */
+const quiet = () => { playing++; try { speechSynthesis.cancel(); } catch (e) { } if (player) player.pause(); const c = cut; cut = null; if (c) c(); };
+E.quiet = quiet;
+/* Plays one MP3, given as base64. Resolves true once it starts and false if it can't; onEnd runs if it plays to the end, onCut if another sound or E.quiet() stops it. */
+E.playClip = async (b64, rate = 1, onEnd, onCut) => {
+  quiet(); const me = playing; cut = onCut || null;
+  const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type: 'audio/mpeg' })), a = player = new Audio(url);
+  a.preservesPitch = true; a.playbackRate = rate;
+  a.onpause = () => URL.revokeObjectURL(url);
+  a.onended = () => { if (me !== playing) return; cut = null; if (onEnd) onEnd(); };
+  try { await a.play(); return true; } catch (e) { if (me !== playing) return true; cut = null; return false; }   /* stopped by the next sound is not a failure */
+};
+let voices = null;
+E.loadVoices = () => voices = voices || new Promise(done => {
+  const el = document.createElement('script'); el.src = 'js/voices.js'; el.onload = done;
+  el.onerror = () => { voices = null; done(); }; document.head.appendChild(el);
+});
+const sayKey = t => String(t).normalize('NFC').replace(/[؟،؛.!:«»ـ]/g, '').replace(/\s+/g, ' ').trim();
+/* The recording of a word, as { mp3, who }, if there is one. Only once loadVoices() is done. */
+E.recording = text => { const V = window.AL_VOICES, i = V && V.say[sayKey(text)]; return i === undefined || i === false ? null : { who: V.people[V.clips[i][0]], mp3: V.clips[i][1] }; };
+E.sayKey = sayKey;
 E.say = async (text, slow) => {
+  quiet();
+  if (S.settings.voice === 'auto') {
+    const me = playing; await E.loadVoices(); if (me !== playing) return true;
+    const r = E.recording(text); if (r && await E.playClip(r.mp3, (S.settings.rate < 0.85 ? 0.85 : 1) * (slow ? 0.7 : 1))) return true;
+  }
   const rate = (slow ? 0.6 : 1) * (S.settings.rate || 0.85);
   const useDevice = S.settings.voice === 'device' || (S.settings.voice === 'auto' && arVoice);
   if (useDevice && arVoice) {
@@ -359,7 +388,7 @@ E.listen = (onPartial, onState) => new Promise((resolve, reject) => {
   if (!dict) return reject({ code: 'unavailable' });
   if (cur) cur.finish();
   E.stopTake();
-  try { speechSynthesis.cancel(); } catch (e) { }   /* so the example isn't what gets heard */
+  quiet();   /* so the example isn't what gets heard */
   let text = '', done = false, timer = null;
   const me = {
     partial: t => { if (!done) onPartial && onPartial((text + ' ' + t).trim()); },
@@ -377,12 +406,12 @@ E.listen = (onPartial, onState) => new Promise((resolve, reject) => {
    The Mac app keeps the last attempt while it listens. Where there is no speech recognition (Windows, browsers), or it doesn't
    keep the attempt (Android), the page records instead.
    Either way only the last attempt is kept, on this device, and it is never saved with progress or sent anywhere by the app. */
-let rec = null, take = null, noMic = false, player = null;
+let rec = null, take = null, noMic = false;
 E.canReplay = () => !!(dict && dict.replay);
 E.canRecord = () => { try { return (!dict || native() && !dict.replay) && !noMic && !!navigator.mediaDevices.getUserMedia && !!window.MediaRecorder; } catch (e) { return false; } };
 /* Records until E.stopTake(), or 10 seconds. Resolves true once there is something to play. */
 E.recordTake = async () => {
-  E.stopListening(); E.stopTake(); if (player) player.pause(); try { speechSynthesis.cancel(); } catch (e) { }
+  E.stopListening(); E.stopTake(); quiet();
   let stream; const me = rec = { stop: () => { me.off = true; } };
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { if (rec === me) rec = null; noMic = true; throw e; }
   const end = () => stream.getTracks().forEach(t => t.stop());
@@ -400,8 +429,8 @@ E.recordTake = async () => {
 };
 E.stopTake = () => { if (rec) rec.stop(); };
 E.replay = async () => {
-  try { speechSynthesis.cancel(); } catch (e) { }
-  try { if (E.canReplay()) return await dict.replay(); if (!take) return false; if (player) player.pause(); player = new Audio(take); await player.play(); return true; } catch (e) { return false; }
+  quiet();
+  try { if (E.canReplay()) return await dict.replay(); if (!take) return false; player = new Audio(take); await player.play(); return true; } catch (e) { return false; }
 };
 
 /* ---------- Claude as tutor and conversation partner ---------- */

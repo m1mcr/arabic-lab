@@ -187,6 +187,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         buildMenu()
         let cfg = WKWebViewConfiguration()
         cfg.websiteDataStore = .default()
+        cfg.mediaTypesRequiringUserActionForPlayback = []   // a new word plays its recording by itself, as the computer voice does
         cfg.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "ai")
         cfg.userContentController.addScriptMessageHandler(sync, contentWorld: .page, name: "sync")
         cfg.userContentController.addScriptMessageHandler(speech, contentWorld: .page, name: "speech")

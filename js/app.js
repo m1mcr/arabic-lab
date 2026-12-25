@@ -233,7 +233,7 @@ function sounds() {
   <div class="sec"><h2>How to make each sound</h2><div class="grid g3">${D.ARTIC.map(a => `<div class="card sound"><div class="chead"><h3>${esc(a.name[0].toUpperCase() + a.name.slice(1))}</h3><span class="ar">${/^[\u064B-\u0652]$/.test(a.l) ? 'ـ' : ''}${esc(a.l)}</span></div><p>${mix(a.how)}</p><div class="eg">${say(a.ex[0].replace(/ · /g, '، '))}<span class="ar">${esc(a.ex[0])}</span><span class="tr">${esc(a.ex[1])}</span></div></div>`).join('')}</div></div>
   <div class="sec"><div class="chead"><h2>Sound pairs</h2><button class="btn p" data-a="ear" ${ear ? '' : 'disabled'}>${ear ? 'Train my ear' : 'The drill opens in Unit 3'}</button></div>
   <div class="grid g2">${D.PAIRS.map(p => `<div class="card pair"><h3>${mix(p.what)}</h3><div class="halves">${[p.a, p.b].map(x => `<div>${say(x.ar, 'Play ' + x.tr)}<span class="ar">${esc(x.ar)}</span><span><span class="tr">${esc(x.tr)}</span><small class="mut">${esc(x.en)}</small></span></div>`).join('')}</div></div>`).join('')}</div></div>
-  <div class="sec"><h2>Where the heavy letters live</h2><div class="card"><p>${mix('ص ض ط ظ')} are said with the back of the tongue pulled up and back, as if a small ball sits at the back of your mouth. The vowels next to them sound darker: <b>ṣ</b>abr sounds closer to “sobr” than “sabr”. Compare ${mix('سَيْف')} sayf and ${mix('صَيْف')} ṣayf: same shape of word, different weight.</p><p class="mut">The voices here are your device’s Arabic voice or Claude’s. For a native model, ask your tutor to record these pairs.</p></div></div>`;
+  <div class="sec"><h2>Where the heavy letters live</h2><div class="card"><p>${mix('ص ض ط ظ')} are said with the back of the tongue pulled up and back, as if a small ball sits at the back of your mouth. The vowels next to them sound darker: <b>ṣ</b>abr sounds closer to “sobr” than “sabr”. Compare ${mix('سَيْف')} sayf and ${mix('صَيْف')} ṣayf: same shape of word, different weight.</p><p class="mut">Some of these words are recordings of people. The rest use your device’s Arabic voice or Claude’s, which can blur the harder sounds: Me → Settings lists whose voices you hear.</p></div></div>`;
 }
 let bRoot = 'ktb', bPat = 'mafal', famSel = 'r-ktb';
 /* The word with its root letters in gold, or as it is when they aren't all there in order. */
@@ -419,7 +419,7 @@ function quran() {
   <div class="ctls">${seg('Sura', Object.entries(D.SURAS).map(([k, v]) => [k, `${esc(v.name)} <small>${esc(v.en)}</small>`]), suraSel, 'sura', 's')}</div>
   <div class="card sura" data-sura="${suraSel}">${s.ayat.map((ay, ai) => `<div class="ayah">${ay.map((wd, wi) => `<span role="button" tabindex="0" class="w${wordSel && wordSel[0] === ai && wordSel[1] === wi ? ' on' : ''}" data-a="qw" data-ai="${ai}" data-wi="${wi}">${esc(wd[0])}</span>`).join(' ')} <span class="ayn">﴿${(ai + 1).toLocaleString('ar-EG')}﴾</span></div>`).join('')}
   <div class="note gold gloss">${w0 ? `<span class="ar">${esc(w0[0])}</span> <span class="tr">${esc(w0[1])}</span> <b>${esc(w0[2])}</b>${w0[3] ? ` <span class="mut">root ${mix(w0[3])}</span>` : ''}` : 'Point at a word for its meaning, or tap it for its root too. Select a verse to read it in English.'}</div>
-  <div class="tfoot"><button class="btn sm" data-a="say" data-t="${esc(s.ayat.map(a => a.map(w => w[0]).join(' ')).join('. '))}">${I('play')} Play</button><span class="mut">A device voice, not a recitation. The text was typed for study and no scholar has checked it: compare it with a printed muṣḥaf.</span></div></div>${prayer}`;
+  <div class="tfoot"><button class="btn sm" data-a="recite" data-s="${suraSel === 'fatiha' ? 1 : 112}">${I('play')} Listen</button><span class="mut">Recited by Shaikh Muhammad Ayyub (King Fahd Complex). Single words use a device voice. The text was typed for study and no scholar has checked it: compare it with a printed muṣḥaf.</span></div></div>${prayer}`;
 }
 let phraseQ = '';
 function registerSec() {
@@ -741,7 +741,7 @@ function settings() {
     <label>Vowel marks ${sel('vowels', st.vowels || 'auto', [['auto', 'Full, then light from Unit 13 (recommended)'], ['full', 'Always full'], ['light', 'Light: only the marks a reader needs'], ['none', 'None, like real-world text']])}<span class="mut">Qur’anic text always keeps every mark.</span></label>
     <label>Transliteration ${sel('translit', st.translit, [['auto', 'Fade out after Unit 4 (recommended)'], ['always', 'Always show'], ['never', 'Never show']])}</label></div>
     <div class="card"><h3>Sound</h3>
-    <label>Voice ${sel('voice', st.voice, [['auto', 'Device Arabic voice, else Claude'], ['device', 'Device voice only'], ['claude', 'Claude voice']])}<span class="mut">Using: ${esc(E.audio.name())}</span></label>
+    <label>Voice ${sel('voice', st.voice, [['auto', 'Real recordings, else a computer voice (recommended)'], ['device', 'Device voice only'], ['claude', 'Claude voice']])}<span class="mut">Computer voice: ${esc(E.audio.name())}</span></label>
     <label>Speaking speed ${sel('rate', st.rate, [[0.7, 'Slow'], [0.85, 'Steady'], [1, 'Natural']])}</label></div>
     <div class="card"><h3>Claude</h3>
     <label>Claude features ${sel('ai', st.ai === false ? 'off' : 'on', [['on', 'On: explanations and conversation'], ['off', 'Off']])}</label></div></div>
@@ -750,7 +750,14 @@ function settings() {
     <textarea id="progin" hidden placeholder="Paste the copied progress here, then press Merge" aria-label="Progress to merge"></textarea><button class="btn sm b" data-a="mergeprog" id="mergebtn" hidden style="margin-top:8px">Merge</button></div></div>
   ${appCard()}
   <div class="sec"><h2>Your level</h2><div class="card row" style="justify-content:space-between;gap:16px;flex-wrap:wrap"><p style="margin:0;max-width:56ch">${S().placement ? `Last level test: ${new Date(S().placement.at).toLocaleDateString()}, ${esc(S().placement.score)} right. It placed you at ${S().placement.level ? esc((D.PLACEMENT.find(x => x.id === S().placement.level) || {}).label || 'the start') : 'the start'}.` : 'You haven’t taken the level test.'} Retaking it can skip units you already know; it never takes progress away.</p><button class="btn p" data-a="place">Take the level test</button></div></div>
-  <div class="sec"><h2>About this course</h2><div class="card"><p>Built from a review of Duolingo, Busuu, Pimsleur, Rosetta Stone, Memrise, Kaleela, Qur’an-word apps and dialect apps. <a href="${RESEARCH}" target="_blank" rel="noopener">Read the research</a>.</p><p class="mut">Audio comes from your device’s Arabic voice or Claude’s, not a native recording. Qur’anic text was typed for study: check it against a printed muṣḥaf.</p><button class="btn sm" data-a="reset">Start again from zero</button></div></div>`;
+  <div class="sec"><h2>About this course</h2><div class="card"><p>Built from a review of Duolingo, Busuu, Pimsleur, Rosetta Stone, Memrise, Kaleela, Qur’an-word apps and dialect apps. <a href="${RESEARCH}" target="_blank" rel="noopener">Read the research</a>.</p><p class="mut">Qur’anic text was typed for study: check it against a printed muṣḥaf.</p>${voiceCredits()}<button class="btn sm" data-a="reset">Start again from zero</button></div></div>`;
+}
+/* The people heard in the app. Their licences ask for credit, so this stays reachable. */
+function voiceCredits() {
+  const V = window.AL_VOICES; if (!V) E.loadVoices().then(() => { const x = $('#voices'); if (x && window.AL_VOICES) x.outerHTML = voiceCredits(); });
+  const n = V ? Object.keys(V.say).length : 0;
+  return `<details id="voices" class="fold"><summary><b>Whose voices you hear</b></summary><p>${V ? `${n} words are said by people. ` : ''}Everything else uses your device’s Arabic voice or Claude’s.</p>${V ? `<ul>${V.people.map((p, i) => `<li><b>${esc(p.name)}</b>, ${V.clips.filter(c => c[0] === i).length} recordings. ${esc(p.about)} <a href="${esc(p.licenceUrl)}" target="_blank" rel="noopener">${esc(p.licence)}</a></li>`).join('')}</ul><p class="mut">From the Shtooka project’s free recordings, trimmed and set to one loudness. Every file is listed in <a href="https://github.com/m1mcr/arabic-lab/blob/main/VOICE-SOURCES.md" target="_blank" rel="noopener">the list of sources</a>.</p>` : ''}
+  <p>The Qur’an is recited by Shaikh Muhammad Ayyub, from the King Fahd Glorious Qur’an Printing Complex, <a href="https://qurancomplex.gov.sa/en/" target="_blank" rel="noopener">qurancomplex.gov.sa</a>.</p></details>`;
 }
 function drawHist() {
   const h = $('#hist'); if (!h) return; const days = []; for (let i = 20; i >= 0; i--) days.push(E.addDays(E.today(), -i));
@@ -763,6 +770,7 @@ document.addEventListener('click', async e => {
   if (await L.onClick(e)) return;
   const b = e.target.closest('[data-a]'); if (!b) return;
   const a = b.dataset.a;
+  if (a === 'recite') return AL.quran.listen(+b.dataset.s);
   if (a === 'say') { E.initTTS(); const ok = await E.say(b.dataset.t); if (!ok) AL.toast(AL.noVoice()); }
   else if (a === 'unit') unitSheet(b.dataset.u);
   else if (a === 'go') { const k = b.dataset.k, u = b.dataset.u; if (k === 'check' && E.checkWait(u)) { AL.toast(`Practise this unit first, or wait ${Math.ceil(E.checkWait(u) / 60000)} min.`); return; } L.start(k === 'check' ? L.checkpoint(u) : k === 'practice' ? L.practice(u) : L.lesson(u)); }

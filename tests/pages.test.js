@@ -637,3 +637,39 @@ test('a weekly look back appears after seven days, and its answer changes the pl
   assert.deepEqual(await page.evaluate(() => { const { E } = window.AL, p = E.S().settings.plan; return [p.min, p.look === E.today()]; }), [15, true]);
   assert.deepEqual(errors(), []);
 });
+
+/* What was played: the length of each recording, in seconds, and what the computer voice was asked to say. */
+const watchSound = page => page.addInitScript(() => {
+  window.heard = []; const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = async function () { await play.call(this); window.heard.push(this.duration); this.playbackRate = 16; };
+});
+
+test('a word with a real recording plays it, and any other word uses the computer voice', async t => {
+  const { page, errors } = await openApp(t);
+  await watchSound(page); await page.reload();
+  const heard = () => page.evaluate(() => window.heard.length);
+  assert.equal(await page.evaluate(() => window.AL.E.say(' كَبِيرٌ؟')), true);
+  assert.equal(await heard(), 1);
+  assert.equal(await page.evaluate(() => { const { E } = window.AL; return E.recording('لَا تَسْجِيل'); }), null);
+  await page.evaluate(() => { window.AL.E.S().settings.voice = 'device'; return window.AL.E.say('كَبِيرٌ'); });
+  assert.equal(await heard(), 1, 'the device voice was chosen, but the recording played');
+  assert.deepEqual(errors(), []);
+});
+
+test('a recited surah plays to its end, verse by verse, and can be stopped', async t => {
+  const { page, errors } = await openApp(t);
+  await watchSound(page); await page.reload();
+  await page.evaluate(() => { window.AL.E.S().skipPlace = true; location.hash = 'surah/112'; });
+  await page.click('[data-a=qlisten]');
+  await page.waitForSelector('.vs.playing');
+  await page.waitForFunction(() => window.heard.length === 5 && !document.querySelector('.vs.playing'));   /* the opening line and 4 verses */
+  await page.click('[data-a=qlearn]'); await page.click('[data-a=qtimes][data-v="3"]');
+  await page.click('[data-a=qsay][data-v="2"]');
+  await page.waitForFunction(() => window.heard.length === 8 && !document.querySelector('.vs.playing'));
+  await page.click('[data-a=qlisten]'); await page.waitForSelector('[data-a=qlisten][aria-pressed=true]');
+  await page.click('[data-a=qlisten]'); await page.waitForSelector('[data-a=qlisten][aria-pressed=false]');
+  /* A long surah has no recitation here, and links to one instead. */
+  await page.evaluate(() => { location.hash = 'surah/2'; }); await page.waitForSelector('#v1');
+  assert.equal(await page.locator('[data-a=qlisten],[data-a=qsay]').count(), 0);
+  assert.deepEqual(errors(), []);
+});
