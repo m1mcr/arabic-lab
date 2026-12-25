@@ -105,6 +105,7 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
   check(await p.evaluate(() => innerWidth > innerHeight), 'the page turns with the phone');
   sh(`settings put system user_rotation 0; am force-stop ${PKG}`); await wait(1000); p = await start();
   check(await until(isDark, 5), 'the app opens dark when the phone is dark'); shot('11-dark');
-  check(/FATAL EXCEPTION/.test(sh('logcat -d -b crash')) === false, 'nothing crashed');
+  const crash = sh('logcat -d -b crash'); if (crash.trim()) console.log(crash.slice(0, 6000));
+  check(/FATAL EXCEPTION/.test(crash) === false, 'nothing crashed');
   process.exit();
 })().catch(e => { console.error(e); try { shot('failed'); fs.writeFileSync('shots/log.txt', sh('logcat -d -t 800')); } catch (_) { } process.exit(1); });
