@@ -16,10 +16,13 @@
   const sample = async (prompt, opts = {}) => { try { return { text: await call('ai', 'msg', { prompt: String(prompt), maxTokens: opts.maxTokens || 2000 }) }; } catch (e) { throw coded(e); } };
   /* Android only: Windows has no Arabic speech recognition, so there the page records instead. */
   const L = { p: [], f: [], s: [] };
-  window.__alSpeech = d => { if (d.text != null) (d.final ? L.f : L.p).forEach(cb => cb({ text: d.text })); if (d.ended) L.s.forEach(cb => cb({ state: 'idle' })); if (d.started) L.s.forEach(cb => cb({ state: 'listening' })); };
+  window.__alSpeech = d => { if (d.text != null) (d.final ? L.f : L.p).forEach(cb => cb({ text: d.text })); if (d.ended) L.s.forEach(cb => cb({ state: 'idle' })); if (d.started) L.s.forEach(cb => cb({ state: 'listening' })); if (d.voice && d.n === V.n) V.s.forEach(cb => cb({ state: d.voice })); };
   const dictation = { start: async () => { const r = await call('speech', 'start'); if (r !== true) { const e = new Error(r || 'failed'); e.code = 'not_granted'; throw e; } window.__alSpeech({ started: true }); },
     stop: () => call('speech', 'stop'), onPartial: cb => L.p.push(cb), onFinal: cb => L.f.push(cb), onState: cb => L.s.push(cb) };
-  const tts = { speak: async (text, o = {}) => { if (!await call('speech', 'say', { text: String(text), rate: o.rate || 1 })) throw new Error('no voice'); } };
+  /* speak() answers once the voice has been asked to start. onState says when it is heard ('speaking') and when it has ended ('idle'); n leaves out word of an earlier line. */
+  const V = { n: 0, s: [] };
+  const tts = { speak: async (text, o = {}) => { if (!await call('speech', 'say', { text: String(text), rate: o.rate || 1, lang: o.language || 'ar', n: ++V.n })) throw new Error('no voice'); },
+    stop: () => { V.n++; return call('speech', 'hush'); }, onState: cb => V.s.push(cb) };
   const db = { doc: () => ({ get: async () => { const t = await call('sync', 'read'); if (!t) return { exists: false, data: () => null }; const d = JSON.parse(t); return { exists: !!d, data: () => d }; },
     set: async o => { if (!await call('sync', 'write', { text: JSON.stringify(o) })) throw new Error('write failed'); } }) };
   const downloads = { save: async ({ filename, data }) => call('sync', 'saveFile', { name: filename, base64: await toBase64(data) }) };

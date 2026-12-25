@@ -28,6 +28,7 @@ import android.speech.RecognitionService;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.text.InputType;
 import android.util.Base64;
 import android.view.View;
@@ -231,7 +232,8 @@ public class MainActivity extends Activity {
             case "speech start": askMic(yes -> { if (yes) listen(reply); else reply.send("Allow the microphone for Arabic lab in the phone’s Settings, under Apps.", null); }); break;
             case "speech stop": stopListening(); reply.send(true, null); break;
             case "speech canSay": whenTts(() -> reply.send(hasArabic(), null)); break;
-            case "speech say": whenTts(() -> reply.send(say(m.optString("text"), m.optDouble("rate", 1)), null)); break;
+            case "speech say": whenTts(() -> reply.send(say(m.optString("text"), m.optDouble("rate", 1), m.optString("lang", "ar"), m.optInt("n")), null)); break;
+            case "speech hush": if (tts != null) tts.stop(); reply.send(true, null); break;
 
             case "sync status": reply.send(prefs.getString("sync", null), null); break;
             case "sync places": work.execute(() -> places(reply)); break;
@@ -414,12 +416,21 @@ public class MainActivity extends Activity {
         return null;
     }
     boolean hasArabic() { try { return ttsReady && arabic() != null; } catch (Exception e) { return false; } }
-    boolean say(String text, double rate) {
-        if (!hasArabic()) return false;
+    // Tells the page when line n is heard and when it has ended.
+    void voice(String n, String state) { run("window.__alSpeech && __alSpeech({voice:'" + state + "',n:" + n + "})"); }
+    boolean say(String text, double rate, String lang, int n) {
+        boolean en = lang.equals("en");
+        if (en ? !ttsReady : !hasArabic()) return false;
         stopListening();
-        tts.setLanguage(arabic());
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override public void onStart(String id) { voice(id, "speaking"); }
+            @Override public void onDone(String id) { voice(id, "idle"); }
+            @Override public void onError(String id) { voice(id, "idle"); }
+            @Override public void onStop(String id, boolean heard) { voice(id, "idle"); }
+        });
+        tts.setLanguage(!en ? arabic() : tts.isLanguageAvailable(Locale.UK) >= TextToSpeech.LANG_COUNTRY_AVAILABLE ? Locale.UK : Locale.US);
         tts.setSpeechRate((float) Math.max(0.5, Math.min(1.5, rate)));
-        return tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "say") == TextToSpeech.SUCCESS;
+        return tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, String.valueOf(n)) == TextToSpeech.SUCCESS;
     }
     void voiceSettings() {
         for (String a : new String[]{"com.android.settings.TTS_SETTINGS", TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA, android.provider.Settings.ACTION_SETTINGS})
