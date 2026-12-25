@@ -41,7 +41,7 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 - **Review:** spaced repetition (1, 3, 7, 16, 35, 90 days), Daily 5, dictation drill, speaking practice, ear training on sound pairs. Its second tab is the teacher review sheet (fill it in on the page, or in a downloaded PDF or Excel file that can be loaded back; the Mac app can also update the loaded file).
 - **Library:** my words, practice (flashcards, matching pairs, gap-fill paragraphs), 28 graded stories (tap any word, listen-first mode), ten of them built around common words the units leave out, letters with tracing, word builder, sounds with how-to-say guides, roots (practice for 14 word families) and root builder, grammar (19 topics with quick checks), verb table (13 persons) with a quiz, case endings practice, verb forms I–X and weak verbs, top 10,000 news words, prayer and two surahs word by word, the whole Qur'an with translations, word meanings and tafsir (and a way to hide the words and learn short surahs by heart, mark verses as read, and set a daily goal), the Qur'an's 500 commonest words, a page to paste your own Arabic and point at its words, phrasebook (three varieties, formal-to-street ladder), books and online courses. Its first page is a list of all of these.
 - **Talk:** Claude as a conversation partner in Fuṣḥā, Egyptian or Levantine, 30 scenes (everyday, healthcare, university, longer stories), using only words you've unlocked.
-- **Me:** skills dashboard (script, vocabulary, reading, listening, speaking, writing), CEFR band, can-do list, settings.
+- **Me:** skills dashboard (script, vocabulary, reading, listening, speaking, writing), CEFR band, can-do list, appearance (eight themes, light or dark, your own colours, fonts for English, Arabic and the Qur'an), settings.
 
 ## Layout
 
@@ -68,6 +68,8 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 | `js/practice.js` | The Practice page: flashcards, matching pairs, gap-fill paragraphs at three levels |
 | `js/steps.js` | The Three steps page: what each step offers today, and the week |
 | `js/practice-data.js` | Its words (`TOP`, the 500 commonest news words with vowels and usual meanings) and passages (`GAPS`). Not yet checked by a native speaker |
+| `js/look.js` | How the app looks: themes, your own colours, light or dark, fonts, and the Appearance page. Runs before anything is drawn |
+| `js/font-*.js` | The fonts to choose from, kept in the app and loaded only when needed. Made by `tools/fonts/build.js`, unchanged, each with its licence (SIL Open Font License); not to be edited by hand |
 | `js/lesson.js` | Lessons, practice, checkpoints, placement test, every question type and grading |
 | `js/app.js` | Views (Path, Review, Library pages, Talk, Me) and actions; boots the app |
 | `tests/` | Automatic checks (see Tests) |

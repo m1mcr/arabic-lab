@@ -62,7 +62,7 @@ const visitAll = async (page, errors) => {
   const tabs = await linksIn('#tabs a');
   await page.evaluate(() => { location.hash = 'library'; });
   await page.waitForSelector('.libcard');
-  const pages = [...new Set([...tabs, ...await linksIn('.libcard'), '#teacher', '#course', '#skills', '#badges', '#settings'])];
+  const pages = [...new Set([...tabs, ...await linksIn('.libcard'), '#teacher', '#course', '#skills', '#badges', '#appearance', '#settings'])];
   assert.ok(pages.length >= 23, `only found ${pages.length} pages: ${pages.join(' ')}`);
   const problems = [];
   for (const hash of pages) {
@@ -908,5 +908,56 @@ test('case endings: the ending is hidden until it is chosen, and a sentence miss
     await page.click('[data-ce=next]');
   }
   assert.match(await page.innerText('.pxend'), /5 of 6/);
+  assert.deepEqual(errors(), []);
+});
+
+test('a theme, light or dark, a colour and fonts can be chosen, are kept, and can be put back', async t => {
+  const { page, errors } = await openApp(t);
+  const css = (sel, p) => page.evaluate(([s, p]) => getComputedStyle(document.querySelector(s))[p], [sel, p]);
+  const style = () => page.evaluate(() => document.documentElement.getAttribute('style') || '');
+  const open = async () => { await page.evaluate(() => { location.hash = 'appearance'; }); await page.waitForSelector('.theme'); };
+  await open();
+  assert.equal(await style(), '', 'the original look sets nothing');
+  await page.click('[data-look=theme][data-v=sea]');
+  assert.equal(await css('body', 'backgroundColor'), 'rgb(240, 247, 249)');
+  await page.click('[data-look=mode][data-v=dark]');
+  assert.equal(await css('body', 'backgroundColor'), 'rgb(13, 23, 28)');
+
+  /* A colour typed as a code, and one from the chooser, with the box left in place. */
+  await page.fill('input[type=text][data-col=accent]', '#ff8800'); await page.press('input[type=text][data-col=accent]', 'Enter');
+  assert.equal(await css('.logo .ar', 'backgroundColor'), 'rgb(255, 136, 0)');
+  assert.match(await page.innerText('[data-look=theme][data-v=sea]'), /Changed by you/);
+  await page.locator('input[type=color][data-col=second]').evaluate(x => { x.id = 'same'; x.focus(); x.value = '#74324f'; x.dispatchEvent(new Event('input', { bubbles: true })); });
+  assert.equal(await page.locator('#same').count(), 1, 'the chooser was drawn again while in use');
+  assert.equal(await page.inputValue('input[type=text][data-col=second]'), '#74324f');
+  await page.locator('#same').evaluate(x => x.dispatchEvent(new Event('change', { bubbles: true })));
+  await page.fill('input[type=text][data-col=gold]', 'pink'); await page.press('input[type=text][data-col=gold]', 'Tab');
+  assert.equal(await page.inputValue('input[type=text][data-col=gold]'), '#f0b03f');
+
+  /* A pale background belongs to the light look. Passing over it on the way to another colour leaves nothing behind. */
+  const drag = (...vs) => page.locator('input[type=color][data-col=paper]').evaluate((x, vs) => { for (const v of vs) { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); } x.dispatchEvent(new Event('change', { bubbles: true })); }, vs);
+  const saved = () => page.evaluate(() => window.AL.E.S().settings.look);
+  await drag('#ffeedd', '#101030');
+  assert.deepEqual([(await saved()).mode, (await saved()).own.sea.paper], ['dark', { 1: '#101030' }]);
+  await drag('#ffeedd');
+  assert.deepEqual([(await saved()).mode, (await saved()).own.sea.paper], ['light', { 0: '#ffeedd', 1: '#101030' }]);
+
+  await page.click('[data-look=font][data-k=ar][data-v=amiri]'); await page.click('[data-look=font][data-k=ui][data-v=andika]');
+  await page.reload();
+  assert.equal(await css('body', 'backgroundColor'), 'rgb(255, 238, 221)');
+  assert.match(await css('body', 'fontFamily'), /^Andika/);
+  await page.waitForFunction(() => [...document.fonts].filter(f => ['Amiri', 'Andika'].includes(f.family)).some(f => f.status === 'loaded'));
+
+  await open();
+  await page.click('[data-look=reset]'); await page.click('.sheet .btn.p');
+  assert.equal(await style(), ''); assert.equal(await page.getAttribute('html', 'data-mode'), null);
+  assert.deepEqual(errors(), []);
+});
+
+test('a saved look with nonsense in it falls back to the original', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { const { E } = window.AL; E.S().settings.look = { theme: 'constructor', mode: 7, own: { cream: { accent: 'red;}', paper: 3 } }, ui: 'toString', ar: 'none' }; E.save(); });
+  await page.reload(); await page.evaluate(() => { location.hash = 'appearance'; }); await page.waitForSelector('.theme[aria-pressed=true]');
+  assert.equal(await page.evaluate(() => document.documentElement.getAttribute('style') || ''), '');
   assert.deepEqual(errors(), []);
 });

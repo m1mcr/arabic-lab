@@ -48,7 +48,7 @@ const full = () => ({
   quran: { s: 2, a: 255, at: NOW - MIN }, qwords: { 'مِن': { k: 1, t: NOW, f: '2026-12-19' } }, endings: { 'prep:0': { k: 1, t: NOW, f: '2026-12-21' } }, conj: { 'study:past:0': { k: 0, t: NOW, f: '2026-12-20' } },
   qread: { s: { 1: '29t029t2', 112: '000029t0' }, from: 4, ends: ['2026-12-01'] }, hifz: { 112: { on: 1, t: NOW - DAY }, 114: { on: 0, t: NOW } },
   placement: { at: NOW - 9 * DAY, level: 'u2', units: ['u1', 'u2'], score: '8/10' },
-  settings: { translit: 'never', voice: 'auto', rate: 0.7, goal: 90, ai: false, vowels: 'light', hoverTr: false, plan: { why: 'quran', look: '2026-12-19', min: 30, like: 'say', target: 250, by: '2027-03-24', words: 0 }, formsHide: ['look'], nameAr: 'سَارَة' },
+  settings: { translit: 'never', voice: 'auto', rate: 0.7, goal: 90, ai: false, vowels: 'light', hoverTr: false, plan: { why: 'quran', look: '2026-12-19', min: 30, like: 'say', target: 250, by: '2027-03-24', words: 0 }, formsHide: ['look'], look: { theme: 'sea', mode: 'dark', own: { sea: { accent: '#c43d62', paper: { 1: '#101010' } } }, ar: 'amiri' }, nameAr: 'سَارَة' },
 });
 
 test('a new device receives every field', () => {

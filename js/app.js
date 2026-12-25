@@ -25,7 +25,7 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
 const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = S().points.toLocaleString(); const r = E.rank(); $('#h-rank').innerHTML = `<span class="ar" style="font-size:17px;line-height:1">${esc(r.ar)}</span>&nbsp;${esc(r.en)}`; };
 document.addEventListener('al-points', e => { hud(); const n = e.detail.n; if (!n) return; const p = document.createElement('div'); p.className = 'pop' + (n < 0 ? ' neg' : ''); p.textContent = (n > 0 ? '+' : '') + n; document.body.appendChild(p); setTimeout(() => p.remove(), 1100); });
 
-const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'mywords', 'practice', 'stories', 'own', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'settings'];
+const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'mywords', 'practice', 'stories', 'own', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'appearance', 'settings'];
 const route = () => { const h = location.hash.slice(1).split('/')[0]; return ROUTES.includes(h) ? h : 'path'; };
 AL.render = () => {
   if (L.active()) return;
@@ -33,7 +33,7 @@ AL.render = () => {
   const top = AL.steps.links(r) ? 'steps' : r === 'teacher' ? 'review' : r === 'course' ? 'path' : ME.some(x => x[0] === r) ? 'me' : LIB.includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud();
-  const v = { path, course, steps: AL.steps.page, review, library, mywords, practice: AL.practice.page, stories, own: AL.own.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, phrases, books, teacher, talk, me, skills, badges, settings }[r];
+  const v = { path, course, steps: AL.steps.page, review, library, mywords, practice: AL.practice.page, stories, own: AL.own.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings }[r];
   main().className = r === 'path' ? '' : 'tidy';
   main().innerHTML = v();
   if (r === 'letters') setupPad();
@@ -92,9 +92,9 @@ function path() {
   return `<section class="band"><div class="deco" aria-hidden="true">ع</div><div class="band-in"><div>
       <p class="kick">${learned ? `Day ${E.streak() || 1} · ${learned} items learned` : 'Welcome. Your first word is ten minutes away.'}</p>
       <h1>${nu ? `Unit ${esc(nu.n)}: ${esc(nu.title)}` : 'Every unit passed'}</h1>
-      <p style="max-width:52ch;color:#dce6f5">${nu ? esc(nu.goal) + '. ' + (pr && pr.total ? `${pr.seen} of ${pr.total} items met.` : '') : 'Keep your reviews going and talk with Claude to stay sharp.'}</p>
+      <p style="max-width:52ch;color:var(--band-t,#dce6f5)">${nu ? esc(nu.goal) + '. ' + (pr && pr.total ? `${pr.seen} of ${pr.total} items met.` : '') : 'Keep your reviews going and talk with Claude to stay sharp.'}</p>
       <div class="row" style="margin-top:18px">${cta}${due ? `<button class="btn ghost" data-a="daily">Daily 5 · ${due} due</button>` : ''}</div>
-      <div class="stats"><div class="stat"><b>${tp}<small style="font-size:14px;font-weight:600;color:#c9d7ee"> / ${goal}</small></b><span>points today</span></div><div class="stat"><b>${E.streak()}</b><span>day streak${S().freezes ? ` · ${S().freezes} rest day${S().freezes > 1 ? 's' : ''}` : ''}</span></div><div class="stat"><b>${due}</b><span>reviews due</span></div></div>
+      <div class="stats"><div class="stat"><b>${tp}<small style="font-size:14px;font-weight:600;color:var(--band-t,#c9d7ee)"> / ${goal}</small></b><span>points today</span></div><div class="stat"><b>${E.streak()}</b><span>day streak${S().freezes ? ` · ${S().freezes} rest day${S().freezes > 1 ? 's' : ''}` : ''}</span></div><div class="stat"><b>${due}</b><span>reviews due</span></div></div>
       <div class="lvl"><b class="ar" style="font-size:20px">${esc(r.ar)}</b> ${esc(r.en)} · ${S().points.toLocaleString()} points${r.next ? ` · ${(r.next[0] - S().points).toLocaleString()} to ${esc(r.next[2])}` : ''}<div class="bar"><i style="width:${pct}%"></i></div></div>
     </div><div class="big-ar" aria-hidden="true">${esc(hero)}<small>${nu ? esc(nu.title) : 'Well done'}</small></div></div></section>
     <div class="today">${E.retainDue() ? `<div class="card nudge retain"><div><p class="over">Weekly retention check</p><h3 style="margin:2px 0">Is it still there?</h3><p class="mut" style="margin:0">14 questions from units you passed a week or more ago. No hints. Anything that has faded gets marked for a refresh.</p></div><button class="btn p" data-a="retain">Start the check</button></div>` : ''}${wordOfDay(nu)}${storyNudge()}</div>
@@ -188,7 +188,7 @@ function letters() {
   const L0 = D.LETTERS[curLetter] || D.EXTRAS[curLetter]; const f = D.forms(curLetter), eg = D.LETTER_EX[curLetter];
   const ex = Object.values(E.ITEMS).filter(x => x.kind === 'word' && E.bare(x.ar).includes(curLetter) && !(eg && E.norm(eg[0]) === E.norm(x.ar))).slice(0, eg ? 4 : 5).map(x => ({ ar: x.ar, tr: x.tr, en: x.en }));
   if (eg) ex.unshift({ ar: eg[0], tr: eg[1], en: eg[2] });
-  return `${libHead('letters', 'In alphabet order, right to left. Pick a letter to hear it, see its shapes and trace it. Letters with a blue outline are ones you have learned.')}
+  return `${libHead('letters', 'In alphabet order, right to left. Pick a letter to hear it, see its shapes and trace it. Letters with a coloured outline are ones you have learned.')}
   <div class="grid split"><div class="lgrid">${all.map(ch => { const x = D.LETTERS[ch] || D.EXTRAS[ch]; return `<button class="lcell${E.seen('L' + ch) ? ' k' : ''}" data-a="letter" data-c="${ch}" aria-pressed="${ch === curLetter}"><span class="ar">${esc(ch)}</span><small>${esc(x.name)}</small></button>`; }).join('')}</div>
   <div class="card letter"><div class="chead"><h2>${esc(L0.name)} <span class="tr">${esc(L0.tr)}</span></h2>${say(curLetter)}</div>
     <div class="forms">${[['iso', 'alone'], ['ini', 'start'], ['med', 'middle'], ['fin', 'end']].map(([k, l]) => `<div><span class="ar">${esc(f[k])}</span><small>${l}</small></div>`).join('')}</div>
@@ -219,7 +219,7 @@ function build() {
 function setupPad() {
   const c = $('#pad'); if (!c) return; const x = c.getContext('2d'); const ch = c.dataset.c;
   const css = getComputedStyle(document.body); const ink = css.color;
-  const bg = () => { x.clearRect(0, 0, 600, 600); x.fillStyle = 'rgba(128,140,160,.28)'; x.font = '360px "Noto Naskh Arabic", serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.fillText(ch, 300, 280); };
+  const bg = () => { x.clearRect(0, 0, 600, 600); x.fillStyle = 'rgba(128,140,160,.28)'; x.font = '360px ' + getComputedStyle(document.documentElement).getPropertyValue('--arf'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.fillText(ch, 300, 280); };
   bg(); c._clear = bg;
   let down = false; const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * 600 / r.width, (e.clientY - r.top) * 600 / r.height]; };
   c.onpointerdown = e => { down = true; c.setPointerCapture(e.pointerId); x.strokeStyle = ink; x.lineWidth = 22; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(...pt(e)); };
@@ -245,7 +245,7 @@ const inGold = (ar, letters) => {
 function rootIntro() {
   const eg = [['كِتَاب', 'kitāb', 'a book', 'something written'], ['كَاتِب', 'kātib', 'a writer', 'someone who writes'], ['مَكْتَب', 'maktab', 'a desk or office', 'a place to write']];
   return `<div class="sec"><h2>What is a root?</h2><div class="card rootwhy"><div class="rw-root"><span class="ar rl">ك ت ب</span><span class="tr">k · t · b</span><b>writing</b></div>
-  <p>These three letters are about <b>writing</b>. Look for them, in gold, in each word below. They always come in the same order. Only what goes around them changes.</p>
+  <p>These three letters are about <b>writing</b>. Look for them, in colour, in each word below. They always come in the same order. Only what goes around them changes.</p>
   <div class="grid g3">${eg.map(([ar, tr, en, why]) => `<div class="rw-word"><span class="ar">${inGold(ar, ['ك', 'ت', 'ب'])}</span><span class="tr">${esc(tr)}</span><b>${esc(en)}</b><small class="mut">${esc(why)}</small>${say(ar)}</div>`).join('')}</div>
   <p class="mut">So when you meet a new word with ${mix('ك ت ب')} in it, you can guess it has something to do with writing.</p></div></div>`;
 }
@@ -256,7 +256,7 @@ function rootBuilder() {
   return `<div class="sec"><h2>Try it yourself</h2><div class="card builder">
   ${step(1, 'Pick a root', 'This sets the topic.')}<div class="picks" role="group" aria-label="Root">${D.BUILD_ROOTS.map(x => `<button class="pick" data-a="broot" data-r="${x.id}" aria-pressed="${x.id === bRoot}"><span class="ar">${esc(x.l.join(' '))}</span><small>${esc(x.core)}</small></button>`).join('')}</div>
   ${step(2, 'Pick the kind of word', 'This sets what goes around the root.')}<div class="picks" role="group" aria-label="Kind of word">${D.BUILD_PATTERNS.map(x => `<button class="pick" data-a="bpat" data-p="${x.id}" aria-pressed="${x.id === bPat}"><b>${esc(x.name)}</b><small>${esc(x.says)}</small></button>`).join('')}</div>
-  ${step(3, 'See the word you made', 'The root is in gold.')}<div class="built"><div><span class="ar">${inGold(ar, r.l)}</span><span class="tr">${esc(tr)}</span></div>${say(ar)}</div>
+  ${step(3, 'See the word you made', 'The root is in colour.')}<div class="built"><div><span class="ar">${inGold(ar, r.l)}</span><span class="tr">${esc(tr)}</span></div>${say(ar)}</div>
   ${mean ? `<p class="says"><b>${esc(mean)}</b> <span class="mut">${esc(r.core[0].toUpperCase() + r.core.slice(1))} + ${esc(p.says)}</span></p>` : `<p class="says"><b>Arabic doesn’t use this one.</b> <span class="mut">The shape is right, but not every root makes every kind of word. Try another.</span></p>`}</div></div>`;
 }
 function roots() {
@@ -564,7 +564,7 @@ function storyReader(st) {
   const unread = D.STORIES.filter(x => x.id !== st.id && E.storyOpen(x) && !storyRec(x.id).read), next = unread.find(x => x.set === st.set) || unread[0];
   return `<header class="phead"><div class="ptop"><button class="crumb" data-a="storyback">All stories</button>${seg('Mode', [['read', 'Read'], ['listen', 'Listen first']], listen ? 'listen' : 'read', 'smode', 'm')}</div>
     <div class="chead"><div><span class="tag-${st.tag}">${esc(TAGN[st.tag])}</span><h1>${esc(st.t)}</h1></div><span class="ar">${esc(st.ar)}</span></div>
-    <p class="lead">${listen ? 'Play each line and listen. Answer the questions without the text, then show it to check.' : 'Tap any word for its meaning. Words with an orange underline are new; gold ones are forms of words you know.'}${st.set ? ' Not yet checked by a teacher.' : ''}</p></header>
+    <p class="lead">${listen ? 'Play each line and listen. Answer the questions without the text, then show it to check.' : 'Tap any word for its meaning. Words with <span class="tok new">this underline</span> are new; ones with <span class="tok form">this underline</span> are forms of words you know.'}${st.set ? ' Not yet checked by a teacher.' : ''}</p></header>
   <div class="ctls">${st.tag === 'fusha' && !listen ? vowBar() : ''}${!listen ? `<button class="btn sm${sAllEn ? ' b' : ''}" data-a="allen" aria-pressed="${sAllEn}">${sAllEn ? 'Hide' : 'Show'} all English</button>` : `<button class="btn sm" data-a="sreveal" data-l="all">Show all the text</button>`}</div>
   <div class="card story" data-story="${st.id}">${lines}</div>${gl}
   ${st.words && (!listen || sDone) ? `<div class="sec"><h2>Common words in this story</h2><p class="lead">Each with another sentence to read. Later stories use most of them again.</p><div class="card" data-story="${st.id}">${wlist(st.words.flatMap(([ar, tr, en, ex, exTr, exEn]) => [wrow({ ar, tr, en }), `<li class="wr eg"><div class="w-en">${esc(exEn)}</div><div class="w-ar"><span class="ar">${esc(disp(ex))}</span><span class="tr">${esc(exTr)}</span></div>${say(ex)}</li>`]), 'cw')}</div></div>` : ''}
@@ -703,8 +703,8 @@ const appCard = () => {
     <div class="card row" style="justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:16px"><p style="margin:0">Arabic lab for ${E.app() === 'windows' ? 'Windows' : 'Android'}${appInfo.build ? `, build ${appInfo.build}` : ''}.</p><button class="btn sm" data-a="app" data-do="updates">Check for updates</button></div></div>`;
 };
 
-/* ---------- Me: four pages, each about one thing ---------- */
-const ME = [['me', 'Overview'], ['skills', 'Skills'], ['badges', 'Badges and points'], ['settings', 'Settings']];
+/* ---------- Me: five pages, each about one thing ---------- */
+const ME = [['me', 'Overview'], ['skills', 'Skills'], ['badges', 'Badges and points'], ['appearance', 'Appearance'], ['settings', 'Settings']];
 const meHead = (r, title, lead) => pageHead('', ME, r, title, lead);
 function me() {
   const s = S(), r = E.rank(), st = s.settings, learned = Object.keys(s.items).length;

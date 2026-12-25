@@ -52,5 +52,5 @@
   /* The bars around the page take its colour. */
   let was = '';
   const paint = () => { const c = getComputedStyle(document.body).backgroundColor.match(/\d+(\.\d+)?/g); if (!c || c.length > 3 && +c[3] === 0) return; const k = c.slice(0, 3).join(); if (k !== was) { was = k; call('app', 'colour', { r: Math.round(+c[0]), g: Math.round(+c[1]), b: Math.round(+c[2]) }); } };
-  document.addEventListener('DOMContentLoaded', () => { paint(); new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paint); });
+  document.addEventListener('DOMContentLoaded', () => { paint(); new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-mode', 'style'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paint); });
 })();
