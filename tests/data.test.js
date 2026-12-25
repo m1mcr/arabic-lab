@@ -312,3 +312,19 @@ test('every Qur’an topic has a name, a group and real verses', () => {
   });
   assert.deepEqual(problems, []);
 });
+
+test('the short texts open in course order, and every word of theirs can be looked up and reviewed', () => {
+  const { AL: { D, E, reads } } = load('js/data.js', 'js/reads-data.js', 'js/freq.js', 'js/engine.js', 'js/practice-data.js', 'js/reads.js');
+  D.UNITS.forEach(u => E.buildUnit(u, {}));
+  const short = D.STORIES.filter(s => s.set === 'short');
+  assert.equal(short.length, 39);
+  none(repeats(D.STORIES.map(s => s.id)), 'story ids used twice');
+  none(short.filter(s => s.lines.length !== 5 || s.lines.some(l => l.length !== 4 || !l.slice(1).every(text)) || s.qs.length !== 2 || s.qs.some(q => q[1].length !== 3 || new Set(q[1]).size !== 3)).map(s => s.id), 'incomplete texts');
+  const lost = short.flatMap(s => E.pieces(s).flat().filter(p => p.src !== 'name' && ARABIC.test(p.text) && !reads.wordId(p, s)).map(p => `${s.id}: ${p.text}`));
+  none(lost, 'words that could not go into review');
+  /* A word looked up joins the schedule once, and is then counted as known. */
+  const pet = short.find(s => s.id === 'r-cats'), ids = [...new Set(E.pieces(pet).flat().map(p => reads.wordId(p, pet)).filter(Boolean))], before = reads.pct(pet);
+  assert.ok(ids.some(id => id.startsWith('story:')) && ids.filter(id => id.startsWith('story:')).every(id => text(E.item(id).en) && E.item(id).rivals().length >= 3));
+  assert.equal(reads.keep(ids), Math.min(8, ids.length));
+  assert.ok(reads.pct(pet) > before);
+});

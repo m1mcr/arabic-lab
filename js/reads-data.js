@@ -244,11 +244,11 @@ const R = [
  [['What was wrong with the message?', ['It was empty', 'It was long', 'It was late']], ['How many messages does he send now?', ['Ten a day', 'One a day', 'Ten a week']]], { رَسَائِلُ: 'messages', جَدِّي: 'my grandfather', حَاسُوبًا: 'a computer', أَرْسَلَ: 'he sent', رِسَالَةً: 'a message', أَمْسِ: 'yesterday', لٰكِنَّهَا: 'but it', فَارِغَةً: 'empty', بَيْتِهِ: 'his house', سَاعَدْتُهُ: 'I helped him', تَعَلَّمَ: 'he learned', بِسُرْعَةٍ: 'quickly', يُرْسِلُ: 'he sends', عَشْرَ: 'ten' }],
 ['r-pharmacy', 'At the pharmacy door', 'الصَّيْدَلِيَّةُ', 'u24', [
   ['كَانَتِ الصَّيْدَلِيَّةُ مُغْلَقَةً.', 'kānati ṣ-ṣaydaliyyatu mughlaqa.', 'The pharmacy was closed.'],
-  ['عَلَى الْبَابِ: «مَفْتُوحٌ مِنَ التَّاسِعَةِ.»', 'ʿalā l-bāb: maftūḥun mina t-tāsiʿa.', 'On the door: “Open from nine.”'],
+  ['عَلَى الْبَابِ: «مَفْتُوحَةٌ مِنَ التَّاسِعَةِ.»', 'ʿalā l-bāb: maftūḥatun mina t-tāsiʿa.', 'On the door: “Open from nine.”'],
   ['السَّاعَةُ الْآنَ التَّاسِعَةُ وَالرُّبْعُ!', 'as-sāʿatu l-āna t-tāsiʿatu wa-r-rubʿ!', 'It is now a quarter past nine!'],
   ['ثُمَّ وَصَلَ رَجُلٌ وَفَتَحَ الْبَابَ.', 'thumma waṣala rajulun wa-fataḥa l-bāb.', 'Then a man arrived and opened the door.'],
   ['قَالَ: «آسِف! تَأَخَّرَتِ الْحَافِلَةُ.»', 'qāla: āsif! taʾakhkharati l-ḥāfila.', 'He said: “Sorry! The bus was late.”']],
- [['When should it open?', ['At nine', 'At a quarter past nine', 'At ten']], ['Why was the man late?', ['The bus was late', 'He was asleep', 'The door was broken']]], { كَانَتِ: 'it was, she was', مُغْلَقَةً: 'closed (feminine)', التَّاسِعَةِ: 'the ninth: nine o’clock', السَّاعَةُ: 'the hour, the time', رَجُلٌ: 'a man', قَالَ: 'he said', تَأَخَّرَتِ: 'it was late', الْحَافِلَةُ: 'the bus' }],
+ [['When should it open?', ['At nine', 'At a quarter past nine', 'At ten']], ['Why was the man late?', ['The bus was late', 'He was asleep', 'The door was broken']]], { كَانَتِ: 'it was, she was', مُغْلَقَةً: 'closed (feminine)', مَفْتُوحَةٌ: 'open (feminine)', التَّاسِعَةِ: 'the ninth: nine o’clock', السَّاعَةُ: 'the hour, the time', رَجُلٌ: 'a man', قَالَ: 'he said', تَأَخَّرَتِ: 'it was late', الْحَافِلَةُ: 'the bus' }],
 ['r-meeting', 'A long meeting', 'اِجْتِمَاعٌ طَوِيلٌ', 'u25', [
   ['عِنْدِي اِجْتِمَاعٌ فِي السَّاعَةِ الثَّالِثَةِ.', 'ʿindī jtimāʿun fī s-sāʿati th-thālitha.', 'I have a meeting at three o’clock.'],
   ['الْمُدِيرُ يَتَكَلَّمُ بِبُطْءٍ.', 'al-mudīru yatakallamu bi-buṭʾ.', 'The manager speaks slowly.'],

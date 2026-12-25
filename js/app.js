@@ -164,7 +164,7 @@ function review() {
   <div class="card duecard${due ? ' peach' : ''}"><div><b class="num">${due}</b><span>${due === 1 ? 'item' : 'items'} due today</span></div>
     ${due ? `<div class="row"><button class="btn p" data-a="daily">Daily 5</button>${due > 5 ? `<button class="btn b" data-a="fullrev">Review ${Math.min(15, due)}</button>` : ''}</div>` : `<p class="mut">${all.length ? 'You’re up to date. Come back tomorrow, or practise below.' : 'Nothing learned yet. Start Unit 1 on the Path.'}</p>`}
     ${kinds.length > 1 ? `<div class="row duekinds"><span class="mut">Or one kind:</span>${kinds.map(([k, n]) => `<button class="btn sm" data-a="kindrev" data-k="${k}">${KIND[k]} · ${n}</button>`).join('')}</div>` : ''}</div>
-  <div class="sec"><h2>Extra practice</h2><div class="grid g3">
+  <div class="sec"><h2>Extra practice</h2><div class="grid g2">
     ${drill('sage', 'Dictation', 'Hear a word or short phrase you know and type it. Trains spelling, listening and the keyboard together.', 'dict', E.passed('u4'), 'Start dictation', 'Opens after Unit 4')}
     ${drill('peach', 'Speaking practice', 'Say ten phrases you know out loud, weakest first.', 'speaking', E.unlocked('u6'), 'Start speaking', 'Opens in Unit 6')}
     <div class="card opt-card yel"><h3>Ear training</h3><p class="mut">Hear a real person say a word, and pick the sound that was in it. The hardest sounds come first.</p><a class="btn" href="#ears">Train my ear</a></div>

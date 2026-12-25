@@ -3,7 +3,7 @@
 (function (AL) {
 const D = AL.D, E = AL.E, esc = E.esc, I = AL.L.I, X = AL.retell = {};
 const TIME = [12, 9, 6];   /* seconds a line, each time */
-const HELP = ['The story in English, and its main words', 'Only the main words', 'Only the title and the lines you marked'];
+const HELP = ['the story in English, and its main words', 'only the main words', 'only the title and the lines you marked'];
 let run = null, clock = null;
 const story = id => D.STORIES.find(s => s.id === id), rec = id => (E.S().retold || {})[id];
 const secs = (st, n) => Math.round(st.lines.length * TIME[n] / 5) * 5, mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -24,14 +24,14 @@ const home = () => {
 X.offer = st => E.S().settings.retell === 'off' ? '' : `<div class="card sage learnbar" style="margin-top:16px"><div><b>Now tell it back</b><span class="mut">Say the story in your own words, three times. About ${Math.ceil((secs(st, 0) + secs(st, 1) + secs(st, 2)) / 60)} minutes.</span></div><button class="btn" data-rt="open" data-s="${st.id}">Tell it back</button></div>`;
 
 const help = (st, n) => {
-  const k = keys(st), row = (l, i) => `<li>${k[i].map(w => `<span class="ar">${esc(shown(st, w))}</span>`).join('')}${n ? '' : `<span>${esc(l[3])}</span>`}</li>`;
+  const k = keys(st), row = (l, i) => `<li>${n ? '' : `<span>${esc(l[3])}</span>`}<span class="ar" lang="ar" dir="rtl">${k[i].map(w => esc(shown(st, w))).join(' · ')}</span></li>`;
   if (n > 1) return run.fix.size ? `<ul class="rhelp">${st.lines.map((l, i) => run.fix.has(i) ? row(l, i) : '').join('')}</ul>` : '';
   return `<ul class="rhelp">${st.lines.map((l, i) => n && !k[i].length ? '' : row(l, i)).join('')}</ul>`;
 };
 X.page = () => {
   if (!run) return home();
   const r = run, st = story(r.id), done = r.n > 2;
-  const steps = `<ol class="rsteps">${TIME.map((_, i) => `<li class="${i < r.n ? 'did' : i === r.n ? 'on' : ''}">${i < r.n ? '✓ ' : ''}${['First', 'Second', 'Third'][i]} time · ${mmss(secs(st, i))}</li>`).join('')}</ol>`;
+  const steps = `<ol class="rsteps">${TIME.map((_, i) => `<li class="${i < r.n ? 'did' : i === r.n ? 'on' : ''}">${i < r.n ? '✓ ' : ''}${['First', 'Second', 'Third'][i]} time <span>${mmss(secs(st, i))}</span></li>`).join('')}</ol>`;
   const take = r.take && !r.on ? `<button class="btn" data-rt="hear">${I('play')} Hear yourself</button>` : '';
   /* Between tries: check against the story, and mark what to put right next time. */
   const check = r.n && !done && !r.on ? `<div class="card"><h3>Before the next time, check yourself</h3><p>Read the story through. Mark any line you left out or got stuck on, and say it aloud once.</p><ul class="rcheck">${st.lines.map((l, i) => `<li><button class="btn sm${r.fix.has(i) ? ' b' : ''}" data-rt="fix" data-i="${i}" aria-pressed="${r.fix.has(i)}" aria-label="Line ${i + 1}: ${r.fix.has(i) ? 'marked' : 'mark it'}">${r.fix.has(i) ? 'Marked' : 'Mark'}</button><div><span class="ar" lang="ar">${esc(shown(st, l[1]))}</span><span class="mut">${esc(l[3])}</span></div><button class="play sm" data-a="say" data-t="${esc(l[1])}" aria-label="Play line ${i + 1}">${I('play')}</button></li>`).join('')}</ul></div>` : '';
@@ -39,7 +39,7 @@ X.page = () => {
   return `<header class="phead"><div class="ptop"><button class="crumb" data-rt="stop">Tell it back</button></div><div class="chead"><h1>${esc(st.t)}</h1><span class="ar">${esc(st.ar)}</span></div></header>
   <div class="px">${steps}${done ? `<div class="card pxend peach"><b class="num">3 times</b><p>You told the whole story three times, each time faster.</p><div class="row">${take}<button class="btn" data-rt="open" data-s="${st.id}">Tell it again</button><button class="btn p" data-rt="stop">Another story</button>${AL.steps.back()}</div></div>`
     : `<div class="card" style="text-align:center">${r.on ? `<p class="mut" style="margin:0">Tell the story now. Keep going, even with mistakes.</p><div class="rtime" id="rtime" role="timer">${mmss(r.left)}</div><button class="btn p" data-rt="end">I’ve finished</button>`
-      : `<h2>${r.n ? 'Tell the same story again' : 'Tell the story in Arabic'}</h2><p>${r.n ? 'This time there is less help and less time. Check yourself below first.' : 'Say as much as you can, in your own words.'} You have <b>${secs(st, r.n)} seconds</b>. You will see: ${HELP[r.n].toLowerCase()}.</p><div class="row pxbtns">${take}${r.n ? '' : `<button class="btn" data-rt="text" aria-pressed="${!!r.text}">${r.text ? 'Hide' : 'Look at'} the story</button>`}<button class="btn p" data-rt="go">Start</button></div>`}
+      : `<h2>${r.n ? 'Tell the same story again' : 'Tell the story in Arabic'}</h2><p>${r.n ? 'This time there is less help and less time. Check yourself below first.' : 'Say as much as you can, in your own words.'} You have <b>${secs(st, r.n)} seconds</b>. You will see: ${HELP[r.n]}.</p><div class="row pxbtns">${take}${r.n ? '' : `<button class="btn" data-rt="text" aria-pressed="${!!r.text}">${r.text ? 'Hide' : 'Look at'} the story</button>`}<button class="btn p" data-rt="go">Start</button></div>`}
       ${r.on ? help(st, r.n) : ''}</div>`}${r.on ? '' : check + text}</div>`;
 };
 const tick = () => { if (!run || !run.on) return stop(); run.left = Math.max(0, Math.ceil((run.until - Date.now()) / 1000)); const t = document.getElementById('rtime'); if (t) t.textContent = mmss(run.left); if (!run.left) { end(); AL.render(); } };
