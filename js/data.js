@@ -1636,6 +1636,224 @@ STORIES.push(
     qs: [['Is memorising enough, according to the text?', ['No, not on its own', 'Yes, it is the most important', 'Only for grammar']], ['What does reading help with?', ['Understanding new words', 'Pronunciation', 'Writing letters']], ['When should you start speaking?', ['From the first day', 'After a year', 'After learning the grammar']], ['What is better than three hours once a week?', ['Twenty minutes every day', 'One hour on Friday', 'Memorising lists']]] },
 );
 
+/* Ten easy stories built around common words the units leave out (chosen from the news list in js/freq.js). In order: each brings in a few,
+   and later ones use most of them again, so read as a set. words: [word, transliteration, meaning, example, its transliteration, its English].
+   NOT YET CHECKED BY A NATIVE SPEAKER: the review sheet has every line and example (refs P74 onwards). */
+const COMMON_STORIES = [
+  { id: 's-shade', t: 'A place in the shade', ar: 'مَكَانٌ فِي الظِّلِّ', req: 'u12',
+    words: [
+      ['مَكَان', 'makān', 'place', 'هٰذَا مَكَانٌ قَدِيمٌ جِدًّا.', 'hādhā makānun qadīmun jiddan.', 'This is a very old place.'],
+      ['قُرْبَ', 'qurba', 'near', 'الْمَدْرَسَةُ قُرْبَ الْبَحْرِ.', 'al-madrasatu qurba l-baḥr.', 'The school is near the sea.'],
+      ['كَثِير', 'kathīr', 'many, a lot', 'عَلَى الطَّاوِلَةِ كَثِيرٌ مِنَ الْكُتُبِ.', 'ʿalā ṭ-ṭāwilati kathīrun mina l-kutub.', 'There are a lot of books on the table.'],
+      ['النَّاس', 'an-nās', 'people', 'أَيْنَ النَّاسُ؟', 'ayna n-nās?', 'Where are the people?'],
+      ['بَعْض', 'baʿḍ', 'some', 'أُرِيدُ بَعْضَ الْمَاءِ.', 'urīdu baʿḍa l-māʾ.', 'I would like some water.'],
+    ],
+    g: { 'قَهْوَةً': 'a coffee' },
+    lines: [
+      ['', 'هٰذَا مَكَانٌ جَمِيلٌ.', 'hādhā makānun jamīl.', 'This is a beautiful place.'],
+      ['', 'هُنَاكَ مَسْجِدٌ قَدِيمٌ قُرْبَ بَيْتِي.', 'hunāka masjidun qadīmun qurba baytī.', 'There is an old mosque near my house.'],
+      ['', 'وَبِجَانِبِ الْمَسْجِدِ مَطْعَمٌ صَغِيرٌ.', 'wa-bi-jānibi l-masjidi maṭʿamun ṣaghīr.', 'And next to the mosque is a small restaurant.'],
+      ['', 'أَمَامَ الْمَطْعَمِ كَثِيرٌ مِنَ النَّاسِ.', 'amāma l-maṭʿami kathīrun mina n-nās.', 'In front of the restaurant there are a lot of people.'],
+      ['', 'بَعْضُ النَّاسِ فِي الشَّمْسِ، وَبَعْضُ النَّاسِ فِي الظِّلِّ.', 'baʿḍu n-nāsi fī sh-shams, wa-baʿḍu n-nāsi fī ẓ-ẓill.', 'Some people are in the sun, and some people are in the shade.'],
+      ['', 'هَلْ هُنَاكَ مَكَانٌ لِي فِي الظِّلِّ؟', 'hal hunāka makānun lī fī ẓ-ẓill?', 'Is there a place for me in the shade?'],
+      ['', 'نَعَمْ! هُنَاكَ كُرْسِيٌّ قُرْبَ الْبَابِ.', 'naʿam! hunāka kursiyyun qurba l-bāb.', 'Yes! There is a chair near the door.'],
+      ['', 'شُكْرًا! أُرِيدُ قَهْوَةً، مِنْ فَضْلِكَ.', 'shukran! urīdu qahwa, min faḍlika.', 'Thank you! I would like a coffee, please.'],
+    ],
+    qs: [['What is next to the mosque?', ['A small restaurant', 'A school', 'A big house']], ['Where are the people?', ['In front of the restaurant', 'In the mosque', 'Behind the house']], ['Where is there a free chair?', ['Near the door', 'In the sun', 'Under the table']], ['بَعْضُ النَّاسِ means…', ['some people', 'many people', 'no people']]] },
+
+  { id: 's-brothers', t: 'My brother and I', ar: 'أَخِي وَأَنَا', req: 'u13',
+    words: [
+      ['مِثْل', 'mithl', 'like, similar to', 'هٰذَا الْكِتَابُ مِثْلُ كِتَابِي.', 'hādhā l-kitābu mithlu kitābī.', 'This book is like my book.'],
+      ['غَيْر', 'ghayr', 'not, un- (before a describing word)', 'هٰذَا غَيْرُ صَعْبٍ.', 'hādhā ghayru ṣaʿb.', 'This is not difficult.'],
+      ['نَفْس', 'nafs', 'the same', 'نَحْنُ مِنْ نَفْسِ الْمَدِينَةِ.', 'naḥnu min nafsi l-madīna.', 'We are from the same city.'],
+      ['شَخْص', 'shakhṣ', 'person', 'مَنْ هٰذَا الشَّخْصُ؟', 'man hādhā sh-shakhṣ?', 'Who is this person?'],
+      ['آخَر', 'ākhar', 'other, another', 'أُرِيدُ كِتَابًا آخَرَ.', 'urīdu kitāban ākhar.', 'I would like another book.'],
+    ],
+    g: { 'يُوسُفُ': 'Yusuf (a name)', 'الدُّرُوسِ': 'the lessons', 'طَيِّبٌ': 'kind, good', 'جَيِّدٌ': 'good' },
+    lines: [
+      ['', 'لِي أَخٌ. اسْمُهُ يُوسُفُ.', 'lī akh. ismuhu yūsuf.', 'I have a brother. His name is Yusuf.'],
+      ['', 'هُوَ طَوِيلٌ مِثْلَ أَبِي.', 'huwa ṭawīlun mithla abī.', 'He is tall like my father.'],
+      ['', 'أَنَا غَيْرُ طَوِيلٍ. أَنَا قَصِيرٌ مِثْلَ أُمِّي.', 'anā ghayru ṭawīl. anā qaṣīrun mithla ummī.', 'I am not tall. I am short like my mother.'],
+      ['', 'يُوسُفُ مُدَرِّسٌ، وَأَنَا طَالِبٌ فِي نَفْسِ الْمَدْرَسَةِ.', 'yūsufu mudarris, wa-anā ṭālibun fī nafsi l-madrasa.', 'Yusuf is a teacher, and I am a student at the same school.'],
+      ['', 'بَعْضُ الدُّرُوسِ سَهْلٌ، وَبَعْضُ الدُّرُوسِ غَيْرُ سَهْلٍ.', 'baʿḍu d-durūsi sahl, wa-baʿḍu d-durūsi ghayru sahl.', 'Some lessons are easy, and some lessons are not easy.'],
+      ['', 'يُوسُفُ شَخْصٌ طَيِّبٌ، وَمُدَرِّسٌ جَيِّدٌ.', 'yūsufu shakhṣun ṭayyib, wa-mudarrisun jayyid.', 'Yusuf is a kind person, and a good teacher.'],
+      ['', 'هَلْ أَنَا مِثْلُ أَخِي؟', 'hal anā mithlu akhī?', 'Am I like my brother?'],
+      ['', 'لَا. هُوَ شَخْصٌ، وَأَنَا شَخْصٌ آخَرُ!', 'lā. huwa shakhṣ, wa-anā shakhṣun ākhar!', 'No. He is one person, and I am another!'],
+    ],
+    qs: [['Who is tall?', ['Yusuf and his father', 'The mother', 'The person telling the story']], ['What does Yusuf do?', ['He’s a teacher', 'He’s a student', 'He’s a doctor']], ['Where is the person telling the story a student?', ['At the school where Yusuf teaches', 'At another school', 'At home']], ['غَيْرُ سَهْلٍ means…', ['not easy', 'very easy', 'the same']]] },
+
+  { id: 's-picture', t: 'An old picture', ar: 'صُورَةٌ قَدِيمَةٌ', req: 'u9',
+    words: [
+      ['عَنْ', 'ʿan', 'about', 'هٰذَا كِتَابٌ عَنِ الْبَحْرِ.', 'hādhā kitābun ʿani l-baḥr.', 'This is a book about the sea.'],
+      ['حَتَّى', 'ḥattā', 'until, as far as; even', 'كَتَبْنَا حَتَّى الصَّبَاحِ.', 'katabnā ḥattā ṣ-ṣabāḥ.', 'We wrote until the morning.'],
+      ['كُلّ', 'kull', 'every, all', 'كَتَبَ كُلُّ طَالِبٍ اسْمَهُ.', 'kataba kullu ṭālibin ismahu.', 'Every student wrote his name.'],
+      ['صُورَة', 'ṣūra', 'picture', 'هٰذِهِ صُورَةُ جَدِّي.', 'hādhihi ṣūratu jaddī.', 'This is a picture of my grandfather.'],
+    ],
+    g: { 'عَائِلَتِي': 'my family', 'قَدِيمَةٍ': 'old (feminine)', 'بَيْتُنَا': 'our house' },
+    lines: [
+      ['', 'ذَهَبْتُ إِلَى الْمَدْرَسَةِ فِي الصَّبَاحِ.', 'dhahabtu ilā l-madrasati fī ṣ-ṣabāḥ.', 'I went to school in the morning.'],
+      ['', 'دَرَسْتُ هُنَاكَ حَتَّى الْمَسَاءِ.', 'darastu hunāka ḥattā l-masāʾ.', 'I studied there until the evening.'],
+      ['', 'كَتَبْتُ عَنْ عَائِلَتِي.', 'katabtu ʿan ʿāʾilatī.', 'I wrote about my family.'],
+      ['', 'كَتَبْتُ عَنْ كُلِّ شَخْصٍ فِي الْبَيْتِ، حَتَّى الْقِطَّةِ!', 'katabtu ʿan kulli shakhṣin fī l-bayt, ḥattā l-qiṭṭa!', 'I wrote about every person in the house, even the cat!'],
+      ['', 'وَكَتَبْتُ عَنْ صُورَةٍ قَدِيمَةٍ.', 'wa-katabtu ʿan ṣūratin qadīma.', 'And I wrote about an old picture.'],
+      ['', 'فِي الصُّورَةِ بَعْضُ النَّاسِ أَمَامَ بَيْتٍ.', 'fī ṣ-ṣūrati baʿḍu n-nāsi amāma bayt.', 'In the picture there are some people in front of a house.'],
+      ['', 'هَلْ هُوَ بَيْتٌ آخَرُ؟', 'hal huwa baytun ākhar?', 'Is it another house?'],
+      ['', 'لَا، هُوَ نَفْسُ الْبَيْتِ. هُوَ بَيْتُنَا!', 'lā, huwa nafsu l-bayt. huwa baytunā!', 'No, it is the same house. It is our house!'],
+    ],
+    qs: [['How long did the writer study?', ['Until the evening', 'Until the morning', 'For an hour']], ['Who is in the old picture?', ['Some people in front of a house', 'The cat', 'The students at the school']], ['Whose house is in the picture?', ['Their own', 'The teacher’s', 'Nobody knows']], ['In حَتَّى الْقِطَّةِ, what does حَتَّى mean?', ['even', 'until', 'about']]] },
+
+  { id: 's-bag', t: 'What’s in the bag?', ar: 'مَاذَا فِي الْحَقِيبَةِ؟', req: 'u14',
+    words: [
+      ['عَدَد', 'ʿadad', 'number (how many)', 'عَدَدُ الطُّلَّابِ عِشْرُونَ.', 'ʿadadu ṭ-ṭullābi ʿishrūn.', 'The number of students is twenty.'],
+      ['فَقَطْ', 'faqaṭ', 'only', 'هُنَاكَ كُرْسِيٌّ وَاحِدٌ فَقَطْ.', 'hunāka kursiyyun wāḥidun faqaṭ.', 'There is only one chair.'],
+      ['شَيْء', 'shayʾ', 'thing; something', 'هَلْ هُنَاكَ شَيْءٌ تَحْتَ الْكُرْسِيِّ؟', 'hal hunāka shayʾun taḥta l-kursiyy?', 'Is there something under the chair?'],
+      ['أَكْثَر', 'akthar', 'more, most', 'أَكْتُبُ أَكْثَرَ مِنْ أُخْتِي.', 'aktubu akthara min ukhtī.', 'I write more than my sister.'],
+    ],
+    g: { 'هُدَى': 'Huda (a name)', 'سَام': 'Sam (a name)', 'الْكُتُبِ': 'the books', 'حَقِيبَتِكَ': 'your bag (to a man)', 'فِيهَا': 'in it (feminine)', 'الطَّعَامُ': 'the food', 'التِّينِ': 'figs', 'كَبِيرَةٌ': 'big (feminine)' },
+    lines: [
+      ['هُدَى', 'مَا عَدَدُ الْكُتُبِ فِي حَقِيبَتِكَ؟', 'mā ʿadadu l-kutubi fī ḥaqībatika?', 'What is the number of books in your bag?'],
+      ['سَام', 'ثَلَاثَةُ كُتُبٍ فَقَطْ.', 'thalāthatu kutubin faqaṭ.', 'Only three books.'],
+      ['هُدَى', 'ثَلَاثَةٌ فَقَطْ؟ الْحَقِيبَةُ كَبِيرَةٌ جِدًّا!', 'thalāthatun faqaṭ? al-ḥaqībatu kabīratun jiddan!', 'Only three? The bag is very big!'],
+      ['سَام', 'نَعَمْ. فِيهَا شَيْءٌ آخَرُ.', 'naʿam. fīhā shayʾun ākhar.', 'Yes. There is something else in it.'],
+      ['هُدَى', 'مَا هُوَ؟', 'mā huwa?', 'What is it?'],
+      ['سَام', 'خُبْزٌ وَمَاءٌ وَقَهْوَةٌ، وَبَعْضُ التِّينِ.', 'khubzun wa-māʾun wa-qahwa, wa-baʿḍu t-tīn.', 'Bread, water and coffee, and some figs.'],
+      ['هُدَى', 'مَا شَاءَ اللّٰهُ! الطَّعَامُ أَكْثَرُ مِنَ الْكُتُبِ.', 'mā shāʾa llāh! aṭ-ṭaʿāmu aktharu mina l-kutub.', 'How wonderful! There is more food than books.'],
+      ['سَام', 'نَعَمْ! أَنَا هُنَا مِنَ الصَّبَاحِ حَتَّى الْمَسَاءِ.', 'naʿam! anā hunā mina ṣ-ṣabāḥi ḥattā l-masāʾ.', 'Yes! I am here from morning until evening.'],
+    ],
+    qs: [['How many books does Sam have?', ['Three', 'Ten', 'None']], ['What else is in the bag?', ['Food and drink', 'Pens', 'A cat']], ['What does Huda notice?', ['There is more food than books', 'The bag is small', 'The books are old']], ['شَيْءٌ آخَرُ means…', ['something else', 'only one', 'the same thing']]] },
+
+  { id: 's-everyone', t: 'Where is everyone?', ar: 'أَيْنَ الْجَمِيعُ؟', req: 'u16',
+    words: [
+      ['عِنْدَ', 'ʿinda', 'at, by', 'أَنَا عِنْدَ الطَّبِيبِ.', 'anā ʿinda ṭ-ṭabīb.', 'I am at the doctor’s.'],
+      ['طِفْل', 'ṭifl', 'child', 'الطِّفْلُ تَحْتَ الطَّاوِلَةِ.', 'aṭ-ṭiflu taḥta ṭ-ṭāwila.', 'The child is under the table.'],
+      ['جَمِيع', 'jamīʿ', 'all of; al-jamīʿ: everyone', 'جَمِيعُ الطُّلَّابِ هُنَا.', 'jamīʿu ṭ-ṭullābi hunā.', 'All the students are here.'],
+      ['قَدْ', 'qad', 'have, has (before a past verb: it is already done)', 'قَدْ كَتَبْتُ الدَّرْسَ.', 'qad katabtu d-dars.', 'I have written the lesson.'],
+      ['دُونَ', 'dūna', 'without', 'أُرِيدُ قَهْوَةً دُونَ حَلِيبٍ.', 'urīdu qahwatan dūna ḥalīb.', 'I would like a coffee without milk.'],
+    ],
+    g: { 'قَالَ': 'he said', 'قُلْتُ': 'I said', 'مَعَهُ': 'with him', 'الْمِفْتَاحُ': 'the key', 'ابْنُ': 'son of', 'الدَّرْسَ': 'the lesson' },
+    lines: [
+      ['', 'ذَهَبْتُ إِلَى بَيْتِ جَدِّي مَعَ أَبِي.', 'dhahabtu ilā bayti jaddī maʿa abī.', 'I went to my grandfather’s house with my father.'],
+      ['', 'عِنْدَ الْبَابِ طِفْلٌ صَغِيرٌ. هُوَ ابْنُ أُخْتِي.', 'ʿinda l-bābi ṭiflun ṣaghīr. huwa bnu ukhtī.', 'By the door is a small child. He is my sister’s son.'],
+      ['', 'لَيْسَ فِي الْبَيْتِ شَخْصٌ آخَرُ.', 'laysa fī l-bayti shakhṣun ākhar.', 'There is no one else in the house.'],
+      ['', 'قَالَ أَبِي: «أَيْنَ الْجَمِيعُ؟»', 'qāla abī: ayna l-jamīʿ?', 'My father said: “Where is everyone?”'],
+      ['', 'قَالَ الطِّفْلُ: «قَدْ ذَهَبُوا إِلَى الْمَطْعَمِ.»', 'qāla ṭ-ṭifl: qad dhahabū ilā l-maṭʿam.', 'The child said: “They have gone to the restaurant.”'],
+      ['', 'قُلْتُ: «ذَهَبُوا دُونَ جَدِّي؟»', 'qultu: dhahabū dūna jaddī?', 'I said: “They went without my grandfather?”'],
+      ['', 'قَالَ: «لَا، ذَهَبَ الْجَمِيعُ مَعَهُ، حَتَّى الْقِطَّةُ!»', 'qāla: lā, dhahaba l-jamīʿu maʿahu, ḥattā l-qiṭṭa!', 'He said: “No, everyone went with him, even the cat!”'],
+      ['', '«وَأَنَا عِنْدِي الْمِفْتَاحُ!»', 'wa-anā ʿindī l-miftāḥ!', '“And I have the key!”'],
+    ],
+    qs: [['Who is by the door?', ['His sister’s son', 'His grandfather', 'The cat']], ['Where has everyone gone?', ['To the restaurant', 'To the market', 'To school']], ['Did the grandfather go too?', ['Yes, everyone went with him', 'No, he is in the house', 'No, he is ill']], ['دُونَ means…', ['without', 'with', 'after']]] },
+
+  { id: 's-way', t: 'The way to the university', ar: 'الطَّرِيقُ إِلَى الْجَامِعَةِ', req: 'u17',
+    words: [
+      ['طَرِيق', 'ṭarīq', 'road, way', 'هٰذَا طَرِيقٌ طَوِيلٌ.', 'hādhā ṭarīqun ṭawīl.', 'This is a long road.'],
+      ['خَارِجَ', 'khārija', 'outside', 'السَّيَّارَةُ خَارِجَ الْمَدِينَةِ.', 'as-sayyāratu khārija l-madīna.', 'The car is outside the city.'],
+      ['بَعْدَ', 'baʿda', 'after', 'أَذْهَبُ إِلَى الْبَيْتِ بَعْدَ الدَّرْسِ.', 'adhhabu ilā l-bayti baʿda d-dars.', 'I go home after the lesson.'],
+      ['نَحْوَ', 'naḥwa', 'towards', 'ذَهَبُوا نَحْوَ الْمَدِينَةِ.', 'dhahabū naḥwa l-madīna.', 'They went towards the city.'],
+      ['دَاخِلَ', 'dākhila', 'inside', 'الصُّورَةُ دَاخِلَ الْكِتَابِ.', 'aṣ-ṣūratu dākhila l-kitāb.', 'The picture is inside the book.'],
+    ],
+    g: { 'هُدَى': 'Huda (a name)', 'سَام': 'Sam (a name)', 'الْمُسْتَشْفَى': 'the hospital', 'بَعِيدَةٌ': 'far (feminine)', 'اِذْهَبْ': 'go! (to a man)', 'مَكْتَبِي': 'my office', 'مُدَرِّسَةٌ': 'a teacher (woman)', 'الدَّرْسِ': 'the lesson', 'الْمَدِينَةِ': 'the city' },
+    lines: [
+      ['سَام', 'عَفْوًا، أَيْنَ الْجَامِعَةُ؟ لَا أَعْرِفُ الطَّرِيقَ.', 'ʿafwan, ayna l-jāmiʿa? lā aʿrifu ṭ-ṭarīq.', 'Excuse me, where is the university? I don’t know the way.'],
+      ['هُدَى', 'الْجَامِعَةُ خَارِجَ الْمَدِينَةِ، بَعْدَ الْمُسْتَشْفَى.', 'al-jāmiʿatu khārija l-madīna, baʿda l-mustashfā.', 'The university is outside the city, after the hospital.'],
+      ['سَام', 'هَلْ هِيَ بَعِيدَةٌ؟', 'hal hiya baʿīda?', 'Is it far?'],
+      ['هُدَى', 'لَا، هِيَ غَيْرُ بَعِيدَةٍ. اِذْهَبْ نَحْوَ الْبَحْرِ حَتَّى الْمُسْتَشْفَى.', 'lā, hiya ghayru baʿīda. idhhab naḥwa l-baḥri ḥattā l-mustashfā.', 'No, it isn’t far. Go towards the sea as far as the hospital.'],
+      ['سَام', 'وَبَعْدَ الْمُسْتَشْفَى؟', 'wa-baʿda l-mustashfā?', 'And after the hospital?'],
+      ['هُدَى', 'هُنَاكَ طَرِيقٌ آخَرُ. الْجَامِعَةُ عِنْدَ الْبَابِ الْأَخْضَرِ.', 'hunāka ṭarīqun ākhar. al-jāmiʿatu ʿinda l-bābi l-akhḍar.', 'There is another road. The university is by the green gate.'],
+      ['سَام', 'شُكْرًا! هَلْ تَذْهَبِينَ إِلَى نَفْسِ الْمَكَانِ؟', 'shukran! hal tadhhabīna ilā nafsi l-makān?', 'Thank you! Are you going to the same place?'],
+      ['هُدَى', 'نَعَمْ، أَنَا مُدَرِّسَةٌ! مَكْتَبِي دَاخِلَ الْجَامِعَةِ.', 'naʿam, anā mudarrisa! maktabī dākhila l-jāmiʿa.', 'Yes, I’m a teacher! My office is inside the university.'],
+    ],
+    qs: [['Where is the university?', ['Outside the city', 'Next to the market', 'Inside the hospital']], ['Which way should Sam go first?', ['Towards the sea', 'Towards the mosque', 'Back home']], ['What is by the university?', ['A green gate', 'A red car', 'A restaurant']], ['Why is Huda going there too?', ['She works there', 'She is ill', 'She is lost']]] },
+
+  { id: 's-restaurants', t: 'Which restaurant is best?', ar: 'أَيُّ مَطْعَمٍ أَحْسَنُ؟', req: 'u18',
+    words: [
+      ['عِدَّة', 'ʿidda', 'several', 'عِنْدِي عِدَّةُ كُتُبٍ.', 'ʿindī ʿiddatu kutub.', 'I have several books.'],
+      ['مُخْتَلِف', 'mukhtalif', 'different', 'هٰذَا الدَّرْسُ مُخْتَلِفٌ.', 'hādhā d-darsu mukhtalif.', 'This lesson is different.'],
+      ['نَوْع', 'nawʿ', 'kind, type', 'مَا نَوْعُ السَّيَّارَةِ؟', 'mā nawʿu s-sayyāra?', 'What kind of car is it?'],
+      ['خَاصّ', 'khāṣṣ', 'special; private', 'الْيَوْمُ يَوْمٌ خَاصٌّ.', 'al-yawmu yawmun khāṣṣ.', 'Today is a special day.'],
+      ['أَقَلّ', 'aqall', 'less, fewer; least', 'أَكْتُبُ أَقَلَّ مِنْ أَخِي.', 'aktubu aqalla min akhī.', 'I write less than my brother.'],
+    ],
+    g: { 'مَطَاعِمَ': 'restaurants', 'مَطْبَخُ': 'the kitchen of', 'فِيهِ': 'in it (masculine)', 'وَلٰكِنَّ': 'but', 'الدَّرْسُ': 'the lesson', 'تَذْهَبُ': 'she goes' },
+    lines: [
+      ['', 'فِي الْمَدِينَةِ عِدَّةُ مَطَاعِمَ، وَكُلُّ مَطْعَمٍ مُخْتَلِفٌ.', 'fī l-madīnati ʿiddatu maṭāʿim, wa-kullu maṭʿamin mukhtalif.', 'There are several restaurants in the city, and every restaurant is different.'],
+      ['', 'الْمَطْعَمُ الْأَوَّلُ قُرْبَ الْبَحْرِ. فِيهِ نَوْعٌ خَاصٌّ مِنَ الْخُبْزِ.', 'al-maṭʿamu l-awwalu qurba l-baḥr. fīhi nawʿun khāṣṣun mina l-khubz.', 'The first restaurant is near the sea. It has a special kind of bread.'],
+      ['', 'الْمَطْعَمُ الثَّانِي أَصْغَرُ، وَلٰكِنَّ الْقَهْوَةَ فِيهِ أَحْسَنُ.', 'al-maṭʿamu th-thānī aṣghar, wa-lākinna l-qahwata fīhi aḥsan.', 'The second restaurant is smaller, but the coffee there is better.'],
+      ['', 'عَدَدُ النَّاسِ فِي الْأَوَّلِ أَكْثَرُ، وَفِي الثَّانِي أَقَلُّ.', 'ʿadadu n-nāsi fī l-awwali akthar, wa-fī th-thānī aqall.', 'The number of people is greater in the first, and smaller in the second.'],
+      ['', 'أَبِي يَذْهَبُ إِلَى الْأَوَّلِ، وَأُمِّي تَذْهَبُ إِلَى الثَّانِي.', 'abī yadhhabu ilā l-awwal, wa-ummī tadhhabu ilā th-thānī.', 'My father goes to the first, and my mother goes to the second.'],
+      ['', 'وَأَنَا؟ بَعْدَ الدَّرْسِ أَذْهَبُ إِلَى مَكَانٍ آخَرَ.', 'wa-anā? baʿda d-darsi adhhabu ilā makānin ākhar.', 'And me? After the lesson I go to another place.'],
+      ['', 'مَطْبَخُ جَدَّتِي أَحْسَنُ مَطْعَمٍ فِي الْمَدِينَةِ!', 'maṭbakhu jaddatī aḥsanu maṭʿamin fī l-madīna!', 'My grandmother’s kitchen is the best restaurant in the city!'],
+    ],
+    qs: [['What is special about the first restaurant?', ['Its bread', 'Its coffee', 'Its fish']], ['Which restaurant has fewer people?', ['The second', 'The first', 'They are the same']], ['Where does the storyteller eat?', ['At grandmother’s', 'At the first restaurant', 'At the second restaurant']], ['عِدَّةُ مَطَاعِمَ means…', ['several restaurants', 'one restaurant', 'the best restaurant']]] },
+
+  { id: 's-phone', t: 'A week without a phone', ar: 'أُسْبُوعٌ دُونَ هَاتِفٍ', req: 'u19',
+    words: [
+      ['بِدَايَة', 'bidāya', 'beginning, start', 'هٰذِهِ بِدَايَةُ الْكِتَابِ.', 'hādhihi bidāyatu l-kitāb.', 'This is the beginning of the book.'],
+      ['كَامِل', 'kāmil', 'whole, full', 'كَتَبَ اسْمَهُ الْكَامِلَ.', 'kataba smahu l-kāmil.', 'He wrote his full name.'],
+      ['وَقْت', 'waqt', 'time', 'عِنْدِي وَقْتٌ أَقَلُّ الْيَوْمَ.', 'ʿindī waqtun aqallu l-yawm.', 'I have less time today.'],
+      ['نِهَايَة', 'nihāya', 'end', 'ذَهَبْنَا فِي نِهَايَةِ الْيَوْمِ.', 'dhahabnā fī nihāyati l-yawm.', 'We went at the end of the day.'],
+      ['الْآنَ', 'al-āna', 'now', 'أَذْهَبُ إِلَى الْبَيْتِ الْآنَ.', 'adhhabu ilā l-bayti l-ān.', 'I am going home now.'],
+    ],
+    g: { 'قَالَ': 'he said', 'قُلْتُ': 'I said', 'هَاتِفٍ': 'a phone', 'هَاتِفُكَ': 'your phone (to a man)', 'كَانَ': 'was', 'قَرَأْتُ': 'I read (past)', 'رِسَالَةً': 'a letter', 'وَلٰكِنْ': 'but', 'اسْمَهُ': 'his name', 'ذَهَبْنَا': 'we went' },
+    lines: [
+      ['', 'فِي بِدَايَةِ الْأُسْبُوعِ قَالَ أَبِي: «أُسْبُوعٌ كَامِلٌ دُونَ هَاتِفٍ!»', 'fī bidāyati l-usbūʿi qāla abī: usbūʿun kāmilun dūna hātif!', 'At the start of the week my father said: “A whole week without a phone!”'],
+      ['', 'يَوْمَ الْأَحَدِ كَانَ الْوَقْتُ طَوِيلًا جِدًّا.', 'yawma l-aḥadi kāna l-waqtu ṭawīlan jiddan.', 'On Sunday the time was very long.'],
+      ['', 'يَوْمَ الِاثْنَيْنِ ذَهَبْتُ إِلَى الْبَحْرِ مَعَ أُخْتِي.', 'yawma l-ithnayni dhahabtu ilā l-baḥri maʿa ukhtī.', 'On Monday I went to the sea with my sister.'],
+      ['', 'يَوْمَ الثُّلَاثَاءِ قَرَأْتُ كِتَابًا كَامِلًا.', 'yawma th-thulāthāʾi qaraʾtu kitāban kāmilan.', 'On Tuesday I read a whole book.'],
+      ['', 'يَوْمَ الْأَرْبِعَاءِ كَتَبْتُ رِسَالَةً إِلَى جَدِّي عَنْ كُلِّ شَيْءٍ.', 'yawma l-arbiʿāʾi katabtu risālatan ilā jaddī ʿan kulli shayʾ.', 'On Wednesday I wrote a letter to my grandfather about everything.'],
+      ['', 'يَوْمَ الْخَمِيسِ كَانَ كُلُّ شَيْءٍ مُخْتَلِفًا.', 'yawma l-khamīsi kāna kullu shayʾin mukhtalifan.', 'On Thursday everything was different.'],
+      ['', 'فِي نِهَايَةِ الْأُسْبُوعِ قَالَ أَبِي: «هٰذَا هَاتِفُكَ.»', 'fī nihāyati l-usbūʿi qāla abī: hādhā hātifuka.', 'At the end of the week my father said: “Here is your phone.”'],
+      ['', 'قُلْتُ: «شُكْرًا، وَلٰكِنْ لَيْسَ عِنْدِي وَقْتٌ الْآنَ!»', 'qultu: shukran, wa-lākin laysa ʿindī waqtuni l-ān!', 'I said: “Thank you, but I don’t have time now!”'],
+    ],
+    qs: [['Whose idea was the week without a phone?', ['The father’s', 'The sister’s', 'The teacher’s']], ['Which day was the hardest?', ['Sunday', 'Tuesday', 'Wednesday']], ['What happened on Tuesday?', ['A whole book was read', 'A letter was written', 'They went to the sea']], ['What is the answer when the phone comes back?', ['I don’t have time now', 'I want a new phone', 'Where is my book?']]] },
+
+  { id: 's-door', t: 'Who opened the door?', ar: 'مَنْ فَتَحَ الْبَابَ؟', req: 'u21',
+    words: [
+      ['خَرَجَ', 'kharaja', 'he went out, he left', 'خَرَجَ أَخِي، وَذَهَبَ نَحْوَ الْبَحْرِ.', 'kharaja akhī, wa-dhahaba naḥwa l-baḥr.', 'My brother went out, and went towards the sea.'],
+      ['وَصَلَ', 'waṣala', 'he arrived', 'وَصَلَ الْجَمِيعُ الْآنَ.', 'waṣala l-jamīʿu l-ān.', 'Everyone has arrived now.'],
+      ['جَاءَ', 'jāʾa', 'he came', 'جَاءَ الطَّالِبُ فِي بِدَايَةِ الدَّرْسِ.', 'jāʾa ṭ-ṭālibu fī bidāyati d-dars.', 'The student came at the start of the lesson.'],
+      ['دَخَلَ', 'dakhala', 'he went in, he entered', 'دَخَلَ عِدَّةُ طُلَّابٍ.', 'dakhala ʿiddatu ṭullāb.', 'Several students came in.'],
+      ['فَتَحَ', 'fataḥa', 'he opened', 'فَتَحَ أَبِي الرِّسَالَةَ.', 'fataḥa abī r-risāla.', 'My father opened the letter.'],
+    ],
+    g: { 'سَامِي': 'Sami (a name)', 'كَانَ': 'was', 'الْمِفْتَاحُ': 'the key', 'مَعَهُ': 'with him', 'جَلَسَ': 'he sat', 'التَّاسِعَةِ': 'nine (o’clock)', 'شُبَّاكٍ': 'a window', 'قَالَ': 'he said', 'تَعْرِفُ': 'you know', 'طَبْعًا': 'of course', 'أَدْخُلُ': 'I come in', 'قِطَّتُكَ': 'your cat (to a man)', 'صَدِيقَتِي': 'my friend (feminine)', 'الدَّرْسِ': 'the lesson', 'الرِّسَالَةَ': 'the letter', 'الْعَمَلِ': 'work' },
+    lines: [
+      ['', 'فِي نِهَايَةِ الْيَوْمِ خَرَجَ سَامِي مِنَ الْعَمَلِ.', 'fī nihāyati l-yawmi kharaja sāmī mina l-ʿamal.', 'At the end of the day Sami left work.'],
+      ['', 'كَانَ الْجَوُّ بَارِدًا، وَكَانَ الطَّرِيقُ طَوِيلًا.', 'kāna l-jawwu bāridan, wa-kāna ṭ-ṭarīqu ṭawīlan.', 'The weather was cold, and the road was long.'],
+      ['', 'وَصَلَ إِلَى الْبَيْتِ، وَلٰكِنْ لَمْ يَكُنْ مَعَهُ الْمِفْتَاحُ.', 'waṣala ilā l-bayt, wa-lākin lam yakun maʿahu l-miftāḥ.', 'He arrived home, but he didn’t have the key with him.'],
+      ['', 'جَلَسَ خَارِجَ الْبَيْتِ حَتَّى السَّاعَةِ التَّاسِعَةِ.', 'jalasa khārija l-bayti ḥattā s-sāʿati t-tāsiʿa.', 'He sat outside the house until nine o’clock.'],
+      ['', 'بَعْدَ وَقْتٍ طَوِيلٍ جَاءَ طِفْلٌ مِنْ بَيْتٍ آخَرَ.', 'baʿda waqtin ṭawīlin jāʾa ṭiflun min baytin ākhar.', 'After a long time, a child came from another house.'],
+      ['', 'دَخَلَ الطِّفْلُ مِنْ شُبَّاكٍ صَغِيرٍ، وَفَتَحَ الْبَابَ!', 'dakhala ṭ-ṭiflu min shubbākin ṣaghīr, wa-fataḥa l-bāb!', 'The child went in through a small window, and opened the door!'],
+      ['', 'قَالَ سَامِي: «شُكْرًا! هَلْ تَعْرِفُ بَيْتِي؟»', 'qāla sāmī: shukran! hal taʿrifu baytī?', 'Sami said: “Thank you! Do you know my house?”'],
+      ['', 'قَالَ الطِّفْلُ: «طَبْعًا! أَدْخُلُ كُلَّ يَوْمٍ. قِطَّتُكَ صَدِيقَتِي!»', 'qāla ṭ-ṭifl: ṭabʿan! adkhulu kulla yawm. qiṭṭatuka ṣadīqatī!', 'The child said: “Of course! I come in every day. Your cat is my friend!”'],
+    ],
+    qs: [['Why couldn’t Sami get in?', ['He didn’t have the key', 'The door was broken', 'It was the wrong house']], ['How long did he sit outside?', ['Until nine', 'Until morning', 'For ten minutes']], ['How did the child get in?', ['Through a small window', 'With a key', 'Through the door']], ['Why does the child know the house?', ['He visits the cat every day', 'He is Sami’s brother', 'He used to live there']]] },
+
+  { id: 's-village', t: 'Grandfather’s village', ar: 'قَرْيَةُ جَدِّي', req: 'u22',
+    words: [
+      ['قَرْيَة', 'qarya', 'village', 'هٰذِهِ الْقَرْيَةُ مِثْلُ مَدِينَةٍ صَغِيرَةٍ.', 'hādhihi l-qaryatu mithlu madīnatin ṣaghīra.', 'This village is like a small city.'],
+      ['سَبَب', 'sabab', 'reason, cause (bi-sababi: because of)', 'لَيْسَ هُنَاكَ سَبَبٌ خَاصٌّ.', 'laysa hunāka sababun khāṣṣ.', 'There is no special reason.'],
+      ['إِلَّا', 'illā', 'except', 'ذَهَبَ الْجَمِيعُ إِلَّا أَخِي.', 'dhahaba l-jamīʿu illā akhī.', 'Everyone went except my brother.'],
+      ['كَمَا', 'kamā', 'as, just as', 'اُكْتُبْ كَمَا أَكْتُبُ.', 'uktub kamā aktub.', 'Write as I write.'],
+      ['بَلْ', 'bal', 'but rather, but in fact', 'هُوَ لَيْسَ مُدَرِّسًا، بَلْ طَالِبٌ.', 'huwa laysa mudarrisan, bal ṭālib.', 'He is not a teacher but a student.'],
+    ],
+    g: { 'كَانَ': 'was; used to (before a verb)', 'يَعْرِفُ': 'he knows (after kāna: he knew)', 'فِيهَا': 'in it (feminine)', 'الْعَمَلِ': 'work', 'يُحِبُّ': 'he likes (after kāna: he liked)', 'الصَّيْفِ': 'the summer', 'مَعًا': 'together', 'ذَهَبْنَا': 'we went', 'جَلَسْنَا': 'we sat', 'بَيْتِهِ': 'his house', 'قَالَ': 'he said', 'الْمَاضِيَ': 'last (past)' },
+    lines: [
+      ['', 'جَدِّي مِنْ قَرْيَةٍ صَغِيرَةٍ قُرْبَ الْبَحْرِ.', 'jaddī min qaryatin ṣaghīratin qurba l-baḥr.', 'My grandfather is from a small village near the sea.'],
+      ['', 'عِنْدَمَا كَانَ طِفْلًا، كَانَ يَعْرِفُ كُلَّ شَخْصٍ فِيهَا.', 'ʿindamā kāna ṭiflan, kāna yaʿrifu kulla shakhṣin fīhā.', 'When he was a child, he knew every person in it.'],
+      ['', 'ثُمَّ خَرَجَ مِنَ الْقَرْيَةِ، وَذَهَبَ إِلَى الْمَدِينَةِ بِسَبَبِ الْعَمَلِ.', 'thumma kharaja mina l-qarya, wa-dhahaba ilā l-madīnati bi-sababi l-ʿamal.', 'Then he left the village, and went to the city because of work.'],
+      ['', 'كَانَ يُحِبُّ الْمَدِينَةَ، إِلَّا فِي الصَّيْفِ.', 'kāna yuḥibbu l-madīna, illā fī ṣ-ṣayf.', 'He liked the city, except in the summer.'],
+      ['', 'الْأُسْبُوعَ الْمَاضِيَ ذَهَبْنَا مَعًا إِلَى الْقَرْيَةِ.', 'al-usbūʿa l-māḍiya dhahabnā maʿan ilā l-qarya.', 'Last week we went to the village together.'],
+      ['', 'فَتَحَ جَدِّي بَابَ بَيْتِهِ الْقَدِيمِ.', 'fataḥa jaddī bāba baytihi l-qadīm.', 'My grandfather opened the door of his old house.'],
+      ['', 'قَالَ جَدِّي: «الْبَحْرُ كَمَا كَانَ، وَلٰكِنَّ كَثِيرًا مِنَ النَّاسِ قَدْ ذَهَبُوا.»', 'qāla jaddī: al-baḥru kamā kān, wa-lākinna kathīran mina n-nāsi qad dhahabū.', 'My grandfather said: “The sea is as it was, but a lot of the people have gone.”'],
+      ['', 'جَلَسْنَا عِنْدَ الْبَابِ حَتَّى نِهَايَةِ الْيَوْمِ.', 'jalasnā ʿinda l-bābi ḥattā nihāyati l-yawm.', 'We sat by the door until the end of the day.'],
+      ['', 'قَالَ: «هٰذَا لَيْسَ مَكَانًا قَدِيمًا فَقَطْ، بَلْ هُوَ بَيْتِي.»', 'qāla: hādhā laysa makānan qadīman faqaṭ, bal huwa baytī.', 'He said: “This isn’t only an old place: it’s my home.”'],
+    ],
+    qs: [['Where is the grandfather from?', ['A village near the sea', 'The city', 'Cairo']], ['Why did he go to the city?', ['Because of work', 'Because of the summer', 'Because he was ill']], ['What does he say has changed?', ['A lot of the people have gone', 'The sea', 'His old house is new']], ['إِلَّا means…', ['except', 'because of', 'as']]] },
+];
+/* Forms these stories use of words the units teach another way. */
+const COMMON_FORMS = { 'مَطْعَم': 'restaurant', 'الْمَطْعَم': 'the restaurant', 'الْمَسَاء': 'the evening', 'الْوَقْت': 'the time', 'وَكَانَ': 'and (he, it) was', 'بَيْتِي': 'my house', 'لِي': 'for me; I have', 'أَبِي': 'my father', 'أَخِي': 'my brother', 'أُخْتِي': 'my sister', 'جَدِّي': 'my grandfather', 'ذَهَبُوا': 'they went', 'لَيْسَ': 'is not', 'مَدِينَة': 'city', 'جَامِعَة': 'university', 'يَوْمَ': 'the day; on (a day)', 'مَسَاء': 'evening (masāʾan: in the evening)', 'الْجَوُّ': 'the weather', 'السَّاعَةِ': 'the hour; o’clock', 'يَكُنْ': 'be (lam yakun: was not)', 'صَغِيرَة': 'small (feminine)', 'عِنْدَمَا': 'when' };
+Object.assign(GLOSS, { 'طُلَّاب': 'students', 'مَسْجِد': 'mosque', 'كُرْسِيّ': 'chair', 'اسْمُهُ': 'his name', 'كِتَابًا': 'a book', 'كَثِيرًا': 'a lot, many', 'مُخْتَلِفًا': 'different', 'مُدَرِّسًا': 'a teacher', 'طَوِيلًا': 'long', 'بَارِدًا': 'cold', 'قَدِيمًا': 'old', 'كَامِلًا': 'whole, full', 'طِفْلًا': 'a child', 'مَكَانًا': 'a place', 'السَّيَّارَة': 'the car' });
+/* A set word is new in the story that brings it in, and a common word in the ones after it. */
+COMMON_STORIES.forEach(st => { st.tag = 'fusha'; st.set = 'common'; st.words.forEach(([ar, , en]) => { st.g[ar] = en; GLOSS[ar] = GLOSS[ar] || en; }); st.g = Object.assign({}, COMMON_FORMS, st.g); STORIES.push(st); });
+
 UNITS.splice(UNITS.findIndex(u => u.id === 'u18') + 1, 0, ...NEW_UNITS);
 UNITS.filter(u => !u.branch).forEach((u, i) => { u.n = String(i + 1); });
 PLACEMENT.push({ id: 'p10', label: 'Plans, past stories and linking ideas', cefr: 'A2+', units: ['u19', 'u20', 'u21', 'u22'] });

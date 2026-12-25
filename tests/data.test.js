@@ -106,6 +106,21 @@ test('every story is complete and every word in it can be tapped', () => {
   }
 });
 
+test('the common-word stories teach what they say, and use it again later', () => {
+  const set = D.STORIES.filter(s => s.set === 'common'), used = s => new Set(E.pieces(s).flat().filter(p => p.en).map(p => p.en));
+  assert.equal(set.length, 10);
+  const taught = set.flatMap(s => s.words.map(w => E.norm(w[0])));
+  none(repeats(taught), 'words brought in twice');
+  const order = D.UNITS.map(u => u.id), at = set.map(s => order.indexOf(s.req));
+  assert.deepEqual([...at], [...at].sort((a, b) => a - b), 'the stories open in order');
+  set.forEach((s, i) => {
+    none(s.words.filter(w => w.length !== 6 || !w.every(text) || !ARABIC.test(w[3])).map(w => w[0]), `${s.id}: incomplete words`);
+    const now = E.pieces(s).flat().filter(p => p.src === 'new').map(p => p.en);
+    none(s.words.filter(w => !now.includes(w[2])).map(w => w[0]), `${s.id}: words that are not in the story`);
+    if (i) assert.ok(set.slice(0, i).flatMap(x => x.words).filter(w => used(s).has(w[2])).length > 0, `${s.id} repeats no earlier word`);
+  });
+});
+
 test('the reference tables have no gaps', () => {
   none(D.THREE.filter(r => r.length !== 7 || !r.every(text)).map(r => r[0]), 'three-way phrases');
   none(D.CONJS.filter(c => c.rows.length !== 8 || !c.rows.every(r => r.length === 8 && r.every(text))).map(c => c.en), 'verb tables');
@@ -122,7 +137,7 @@ test('the word frequency list has 10,000 different words', () => {
 
 test('every Arabic word in the course has a meaning to show', () => {
   const { AL: { mkMeaning } } = load('js/meaning.js'), book = mkMeaning(D, E.norm, AL_FREQ), missing = new Set(), unchecked = new Set();
-  const lines = [...words.map(x => [x.ar]), ...D.THREE.flatMap(x => [[x[1]], [x[3]], [x[5]]]), ...D.REGISTER.flatMap(r => r.rows.map(x => [x[1]])), ...D.GRAMMAR.flatMap(g => g.ex.map(x => [x[0]])), ...D.STORIES.flatMap(s => s.lines.map(l => [l[1], s.g]))];
+  const lines = [...words.map(x => [x.ar]), ...D.THREE.flatMap(x => [[x[1]], [x[3]], [x[5]]]), ...D.REGISTER.flatMap(r => r.rows.map(x => [x[1]])), ...D.GRAMMAR.flatMap(g => g.ex.map(x => [x[0]])), ...D.STORIES.flatMap(s => [...s.lines.map(l => l[1]), ...(s.words || []).map(w => w[3])].map(ar => [ar, s.g]))];
   lines.forEach(([ar, gloss]) => book.words(ar).forEach(w => { if (E.norm(w).length < 2) return; const m = book.word(w, gloss); if (!m || !text(m.en)) missing.add(w); else if (m.dict) unchecked.add(w); }));
   none(missing, 'words with no meaning: add them to WORDS in js/data.js');
   none(unchecked, 'words with only a dictionary meaning, which is often the wrong one: add them to WORDS in js/data.js');

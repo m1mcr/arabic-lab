@@ -574,6 +574,23 @@ test('the three steps lead a new learner through a full day', async t => {
   assert.deepEqual(errors(), []);
 });
 
+test('the common-word stories stand together, lead to the next one, and show their words with examples', async t => {
+  const { page, errors } = await openApp(t);
+  await passEverything(page);
+  await page.evaluate(() => { location.hash = 'stories'; }); await page.waitForSelector('.story-card');
+  assert.match(await page.innerText('#main .sec >> nth=0'), /Common words, story by story/i);
+  assert.equal(await page.locator('#main .sec >> nth=0 >> .story-card').count(), 10);
+  await page.click('[data-a=story][data-s=s-shade][data-m=listen]'); await page.waitForSelector('.story');
+  assert.equal(await page.locator('.cw').count(), 0, 'the words would give the answers away before listening');
+  await page.click('[data-a=smode][data-m=read]');
+  assert.equal(await page.locator('.cw .wr').count(), 10);
+  assert.match(await page.innerText('.phead'), /Not yet checked by a teacher/);
+  for (const q of [0, 1, 2, 3]) await page.click(`[data-a=sq][data-q="${q}"][data-o="0"]`);
+  await page.click('[data-a=ssubmit]');
+  assert.equal(await page.getAttribute('.note.gold ~ .row [data-a=story]', 'data-s'), 's-brothers');
+  assert.deepEqual(errors(), []);
+});
+
 test('the three steps offer stories and speaking once they are open', async t => {
   const { page, errors } = await openApp(t);
   await passEverything(page);

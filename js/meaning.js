@@ -46,6 +46,7 @@ AL.mkMeaning = (D, norm, freq) => {
       const cut = s => s.split(/(?<=[.!?؟])\s+/), a = cut(ar), t = cut(tr), e = cut(en);
       if (a.length > 1 && a.length === t.length && a.length === e.length) a.forEach((x, i) => phrase(x, t[i], e[i]));
     });
+    (st.words || []).forEach(([ar, tr, en, ex, exTr, exEn]) => { put(ar, en, tr); phrase(ex, exTr, exEn); });
     Object.entries(st.g).forEach(([ar, en]) => { if (!byForm.has(strict(ar))) byForm.set(strict(ar), { en, tr: '' }); });
   });
   Object.values(D.SURAS).forEach(s => s.ayat.forEach(ay => ay.forEach(w => put(w[0], w[2], w[1]))));
