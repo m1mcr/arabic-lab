@@ -58,6 +58,21 @@ def fit(A, Z, words, lo, hi, slack):
     return [[k, g(p), g(q)] for k, p, q, _ in words], round(float(cost), 2)
 
 
+def settle(mp3, verses):
+    """The timings drift from the first release by up to a second in the longest surahs. A verse mostly starts as quiet gives way to
+    voice, so the usual gap to that moment, over the 15 verses around, is taken off."""
+    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', str(mp3), '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], capture_output=True).stdout, dtype='<i2')
+    n = len(x) // 80; e = np.concatenate([np.log(np.sqrt((x[i * 80:min(n, i + 60000) * 80].reshape(-1, 80).astype(np.float32) ** 2).mean(1)) + 30) for i in range(0, n, 60000)])
+    e = np.convolve(e, np.ones(5) / 5, 'same'); top, low = np.percentile(e, 75), np.percentile(e, 2); line = low + (top - low) * .35
+    on = np.flatnonzero((e[:-1] < line) & (e[1:] >= line)) * 10; V = [v for v in verses if verses[v][0]]
+    if len(V) < 8 or not len(on): return verses
+    gap = [int(on[np.argmin(abs(on - verses[v][0][0][1]))] - verses[v][0][0][1]) for v in V]
+    for i, v in enumerate(V):
+        by = [g for g in gap[max(0, i - 7):i + 8] if abs(g) < 1500]; d = int(np.median(by)) if len(by) > 4 else 0
+        if abs(d) > 150: verses[v] = ([[w, a + d, b + d] for w, a, b in verses[v][0]], verses[v][1])
+    return verses
+
+
 def one(s):
     files = []
     for name, url in ((f'a{s}', f'{HOST}/quran/mishaari_raashid_al_3afaasee/{s:03d}.mp3'), (f'b{s}', f'{HOST}/qdc/mishari_al_afasy/murattal/{s}.mp3')):
@@ -80,7 +95,7 @@ def one(s):
             if r[0]: out[v] = r
             if r[1] <= BAD: lo = r[0][-1][2] // 20 - 10
         i = j + 1
-    return s, [out, len(Z) * 20]
+    return s, [settle(files[1], out), len(Z) * 20]
 
 
 if __name__ == '__main__':
