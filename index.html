@@ -621,6 +621,11 @@ input[type=color]{width:52px;height:40px;padding:3px;border:1.5px solid var(--li
 .handwhy{display:flex;justify-content:space-between;align-items:center;gap:14px}.handwhy .ar{font-size:26px}
 .vmore{margin:0 0 20px}.vgroups{padding:0 22px 18px}.tidy .vgroups h3{margin:18px 0 8px}.vgroups p{margin:16px 0 0}.vcmd p{margin:14px 0 0}
 @media(max-width:1000px){.mchaps{grid-template-columns:1fr 1fr}.mpapers{columns:1}}@media(max-width:640px){.mchaps{grid-template-columns:1fr}.tidy .mpapers .mpaper{padding:14px 16px}.mex li{justify-content:flex-end}.vgroups{padding:0 14px 14px}.mpanel{max-height:56vh}}
+/* Hours on Me (js/hours.js) and the first questions (js/setup.js) */
+.hours{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px 40px;align-items:center}.hours p{margin:0}.hours-t .num{display:block;font-size:clamp(38px,6vw,56px);line-height:1.15}.hours .pace-f{margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}.hours .pace-f dd{font-size:18px}.hours-p{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;gap:12px}.hours-p li{display:grid;grid-template-columns:190px minmax(0,1fr) 110px;gap:16px;align-items:center}.hours-p b{text-align:right}.hours-n{grid-column:1/-1;font-size:14px}
+@media(max-width:700px){.hours{grid-template-columns:minmax(0,1fr)}.hours-p li{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.hours-p .bar{grid-row:2;grid-column:1/-1}}
+.setup{max-width:820px;margin:0 auto}.setup-h{text-align:center;margin-bottom:28px}.setup-h .ar{font-size:clamp(44px,8vw,72px);line-height:1.5}.setup-h h1{margin:0 0 8px}.setup-h .lead{margin:0 auto}.setup>p{text-align:center}.planready{padding:30px}.planready h1{font-size:clamp(28px,4.5vw,40px);outline:none}.planready h2{margin:28px 0 6px}.planready .row{margin-top:16px}.setupfoot{margin:22px 0 0;display:flex;flex-wrap:wrap;gap:6px 20px}
+@media(hover:none){.setup .opt:not(.sel):hover{border-color:var(--line)}}
 </style>
 </head>
 <body>
@@ -681,6 +686,8 @@ input[type=color]{width:52px;height:40px;padding:3px;border:1.5px solid var(--li
 <script src="js/write.js"></script>
 <script src="js/coach.js"></script>
 <script src="js/habit.js"></script>
+<script src="js/hours.js"></script>
+<script src="js/setup.js"></script>
 <script src="js/app.js"></script>
 <script src="js/meaning.js"></script>
 </body>

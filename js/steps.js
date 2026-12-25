@@ -28,7 +28,7 @@ const setPlan = x => {
 };
 const pool = () => inQ() ? AL.practice.commonQuran() : AL.practice.common();
 const fits = p => Math.min(MOST, AL.coach.cards(p, inQ()));
-X.plan = saved; X.setPlan = setPlan; X.MINUTES = MINUTES; X.split = p => SHARE[p.like] || SHARE.even;
+X.plan = saved; X.setPlan = setPlan; X.MINUTES = MINUTES; X.WHY = WHY; X.LIKES = LIKES; X.split = p => SHARE[p.like] || SHARE.even;
 const at = key => { const [y, m, d] = key.split('-').map(Number); return Date.UTC(y, m - 1, d); };
 const daysTo = key => Math.round((at(key) - at(E.today())) / 864e5) + 1;   /* today counts */
 const inMonths = n => { const d = new Date(), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return E.today(d); };
