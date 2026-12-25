@@ -387,3 +387,12 @@ test('every review row has one place in the stages, and stories stay whole', () 
   const odd = spaces.flatMap(s => s.rows).map(X.task).filter(q => q && (!/[ء-ي]/.test(q.ar) || /\n|✗|^(Note|Root|Used)/.test(q.ar + q.en) || !X.right(q.en, q.en)));
   assert.equal(odd.map(q => q.ref).join(' '), '', 'rows that can’t be asked as a translation');
 });
+
+test('the questions for 60-second answers each have a unit, Arabic, a meaning and three ideas', () => {
+  const window = load('js/data.js', 'js/minute-data.js'), { MINUTE, UNITS } = window.AL.D, ids = new Set();
+  for (const [id, u, ar, tr, en, ideas] of MINUTE) {
+    assert.ok(!ids.has(id), `${id} is there twice`); ids.add(id);
+    assert.ok(UNITS.some(x => x.id === u), `${id} needs a unit that doesn't exist: ${u}`);
+    assert.match(ar, /[\u064B-\u0652]/, id); assert.ok(tr && en && ideas.length === 3, id);
+  }
+});

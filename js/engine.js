@@ -145,6 +145,10 @@ E.merge = o => {
   /* Ear training: the copy with more answers wins. Stories told back: the most times, and the latest day. */
   for (const [k, v] of Object.entries(o.ears || {})) { const m = (S.ears = S.ears || {})[k]; if (!m || v.n > m.n || (v.n === m.n && v.t > m.t)) put(S.ears, k, v); }
   for (const [k, v] of Object.entries(o.retold || {})) { const m = (S.retold = S.retold || {})[k] || { n: 0, t: 0 }; put(S.retold, k, { n: Math.max(m.n, v.n), t: Math.max(m.t, v.t) }); }
+  /* Calls with Claude: the latest ones. Answers against the clock and shadowing: the most times, the best, and the latest day. */
+  if ((o.calls || []).length) put(S, 'calls', mergeList(S.calls, o.calls, x => x.t, 20));
+  for (const [k, v] of Object.entries(o.minute || {})) { const m = (S.minute = S.minute || {})[k] || { n: 0, w: 0, t: 0 }; put(S.minute, k, { n: Math.max(m.n, v.n), w: Math.max(m.w, v.w), t: Math.max(m.t, v.t) }); }
+  for (const [k, v] of Object.entries(o.shadow || {})) { const m = (S.shadow = S.shadow || {})[k] || { n: 0, t: 0 }; put(S.shadow, k, { n: Math.max(m.n, v.n), t: Math.max(m.t, v.t) }); }
   /* The mystery (js/mystery.js): nothing done on either device is lost. A chapter's lists are joined, the earlier finish is kept, and of two guesses the lower number. */
   if (o.mystery) {
     const m = S.mystery || {}, both = (a, b, how) => { const r = Object.assign({}, a); for (const [k, v] of Object.entries(b || {})) r[k] = r[k] === undefined ? v : how(r[k], v); return r; };
@@ -503,6 +507,11 @@ E.claim = (w, on, box) => { const id = boxId(box, w); if (on && !E.learned(id)) 
 E.gapDone = (id, level, pct) => { const all = S.gaps = S.gaps || {}, r = all[id] = all[id] || {}, was = r[level] || 0; r[level] = Math.max(was, pct); return was; };
 /* Ear training (js/ears.js), by contrast: n answers, ok right ones, h the last 40 (1 right, 0 wrong), ms spent, t when. */
 E.earDone = (id, ok, ms) => { const all = S.ears = S.ears || {}, r = all[id] = all[id] || { n: 0, ok: 0, h: '', ms: 0 }; r.n++; if (ok) r.ok++; r.h = (r.h + (ok ? '1' : '0')).slice(-40); r.ms += ms; r.t = Date.now(); E.studied(id); };
+/* Spoken practice: the last calls with their corrections, answers to a question against the clock, and lines spoken along with. */
+const CALLS_MAX = 20;
+E.callDone = r => { S.calls = [...(S.calls || []), r].slice(-CALLS_MAX); };
+E.minuteDone = (id, words) => { const all = S.minute = S.minute || {}, r = all[id] = all[id] || { n: 0, w: 0 }; r.n++; r.w = Math.max(r.w, words); r.t = Date.now(); };
+E.shadowDone = id => { const all = S.shadow = S.shadow || {}, r = all[id] = all[id] || { n: 0 }; r.n++; r.t = Date.now(); };
 E.retoldDone = id => { const all = S.retold = S.retold || {}, r = all[id] = all[id] || { n: 0 }; r.n++; r.t = Date.now(); };
 /* Three steps page. steps[day] marks which of words, read and say were done that day, wherever in the app they were done. */
 E.stepsOn = day => (S.steps || {})[day] || {};
@@ -724,14 +733,17 @@ E.replay = async () => {
 };
 
 /* Plays the last recording from a point in seconds without stopping what else is playing, so two voices can be heard together. */
-let ctx = null;
+let ctx = null, sound = null;
+/* Gets it ready first, so that it starts at once. */
+E.readyTake = async () => {
+  if (E.canReplay() || !blob || sound && sound.of === blob) return;
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') await ctx.resume(); const of = blob; sound = { of, a: await ctx.decodeAudioData(await of.arrayBuffer()) }; } catch (e) { sound = null; }
+};
 E.takeOver = async (from = 0) => {
   if (E.canReplay()) return dict.replay({ from, over: true });
-  if (!blob) return false;
+  const me = playing; await E.readyTake(); if (!sound || me !== playing) return false;
   try {
-    const me = playing; ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') await ctx.resume();
-    const a = await ctx.decodeAudioData(await blob.arrayBuffer()); if (me !== playing) return false;
-    const src = ctx.createBufferSource(); src.buffer = a; src.connect(ctx.destination); src.start(0, Math.min(from, a.duration)); under = () => { try { src.stop(); } catch (e) { } };
+    const a = sound.a, src = ctx.createBufferSource(); src.buffer = a; src.connect(ctx.destination); src.start(0, Math.min(from, a.duration)); under = () => { try { src.stop(); } catch (e) { } };
     return true;
   } catch (e) { return false; }
 };
