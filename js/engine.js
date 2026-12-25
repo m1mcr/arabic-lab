@@ -120,6 +120,9 @@ E.merge = o => {
   /* Words and verb forms practised on cards: the newest answer wins, and the day each was first met is kept. */
   for (const box of ['cards', 'qwords', 'conj', 'endings', 'many']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
   for (const [d, v] of Object.entries(o.steps || {})) put(S.steps = S.steps || {}, d, Object.assign({}, S.steps[d], v));
+  /* Ear training: the copy with more answers wins. Stories told back: the most times, and the latest day. */
+  for (const [k, v] of Object.entries(o.ears || {})) { const m = (S.ears = S.ears || {})[k]; if (!m || v.n > m.n || (v.n === m.n && v.t > m.t)) put(S.ears, k, v); }
+  for (const [k, v] of Object.entries(o.retold || {})) { const m = (S.retold = S.retold || {})[k] || { n: 0, t: 0 }; put(S.retold, k, { n: Math.max(m.n, v.n), t: Math.max(m.t, v.t) }); }
   for (const [k, v] of Object.entries(o.gaps || {})) { const all = S.gaps = S.gaps || {}, r = Object.assign({}, all[k]); for (const [l, p] of Object.entries(v)) r[l] = Math.max(r[l] || 0, p); put(all, k, r); }
   /* A rest day used on one device is used up on both: take it off the count of a copy that hasn't heard about it. */
   const mine = S.usedFreezes || [], theirs = o.usedFreezes || [], used = [...new Set([...mine, ...theirs])].sort();
@@ -309,8 +312,19 @@ const lighten = s => s.split(/(\s+)/).map(word => {
   });
   return cl.map(x => x.c + x.m.join('')).join('');
 }).join('');
+/* Fading, word by word (settings.fade, on unless it is 'off'): once marks thin out, a word keeps all of them until it is learned (level 3), then the ones a
+   reader needs, and none once it has lasted a month (level 5). A word that shares its letters with another always keeps some, so they stay apart. */
+const FADE = [3, 5]; let byBare = null;
+E.fades = () => (S.settings.vowels || 'auto') === 'auto' && S.settings.fade !== 'off' && E.passed('u9');
+const thin = (word, lvl, twin) => lvl < FADE[0] ? word : lvl < FADE[1] || twin ? lighten(word) : word.replace(/[ً-ْٰ]/g, '');
+const fadeWord = word => {
+  if (!byBare) { byBare = {}; Object.values(ITEMS).forEach(x => { if (['word', 'root'].includes(x.kind) && x.tag === 'fusha' && !/\s/.test(x.ar.trim())) (byBare[E.norm(x.ar)] = byBare[E.norm(x.ar)] || []).push(x); }); }
+  const k = E.norm(word), its = byBare[k] || byBare[k.replace(/^و?ال/, '')]; if (!its) return word;
+  return thin(word, Math.min(...its.map(x => (S.items[x.id] || {}).lvl || 0)), new Set(its.map(x => x.en)).size > 1);
+};
 E.vow = (ar, it) => {
   if (!ar || (it && (it.tag === 'quran' || ['letter', 'mark', 'pair'].includes(it.kind)))) return ar;
+  if (E.fades()) return it && it.id ? thin(String(ar), (S.items[it.id] || {}).lvl || 0, true) : String(ar).split(/(\s+)/).map(fadeWord).join('');
   const m = E.vowMode(); return m === 'full' ? ar : m === 'none' ? String(ar).replace(/[ً-ْٰ]/g, '') : lighten(String(ar));
 };
 /* Skills: every graded answer counts toward one of six skills. h keeps the last 40 answers (1 right, 0 wrong). */
@@ -327,6 +341,9 @@ E.storyDone = (id, mode, pct) => { S.stories = S.stories || {}; const r = S.stor
 /* Practice page. Flashcards of news words, which aren't course items: k is 1 if known last time, t when that was, f the day the word was first met. Gaps: the best score at each level. */
 E.cardDone = (w, ok, box = 'cards') => { const all = S[box] = S[box] || {}, was = all[w]; all[w] = { k: ok ? 1 : 0, t: Date.now(), f: was ? was.f : E.today() }; };
 E.gapDone = (id, level, pct) => { const all = S.gaps = S.gaps || {}, r = all[id] = all[id] || {}, was = r[level] || 0; r[level] = Math.max(was, pct); return was; };
+/* Ear training (js/ears.js), by contrast: n answers, ok right ones, h the last 40 (1 right, 0 wrong), ms spent, t when. */
+E.earDone = (id, ok, ms) => { const all = S.ears = S.ears || {}, r = all[id] = all[id] || { n: 0, ok: 0, h: '', ms: 0 }; r.n++; if (ok) r.ok++; r.h = (r.h + (ok ? '1' : '0')).slice(-40); r.ms += ms; r.t = Date.now(); };
+E.retoldDone = id => { const all = S.retold = S.retold || {}, r = all[id] = all[id] || { n: 0 }; r.n++; r.t = Date.now(); };
 /* Three steps page. steps[day] marks which of words, read and say were done that day, wherever in the app they were done. */
 E.stepsOn = day => (S.steps || {})[day] || {};
 E.stepDone = k => {
@@ -471,8 +488,8 @@ E.listen = (onPartial, onState) => new Promise((resolve, reject) => {
 let rec = null, take = null, noMic = false;
 E.canReplay = () => !!(dict && dict.replay);
 E.canRecord = () => { try { return (!dict || native() && !dict.replay) && !noMic && !!navigator.mediaDevices.getUserMedia && !!window.MediaRecorder; } catch (e) { return false; } };
-/* Records until E.stopTake(), or 10 seconds. Resolves true once there is something to play. */
-E.recordTake = async () => {
+/* Records until E.stopTake(), or for max milliseconds. Resolves true once there is something to play. */
+E.recordTake = async (max = 10000) => {
   E.stopListening(); E.stopTake(); quiet();
   let stream; const me = rec = { stop: () => { me.off = true; } };
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { if (rec === me) rec = null; noMic = true; throw e; }
@@ -481,7 +498,7 @@ E.recordTake = async () => {
   return new Promise((resolve, reject) => {
     try {
       const m = new MediaRecorder(stream), parts = [];
-      const timer = setTimeout(() => me.stop(), 10000);
+      const timer = setTimeout(() => me.stop(), max);
       m.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
       m.onstop = () => { clearTimeout(timer); end(); if (rec === me) rec = null; if (take) URL.revokeObjectURL(take); take = parts.length ? URL.createObjectURL(new Blob(parts, { type: m.mimeType })) : null; resolve(!!take); };
       me.stop = () => { if (m.state !== 'inactive') m.stop(); };

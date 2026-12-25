@@ -49,17 +49,16 @@ const NAMES = { words: 'Common words', read: 'Easy Arabic', say: 'Say it aloud' 
 
 /* "on" is true while an activity opened from this page is showing, so that activity can lead back here. */
 X.back = cls => X.on ? `<a class="btn ${cls || ''}" href="#steps">Back to your three steps</a>` : '';
-X.links = r => X.on && ['practice', 'stories', 'surah'].includes(r);
+X.links = r => X.on && ['practice', 'stories', 'retell', 'surah'].includes(r);
 
 /* ---------- what each step offers today ---------- */
 const story = (st, mode, again) => {
-  const n = AL.parts.newWords(st);
-  return { t: st.t, ar: st.ar, tag: st.tag, about: `${st.lines.length} lines · ${n} new word${n === 1 ? '' : 's'}`, go: `data-a="story" data-s="${st.id}" data-m="${mode}"`, l: mode === 'listen' ? 'Listen to it' : again ? 'Read it again' : 'Read it' };
+  return { t: st.t, ar: st.ar, tag: st.tag, about: `${st.lines.length} lines · you know ${AL.reads.pct(st)}% of the words`, go: `data-a="story" data-s="${st.id}" data-m="${mode}"`, l: mode === 'listen' ? 'Listen to it' : again ? 'Read it again' : 'Read it' };
 };
-/* The easiest story not read yet (the common-word stories only in their order), then gap passages, then stories by ear, then an old story, a different one each day. */
+/* The story not read yet with the most words you know (the common-word stories only in their order), then gap passages, then stories by ear, then an old story, a different one each day. */
 const reading = () => {
   const s = E.S(), open = D.STORIES.filter(E.storyOpen), rec = st => (s.stories || {})[st.id] || {};
-  const left = open.filter(st => !rec(st).read), unread = left.filter(st => !st.set || st === left.find(x => x.set === st.set)).sort((a, b) => AL.parts.newWords(a) - AL.parts.newWords(b))[0];
+  const left = open.filter(st => !rec(st).read), unread = left.filter(st => st.set !== 'common' || st === left.find(x => x.set === st.set)).sort((a, b) => AL.reads.pct(b) - AL.reads.pct(a) || a.lines.length - b.lines.length)[0];
   if (unread) return story(unread, 'read');
   const p = D.GAPS.find(x => E.passed(x.req) && ((s.gaps || {})[x.id] || {})[2] == null);
   if (p) return { t: p.t, ar: p.ar, tag: p.tag, about: `Read the Arabic and fill ${p.gaps.length} gaps in English`, go: `data-px="gaps" data-id="${p.id}" data-v="2"`, l: 'Read it' };
@@ -106,7 +105,7 @@ function cards() {
   const say = card(3, 'sage', done.say, next === 'say', mins.say, 'Say it aloud', 'Speaking makes the words you know come faster. It feels clumsy at first, and that is normal.',
     aloud ? `<b>${count(phrases, 'phrase')} you have met</b><small class="mut">The ones you find hardest come first.</small>`
       : `<b>Today’s words, from memory</b><small class="mut">See the English, say the Arabic, then turn the card to check.</small>`,
-    aloud ? `${btn(`data-a="speaking" data-n="${ask}"`, 'Start speaking', next === 'say')}${E.canAI() ? '<a class="btn" href="#talk">Talk with Claude</a>' : ''}`
+    aloud ? `${btn(`data-a="speaking" data-n="${ask}"`, 'Start speaking', next === 'say')}${E.canAI() ? '<a class="btn" href="#talk">Talk with Claude</a>' : ''}<a class="btn" href="#retell">Tell a story back</a>`
       : btn(`data-px="stepsay" data-n="${ask}" ${cardsNow ? '' : 'disabled'}`, cardsNow ? 'Say today’s words' : 'Do step 1 first', next === 'say'));
   return { html: `<div class="grid g3 stepcs">${words}${read}${q ? recite(done.say, next === 'say', mins.say) : say}</div>`, all: !next };
 }

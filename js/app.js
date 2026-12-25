@@ -25,7 +25,7 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
 const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = S().points.toLocaleString(); const r = E.rank(); $('#h-rank').innerHTML = `<span class="ar" style="font-size:17px;line-height:1">${esc(r.ar)}</span>&nbsp;${esc(r.en)}`; };
 document.addEventListener('al-points', e => { hud(); const n = e.detail.n; if (!n) return; const p = document.createElement('div'); p.className = 'pop' + (n < 0 ? ' neg' : ''); p.textContent = (n > 0 ? '+' : '') + n; document.body.appendChild(p); setTimeout(() => p.remove(), 1100); });
 
-const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'quranhome', 'mywords', 'practice', 'stories', 'own', 'many', 'translate', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'byheart', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'appearance', 'settings'];
+const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'quranhome', 'mywords', 'practice', 'stories', 'retell', 'own', 'many', 'translate', 'letters', 'write', 'build', 'sounds', 'ears', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'byheart', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'appearance', 'settings'];
 const route = () => { const h = location.hash.slice(1).split('/')[0]; return ROUTES.includes(h) ? h : 'path'; };
 AL.render = () => {
   if (L.active()) return;
@@ -33,10 +33,10 @@ AL.render = () => {
   const top = AL.steps.links(r) ? 'steps' : r === 'teacher' ? 'review' : r === 'course' ? 'path' : ME.some(x => x[0] === r) ? 'me' : QUR.includes(r) || (r === 'practice' && AL.practice.ofQuran()) ? 'quranhome' : LIB.includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud();
-  const v = { path, course, steps: AL.steps.page, review, library, quranhome, mywords, practice: AL.practice.page, stories, own: AL.own.page, many: AL.senses.page, translate: AL.translate.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, byheart: AL.quran.heart, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings }[r];
+  const v = { path, course, steps: AL.steps.page, review, library, quranhome, mywords, practice: AL.practice.page, stories, retell: AL.retell.page, write: AL.write.page, ears: AL.ears.page, own: AL.own.page, many: AL.senses.page, translate: AL.translate.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, byheart: AL.quran.heart, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings }[r];
   main().className = r === 'path' ? '' : 'tidy';
   main().innerHTML = v();
-  if (r === 'letters') setupPad();
+  if (r === 'letters') setupPad(); if (r === 'write') AL.write.setup();
   /* On a narrow screen a row of choices scrolls sideways: bring the chosen one into view. */
   document.querySelectorAll('nav.sub,.seg').forEach(x => { const on = x.querySelector('[aria-current],[aria-pressed=true]'); if (on && x.scrollWidth > x.clientWidth) x.scrollLeft = on.offsetLeft - x.offsetLeft - (x.clientWidth - on.offsetWidth) / 2; });
   if (r === 'me') drawHist();
@@ -157,18 +157,19 @@ function review() {
   <div class="sec"><h2>Extra practice</h2><div class="grid g3">
     ${drill('sage', 'Dictation', 'Hear a word or short phrase you know and type it. Trains spelling, listening and the keyboard together.', 'dict', E.passed('u4'), 'Start dictation', 'Opens after Unit 4')}
     ${drill('peach', 'Speaking practice', 'Say ten phrases you know out loud, weakest first.', 'speaking', E.unlocked('u6'), 'Start speaking', 'Opens in Unit 6')}
-    ${drill('yel', 'Ear training', 'Hear one of two near-identical words and pick it. New pairs open as you go.', 'ear', E.unlocked('u3'), 'Train my ear', 'Opens in Unit 3')}</div></div>
+    <div class="card opt-card yel"><h3>Ear training</h3><p class="mut">Hear a real person say a word, and pick the sound that was in it. The hardest sounds come first.</p><a class="btn" href="#ears">Train my ear</a></div>
+    <div class="card opt-card peach"><h3>Write from memory</h3><p class="mut">Hear a letter or a short word and write it by hand, with nothing to copy.</p><a class="btn" href="#write">Start writing</a></div></div></div>
   ${all.length ? `<div class="sec"><h2>Memory strength</h2><div class="card"><div class="stack-bar" aria-hidden="true">${lv.map((n, i) => n ? `<i class="s${i}" style="flex:${n}"></i>` : '').join('')}</div>
     <ul class="legend">${['New', 'Learning', 'Strong'].map((l, i) => `<li><i class="s${i}"></i><b>${lv[i]}</b> ${l}</li>`).join('')}</ul></div></div>` : ''}
   ${weak.length ? `<div class="sec"><h2>Your trickiest items</h2><div class="card">${wlist(weak.map(id => { const x = E.ITEMS[id], n = S().items[id].lapses; return wrow({ ar: x.kind === 'pair' ? x.a.ar : x.ar, tr: x.tr, en: x.en, note: `Missed ${n === 1 ? 'once' : n + ' times'}` }); }), 'two')}</div></div>` : ''}`;
 }
 
 /* ---------- Library ---------- */
-const vowBar = () => { const m = S().settings.vowels || 'auto'; return `<div class="ctl"><span class="mut">Vowel marks</span>${seg('Vowel marks', [['auto', 'Auto'], ['full', 'Full'], ['light', 'Light'], ['none', 'None']], m, 'vow', 'v')}<span class="mut hint">${m === 'auto' ? (E.vowMode() === 'full' ? 'Full until Unit 13, then light' : 'Light since Unit 13') : m === 'light' ? 'Only the marks a reader needs' : m === 'none' ? 'Like a newspaper' : 'Every mark shown'}</span></div>`; };
+const vowBar = () => { const m = S().settings.vowels || 'auto'; return `<div class="ctl"><span class="mut">Vowel marks</span>${seg('Vowel marks', [['auto', 'Auto'], ['full', 'Full'], ['light', 'Light'], ['none', 'None']], m, 'vow', 'v')}<span class="mut hint">${m === 'auto' ? (E.fades() ? 'Fading word by word, as you learn each one' : E.vowMode() === 'full' ? 'Full until Unit 13, then fewer' : 'Light since Unit 13') : m === 'light' ? 'Only the marks a reader needs' : m === 'none' ? 'Like a newspaper' : 'Every mark shown'}</span></div>`; };
 /* Every Library page: address, name, sign on its card, and what it's for. */
 const LIBG = [
-  ['Practise', [['mywords', 'My words', 'كلمة', 'Everything you have met, and how well you know it'], ['practice', 'Practice', 'تمرين', 'Flashcards, matching pairs and paragraphs with gaps'], ['stories', 'Stories', 'قصة', 'Short stories to read or follow by ear'], ['own', 'Read your own', 'نص', 'Paste any Arabic and point at a word to see what it means'], ['translate', 'Translate', 'ترجمة', 'Arabic to English or English to Arabic, as you type'], ['many', 'Several meanings', 'عين', 'Words whose meaning depends on the sentence']]],
-  ['Script and sounds', [['letters', 'Letters', 'أ ب', 'Shapes, sounds and a pad to trace them'], ['build', 'Word builder', 'بـيـت', 'Join letters and see them change shape'], ['sounds', 'Sounds', 'ع', 'How to make the sounds English doesn’t have']]],
+  ['Practise', [['mywords', 'My words', 'كلمة', 'Everything you have met, and how well you know it'], ['practice', 'Practice', 'تمرين', 'Flashcards, matching pairs and paragraphs with gaps'], ['stories', 'Stories', 'قصة', 'Short texts and stories, each showing how many of its words you know'], ['retell', 'Tell it back', 'اِحْكِ', 'Say a story you have read in your own words, three times'], ['own', 'Read your own', 'نص', 'Paste any Arabic and point at a word to see what it means'], ['translate', 'Translate', 'ترجمة', 'Arabic to English or English to Arabic, as you type'], ['many', 'Several meanings', 'عين', 'Words whose meaning depends on the sentence']]],
+  ['Script and sounds', [['letters', 'Letters', 'أ ب', 'Shapes, sounds and a pad to trace them'], ['write', 'Write from memory', 'ـحـ', 'Hear a letter or a short word and write it by hand'], ['build', 'Word builder', 'بـيـت', 'Join letters and see them change shape'], ['sounds', 'Sounds', 'ع', 'How to make the sounds English doesn’t have'], ['ears', 'Ear training', 'ح ه', 'Tell the hardest sounds apart, in recordings of real people']]],
   ['Grammar', [['roots', 'Roots', 'ك ت ب', 'Three letters and the words they make'], ['grammar', 'Grammar', 'نحو', 'Every grammar point, with a quick check'], ['endings', 'Case endings', 'ـُ ـَ ـِ', 'Why the last vowel changes, and practice at spotting it'], ['verbs', 'Verb table', 'كتب', 'Past and present for every person, with a quiz'], ['forms', 'Verb forms I–X', 'فعل', 'Ten patterns that shift a verb’s meaning']]],
   ['Words and texts', [['phrases', 'Phrasebook', 'مرحبا', 'Everyday phrases in three kinds of Arabic'], ['top', 'Top 10,000', '١٠٠٠', 'The commonest words in the news'], ['books', 'Books and courses', 'كتاب', 'Textbooks, free courses and videos to go with the app']]],
 ];
@@ -183,7 +184,7 @@ const libHead = (r, lead) => {
   const [, items] = LIBG.find(([, xs]) => xs.some(x => x[0] === r)); return pageHead('<a class="crumb" href="#library">Library</a>', items, r, items.find(x => x[0] === r)[1], lead);
 };
 /* A section’s pages as cards, group by group. tints: a colour for each group. now: a line about where you are on a page. */
-const cards = (groups, tints, now) => groups.map(([g, items], i) => `<section class="sec g-${tints[i]}"><h2>${g}</h2><div class="lib" style="--n:${items.length > 5 ? 3 : items.length}">${items.map(([k, l, ar, about]) => `<a class="card libcard" href="#${k}"><span class="ar" aria-hidden="true">${ar}</span><b>${esc(l)}</b><span class="mut">${esc(about)}</span>${now[k] ? `<small>${now[k]}</small>` : ''}</a>`).join('')}</div></section>`).join('');
+const cards = (groups, tints, now) => groups.map(([g, items], i) => `<section class="sec g-${tints[i]}"><h2>${g}</h2><div class="lib" style="--n:${items.length === 7 ? 4 : items.length > 5 ? 3 : items.length}">${items.map(([k, l, ar, about]) => `<a class="card libcard" href="#${k}"><span class="ar" aria-hidden="true">${ar}</span><b>${esc(l)}</b><span class="mut">${esc(about)}</span>${now[k] ? `<small>${now[k]}</small>` : ''}</a>`).join('')}</div></section>`).join('');
 /* Lent to practice.js, steps.js and quran.js. */
 AL.parts = { pageHead, libHead, newWords: st => newCount(st), seg, wrow, wlist, say, mix, tags: t => `<span class="tag-${t}">${esc(TAGN[t])}</span>` };
 function library() {
@@ -209,7 +210,7 @@ function letters() {
     <div class="forms">${[['iso', 'alone'], ['ini', 'start'], ['med', 'middle'], ['fin', 'end']].map(([k, l]) => `<div><span class="ar">${esc(f[k])}</span><small>${l}</small></div>`).join('')}</div>
     <dl class="facts"><dt>Sound</dt><dd>${mix(L0.sound)}</dd><dt>Spot it</dt><dd>${mix(L0.tip)}</dd>${D.LETTER_DIA[curLetter] ? `<dt>Dialects</dt><dd>${mix(D.LETTER_DIA[curLetter])}</dd>` : ''}</dl>
     ${ex.length ? `<h3>In words</h3>${wlist(ex.map(wrow))}` : ''}
-    <div class="chead"><h3>Write it</h3><button class="btn sm" data-a="clearpad">Clear</button></div><p class="mut">Trace the grey letter with your finger or mouse: main stroke first, dots last.</p>
+    <div class="chead"><h3>Write it</h3><span class="row"><a class="btn sm" href="#write">Write from memory</a><button class="btn sm" data-a="clearpad">Clear</button></span></div><p class="mut">Trace the grey letter with your finger or mouse: main stroke first, dots last.</p>
     <canvas class="pad" id="pad" width="600" height="600" data-c="${esc(curLetter)}" aria-label="Writing pad"></canvas></div></div>`;
 }
 let bw = [];
@@ -246,7 +247,7 @@ function sounds() {
   const ear = E.unlocked('u3');
   return `${libHead('sounds', 'The sounds English doesn’t have, and the pairs that are easy to mix up. Play each one and copy it until your mouth feels the difference.')}
   <div class="sec"><h2>How to make each sound</h2><div class="grid g3">${D.ARTIC.map(a => `<div class="card sound"><div class="chead"><h3>${esc(a.name[0].toUpperCase() + a.name.slice(1))}</h3><span class="ar">${/^[\u064B-\u0652]$/.test(a.l) ? 'ـ' : ''}${esc(a.l)}</span></div><p>${mix(a.how)}</p><div class="eg">${say(a.ex[0].replace(/ · /g, '، '))}<span class="ar">${esc(a.ex[0])}</span><span class="tr">${esc(a.ex[1])}</span></div></div>`).join('')}</div></div>
-  <div class="sec"><div class="chead"><h2>Sound pairs</h2><button class="btn p" data-a="ear" ${ear ? '' : 'disabled'}>${ear ? 'Train my ear' : 'The drill opens in Unit 3'}</button></div>
+  <div class="sec"><div class="chead"><h2>Sound pairs</h2><a class="btn p" href="#ears">Train my ear with real voices</a><button class="btn" data-a="ear" ${ear ? '' : 'disabled'}>${ear ? 'Drill these pairs' : 'The pair drill opens in Unit 3'}</button></div>
   <div class="grid g2">${D.PAIRS.map(p => `<div class="card pair"><h3>${mix(p.what)}</h3><div class="halves">${[p.a, p.b].map(x => `<div>${say(x.ar, 'Play ' + x.tr)}<span class="ar">${esc(x.ar)}</span><span><span class="tr">${esc(x.tr)}</span><small class="mut">${esc(x.en)}</small></span></div>`).join('')}</div></div>`).join('')}</div></div>
   <div class="sec"><h2>Where the heavy letters live</h2><div class="card"><p>${mix('ص ض ط ظ')} are said with the back of the tongue pulled up and back, as if a small ball sits at the back of your mouth. The vowels next to them sound darker: <b>ṣ</b>abr sounds closer to “sobr” than “sabr”. Compare ${mix('سَيْف')} sayf and ${mix('صَيْف')} ṣayf: same shape of word, different weight.</p><p class="mut">Some of these words are recordings of people. The rest use your device’s Arabic voice or Claude’s, which can blur the harder sounds: Me → Settings lists whose voices you hear.</p></div></div>`;
 }
@@ -534,7 +535,7 @@ function topWords() {
 
 /* ---------- Stories: graded reading and listening ---------- */
 const TAGN = { fusha: 'Fuṣḥā', egy: 'Egyptian', lev: 'Levantine' };
-let storySel = null, sMode = 'read', sTok = null, sEn = {}, sAllEn = false, sReveal = {}, sAns = {}, sDone = null;
+let storySel = null, sAt = -1, sMode = 'read', sTok = null, sEn = {}, sAllEn = false, sReveal = {}, sAns = {}, sDone = null;
 const hash = t => { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 2654435761); return (h ^ (h >>> 16)) >>> 0; };
 const qOrder = (st, qi) => st.qs[qi][1].map((o, i) => i).sort((a, b) => hash(st.id + qi + a) - hash(st.id + qi + b));
 const storyRec = id => (S().stories || {})[id] || {};
@@ -549,12 +550,16 @@ function stories() {
   const open = D.STORIES.filter(E.storyOpen), shut = D.STORIES.filter(st => !E.storyOpen(st));
   const facts = st => `${st.lines.length} lines · ${newCount(st)} new word${newCount(st) === 1 ? '' : 's'}${newCount(st) > 12 ? ' · <b>challenge</b>' : ''}`;
   const card = st => { const r = storyRec(st.id); return `<div class="card story-card"><div class="chead"><div><span class="tag-${st.tag}">${esc(TAGN[st.tag])}</span><h3>${esc(st.t)}</h3></div><span class="ar">${esc(st.ar)}</span></div>
-    <p class="mut">${facts(st)}${r.read ? ` · read ${r.read}%` : ''}${r.listen ? ` · by ear ${r.listen}%` : ''}</p>
+    ${AL.reads.badge(st)}<p class="mut" style="margin-top:8px">${facts(st)}${r.read ? ` · read ${r.read}%` : ''}${r.listen ? ` · by ear ${r.listen}%` : ''}</p>
     <div class="row"><button class="btn sm ${r.read ? '' : 'p'}" data-a="story" data-s="${st.id}" data-m="read">${r.read ? 'Read again' : 'Read'}</button><button class="btn sm" data-a="story" data-s="${st.id}" data-m="listen">Listen first</button></div></div>`; };
-  const set = open.filter(st => st.set), rest = open.filter(st => !st.set), ofSet = D.STORIES.filter(st => st.set).length;
-  return `${libHead('stories', 'Written with the words you have learned, plus a few new ones. Tap any word to see what it means, or listen first and read along afterwards.')}
+  const set = open.filter(st => st.set === 'common'), short = open.filter(st => st.set === 'short'), rest = open.filter(st => !st.set), ofSet = D.STORIES.filter(st => st.set === 'common').length;
+  const easy = AL.reads.easiest(3), done = st => { const r = storyRec(st.id); return [r.read && `read ${r.read}%`, r.listen && `by ear ${r.listen}%`].filter(Boolean).join(' · '); };
+  const btns = (st, main) => `<div class="row"><button class="btn sm${main ? ' p' : ''}" data-a="story" data-s="${st.id}" data-m="read">${storyRec(st.id).read ? 'Again' : 'Read'}</button><button class="btn sm" data-a="story" data-s="${st.id}" data-m="listen">Listen first</button></div>`;
+  return `${libHead('stories', 'Written with the words you have learned, plus a few new ones. Tap any word to see what it means, or listen first and read along afterwards. The easier the text, the more you pick up, so start with ones you know nearly all of.')}
+  ${easy.length ? `<section class="easiest"><h2>Easiest for you now</h2><div class="easyrow">${easy.map(st => `<div class="card">${AL.reads.badge(st)}<h3>${esc(st.t)}</h3><span class="ar">${esc(st.ar)}</span><p class="mut" style="margin:0">${st.lines.length} lines · ${esc(TAGN[st.tag])}</p>${btns(st, true)}</div>`).join('')}</div></section>` : ''}
   ${set.length ? `<div class="sec"><h2>Common words, story by story</h2><p class="lead">${ofSet} easy stories to read in order. Each one brings in four or five of the commonest Arabic words, and later ones use most of them again. The Arabic has not been checked by a teacher yet.</p><div class="grid g2">${set.map(card).join('')}</div></div>` : ''}
-  ${rest.length ? `${set.length ? '<div class="sec"><h2>More stories</h2>' : ''}<div class="grid g2">${rest.map(card).join('')}</div>${set.length ? '</div>' : ''}` : ''}
+  ${short.length ? `<div class="sec"><h2>Short reads</h2><p class="lead">${short.length} texts of five lines, made of words from your units. ${short.length < D.STORIES.filter(st => st.set === 'short').length ? 'More open as you pass units. ' : ''}The Arabic has not been checked by a teacher yet.</p><div class="card">${wlist(AL.reads.byEase(short).map(st => `<li class="wr"><div class="w-en"><b>${esc(st.t)}</b><small>${done(st)}</small></div><div class="w-side">${AL.reads.badge(st)}</div><div class="w-ar"><span class="ar">${esc(st.ar)}</span></div>${btns(st)}</li>`), 'sided shorts')}</div></div>` : ''}
+  ${rest.length ? `${set.length || short.length ? '<div class="sec"><h2>More stories</h2>' : ''}<div class="grid g2">${rest.map(card).join('')}</div>${set.length || short.length ? '</div>' : ''}` : ''}
   ${shut.length ? `<div class="sec"><h2>Opening later</h2><p class="lead">Each story opens when you pass the unit it builds on.</p><div class="card"><ul class="wlist sided">${shut.map(st => { const u = E.unit(st.req); return `<li class="wr"><div class="w-en"><b>${esc(st.t)}</b><small>${facts(st)}</small></div><div class="w-side"><span class="tag-${st.tag}">${esc(TAGN[st.tag])}</span></div><div class="w-ar"><span class="ar">${esc(st.ar)}</span><small class="mut">After Unit ${esc(u ? u.n : st.req)}</small></div></li>`; }).join('')}</ul></div></div>` : ''}`;
 }
 function storyReader(st) {
@@ -563,7 +568,7 @@ function storyReader(st) {
   const lines = st.lines.map((l, li) => {
     const hidden = listen && !sReveal[li] && !sDone;
     const text = hidden ? `<span class="mut" style="font-size:15px">Line ${li + 1}: listen, then answer below</span>` : P[li].map((p, pi) => `<span role="button" tabindex="0" class="tok ${p.src}${sTok && sTok[0] === li && sTok[1] === pi ? ' on' : ''}" data-a="tok" data-l="${li}" data-p="${pi}">${esc(disp(p.text))}</span>`).join(' ');
-    return `<div class="sline">${l[0] ? `<div class="spk ar">${esc(l[0])}</div>` : ''}<div class="stext${hidden ? '' : ' ar'}">${text}</div>
+    return `<div class="sline${li === sAt ? ' here' : ''}">${l[0] ? `<div class="spk ar">${esc(l[0])}</div>` : ''}<div class="stext${hidden ? '' : ' ar'}">${text}</div>
       <div class="sctl"><button class="play sm" data-a="say" data-t="${esc(l[1])}" aria-label="Play line ${li + 1}">${I('play')}</button>${hidden ? `<button class="btn sm" data-a="sreveal" data-l="${li}">Show text</button>` : `<button class="btn sm${sEn[li] || sAllEn ? ' b' : ''}" data-a="lineen" data-l="${li}" aria-pressed="${!!(sEn[li] || sAllEn)}">English</button>`}</div>
       ${!hidden && (sEn[li] || sAllEn) ? `<div class="sen">${esc(l[3])}<div class="tr" style="font-size:14px">${esc(l[2])}</div></div>` : ''}</div>`;
   }).join('');
@@ -579,13 +584,14 @@ function storyReader(st) {
   const unread = D.STORIES.filter(x => x.id !== st.id && E.storyOpen(x) && !storyRec(x.id).read), next = unread.find(x => x.set === st.set) || unread[0];
   return `<header class="phead"><div class="ptop"><button class="crumb" data-a="storyback">All stories</button>${seg('Mode', [['read', 'Read'], ['listen', 'Listen first']], listen ? 'listen' : 'read', 'smode', 'm')}</div>
     <div class="chead"><div><span class="tag-${st.tag}">${esc(TAGN[st.tag])}</span><h1>${esc(st.t)}</h1></div><span class="ar">${esc(st.ar)}</span></div>
-    <p class="lead">${listen ? 'Play each line and listen. Answer the questions without the text, then show it to check.' : 'Tap any word for its meaning. Words with <span class="tok new">this underline</span> are new; ones with <span class="tok form">this underline</span> are forms of words you know.'}${st.set ? ' Not yet checked by a teacher.' : ''}</p></header>
-  <div class="ctls">${st.tag === 'fusha' && !listen ? vowBar() : ''}${!listen ? `<button class="btn sm${sAllEn ? ' b' : ''}" data-a="allen" aria-pressed="${sAllEn}">${sAllEn ? 'Hide' : 'Show'} all English</button>` : `<button class="btn sm" data-a="sreveal" data-l="all">Show all the text</button>`}</div>
+    <p class="lead">${listen ? 'Play each line and listen. Answer the questions without the text, then show it to check.' : 'Tap any word for its meaning. Words with <span class="tok new">this underline</span> are new; ones with <span class="tok form">this underline</span> are forms of words you know.'}${st.set ? ' Not yet checked by a teacher.' : ''}</p>${AL.reads.badge(st)}</header>
+  <div class="ctls">${st.tag === 'fusha' && !listen ? vowBar() : ''}${!listen ? `<button class="btn sm${sAllEn ? ' b' : ''}" data-a="allen" aria-pressed="${sAllEn}">${sAllEn ? 'Hide' : 'Show'} all English</button>` : `<button class="btn sm" data-a="sreveal" data-l="all">Show all the text</button>`}
+    <span class="row" role="group" aria-label="Listen line by line"><button class="btn sm${sAt < 0 ? '' : ' b'}" data-a="snext">${I('play')} ${sAt < 0 ? 'Listen line by line' : sAt + 1 < st.lines.length ? `Next line (${sAt + 2} of ${st.lines.length})` : 'From the start'}</button>${sAt < 0 ? '' : '<button class="btn sm" data-a="sagain">Again</button>'}</span></div>
   <div class="card story" data-story="${st.id}">${lines}</div>${gl}
   ${st.words && (!listen || sDone) ? `<div class="sec"><h2>Common words in this story</h2><p class="lead">Each with another sentence to read. Later stories use most of them again.</p><div class="card" data-story="${st.id}">${wlist(st.words.flatMap(([ar, tr, en, ex, exTr, exEn]) => [wrow({ ar, tr, en }), `<li class="wr eg"><div class="w-en">${esc(exEn)}</div><div class="w-ar"><span class="ar">${esc(disp(ex))}</span><span class="tr">${esc(exTr)}</span></div>${say(ex)}</li>`]), 'cw')}</div></div>` : ''}
   <div class="sec"><h2>Check your understanding</h2><div class="card">${qs}
     ${sDone ? `<div class="note gold" style="margin-top:12px"><b>${sDone.c} of ${st.qs.length} right.</b> ${sDone.pts > 0 ? `+${sDone.pts} points. ` : sDone.c < st.qs.length ? 'Read it again and try once more. ' : ''}${listen ? 'Now read it with the text to check what you missed.' : ''}</div>
-      <div class="row" style="margin-top:12px">${listen ? `<button class="btn" data-a="smode" data-m="read">Read along</button>` : ''}<button class="btn" data-a="sretry">Try the questions again</button>${next ? `<button class="btn p" data-a="story" data-s="${next.id}" data-m="read">Next story: ${esc(next.t)}</button>` : ''}${AL.steps.back()}</div>`
+      <div class="row" style="margin-top:12px">${listen ? `<button class="btn" data-a="smode" data-m="read">Read along</button>` : ''}<button class="btn" data-a="sretry">Try the questions again</button>${next ? `<button class="btn p" data-a="story" data-s="${next.id}" data-m="read">Next story: ${esc(next.t)}</button>` : ''}${AL.steps.back()}</div>${AL.retell.offer(st)}`
       : `<button class="btn p" data-a="ssubmit" style="margin-top:12px" ${all ? '' : 'disabled'}>Check my answers</button>`}</div></div>
   ${r.read || r.listen ? `<p class="mut">Best so far: read ${r.read || 0}% · by ear ${r.listen || 0}%</p>` : ''}`;
 }
@@ -760,7 +766,9 @@ function settings() {
     <label>Your name in English letters <input type="text" data-set="nameTr" value="${esc(st.nameTr || '')}" placeholder="e.g. Muhammad"></label>
     <label>Daily goal ${sel('goal', st.goal, [[30, '30 points: casual'], [60, '60 points: regular'], [120, '120 points: serious'], [200, '200 points: intense']])}</label></div>
     <div class="card"><h3>Reading</h3>
-    <label>Vowel marks ${sel('vowels', st.vowels || 'auto', [['auto', 'Full, then light from Unit 13 (recommended)'], ['full', 'Always full'], ['light', 'Light: only the marks a reader needs'], ['none', 'None, like real-world text']])}<span class="mut">Qur’anic text always keeps every mark.</span></label>
+    <label>Vowel marks ${sel('vowels', st.vowels || 'auto', [['auto', 'Full, then fewer from Unit 13 (recommended)'], ['full', 'Always full'], ['light', 'Light: only the marks a reader needs'], ['none', 'None, like real-world text']])}<span class="mut">Qur’anic text always keeps every mark.</span></label>
+    <label>From Unit 13, take marks away ${sel('fade', st.fade || 'on', [['on', 'Word by word, as I learn each one'], ['off', 'From every word at once']])}<span class="mut">New words keep all their marks. No study has tested this yet, so change it if it doesn’t suit you.</span></label>
+    <label>After a story, offer telling it back ${sel('retell', st.retell || 'on', [['on', 'Yes'], ['off', 'No']])}</label>
     <label>Transliteration ${sel('translit', st.translit, [['auto', 'Fade out after Unit 4 (recommended)'], ['always', 'Always show'], ['never', 'Never show']])}</label></div>
     <div class="card"><h3>Sound</h3>
     <label>Voice ${sel('voice', st.voice, [['auto', 'Real recordings, else a computer voice (recommended)'], ['device', 'Device voice only'], ['claude', 'Claude voice']])}<span class="mut">Computer voice: ${esc(E.audio.name())}</span></label>
@@ -837,9 +845,10 @@ document.addEventListener('click', async e => {
   else if (a === 'bdel') { bw.pop(); AL.render(); }
   else if (a === 'bclr') { bw = []; AL.render(); }
   else if (a === 'bload') { bw = []; for (const ch of b.dataset.t) { if (/[\u064B-\u0652]/.test(ch) && bw.length) bw[bw.length - 1].m += ch; else if (ch.trim()) bw.push({ c: ch, m: '' }); } AL.render(); E.say(b.dataset.t); }
-  else if (a === 'story') { storySel = b.dataset.s; sMode = b.dataset.m || 'read'; sTok = null; sEn = {}; sAllEn = false; sReveal = {}; sAns = {}; sDone = null; if (location.hash !== '#stories') location.hash = 'stories'; else AL.render(); window.scrollTo(0, 0); }
+  else if (a === 'snext' || a === 'sagain') { const st = D.STORIES.find(x => x.id === storySel); if (a === 'snext') sAt = (sAt + 1) % st.lines.length; AL.render(); const at = document.querySelectorAll('.sline')[sAt]; at.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); E.initTTS(); if (!await E.say(st.lines[sAt][1])) AL.toast(AL.noVoice()); }
+  else if (a === 'story') { sAt = -1; storySel = b.dataset.s; sMode = b.dataset.m || 'read'; sTok = null; sEn = {}; sAllEn = false; sReveal = {}; sAns = {}; sDone = null; if (location.hash !== '#stories') location.hash = 'stories'; else AL.render(); window.scrollTo(0, 0); }
   else if (a === 'storyback') { storySel = null; AL.render(); window.scrollTo(0, 0); }
-  else if (a === 'smode') { sMode = b.dataset.m; sTok = null; AL.render(); }
+  else if (a === 'smode') { sMode = b.dataset.m; sTok = null; sAt = -1; AL.render(); }
   else if (a === 'tok') { sTok = [+b.dataset.l, +b.dataset.p]; AL.render(); const st = D.STORIES.find(x => x.id === storySel); const p = E.pieces(st)[sTok[0]][sTok[1]]; E.say(p.ar && p.src !== 'new' ? p.ar : p.text.replace(/[؟،.!:]/g, '')); }
   else if (a === 'tokx') { sTok = null; AL.render(); }
   else if (a === 'lineen') { const l = +b.dataset.l; sEn[l] = !sEn[l]; AL.render(); }
