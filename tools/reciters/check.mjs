@@ -12,9 +12,17 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 const answer = async () => {
   if (!id || !secret) throw new Error('The secrets QF_CLIENT_ID and QF_CLIENT_SECRET are not set.');
-  const t = await fetch('https://oauth2.quran.foundation/oauth2/token', { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(`${id}:${secret}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials&scope=content' });
-  if (!t.ok) throw Object.assign(new Error(`No access: the sign-in answered ${t.status}.`), { refused: t.status === 400 || t.status === 401 || t.status === 403 });
-  const headers = { 'x-auth-token': (await t.json()).access_token, 'x-client-id': id };
+  /* Only the service's own error word is shown, never the keys or what it sends. */
+  const signIn = async (host, scope) => {
+    const r = await fetch(`https://${host}/oauth2/token`, { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(`${id.trim()}:${secret.trim()}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' }, body: `grant_type=client_credentials${scope}` });
+    const d = await r.json().catch(() => ({})); return { ok: r.ok, status: r.status, token: d.access_token, why: String(d.error || '').replace(/[^a-z_]/g, '') };
+  };
+  let t = await signIn('oauth2.quran.foundation', '&scope=content'); if (t.why === 'invalid_scope') t = await signIn('oauth2.quran.foundation', '');
+  if (!t.ok) {
+    const test = t.status < 500 && await signIn('prelive-oauth2.quran.foundation', '').catch(() => ({}));
+    throw Object.assign(new Error(`No access: the sign-in answered ${t.status} ${t.why}.${test && test.ok ? ' These are keys for the test service (pre-live), not production.' : ''}`), { refused: t.status === 400 || t.status === 401 || t.status === 403 });
+  }
+  const headers = { 'x-auth-token': t.token, 'x-client-id': id };
   const get = async path => {
     for (let n = 0; ; n++) {
       const r = await fetch(new URL(path.replace(/^\/api\//, '/content/api/'), API), { headers });
