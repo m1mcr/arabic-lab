@@ -198,6 +198,24 @@ test('the Qur’an’s commonest words are spelled as published, and their examp
   assert.deepEqual(bad, []);
 });
 
+test('words of each surah: every one is where the list says, with its meaning, and the counts agree', () => {
+  const { AL_QURAN: Q } = load('js/quran/index.js', 'js/quran/surah-words.js', ...Array.from({ length: 114 }, (_, i) => `js/quran/s${String(i + 1).padStart(3, '0')}.js`));
+  const { surahs, prophets } = Q.surahWords, problems = [], named = {};
+  const wordsOf = (s, a) => { const out = [], pair = Q.text[s].pairs[a]; let joined = false; Q.text[s].ar[a - 1].split(' ').filter(t => /[ء-يٱ]/.test(t)).forEach(t => { if (!joined && out.length - 1 === pair) { out[pair] += ' ' + t; joined = true; } else out.push(t); }); return out; };
+  Q.surahs.forEach(({ id: s, n }) => {
+    const d = surahs[s], list = [...d.main, ...d.only]; let count = 0; for (let a = 1; a <= n; a++) count += wordsOf(s, a).length;
+    if (count !== d.words) problems.push(`${s}: ${d.words} words, not ${count}`);
+    if (!d.main.length || d.only.length > d.alone || d.alone > d.roots) problems.push(`${s}: counts`);
+    if (repeats(list.map(r => r[0])).length || repeats(list.map(r => r[1])).length) problems.push(`${s}: a root or word twice`);
+    list.forEach(([root, ar, tr, en, here, all, a, i]) => { const w = a <= n && wordsOf(s, a)[i]; if (!root || !tr || !en || /[()[\]]/.test(en) || !w || w.replace(/[ۖ-ۜ]+$/, '') !== ar || here > all) problems.push(`${s}:${a} ${ar}`); });
+    none(d.only.filter(r => r[4] !== r[5]).map(r => r[1]), `${s}: words said to be only here`);
+    d.names.forEach(([i, k, a]) => { named[i] = (named[i] || 0) + k; if (!prophets[i] || a > n) problems.push(`${s}: prophet ${i}`); });
+  });
+  none(problems);
+  /* How often the Qur'an names each of the 25 prophets, counting Aḥmad (61:6) with Muḥammad. */
+  assert.deepEqual([...prophets.map((_, i) => named[i])], [25, 2, 43, 7, 9, 69, 27, 12, 17, 16, 27, 4, 11, 136, 20, 2, 16, 17, 2, 2, 4, 7, 5, 25, 5]);
+});
+
 test('the commonest words keep the spelling of the list they come from', () => {
   const top = Object.entries(D.TOP);
   assert.ok(top.length > 450, `only ${top.length} words`);

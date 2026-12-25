@@ -696,6 +696,24 @@ test('a surah’s introduction opens before it is begun, leads to its passages a
   assert.deepEqual(errors(), []);
 });
 
+test('the words of a surah: opened from the reader, learnt with cards, and counted with the other Qur’an words', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'surah/12'; }); await page.waitForSelector('#v111');
+  await page.click('.qbar a[href="#surahwords/12"]'); await page.waitForSelector('.swfigs');
+  assert.match(await page.innerText('#main'), /Words of Yusuf[^]*111\s*verses[^]*1,777\s*words[^]*his shirt[^]*6 times, only here[^]*the prison[^]*9 times here, 12 in the Qur’an[^]*Found only in this surah[^]*the well[^]*Yūsuf \(Joseph\) · 25 times/);
+  const rows = page.locator('[data-sw=know]'), first = await rows.count(); await page.click('[data-sw=all]'); assert.ok(await rows.count() > first);
+  await rows.first().click(); assert.match(await page.innerText('.learnbar'), /^Learn these words\s*1 of/);
+  assert.equal(await page.evaluate(() => Object.values(window.AL.E.S().qwords).filter(x => x.k).length), 1);
+  await page.click('.learnbar [data-px=cards]'); await page.waitForSelector('.flash'); assert.match(await page.innerText('.crumb'), /Words of Yusuf/);
+  await page.click('[data-px=turn]'); await page.waitForSelector('.fverse .hit'); assert.match(await page.innerText('.fverse small'), /Yusuf 12:\d+/); await page.click('[data-px=yes]');
+  await page.evaluate(() => window.AL.practice.leave()); await page.click('.crumb'); await page.waitForSelector('.swfigs');
+  /* Every surah opens, and the Practice page still offers its own sets afterwards. */
+  const bad = await page.evaluate(async () => { const out = []; for (let s = 1; s <= 114; s++) { location.hash = `surahwords/${s}`; await new Promise(r => setTimeout(r)); const t = document.querySelector('#main').innerText; if (!document.querySelector('.wr') || /undefined|NaN/.test(t)) out.push(s); } return out; });
+  assert.deepEqual(bad, []);
+  await page.selectOption('#swpick', '112'); await page.waitForFunction(() => location.hash === '#surahwords/112'); assert.match(await page.innerText('h1'), /Words of Al-Ikhlaas/);
+  assert.deepEqual(errors(), []);
+});
+
 test('learning a surah by heart: words hide and show, the text is unchanged, and it comes back after a week', async t => {
   const { page, errors } = await openApp(t);
   await page.evaluate(() => { location.hash = 'surah'; });
