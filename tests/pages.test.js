@@ -910,3 +910,69 @@ test('case endings: the ending is hidden until it is chosen, and a sentence miss
   assert.match(await page.innerText('.pxend'), /5 of 6/);
   assert.deepEqual(errors(), []);
 });
+
+/* The translator without its 51 MB of models: the engine really starts, and a stand-in does the translating. */
+test('Translate: the engine starts, the models are asked for first, and a file that isn’t right is refused', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'translate'; });
+  await page.fill('#trin', 'Good morning');
+  assert.equal(await page.evaluate(async () => { const e = window.AL.translate.engine; await e.start(); const on = !!e.worker; e.stop(); return on; }), true);
+  assert.match(await page.innerText('#trout'), /51 MB download from Mozilla/);
+  await page.click('[data-tl=get]');   /* openApp answers every outside address with an empty file */
+  await page.waitForSelector('#trout [role=alert]');
+  assert.match(await page.innerText('#trout [role=alert]'), /download stopped/);
+  assert.equal(await page.locator('.trtext').count(), 0);
+  assert.deepEqual(errors(), []);
+});
+
+test('Translate: the direction follows the text, an old answer never replaces a new one, and the text stays out of the progress', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => {
+    const A = window.AL.translate; window.asked = [];
+    A.engine.translate = async (text, pair) => { window.asked.push([text, pair]); await new Promise(r => setTimeout(r, text === 'slow' ? 700 : 10)); return pair === 'en-ar' ? `كتاب ${text}` : `<b>English</b> of ${text}`; };
+    A.ready(true); location.hash = 'translate';
+  });
+  await page.fill('#trin', 'slow'); await page.waitForFunction(() => window.asked.length === 1);
+  await page.fill('#trin', 'book');
+  await page.waitForFunction(() => /كتاب book/.test(document.querySelector('#trout').innerText)); await page.waitForTimeout(700);
+  assert.match(await page.innerText('#trout'), /كتاب book[^]*In your course[^]*kitāb/);
+  assert.equal(await page.locator('#trout .trold').count(), 0);
+  await page.click('[data-tl=swap]');
+  await page.waitForFunction(() => /English/.test((document.querySelector('.trtext') || {}).innerText || ''));
+  assert.equal(await page.innerText('#trfrom'), 'Arabic');
+  assert.equal(await page.locator('.trtext b').count(), 0, 'markup in a translation is shown as text');
+  await page.fill('#trin', 'كِتَابٌ جَدِيدٌ');
+  await page.waitForFunction(() => window.asked.length === 4);
+  assert.deepEqual(await page.evaluate(() => window.asked.at(-1)), ['كتاب جديد', 'ar-en'], 'vowel marks are left out for the models');
+  await page.waitForSelector('[data-tl=words]'); await page.click('[data-tl=words]');
+  await page.waitForSelector('.owntext .ow');
+  await page.click('[data-own-a=translate]'); await page.waitForSelector('#trin');
+  assert.equal(await page.inputValue('#trin'), 'كِتَابٌ جَدِيدٌ');
+  assert.equal(await page.evaluate(() => JSON.stringify(window.AL.E.snapshot()).includes('جَدِيدٌ')), false);
+  await page.click('[data-tl=clear]');
+  assert.equal(await page.inputValue('#trin'), '');
+  assert.deepEqual(errors(), []);
+});
+
+test('Translate with Claude: only when asked, with the kind of Arabic chosen, and other ways to say it', async t => {
+  const { page, errors } = await openApp(t);
+  /* A stand-in for claude.ai, where a page can fetch nothing from other sites. */
+  await page.addInitScript(() => {
+    window.asked = [];
+    const sample = async p => { window.asked.push(p); if (window.fails) throw { code: window.fails }; return { text: 'Here: ' + JSON.stringify({ text: 'عَايِز قَهْوَة', tr: 'ʿāyiz ʾahwa', more: [{ text: 'مُمْكِن قَهْوَة؟', why: 'more <i>polite</i>' }], note: 'A woman says عَايْزَة.' }) }; };
+    window.claude = { use: async cap => cap === 'sample' ? sample : null };
+  });
+  await page.evaluate(() => { location.hash = 'translate'; }); await page.reload();
+  await page.waitForSelector('[data-a=trkind]');
+  assert.equal(await page.locator('[data-a=trhow],[data-tl=get]').count(), 0, 'nothing to download on claude.ai');
+  await page.click('[data-a=trkind][data-v=egy]'); await page.click('[data-a=trtone][data-v=friendly]');
+  await page.fill('#trin', 'I want a coffee'); await page.waitForTimeout(600);
+  assert.equal(await page.evaluate(() => window.asked.length), 0, 'typing alone sends nothing');
+  await page.click('[data-tl=go]'); await page.waitForSelector('.trmore');
+  assert.match(await page.evaluate(() => window.asked[0]), /Cairo[^]*informal[^]*I want a coffee/);
+  assert.match(await page.innerText('#trout'), /عَايِز قَهْوَة[^]*ʿāyiz[^]*A woman says[^]*مُمْكِن قَهْوَة؟[^]*more <i>polite<\/i>/);
+  await page.evaluate(() => { window.fails = 'rate_limited'; });
+  await page.fill('#trin', 'Tea'); await page.click('#trunder [data-tl=go]');
+  await page.waitForSelector('#trout [role=alert]:has-text("Claude is busy")');
+  assert.deepEqual(errors(), []);
+});

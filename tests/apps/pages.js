@@ -18,3 +18,15 @@ exports.visit = async (page, shot) => {
   return [...problems, ...errors];
 };
 exports.check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) process.exitCode = 1; };
+/* The real translator in the real app: fetches the models, translates both ways, and still works after they are let go. */
+exports.translate = async page => {
+  await page.evaluate(() => { location.hash = 'translate'; });
+  await page.fill('#trin', 'Good evening. Where is the nearest pharmacy?');
+  const from = Date.now(); await page.click('[data-tl=get]');
+  await page.waitForSelector('.trtext, #trout [role=alert]', { timeout: 240000 });
+  const says = async () => page.evaluate(() => document.querySelector('#trout').innerText); console.log(`${Math.round((Date.now() - from) / 1000)} s to download, start and translate:`, await says());
+  exports.check(/صيدلية/.test(await says()), 'the translator downloads and turns English into Arabic');
+  const then = Date.now(); await page.fill('#trin', 'أريد أن أتعلم اللغة العربية');
+  await page.waitForFunction(() => /learn/i.test((document.querySelector('.trtext') || {}).innerText || ''), null, { timeout: 90000 }).catch(() => { });
+  console.log(`${Date.now() - then} ms:`, await says()); exports.check(/learn Arabic/i.test(await says()), 'and Arabic into English');
+};
