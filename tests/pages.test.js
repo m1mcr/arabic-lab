@@ -62,7 +62,7 @@ const visitAll = async (page, errors) => {
   const tabs = await linksIn('#tabs a');
   await page.evaluate(() => { location.hash = 'library'; });
   await page.waitForSelector('.libcard');
-  const pages = [...new Set([...tabs, ...await linksIn('.libcard'), '#teacher', '#course', '#skills', '#badges', '#settings'])];
+  const pages = [...new Set([...tabs, ...await linksIn('.libcard'), '#teacher', '#course', '#skills', '#badges', '#appearance', '#settings'])];
   assert.ok(pages.length >= 23, `only found ${pages.length} pages: ${pages.join(' ')}`);
   const problems = [];
   for (const hash of pages) {
@@ -468,7 +468,8 @@ test('the Qur’an reader opens a surah, shows word meanings and tafsir, and rem
   await page.waitForTimeout(800);
   await page.reload();
   await page.waitForSelector('#v255');
-  assert.match(await verse.innerText(), /none has the right to be worshiped/);
+  /* Verses are only drawn once they are in view, a moment after the page moves to one. */
+  await page.waitForFunction(() => /none has the right to be worshiped/.test(document.querySelector('#v255').innerText), null, { timeout: 5000 });
   await page.evaluate(() => { location.hash = 'surah'; });
   assert.match(await page.innerText('.goon'), /Al-Baqara, verse 25\d/);
   /* A surah that can't be loaded says so, and can be tried again. */
@@ -729,9 +730,10 @@ test('a recited surah plays to its end, verse by verse, and can be stopped', asy
   await page.click('[data-a=qlisten]');
   await page.waitForSelector('.vs.playing');
   await page.waitForFunction(() => window.heard.length === 5 && !document.querySelector('.vs.playing'));   /* the opening line and 4 verses */
-  await page.click('[data-a=qlearn]'); await page.click('[data-a=qtimes][data-v="3"]');
+  await page.click('[data-a=qplay][data-v=verse]'); await page.click('[data-a=qlearn]'); await page.click('[data-a=qtimes][data-v="3"]');
   await page.click('[data-a=qsay][data-v="2"]');
   await page.waitForFunction(() => window.heard.length === 8 && !document.querySelector('.vs.playing'));
+  assert.match(await page.innerText('#qplayer'), /Verse 2 of 4 · finished/); await page.click('[data-a=qplay][data-v=surah]');
   await page.click('[data-a=qlisten]'); await page.waitForSelector('[data-a=qlisten][aria-pressed=true]');
   await page.click('[data-a=qlisten]'); await page.waitForSelector('[data-a=qlisten][aria-pressed=false]');
   /* A long surah has no recitation here, and links to one instead. */
@@ -776,7 +778,7 @@ test('a famous reciter: each word lights up in turn, one verse can repeat, and t
   await page.waitForSelector('#v2.playing'); await page.waitForFunction(() => !document.querySelector('.vs.playing'), null, { timeout: 25000 });
   assert.deepEqual(await page.evaluate(() => window.lit), [[1, 4], [2, 2], [3, 4], [4, 5]].flatMap(([v, n]) => Array.from({ length: n }, (_, i) => `v${v}/${i}`)));
   assert.equal(await page.locator('.w.now').count(), 0);
-  await page.click('[data-a=qlearn]'); await page.click('[data-a=qtimes][data-v="3"]');
+  await page.click('[data-a=qplay][data-v=verse]'); await page.click('[data-a=qlearn]'); await page.click('[data-a=qtimes][data-v="3"]');
   await page.evaluate(() => { window.lit = []; }); await page.click('[data-a=qsay][data-v="2"]');
   await page.waitForSelector('#v2.playing'); await page.waitForFunction(() => !document.querySelector('.vs.playing'), null, { timeout: 25000 });
   assert.deepEqual(await page.evaluate(() => window.lit), ['v2/0', 'v2/1', 'v2/0', 'v2/1', 'v2/0', 'v2/1']);
@@ -908,5 +910,206 @@ test('case endings: the ending is hidden until it is chosen, and a sentence miss
     await page.click('[data-ce=next]');
   }
   assert.match(await page.innerText('.pxend'), /5 of 6/);
+  assert.deepEqual(errors(), []);
+});
+
+test('a theme, light or dark, a colour and fonts can be chosen, are kept, and can be put back', async t => {
+  const { page, errors } = await openApp(t);
+  const css = (sel, p) => page.evaluate(([s, p]) => getComputedStyle(document.querySelector(s))[p], [sel, p]);
+  const style = () => page.evaluate(() => document.documentElement.getAttribute('style') || '');
+  const open = async () => { await page.evaluate(() => { location.hash = 'appearance'; }); await page.waitForSelector('.theme'); };
+  await open();
+  assert.equal(await style(), '', 'the original look sets nothing');
+  await page.click('[data-look=theme][data-v=sea]');
+  assert.equal(await css('body', 'backgroundColor'), 'rgb(240, 247, 249)');
+  await page.click('[data-look=mode][data-v=dark]');
+  assert.equal(await css('body', 'backgroundColor'), 'rgb(13, 23, 28)');
+
+  /* A colour typed as a code, and one from the chooser, with the box left in place. */
+  await page.fill('input[type=text][data-col=accent]', '#ff8800'); await page.press('input[type=text][data-col=accent]', 'Enter');
+  assert.equal(await css('.logo .ar', 'backgroundColor'), 'rgb(255, 136, 0)');
+  assert.match(await page.innerText('[data-look=theme][data-v=sea]'), /Changed by you/);
+  await page.locator('input[type=color][data-col=second]').evaluate(x => { x.id = 'same'; x.focus(); x.value = '#74324f'; x.dispatchEvent(new Event('input', { bubbles: true })); });
+  assert.equal(await page.locator('#same').count(), 1, 'the chooser was drawn again while in use');
+  assert.equal(await page.inputValue('input[type=text][data-col=second]'), '#74324f');
+  await page.locator('#same').evaluate(x => x.dispatchEvent(new Event('change', { bubbles: true })));
+  await page.fill('input[type=text][data-col=gold]', 'pink'); await page.press('input[type=text][data-col=gold]', 'Tab');
+  assert.equal(await page.inputValue('input[type=text][data-col=gold]'), '#f0b03f');
+
+  /* A pale background belongs to the light look. Passing over it on the way to another colour leaves nothing behind. */
+  const drag = (...vs) => page.locator('input[type=color][data-col=paper]').evaluate((x, vs) => { for (const v of vs) { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); } x.dispatchEvent(new Event('change', { bubbles: true })); }, vs);
+  const saved = () => page.evaluate(() => window.AL.E.S().settings.look);
+  await drag('#ffeedd', '#101030');
+  assert.deepEqual([(await saved()).mode, (await saved()).own.sea.paper], ['dark', { 1: '#101030' }]);
+  await drag('#ffeedd');
+  assert.deepEqual([(await saved()).mode, (await saved()).own.sea.paper], ['light', { 0: '#ffeedd', 1: '#101030' }]);
+
+  await page.click('[data-look=font][data-k=ar][data-v=amiri]'); await page.click('[data-look=font][data-k=ui][data-v=andika]');
+  await page.reload();
+  assert.equal(await css('body', 'backgroundColor'), 'rgb(255, 238, 221)');
+  assert.match(await css('body', 'fontFamily'), /^Andika/);
+  await page.waitForFunction(() => [...document.fonts].filter(f => ['Amiri', 'Andika'].includes(f.family)).some(f => f.status === 'loaded'));
+
+  await open();
+  await page.click('[data-look=reset]'); await page.click('.sheet .btn.p');
+  assert.equal(await style(), ''); assert.equal(await page.getAttribute('html', 'data-mode'), null);
+  assert.deepEqual(errors(), []);
+});
+
+test('a saved look with nonsense in it falls back to the original', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { const { E } = window.AL; E.S().settings.look = { theme: 'constructor', mode: 7, own: { cream: { accent: 'red;}', paper: 3 } }, ui: 'toString', ar: 'none' }; E.save(); });
+  await page.reload(); await page.evaluate(() => { location.hash = 'appearance'; }); await page.waitForSelector('.theme[aria-pressed=true]');
+  assert.equal(await page.evaluate(() => document.documentElement.getAttribute('style') || ''), '');
+  assert.deepEqual(errors(), []);
+});
+
+/* The translator without its 50 MB of models: the engine really starts, and a stand-in does the translating. */
+test('Translate: the engine starts, the models are asked for first, and a file that isn’t right is refused', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'translate'; });
+  await page.fill('#trin', 'Good morning');
+  assert.equal(await page.evaluate(async () => { const e = window.AL.translate.engine; await e.start(); const on = !!e.worker; e.stop(); return on; }), true);
+  assert.match(await page.innerText('#trout'), /translator from Firefox, a free 50 MB download/);
+  await page.click('[data-tl=get]');   /* openApp answers every outside address with an empty file */
+  await page.waitForSelector('#trout [role=alert]');
+  assert.match(await page.innerText('#trout [role=alert]'), /download stopped/);
+  assert.equal(await page.locator('.trtext').count(), 0);
+  assert.deepEqual(errors(), []);
+});
+
+test('Translate: the direction follows the text, an old answer never replaces a new one, and the text stays out of the progress', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => {
+    const A = window.AL.translate; window.asked = [];
+    A.engine.translate = async (text, pair) => { window.asked.push([text, pair]); await new Promise(r => setTimeout(r, text === 'slow' ? 700 : 10)); return pair === 'en-ar' ? `كتاب ${text}` : `<b>English</b> of ${text}`; };
+    A.ready(true); location.hash = 'translate';
+  });
+  await page.fill('#trin', 'slow'); await page.waitForFunction(() => window.asked.length === 1);
+  await page.fill('#trin', 'book');
+  await page.waitForFunction(() => /كتاب book/.test(document.querySelector('#trout').innerText)); await page.waitForTimeout(700);
+  assert.match(await page.innerText('#trout'), /كتاب book[^]*In your course[^]*kitāb/);
+  assert.equal(await page.locator('#trout .trold').count(), 0);
+  await page.click('[data-tl=swap]');
+  await page.waitForFunction(() => /English/.test((document.querySelector('.trtext') || {}).innerText || ''));
+  assert.equal(await page.innerText('#trfrom'), 'Arabic');
+  assert.equal(await page.locator('.trtext b').count(), 0, 'markup in a translation is shown as text');
+  await page.fill('#trin', 'كِتَابٌ جَدِيدٌ');
+  await page.waitForFunction(() => window.asked.length === 4);
+  assert.deepEqual(await page.evaluate(() => window.asked.at(-1)), ['كتاب جديد', 'ar-en'], 'vowel marks are left out for the models');
+  await page.waitForSelector('[data-tl=words]'); await page.click('[data-tl=words]');
+  await page.waitForSelector('.owntext .ow');
+  await page.click('[data-own-a=translate]'); await page.waitForSelector('#trin');
+  assert.equal(await page.inputValue('#trin'), 'كِتَابٌ جَدِيدٌ');
+  assert.equal(await page.evaluate(() => JSON.stringify(window.AL.E.snapshot()).includes('جَدِيدٌ')), false);
+  await page.click('[data-tl=clear]');
+  assert.equal(await page.inputValue('#trin'), '');
+  assert.deepEqual(errors(), []);
+});
+
+test('Translate with Claude: only when asked, with the kind of Arabic chosen, and other ways to say it', async t => {
+  const { page, errors } = await openApp(t);
+  /* A stand-in for claude.ai, where a page can fetch nothing from other sites. */
+  await page.addInitScript(() => {
+    window.asked = [];
+    const sample = async p => { window.asked.push(p); if (window.fails) throw { code: window.fails }; return { text: 'Here: ' + JSON.stringify({ text: 'عَايِز قَهْوَة', tr: 'ʿāyiz ʾahwa', more: [{ text: 'مُمْكِن قَهْوَة؟', why: 'more <i>polite</i>' }], note: 'A woman says عَايْزَة.' }) }; };
+    window.claude = { use: async cap => cap === 'sample' ? sample : null };
+  });
+  await page.evaluate(() => { location.hash = 'translate'; }); await page.reload();
+  await page.waitForSelector('[data-a=trkind]');
+  assert.equal(await page.locator('[data-a=trhow],[data-tl=get]').count(), 0, 'nothing to download on claude.ai');
+  await page.click('[data-a=trkind][data-v=egy]'); await page.click('[data-a=trtone][data-v=friendly]');
+  await page.fill('#trin', 'I want a coffee'); await page.waitForTimeout(600);
+  assert.equal(await page.evaluate(() => window.asked.length), 0, 'typing alone sends nothing');
+  await page.click('[data-tl=go]'); await page.waitForSelector('.trmore');
+  assert.match(await page.evaluate(() => window.asked[0]), /Cairo[^]*informal[^]*I want a coffee/);
+  assert.match(await page.innerText('#trout'), /عَايِز قَهْوَة[^]*ʿāyiz[^]*A woman says[^]*مُمْكِن قَهْوَة؟[^]*more <i>polite<\/i>/);
+  await page.evaluate(() => { window.fails = 'rate_limited'; });
+  await page.fill('#trin', 'Tea'); await page.click('#trunder [data-tl=go]');
+  await page.waitForSelector('#trout [role=alert]:has-text("Claude is busy")');
+  assert.deepEqual(errors(), []);
+});
+
+test('listening: the word and its English light up, and the player pauses, moves and plays one verse or the whole surah', async t => {
+  const { page, errors } = await openApp(t);
+  await withReciters(page, { husary: '1'.repeat(114) });
+  await page.evaluate(() => { window.AL.E.S().skipPlace = true; location.hash = 'surah/112'; });
+  await page.waitForSelector('[data-a=qvoice]'); assert.equal(await page.isVisible('#qplayer'), false);
+  /* Whole surah: from a chosen verse onwards. */
+  await page.click('[data-a=qsay][data-v="2"]'); await page.waitForSelector('#v2 .w.now');
+  const under = () => page.locator('.w.now').evaluate(x => getComputedStyle(x, ':after').content), now = await page.locator('.w.now').getAttribute('data-en');
+  assert.equal(await under(), JSON.stringify(now)); assert.match(await page.innerText('.qp-word'), new RegExp(now.replace(/\W+/g, '\\W+')));
+  await page.click('[data-qp=hold]'); await page.waitForSelector('#qplayer :text("paused")');
+  const at = await page.evaluate(() => window.AL.E.clock()); await page.waitForTimeout(400); assert.equal(await page.evaluate(() => window.AL.E.clock()), at);
+  await page.click('[data-qp=hold]'); await page.waitForSelector('#v3.playing', { timeout: 15000 });
+  await page.click('[data-qp=stop]'); assert.equal(await page.isVisible('#qplayer'), false);
+  assert.equal(await page.locator('.quran.saying').count(), 0, 'the meanings go when it stops');
+  /* One verse: it waits, and the learner picks the next. */
+  await page.click('[data-a=qplay][data-v=verse]'); await page.click('[data-a=qsay][data-v="2"]');
+  await page.waitForSelector('#qplayer :text("finished")', { timeout: 15000 }); await page.waitForTimeout(500); assert.equal(await page.locator('.vs.playing').count(), 0);
+  await page.click('[data-qp=next]'); await page.waitForSelector('#v3.playing'); await page.waitForSelector('#qplayer :text("Verse 3 of 4 · finished")', { timeout: 15000 });
+  assert.equal(await page.evaluate(() => window.AL.E.S().settings.quranPlay), 'verse');
+  /* Leaving the page puts the player away. */
+  await page.evaluate(() => { location.hash = 'library'; }); await page.waitForSelector('.libcard'); assert.equal(await page.isVisible('#qplayer'), false);
+  assert.deepEqual(errors(), []);
+});
+
+test('a word in the reader shows its other meanings, and everyday words are quizzed by sentence', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { window.AL.E.S().skipPlace = true; location.hash = 'surah/2/106'; }); await page.waitForSelector('#v106');
+  await page.locator('#v106 .w').nth(3).click(); await page.waitForSelector('#means .senses');
+  assert.match(await page.innerText('#means'), /In this verse[^]*times in the Qur’an[^]*see \d+:\d+/);
+  await page.click('#means .senses a'); await page.waitForFunction(() => location.hash !== '#surah/2/106' && document.querySelector('#means').hidden);
+  await page.evaluate(() => { location.hash = 'many'; }); await page.click('[data-many=start]');
+  for (let i = 0; i < 10; i++) {
+    const n = await page.evaluate(() => { const ar = document.querySelector('.esent').textContent, x = window.AL.senses.all.find(q => q.plain === ar); return [...document.querySelectorAll('[data-many=pick]')].findIndex(b => b.textContent === x.en); });
+    await page.click(`[data-many=pick][data-i="${i ? n : n ? 0 : 1}"]`); await page.click('[data-many=next]');
+  }
+  assert.match(await page.innerText('.pxend'), /9 of 10/); assert.equal(await page.evaluate(() => Object.keys(window.AL.E.S().many).length), 10);
+  assert.deepEqual(errors(), []);
+});
+
+test('the Qur’an version of the three steps switches on and off, with its own words and goal', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { window.AL.E.S().skipPlace = true; location.hash = 'steps'; }); await page.click('[data-a=stepskip]'); await page.waitForSelector('.stepc');
+  const pace = () => page.evaluate(() => window.AL.steps.pace()), was = await pace();
+  await page.click('[data-a=stepmode]'); assert.match(await page.innerText('.stepcs'), /Qur’an’s common words[^]*Read the Qur’an[^]*Recite a short surah/);
+  await page.click('[aria-label="Fewer words"]'); const q = await pace(); assert.equal(q.goal, was.goal - 1); assert.equal(q.all, 500);
+  await page.click('[data-px=stepwords]');
+  for (let i = 0; i < q.goal; i++) { await page.click('[data-px=turn]'); await page.click('[data-px=yes]'); }
+  await page.click('#main .pxend a[href="#steps"]'); await page.waitForSelector('.stepc');
+  assert.equal((await pace()).fresh, q.goal); assert.equal(await page.locator('.wk .now .words.on').count(), 1);
+  assert.equal(await page.evaluate(() => Object.keys(window.AL.E.S().cards || {}).length), 0, 'news words are left alone');
+  await page.locator('.stepc').nth(2).locator('a').click(); await page.waitForSelector('#v7'); await page.click('.stepread [data-a=steprecite]');
+  assert.match(await page.innerText('.stepread'), /Step 3 is done/);
+  await page.click('.stepread a[href="#steps"]'); await page.click('[data-a=stepmode]');
+  const back = await pace(); assert.deepEqual([back.goal, back.met], [was.goal, was.met]); assert.doesNotMatch(await page.innerText('.stepcs'), /Recite a short surah/);
+  assert.deepEqual(errors(), []);
+});
+
+test('Translate with Claude: clicking a word offers others, and picking one changes only its sentence', async t => {
+  const { page, errors } = await openApp(t);
+  await page.addInitScript(() => {
+    window.asked = [];
+    const sample = async p => { window.asked.push(p); if (window.fails) throw { code: 'x' }; return { text: JSON.stringify(/other choices/.test(p)
+      ? { options: [{ word: 'سَيَّارَة', sentence: 'هٰذِهِ سَيَّارَةٌ جَدِيدَةٌ.', tr: 'hādhihi', why: 'a <i>car</i>' }, { word: '', sentence: 'x' }] }
+      : { text: 'صَبَاحُ الخَيْرِ. هٰذَا كِتَابٌ جَدِيدٌ.', tr: 'ṣabāḥ', more: [], note: 'A note.' }) }; };
+    window.claude = { use: async cap => cap === 'sample' ? sample : null };
+  });
+  await page.evaluate(() => { location.hash = 'translate'; }); await page.reload(); await page.waitForSelector('[data-a=trkind]');
+  await page.fill('#trin', 'Good morning. This is a new book.'); await page.click('[data-tl=go]');
+  await page.locator('.trswap [role=button]', { hasText: 'كِتَابٌ' }).click(); await page.waitForSelector('.tralt');
+  assert.match(await page.evaluate(() => window.asked[1]), /Sentence to change: هٰذَا كِتَابٌ جَدِيدٌ\.\n[^]*The word: كِتَابٌ\n/);
+  assert.equal(await page.locator('.tralt').count(), 1, 'a choice with no word is left out');
+  assert.equal(await page.locator('.tralt i').count(), 0);
+  await page.click('.tralt');
+  assert.equal((await page.innerText('.trswap')).trim(), 'صَبَاحُ الخَيْرِ. هٰذِهِ سَيَّارَةٌ جَدِيدَةٌ.');
+  assert.equal(await page.evaluate(() => window.asked.length), 2, 'picking a word sends nothing');
+  await page.click('[data-tl=undo]');
+  assert.equal((await page.innerText('.trswap')).trim(), 'صَبَاحُ الخَيْرِ. هٰذَا كِتَابٌ جَدِيدٌ.');
+  await page.evaluate(() => { window.fails = true; });
+  await page.locator('.trswap [role=button]').first().press('Enter');
+  await page.waitForSelector('.tralts [role=alert]');
+  assert.match(await page.innerText('.trswap'), /كِتَابٌ/, 'the translation stays when Claude can’t be reached');
   assert.deepEqual(errors(), []);
 });

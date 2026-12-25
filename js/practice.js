@@ -38,19 +38,22 @@ const distinct = (list, n) => {
 /* The Three steps page: n new common words the course hasn't taught, after some to look back at: ones missed last time (up to n)
    and a few known a week or more ago. Words already answered today are left out. */
 const WEEK = 7 * 864e5;
+const inQ = () => !!S().settings.stepsQuran, stepWords = () => inQ() ? quran() : [...words('t1'), ...words('t2')], met = c => lastSeen(c) || !inQ() && E.knowsNews(c.ar);
 const common = n => {
-  const today = new Set(E.cardsToday()), all = [...words('t1'), ...words('t2')].filter(c => !today.has(c.key));
+  const today = new Set(E.cardsToday(inQ() ? 'qwords' : 'cards')), all = stepWords().filter(c => !today.has(c.key));
   const seen = all.filter(lastSeen).sort((a, b) => lastSeen(a) - lastSeen(b)), learnt = seen.filter(known);
   const old = learnt.filter(c => Date.now() - lastSeen(c) >= WEEK).slice(0, Math.ceil(n / 5));
-  const back = [...seen.filter(c => !known(c)).slice(0, n), ...old], fresh = all.filter(c => !lastSeen(c) && !E.knowsNews(c.ar));
+  const back = [...seen.filter(c => !known(c)).slice(0, n), ...old], fresh = all.filter(c => !met(c));
   const list = distinct([...back, ...fresh], back.length + n);
   return list.length ? list : distinct(learnt, n);
 };
 /* Of the common words, how many have been met on a card or in a lesson, and how many there are. */
 X.common = () => { const all = [...words('t1'), ...words('t2')]; return { met: all.filter(c => lastSeen(c) || E.knowsNews(c.ar)).length, all: all.length }; };
+/* The same for the Qur'an's commonest words, for the Qur'an version of Three steps. */
+X.commonQuran = () => ({ met: quran().filter(lastSeen).length, all: quran().length });
 /* For the Qur'an words page. */
 X.quran = quran; X.known = known;
-const sayWords = n => { const t = new Set(E.cardsToday()); return E.pick([...words('t1'), ...words('t2')].filter(c => t.has(c.key)), n); };
+const sayWords = n => { const t = new Set(E.cardsToday(inQ() ? 'qwords' : 'cards')); return E.pick(stepWords().filter(c => t.has(c.key)), n); };
 const startSteps = (list, more) => { if (list.length) go(Object.assign({ kind: 'cards', set: 'steps', steps: true, all: list, left: list.slice(), first: {}, open: false }, more)); };
 X.leave = () => { if (run && run.steps) run = null; };
 const face = () => run.front || front;
@@ -170,7 +173,7 @@ const answer = ok => {
   const r = run, c = r.left.shift();
   if (!(c.key in r.first)) {
     r.first[c.key] = ok;
-    if (c.item) E.grade(c.key, ok); else { E.cardDone(c.key, ok, c.box); if (!c.box) AL.steps.check(); }
+    if (c.item) E.grade(c.key, ok); else { E.cardDone(c.key, ok, c.box); if (!!c.box === inQ()) AL.steps.check(); }
     E.skill('vocab', ok);
   }
   if (!ok) r.left.splice(Math.min(3, r.left.length), 0, c);

@@ -17,18 +17,25 @@ const SHARE = { even: [.4, .3, .3], words: [.6, .2, .2], read: [.25, .5, .25], s
 /* An estimate: a new word takes about a minute, counting the times it comes back. A phrase said aloud takes about 25 seconds. */
 const WORD_MIN = 1, PHRASE_MIN = .4, TEXT_MIN = 5;
 const EASY = { why: 'both', min: 20, like: 'even', target: 0, by: '', words: 0 };   /* target 0 is every word in the list */
-const plan = () => E.S().settings.plan || null;
-const setPlan = x => { E.S().settings.plan = Object.assign({}, EASY, plan(), x); X.check(); E.save(); };
+/* The Qur'an version keeps its own goal, deadline and words a day in plan.q; everything else is shared. The switch is settings.stepsQuran. */
+const saved = () => E.S().settings.plan || null, OWN = ['target', 'by', 'words'], inQ = () => !!E.S().settings.stepsQuran;
+const plan = () => { const p = saved(); return p && inQ() ? Object.assign({}, p, { target: 0, by: '', words: 0 }, p.q) : p; };
+const setPlan = x => {
+  const p = Object.assign({}, EASY, saved());
+  if (inQ()) { p.q = Object.assign({}, p.q); x = Object.assign({}, x); for (const k of OWN) if (k in x) { p.q[k] = x[k]; delete x[k]; } }
+  E.S().settings.plan = Object.assign(p, x); X.check(); E.save();
+};
+const pool = () => inQ() ? AL.practice.commonQuran() : AL.practice.common();
 const fits = p => Math.max(1, Math.min(MOST, Math.round(p.min * SHARE[p.like][0] / WORD_MIN)));
 const at = key => { const [y, m, d] = key.split('-').map(Number); return Date.UTC(y, m - 1, d); };
 const daysTo = key => Math.round((at(key) - at(E.today())) / 864e5) + 1;   /* today counts */
 const inMonths = n => { const d = new Date(), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return E.today(d); };
 const nice = key => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(y === new Date().getFullYear() ? {} : { year: 'numeric' }) }); };
-const newToday = () => Object.values(E.S().cards || {}).filter(c => c.f === E.today()).length;
+const newToday = () => Object.values((inQ() ? E.S().qwords : E.S().cards) || {}).filter(c => c.f === E.today()).length;
 /* What the plan comes to today. need: new words a day to make the deadline; fit: what the time allows; goal: today's number.
    Counted from this morning, so the numbers hold still while today's words are learnt. */
 const pace = (p = plan() || EASY) => {
-  const { met, all } = AL.practice.common(), fresh = newToday(), target = Math.min(p.target || all, all), left = Math.max(0, target - (met - fresh));
+  const { met, all } = pool(), fresh = newToday(), target = Math.min(p.target || all, all), left = Math.max(0, target - (met - fresh));
   const days = p.by ? daysTo(p.by) : 0, fit = fits(p), need = p.by && days > 0 ? Math.ceil(left / days) : 0;
   const goal = p.words || Math.max(1, need ? Math.min(need, fit) : fit);
   const [, r, s] = SHARE[p.like], rest = Math.max(4, p.min - goal * WORD_MIN), read = Math.max(2, Math.round(rest * r / (r + s))), say = Math.max(2, Math.round(rest) - read);
@@ -72,7 +79,9 @@ const quran = () => {
   return { t: `${x.tr}, verse ${at.a}`, ar: x.ar, about: 'Read with the translation, and point at words for their meaning.', go: `data-a="stepquran" data-h="surah/${at.s}/${at.a}"`, l: 'Read the Qur’an' };
 };
 /* Shown in the reader when it was opened from here. */
-X.reading = () => { if (!X.on) return ''; const done = E.stepsOn(E.today()).read;
+X.reading = learning => { if (!X.on) return '';
+  if (learning && inQ()) { const said = E.stepsOn(E.today()).say; return `<div class="note stepread"><span>${said ? '<b>Step 3 is done for today.</b> Recite as much more as you like.' : '<b>Today’s reciting: about ' + pace().mins.say + ' minutes.</b> Listen, repeat, then hide the words.'}</span><div class="row">${said ? '' : '<button class="btn p sm" data-a="steprecite">I’ve recited today</button>'}${X.back('sm')}</div></div>`; }
+  const done = E.stepsOn(E.today()).read;
   return `<div class="note stepread"><span>${done ? '<b>Step 2 is done for today.</b> Read on as long as you like.' : `<b>Today’s reading: about ${pace().mins.read} minutes.</b> A few verses understood is better than a page rushed.`}</span><div class="row">${done ? '' : '<button class="btn p sm" data-a="stepread">I’ve done my reading</button>'}${X.back('sm')}</div></div>`; };
 
 /* ---------- the page ---------- */
@@ -82,25 +91,34 @@ const btn = (attrs, label, main) => `<button class="btn${main ? ' p' : ''}" ${at
 const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 function cards() {
-  const today = E.stepsOn(E.today()), { goal, mins, fresh: met } = pace(), cardsNow = E.cardsToday().length;
+  const today = E.stepsOn(E.today()), { goal, mins, fresh: met } = pace(), q = inQ(), cardsNow = E.cardsToday(q ? 'qwords' : 'cards').length;
   const done = { words: !!today.words, read: !!today.read, say: !!today.say };
   const next = ['words', 'read', 'say'].find(k => !done[k]);
   const left = met >= goal ? goal : goal - met;
-  const words = card(1, 'peach', done.words, next === 'words', mins.words, 'Learn common words', 'A small set of words makes up most of what you read and hear, so learn those first.',
+  const words = card(1, 'peach', done.words, next === 'words', mins.words, q ? 'Learn the Qur’an’s common words' : 'Learn common words', q ? 'The commonest 300 words make up about half of the Qur’an’s text, so learn those first. Each card shows its word in a verse.' : 'A small set of words makes up most of what you read and hear, so learn those first.',
     `<b>${Math.min(met, goal)} of ${goal} new words today</b><div class="bar" role="img" aria-label="${Math.min(met, goal)} of ${goal}"><i style="width:${Math.min(100, Math.round(100 * met / goal))}%"></i></div><small class="mut">Words you missed come back first.</small>`,
     btn(`data-px="stepwords" data-n="${left}"`, done.words ? `${left} more` : met ? `Next ${left}` : `Learn ${count(left, 'word')}`, next === 'words'));
-  const why = (plan() || EASY).why || 'both', own = reading() || lesson(), r = why === 'quran' ? quran() : own, other = why === 'quran' ? own : why === 'both' ? quran() : null;
-  const read = card(2, 'yel', done.read, next === 'read', mins.read, 'Meet easy Arabic', 'Read or listen to something you can mostly follow. You start to notice how the grammar works by seeing it used.',
+  const why = q ? 'quran' : (plan() || EASY).why || 'both', own = reading() || lesson(), r = why === 'quran' ? quran() : own, other = q ? null : why === 'quran' ? own : why === 'both' ? quran() : null;
+  const read = card(2, 'yel', done.read, next === 'read', mins.read, q ? 'Read the Qur’an' : 'Meet easy Arabic', q ? 'Read a few verses with their translation, or listen as each word lights up. You will start to spot the words from step 1.' : 'Read or listen to something you can mostly follow. You start to notice how the grammar works by seeing it used.',
     r ? `${r.ar ? `<span class="ar">${esc(r.ar)}</span>` : ''}<b>${esc(r.t)}</b>${r.tag ? ` ${AL.parts.tags(r.tag)}` : ''}<small class="mut">${esc(r.about)}${r.ar && mins.read >= 2 * TEXT_MIN ? `. You have time for about ${Math.floor(mins.read / TEXT_MIN)} texts.` : ''}</small>` : '',
     `${r ? btn(r.go, r.l, next === 'read') : ''}${other ? btn(other.go, other === own ? `${other.l}: ${esc(other.t)}` : other.l) : ''}`);
-  const ask = Math.max(3, Math.min(20, Math.round(mins.say / PHRASE_MIN))), phrases = L.speaking(ask).steps.length, aloud = phrases >= 3;
+  const ask = Math.max(3, Math.min(20, Math.round(mins.say / PHRASE_MIN))), phrases = L.speaking(ask).steps.length, aloud = !q && phrases >= 3;
   const say = card(3, 'sage', done.say, next === 'say', mins.say, 'Say it aloud', 'Speaking makes the words you know come faster. It feels clumsy at first, and that is normal.',
     aloud ? `<b>${count(phrases, 'phrase')} you have met</b><small class="mut">The ones you find hardest come first.</small>`
       : `<b>Today’s words, from memory</b><small class="mut">See the English, say the Arabic, then turn the card to check.</small>`,
     aloud ? `${btn(`data-a="speaking" data-n="${ask}"`, 'Start speaking', next === 'say')}${E.canAI() ? '<a class="btn" href="#talk">Talk with Claude</a>' : ''}`
       : btn(`data-px="stepsay" data-n="${ask}" ${cardsNow ? '' : 'disabled'}`, cardsNow ? 'Say today’s words' : 'Do step 1 first', next === 'say'));
-  return { html: `<div class="grid g3 stepcs">${words}${read}${say}</div>`, all: !next };
+  return { html: `<div class="grid g3 stepcs">${words}${read}${q ? recite(done.say, next === 'say', mins.say) : say}</div>`, all: !next };
 }
+
+/* Step 3 of the Qur'an version: a short surah from memory. Only the learner knows whether they recited it, so they say so. */
+const recite = (done, next, mins) => {
+  const { go, old } = AL.quran.byHeart(), x = go && window.AL_QURAN.surahs[go - 1], at = go || 112, y = x || window.AL_QURAN.surahs[at - 1];
+  return card(3, 'sage', done, next, mins, 'Recite a short surah', 'Listen to a reciter, say each verse after them, then hide the words and recite from memory.',
+    `<span class="ar">${esc(y.ar)}</span><b>${esc(y.tr)}</b><small class="mut">${x ? old ? 'You know this one. Go back over it so it stays with you.' : `${y.n} verses. A verse or two a day is plenty.` : 'You know all the short surahs. Keep reciting them.'}</small>`,
+    `<a class="btn${next ? ' p' : ''}" href="#surah/${at}" data-hifz data-steps>${old || !x ? 'Recite it' : 'Practise it'}</a>${done ? '' : '<button class="btn" data-a="steprecite">I’ve recited today</button>'}`);
+};
+const TOGGLE = () => `<div class="card qswitch"><div><b id="qsw">Qur’an version</b><small class="mut">${inQ() ? 'On. All three steps use the Qur’an: its commonest words, reading and reciting.' : 'Off. Turn it on to build all three steps around the Qur’an.'}</small></div><div class="onoff"><button role="switch" aria-checked="${inQ()}" aria-labelledby="qsw" data-a="stepmode"><i></i>${inQ() ? 'On' : 'Off'}</button></div></div>`;
 
 function week() {
   const t = E.today(), [y, m, d] = t.split('-').map(Number), back = (new Date(y, m - 1, d).getDay() + 6) % 7;
@@ -158,7 +176,7 @@ function paceCard() {
 let ask = null;   /* { q, a }: which question is showing, and the answers so far */
 const QS = 5;
 function questions() {
-  const { q, a } = ask, p = Object.assign({}, EASY, plan(), a), { met, all } = AL.practice.common();
+  const { q, a } = ask, p = Object.assign({}, EASY, plan(), a), { met, all } = pool();
   const opt = (k, v, label, note, on) => `<button class="opt askopt${on ? ' sel' : ''}" data-a="stepans" data-k="${k}" data-v="${v}" aria-pressed="${!!on}"><b>${label}</b>${note ? `<small>${note}</small>` : ''}</button>`;
   const chosen = k => plan() || k in a;
   /* What a deadline would ask for, so the cost shows before it is picked. */
@@ -168,7 +186,7 @@ function questions() {
     ['What are you learning Arabic for?', 'The first units are the same for everyone. This decides what you read each day and which units it points you to.', Object.entries(WHY).map(([k, [l, n]]) => opt('why', k, l, n, chosen('why') && p.why === k)).join('')],
     ['How much time do you have on a normal day?', 'For all three steps together. A full round needs about 10 minutes.', MINUTES.map(m => opt('min', m, `${m} minutes`, '', chosen('min') && p.min === m)).join('')],
     ['What would you like to do most?', 'You still do all three steps. This one gets more of your time.', Object.entries(LIKES).map(([k, [l, n]]) => opt('like', k, l, n, chosen('like') && p.like === k)).join('')],
-    ['How many common words do you want to know?', met ? `You have met ${met} of the ${all} so far.` : `The app has ${all} of the commonest words in Arabic news.`, [...TARGETS.filter(n => n > met), 0].map(n => opt('target', n, n ? `${n} words` : `All ${all} words`, { 100: 'A first milestone', 250: 'About half the list', 0: 'The whole list' }[n], chosen('target') && p.target === n)).join('')],
+    ['How many common words do you want to know?', met ? `You have met ${met} of the ${all} so far.` : `The app has ${all} of the commonest words in ${inQ() ? 'the Qur’an' : 'Arabic news'}.`, [...TARGETS.filter(n => n > met), 0].map(n => opt('target', n, n ? `${n} words` : `All ${all} words`, { 100: 'A first milestone', 250: 'About half the list', 0: 'The whole list' }[n], chosen('target') && p.target === n)).join('')],
     ['When would you like to get there?', 'You can move this at any time.', `${MONTHS.map(n => opt('by', inMonths(n), n === 1 ? 'In a month' : n === 12 ? 'In a year' : `In ${n} months`, cost(inMonths(n)), chosen('by') && p.by === inMonths(n))).join('')}${opt('by', '', 'No deadline', `${count(fits(p), 'new word')} a day, to fit your time`, chosen('by') && !p.by)}
       <div class="opt askopt askdate${own ? ' sel' : ''}"><label for="stepdate"><b>Pick a date</b></label><div class="row"><input type="date" id="stepdate" min="${E.addDays(E.today(), 1)}" value="${own}"><button class="btn sm" data-a="stepdate">Use it</button></div></div>`],
   ][q];
@@ -192,6 +210,7 @@ X.page = () => {
   const watch = D.IMMERSE.filter(x => x.easy), canWatch = E.passed(watch[0].req);
   return `${AL.parts.pageHead('', null, 'steps', 'Three steps', 'A short round to repeat every day: learn a few common words, meet Arabic you can follow, then say it aloud.')}
   ${c.all ? '<p class="note stepall"><b>That’s today’s round finished.</b> Come back tomorrow and do it again. Repeating it is what makes it work.</p>' : ''}
+  ${TOGGLE()}
   ${lookBack()}
   ${c.html}
   ${paceCard()}
@@ -201,7 +220,7 @@ X.page = () => {
     <div class="card opt-card"><h3>Just enough grammar</h3><p class="mut">${g ? `In the first weeks, learn only the basics. Your next one: <b>${esc(g.title)}</b>.` : 'You have passed the units behind every grammar point. Look one up whenever you need it.'}</p><a class="btn" href="#grammar">Open Grammar</a></div>
     <div class="card opt-card"><h3>Watch or listen outside the app</h3><p class="mut">${canWatch ? 'Look for videos and podcasts made for learners, where you can follow most of what is said.' : `Easy videos and podcasts make sense once you pass “${esc(E.unit(watch[0].req).title)}”.`}</p>${canWatch ? `<div class="row foot">${watch.map(x => `<a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.q)}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join('')}</div>` : ''}</div>
     <div class="card opt-card"><h3>Teach someone else</h3><p class="mut">${E.passed('u4') ? 'Show a friend or a child a few letters, or explain one new word. If you get stuck explaining it, you have found what to go back over.' : 'Once you know the letters, show a few to a friend or a child. Explaining something is a good test of whether you know it.'}</p><a class="btn" href="#letters">Open Letters</a></div></div></div>
-  <details class="card fold about stepabout"><summary><b>How this fits with the course</b></summary><p>The course on the Path teaches the letters, grammar and phrases in order. This round keeps your vocabulary, reading and speaking moving alongside it, and anything you do elsewhere in the app counts here too.</p><p>If you can’t read Arabic yet, press play on each card and learn the words by ear. Units 1 to 5 teach you to read them.</p><p>The words come from the 500 commonest in Arabic news. Ones your lessons have taught are left out. Ones you missed, and a few you learned a week or more ago, come back each day. Their meanings are waiting for a teacher’s check.</p><p>The pace counts about a minute for each new word, including the times it comes back. That is an estimate, so change the number if it feels too fast or too slow. If you miss a day, the words left are shared over the days that remain.</p></details>`;
+  <details class="card fold about stepabout"><summary><b>How this fits with the course</b></summary><p>The course on the Path teaches the letters, grammar and phrases in order. This round keeps your vocabulary, reading and speaking moving alongside it, and anything you do elsewhere in the app counts here too.</p><p>If you can’t read Arabic yet, press play on each card and learn the words by ear. Units 1 to 5 teach you to read them.</p><p>${inQ() ? 'The words are the 500 commonest in the Qur’an, with the Quranic Arabic Corpus’s meanings. Turning the Qur’an version off brings back your everyday words and their own goal, and nothing you have learned is lost.' : 'The words come from the 500 commonest in Arabic news. Ones your lessons have taught are left out. Ones you missed, and a few you learned a week or more ago, come back each day. Their meanings are waiting for a teacher’s check.'}</p><p>The pace counts about a minute for each new word, including the times it comes back. That is an estimate, so change the number if it feels too fast or too slow. If you miss a day, the words left are shared over the days that remain.</p></details>`;
 };
 
 /* ---------- actions ---------- */
@@ -211,6 +230,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-a^=step]'); if (!b || b.disabled) return;
   const a = b.dataset.a;
   if (a === 'stepplan') setPlan(JSON.parse(b.dataset.set));
+  else if (a === 'stepmode') { E.S().settings.stepsQuran = !inQ(); X.check(); E.save(); }
+  else if (a === 'steprecite') { E.stepDone('say'); E.save(); }
   else if (a === 'stepask') ask = { q: 0, a: {} };
   else if (a === 'stepback') ask.q--;
   else if (a === 'stepskip') { ask = null; if (!plan()) setPlan({ look: E.today() }); }
@@ -224,6 +245,7 @@ document.addEventListener('click', e => {
   } else return;
   AL.render();
   /* The redraw drops the button that was pressed: keep the keyboard on the stepper, or move it to the next question. */
+  if (a === 'stepmode') { document.querySelector('[data-a=stepmode]').focus({ preventScroll: true }); return; }
   if (a === 'stepplan') { const l = b.getAttribute('aria-label'), to = l && document.querySelector(`#main [aria-label="${l}"]`); if (to && !to.disabled) to.focus({ preventScroll: true }); }
   else { const h = document.querySelector('.ask h2'); if (h) h.focus({ preventScroll: true }); window.scrollTo(0, 0); }
 });

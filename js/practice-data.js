@@ -648,4 +648,76 @@ D.GAPS.forEach(p => {
   const s = p.story && D.STORIES.find(x => x.id === p.story);
   if (s) Object.assign(p, { t: s.t, ar: s.ar, tag: s.tag, req: s.req, lines: s.lines.map(l => [l[0], l[1], l[3]]) }); else p.fresh = true;
 });
+/* Words with several meanings (#many): the word, how it is said, and for each meaning a sentence that shows it, with * before the word.
+   Written for this app and unchecked: review rows P232 onwards. Add new words and meanings at the end, so the references stay right. */
+D.MANY = [
+  ['عَيْن', 'ʿayn', [
+    ['eye', 'فِي *عَيْنِي غُبَارٌ', 'fī ʿaynī ghubārun', 'There is dust in my eye.'],
+    ['spring of water', 'شَرِبْنَا مِنْ *عَيْنٍ فِي الْجَبَلِ', 'sharibnā min ʿaynin fī l-jabali', 'We drank from a spring in the mountain.']]],
+  ['بَيْت', 'bayt', [
+    ['house, home', 'رَجَعَ أَبِي إِلَى *الْبَيْتِ', 'rajaʿa abī ilā l-bayti', 'My father came back home.'],
+    ['line of poetry', 'حَفِظَ الطَّالِبُ *بَيْتًا مِنَ الشِّعْرِ', 'ḥafiẓa ṭ-ṭālibu baytan mina sh-shiʿri', 'The student memorised a line of poetry.']]],
+  ['فَصْل', 'faṣl', [
+    ['season', 'الرَّبِيعُ *فَصْلٌ جَمِيلٌ', 'ar-rabīʿu faṣlun jamīlun', 'Spring is a beautiful season.'],
+    ['classroom, class', 'فِي *الْفَصْلِ عِشْرُونَ طَالِبًا', 'fī l-faṣli ʿishrūna ṭāliban', 'There are twenty students in the class.'],
+    ['chapter', 'قَرَأْتُ *الْفَصْلَ الْأَوَّلَ مِنَ الْكِتَابِ', 'qaraʾtu l-faṣla l-awwala mina l-kitābi', 'I read the first chapter of the book.']]],
+  ['ضَرَبَ', 'ḍaraba', [
+    ['he hit', '*ضَرَبَ الْوَلَدُ الْكُرَةَ', 'ḍaraba l-waladu l-kurata', 'The boy hit the ball.'],
+    ['he gave (an example)', '*ضَرَبَ الْمُعَلِّمُ مَثَلًا', 'ḍaraba l-muʿallimu mathalan', 'The teacher gave an example.'],
+    ['he multiplied', '*ضَرَبَ الطَّالِبُ خَمْسَةً فِي ثَلَاثَةٍ', 'ḍaraba ṭ-ṭālibu khamsatan fī thalāthatin', 'The student multiplied five by three.']]],
+  ['سَاعَة', 'sāʿa', [
+    ['hour', 'انْتَظَرْتُ الْحَافِلَةَ *سَاعَةً', 'intaẓartu l-ḥāfilata sāʿatan', 'I waited an hour for the bus.'],
+    ['watch, clock', 'اشْتَرَى أَخِي *سَاعَةً جَدِيدَةً', 'ishtarā akhī sāʿatan jadīdatan', 'My brother bought a new watch.']]],
+  ['لِسَان', 'lisān', [
+    ['tongue', 'الشَّايُ حَارٌّ عَلَى *لِسَانِي', 'ash-shāyu ḥārrun ʿalā lisānī', 'The tea is hot on my tongue.'],
+    ['language', 'الْعَرَبِيَّةُ *لِسَانُ الْقُرْآنِ', 'al-ʿarabiyyatu lisānu l-qurʾāni', 'Arabic is the language of the Qur’an.']]],
+  ['وَجْه', 'wajh', [
+    ['face', 'غَسَلَ الطِّفْلُ *وَجْهَهُ', 'ghasala ṭ-ṭiflu wajhahu', 'The child washed his face.'],
+    ['side of a question', 'لِلْمُشْكِلَةِ *وَجْهٌ آخَرُ', 'li-l-mushkilati wajhun ākharu', 'The problem has another side.']]],
+  ['رَأْس', 'raʾs', [
+    ['head', 'عَلَى *رَأْسِهِ قُبَّعَةٌ', 'ʿalā raʾsihi qubbaʿatun', 'There is a hat on his head.'],
+    ['top', 'وَصَلْنَا إِلَى *رَأْسِ الْجَبَلِ', 'waṣalnā ilā raʾsi l-jabali', 'We reached the top of the mountain.']]],
+  ['يَد', 'yad', [
+    ['hand', 'الْكِتَابُ فِي *يَدِي', 'al-kitābu fī yadī', 'The book is in my hand.'],
+    ['handle', '*يَدُ الْبَابِ مَكْسُورَةٌ', 'yadu l-bābi maksūratun', 'The door handle is broken.']]],
+  ['خَال', 'khāl', [
+    ['mother’s brother', '*خَالِي طَبِيبٌ فِي الْمَدِينَةِ', 'khālī ṭabībun fī l-madīnati', 'My uncle is a doctor in the city.'],
+    ['mole on the skin', 'عَلَى خَدِّهَا *خَالٌ صَغِيرٌ', 'ʿalā khaddihā khālun ṣaghīrun', 'There is a small mole on her cheek.']]],
+  ['قَلْب', 'qalb', [
+    ['heart', '*قَلْبُ الْمَرِيضِ ضَعِيفٌ', 'qalbu l-marīḍi ḍaʿīfun', 'The patient’s heart is weak.'],
+    ['middle', 'السُّوقُ فِي *قَلْبِ الْمَدِينَةِ', 'as-sūqu fī qalbi l-madīnati', 'The market is in the middle of the city.']]],
+  ['نَفْس', 'nafs', [
+    ['self', 'هُوَ يَسْأَلُ *نَفْسَهُ', 'huwa yasʾalu nafsahu', 'He is asking himself.'],
+    ['same', 'نَسْكُنُ فِي *نَفْسِ الشَّارِعِ', 'naskunu fī nafsi sh-shāriʿi', 'We live in the same street.']]],
+  ['مَكْتَب', 'maktab', [
+    ['desk', 'الْقَلَمُ تَحْتَ *الْمَكْتَبِ', 'al-qalamu taḥta l-maktabi', 'The pen is under the desk.'],
+    ['office', 'الْمُدِيرُ فِي *مَكْتَبِهِ الْآنَ', 'al-mudīru fī maktabihi l-āna', 'The manager is in his office now.']]],
+  ['دَرَجَة', 'daraja', [
+    ['degree (temperature)', 'الْحَرَارَةُ الْيَوْمَ ثَلَاثُونَ *دَرَجَةً', 'al-ḥarāratu l-yawma thalāthūna darajatan', 'Today’s temperature is thirty degrees.'],
+    ['mark in a test', 'أَخَذَتِ الْبِنْتُ *دَرَجَةً عَالِيَةً فِي الِامْتِحَانِ', 'akhadhati l-bintu darajatan ʿāliyatan fī l-imtiḥāni', 'The girl got a high mark in the exam.']]],
+  ['سِنّ', 'sinn', [
+    ['tooth', 'سَقَطَتْ *سِنُّ الطِّفْلِ', 'saqaṭat sinnu ṭ-ṭifli', 'The child’s tooth fell out.'],
+    ['age', 'تَعَلَّمَ جَدِّي السِّبَاحَةَ فِي *سِنِّ السِّتِّينَ', 'taʿallama jaddī s-sibāḥata fī sinni s-sittīna', 'My grandfather learned to swim at the age of sixty.']]],
+  ['جَوّ', 'jaww', [
+    ['weather', '*الْجَوُّ حَارٌّ الْيَوْمَ', 'al-jawwu ḥārrun al-yawma', 'The weather is hot today.'],
+    ['mood, atmosphere', 'كَانَ *جَوُّ الْحَفْلَةِ سَعِيدًا', 'kāna jawwu l-ḥaflati saʿīdan', 'The mood of the party was happy.']]],
+  ['عَمَل', 'ʿamal', [
+    ['work, job', 'يَذْهَبُ أَبِي إِلَى *الْعَمَلِ صَبَاحًا', 'yadhhabu abī ilā l-ʿamali ṣabāḥan', 'My father goes to work in the morning.'],
+    ['deed, act', 'مُسَاعَدَةُ النَّاسِ *عَمَلٌ صَالِحٌ', 'musāʿadatu n-nāsi ʿamalun ṣāliḥun', 'Helping people is a good deed.']]],
+  ['أَخَذَ', 'akhadha', [
+    ['he took', '*أَخَذَ الْوَلَدُ الْكِتَابَ', 'akhadha l-waladu l-kitāba', 'The boy took the book.'],
+    ['he began to', '*أَخَذَ الطِّفْلُ يَبْكِي', 'akhadha ṭ-ṭiflu yabkī', 'The child began to cry.']]],
+  ['مَا', 'mā', [
+    ['what?', '*مَا اسْمُكَ؟', 'mā smuka?', 'What is your name?'],
+    ['not', '*مَا شَرِبْتُ الْقَهْوَةَ', 'mā sharibtu l-qahwata', 'I did not drink the coffee.'],
+    ['what, the thing that', 'أَكَلْتُ *مَا طَبَخَتْ أُمِّي', 'akaltu mā ṭabakhat ummī', 'I ate what my mother cooked.']]],
+  ['حَتَّى', 'ḥattā', [
+    ['until', 'عَمِلَ أَبِي *حَتَّى الْمَسَاءِ', 'ʿamila abī ḥattā l-masāʾi', 'My father worked until the evening.'],
+    ['even', 'جَاءَ الْجَمِيعُ *حَتَّى جَدِّي', 'jāʾa l-jamīʿu ḥattā jaddī', 'Everyone came, even my grandfather.'],
+    ['so that', 'أَدْرُسُ كُلَّ يَوْمٍ *حَتَّى أَنْجَحَ', 'adrusu kulla yawmin ḥattā anjaḥa', 'I study every day so that I pass.']]],
+  ['مِنْ', 'min', [
+    ['from', 'هَذَا الرَّجُلُ *مِنْ مِصْرَ', 'hādhā r-rajulu min miṣra', 'This man is from Egypt.'],
+    ['some of', 'شَرِبَ الْوَلَدُ *مِنَ الْحَلِيبِ', 'shariba l-waladu mina l-ḥalībi', 'The boy drank some of the milk.'],
+    ['than', 'الْجَمَلُ أَكْبَرُ *مِنَ الْحِصَانِ', 'al-jamalu akbaru mina l-ḥiṣāni', 'The camel is bigger than the horse.']]]
+];
 })(window.AL = window.AL || {});

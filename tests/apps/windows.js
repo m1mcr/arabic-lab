@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('node:child_process');
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
-const { visit, check } = require('./pages');
+const { visit, check, translate } = require('./pages');
 
 const EXE = path.join(process.env.LOCALAPPDATA, 'Programs', 'Arabic lab', 'Arabic lab.exe');
 const drive = path.join(os.homedir(), 'My Drive'), saved = path.join(drive, 'Arabic lab', 'Arabic lab progress.json');
@@ -31,6 +31,7 @@ const items = p => p.evaluate(() => Object.keys(AL.E.S().items).sort().join());
   screen('window');
   check(await p.evaluate(() => claude.platform === 'windows' && claude.native), 'the page knows it is in the Windows app');
   const problems = await visit(p); console.log(problems.join('\n')); check(!problems.length, 'every page opens');
+  await translate(p);
   await p.evaluate(() => { location.hash = 'settings'; }); await wait(1500); screen('settings');
   check(/Saved only on this PC/.test(await p.innerText('#main')), 'a guest’s progress stays on this PC');
 

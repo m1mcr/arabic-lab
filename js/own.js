@@ -25,13 +25,16 @@ X.page = () => {
   const html = lines.map(l => { const ar = ARABIC.test(l); return `<div class="oline"><p ${ar ? 'class="ar" lang="ar" dir="rtl"' : 'dir="auto"'}>${l.trim().split(/\s+/).map(w => word(w, unknown)).join(' ')}</p>${ar ? AL.parts.say(l.trim(), 'Play this line') : ''}</div>`; }).join('');
   const all = text.split(/\s+/).filter(w => ARABIC.test(w)).length, no = [...html.matchAll(/class="ow no"/g)].length;
   return `${head}
-  <div class="ctls ownbar"><button class="btn sm" data-own-a="edit">Change the text</button><button class="btn sm${under ? ' b' : ''}" data-own-a="under" aria-pressed="${under}">Meanings under the words</button><span class="mut hint">${all ? `Meanings for ${all - no} of ${all} words` : 'There is no Arabic in this text.'}</span></div>
+  <div class="ctls ownbar"><button class="btn sm" data-own-a="edit">Change the text</button><button class="btn sm${under ? ' b' : ''}" data-own-a="under" aria-pressed="${under}">Meanings under the words</button><button class="btn sm" data-own-a="translate">Translate all of it</button><span class="mut hint">${all ? `Meanings for ${all - no} of ${all} words` : 'There is no Arabic in this text.'}</span></div>
   <div class="card owntext${under ? ' under' : ''}">${html}</div>
   ${no ? '<p class="note">A dotted line marks a word this app has no meaning for. It is left blank rather than guessed.</p>' : ''}
   <details class="card fold about"><summary><b>Where the meanings come from</b></summary><p>Words from your lessons come first. For the rest it uses a dictionary list of common words that no one has checked for this app, and says so when you point at one. Without vowel marks one spelling can be several words, so the meaning shown may not be the one meant here.</p><p>Select several words to see them side by side.${E.canAI() ? ' From there Claude can translate the whole phrase, which sends the words you selected to Claude.' : ''}</p></details>`;
 };
+/* From the Translate page: read this text here. */
+X.open = t => { keep(t); typing = false; location.hash = 'own'; };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-own-a]'); if (!b) return; const a = b.dataset.ownA;
+  if (a === 'translate') return AL.translate.open(text);
   if (a === 'under') under = !under;
   else if (a === 'edit') typing = true;
   else {
