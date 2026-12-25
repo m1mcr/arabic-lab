@@ -275,7 +275,7 @@ E.gap = (lvl, r) => lvl < 1 ? 0 : Math.max(1, Math.round(STEPS[lvl] * stretch(lv
 E.recall = id => { const r = S.items[id]; if (!r) return 0; if (!r.lvl) return .5; return chance(daysSince(r.last || r.first), E.gap(r.lvl, r)); };
 
 /* Every answer in the app comes through here. how: pick (chose it), build (tiles), type, say, card (recalled, then checked), write or hear.
-   helped: right, but with choices or a hint on a word that was ready for more, so it doesn't move up. */
+   helped: right, but with choices on a word that was ready for more, so it doesn't move up. */
 E.grade = (id, ok, { how = 'pick', helped = false } = {}) => {
   if (E.studied) E.studied(id);
   const t = E.today(), now = Date.now(), r = S.items[id] || { lvl: 0, reps: 0, lapses: 0, due: t, first: now }, days = daysSince(r.last || (r.placed && r.first));

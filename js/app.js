@@ -22,7 +22,7 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
   document.body.appendChild(v); const f = v.querySelector('.btn.p,.btn.b'); if (f) f.focus();
   return v;
 };
-const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = E.measures().learned.toLocaleString(); const r = E.rank(); $('#h-rank').innerHTML = `<span class="ar" style="font-size:17px;line-height:1">${esc(r.ar)}</span>&nbsp;${esc(r.en)}`; };
+const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = E.measures().learned.toLocaleString(); };
 document.addEventListener('al-points', () => hud());
 
 const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'quranhome', 'mywords', 'practice', 'stories', 'retell', 'own', 'many', 'translate', 'letters', 'write', 'build', 'sounds', 'ears', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'byheart', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'appearance', 'settings'];
@@ -157,7 +157,7 @@ const keptCard = () => { const m = E.measures(); return `<div class="card"><h3>S
 function review() {
   const ids = E.dueItems(), due = ids.length, all = Object.keys(S().items).filter(E.item);
   const kinds = Object.keys(KIND).map(k => [k, ids.filter(id => E.kindOf(id) === k).length]).filter(([, n]) => n);
-  const lv = [0, 0, 0]; all.forEach(id => { lv[E.learned(id) ? 2 : (E.rec(id).lvl || 0) ? 1 : 0]++; });
+  const lv = [0, 0, 0]; all.filter(id => !['letter', 'mark', 'pair'].includes(E.item(id).kind)).forEach(id => { lv[E.learned(id) ? 2 : (E.rec(id).lvl || 0) ? 1 : 0]++; });
   const weak = all.sort((a, b) => (S().items[b].lapses || 0) - (S().items[a].lapses || 0)).slice(0, 12).filter(id => S().items[id].lapses);
   const drill = (tint, title, text, act, open, go, later) => `<div class="card opt-card ${tint}"><h3>${title}</h3><p class="mut">${text}</p><button class="btn" data-a="${act}" ${open ? '' : 'disabled'}>${open ? go : later}</button></div>`;
   return `${reviewHead('review', 'Review', 'Every word you meet comes back just before you would forget it, whether it is from the course, the news, the Qur’an or the verb table. Each time you get it right, the gap grows. New words come with choices, and ones you know better are typed or said.')}
