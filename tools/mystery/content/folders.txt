@@ -1,0 +1,693 @@
+# 1 | The key | الْمِفْتَاح | house | A box arrives at the city archive with no letter, only a small brass key. Its papers belonged to a mapmaker called Yusuf Haddad, who vanished in 1961. Nobody has read them since.
+@doc k1 | tag | Label tied to the key | The key is 4 cm long: too small for a front door.
+مِفْتَاحُ الْبَاب || The key of the door || i=key
+الْبَابُ صَغِير || The door is small || i=door.left.hand.closed
+@doc k2 | sign | Enamel shop sign | It hung above a shop near the harbour. The drawing shows a rolled map.
+دَارُ الْخَرَائِط || The House of Maps || i=map
+يُوسُف حَدَّاد || Yusuf Haddad
+الْإِسْكَنْدَرِيَّة || Alexandria
+@doc k3 | sketch | A child’s drawing | Someone labelled the drawing neatly, one line for each picture.
+هٰذَا بَيْت || This is a house || i=house
+هٰذَا بَابٌ كَبِير || This is a big door || i=door.garage.closed
+هٰذَا بَابٌ صَغِير || This is a small door || i=door.left.hand.closed
+أَيْنَ الْمِفْتَاح؟ || Where is the key? || i=questionmark
+@doc k4 | card | Card in the bottom of the box | Ink, a careful hand.
+أَنَا يُوسُف || I am Yusuf
+أَنَا مِنَ الْإِسْكَنْدَرِيَّة || I am from Alexandria
+الْبَيْتُ كَبِيرٌ، وَالْبَابُ صَغِير || The house is big, and the door is small
+الْمِفْتَاحُ هُنَا || The key is here
+@unknown miftah | It is on the label, and the label is tied to something.
+@unknown bab | Look at the two similar pictures in the drawing. Which word do they share?
+@unknown bayt | The first picture in the drawing has a roof.
+@unknown saghir | The label says it of the door, and the key is only 4 cm long.
+@unknown kabir | Two doors are drawn. One is small. What is the other?
+@unknown hadha | It starts three lines of the drawing, each pointing at a picture.
+@unknown ayna | It opens the only line that ends in a question mark.
+@unknown ana | It comes right before Yusuf’s name on his own card.
+@unknown min | On the card it stands between “I” and the name of a city.
+@decoy horse; ship; new
+@observe The word that isn’t there | Compare the lines. Which English word does Arabic leave out? | is | the | this | Arabic needs no word for “is” in the present. Put two ideas side by side and you have a sentence: al-bābu ṣaghīr, the door (is) small.
+@ex k1.2 k3.1 k4.1
+@drill الْبَيْتُ كَبِير | The house is big | The big house | This is a house
+@drill هٰذَا مِفْتَاح | This is a key | The key is here | Where is the key?
+@drill الْبَيْتُ هُنَا | The house is here | This is the house | Where is the house?
+@observe A small word stuck to the front | بَاب is “a door”. What does الـ at the front add? | the | a | my | al- means “the”, and it is always written joined to its word. There is no separate word for “a”: the bare word does that job.
+@ex k3.3 k1.2 k3.1 k4.3
+@drill الْبَاب | the door | a door | my door
+@drill مِفْتَاح | a key | the key | this key
+@finding Whose shop was it? | Yusuf Haddad’s | The city’s | Maryam’s | k2.2
+@finding What can the key not open? | A front door, because its door is small | A box, because it is new | Anything: it is broken | k1.2
+@finding Where was Yusuf from? | Alexandria | Cairo | Rosetta | k4.2
+@reply Write a label for the archive: “This is a small key.” | هٰذَا مِفْتَاحٌ صَغِير | كَبِير بَيْت | The label goes on. The key gets its own envelope.
+@reply Ask the question the drawing leaves open: “Where is the small door?” | أَيْنَ الْبَابُ الصَّغِير؟ | هٰذَا مِفْتَاح | It is the right question. It will take the whole box to answer it.
+@log The box belonged to Yusuf Haddad, mapmaker, of Alexandria. His key opens a small door. The papers do not say which one.
+@beat Four papers, and only one of them is in the careful hand of the man himself.
+@beat A child’s drawing lies among a grown man’s papers. Nobody has mentioned a child.
+@beat Nobody ties a label to something they mean to throw away.
+@hunch 7 | Why do you think Yusuf left? | Someone was after something he had | He owed money | He had fallen in love | Fuad was after the map. Yusuf left the morning after he had moved it.
+@next Under the key lies a bundle of receipts. All of them are from one café, and someone has written to him there.
+
+# 2 | The café | الْمَقْهَى | cup.and.saucer | The next bundle smells of coffee. Yusuf kept every receipt from one café, and the owner wrote him notes.
+@doc c1 | receipt | Receipt, Café Karim | Prices are in piastres. The last line is the sum.
+قَهْوَة || Coffee || n=٣; i=cup.and.saucer
+شَاي || Tea || n=٢; i=mug
+خُبْز || Bread || n=١; i=oven
+مَاء || Water || n=٠; i=drop
+الْمَجْمُوع || Total || n=٦
+@doc c2 | menu | The café’s menu | A regular customer has underlined the second line.
+قَهْوَةٌ بِالسُّكَّر || Coffee with sugar || i=cube
+قَهْوَةٌ بِلَا سُكَّر || Coffee without sugar || i=cup.and.saucer
+شَايٌ بِالْحَلِيب || Tea with milk || i=mug
+خُبْزٌ وَجُبْن || Bread and cheese || i=fork.knife
+@doc c3 | note | A note from the owner | Folded once, left under a cup.
+صَبَاحَ الْخَيْرِ يَا يُوسُف || Good morning, Yusuf || i=sun.max
+قَهْوَتُكَ هُنَا، بِلَا سُكَّر || Your coffee is here, without sugar
+السَّاعَةُ الْقَدِيمَةُ عَلَى الْحَائِط || The old clock is on the wall || i=clock
+شُكْرًا يَا صَدِيقِي || Thank you, my friend
+كَرِيم || Karim
+@doc c4 | tape | Reel 1: at the counter | Two voices, cups, a tram passing outside.
+مَاذَا تُرِيد؟ || What would you like? || s=Karim
+أُرِيدُ قَهْوَةً مِنْ فَضْلِك || I would like a coffee, please || s=Yusuf
+بِسُكَّر؟ || With sugar? || s=Karim
+لَا، بِلَا سُكَّر. شُكْرًا || No, without sugar. Thank you || s=Yusuf
+عَفْوًا يَا يُوسُف || You’re welcome, Yusuf || s=Karim
+@unknown qahwa | It is the dearest thing on the receipt, and it can come with or without sugar.
+@unknown shay | The menu serves it with milk.
+@unknown khubz | On the menu it comes with cheese.
+@unknown ma | It costs nothing on the receipt.
+@unknown sukkar | Say it aloud: sukkar. English borrowed it.
+@unknown bila | Two lines of the menu differ by this word. Yusuf underlined one, and Karim remembers how he takes his coffee.
+@unknown saa | The note has a picture beside this line, and it hangs on a wall.
+@unknown qadim | It describes the thing on the wall. Karim has had it a long time.
+@unknown sadiq | Karim ends the note with it, then signs his name. What would he call Yusuf?
+@unknown shukran | Yusuf says it last, and Karim answers “You’re welcome”.
+@decoy chair; with; new; brother
+@observe Words that end in ة | قَهْوَة and سَاعَة both end in ة. Look at the word describing the clock. What happens to it? | It takes ة too | It loses al- | Nothing | Most nouns ending in ة are feminine, and their adjectives take ة to match. An adjective comes after its noun and copies its al- as well: as-sāʿatu l-qadīma, the old clock.
+@ex c3.3 c3.2
+@drill سَاعَةٌ قَدِيمَة | an old clock | the clock is old | the old clock
+@drill السَّاعَةُ قَدِيمَة | The clock is old | the old clock | an old clock
+@drill ___ قَهْوَةٌ | كَبِيرَة | كَبِير | الْكَبِير
+@observe One-letter words | بِـ and وَ are glued to the next word. What do they mean here? | with, and | in, or | from, but | Several of the commonest Arabic words are one letter long and never stand alone: bi- with, wa- and, li- for. Peel them off before you look for the word.
+@ex c2.1 c2.3 c2.4
+@drill شَايٌ وَمَاء | tea and water | tea with water | tea without water
+@drill خُبْزٌ بِالْجُبْن | bread with cheese | bread and cheese | bread without cheese
+@finding How does Yusuf take his coffee? | Without sugar | With sugar | With milk | c4.4
+@finding What is on the café wall? | An old clock | A map | A small door | c3.3
+@finding Are Karim and Yusuf close? | Yes, he calls him his friend | No, he only sends the bill | They are brothers | c3.4
+@reply Order the way Yusuf does: “I would like a coffee without sugar.” | أُرِيدُ قَهْوَةً بِلَا سُكَّر | شَايٌ بِالْحَلِيب | Karim would have started pouring before you finished.
+@reply Thank Karim: “Thank you, my friend.” | شُكْرًا يَا صَدِيقِي | عَفْوًا قَدِيم | Good manners go a long way in this café.
+@log Yusuf drank his coffee without sugar at Café Karim. The owner was his friend, and proud of an old clock on the wall.
+@beat He kept receipts for a few piastres. It was the place that mattered to him, not the price.
+@beat The owner calls him by his first name. Most bills don’t.
+@beat One line of the note has nothing to do with his order. Why tell him about it at all?
+@puzzle sort | Who is speaking? | The labels have come off the tape. Give each line back to its speaker. | Karim asks and Yusuf answers, in as few words as he can. A man who is careful even about coffee. | Karim: c4.1, c4.3, c4.5 | Yusuf: c4.2, c4.4
+@hunch 9 | Can Karim be trusted? | Yes, to the end | No, he is working against Yusuf | Only while he is paid | Karim guarded the secret, and asked Maryam to burn the letter that gave it away.
+@next Next comes a photograph album with half its pictures gone, and a letter from someone who asked a question and got no answer.
+
+# 3 | The photographs | الصُّوَر | photo.on.rectangle | An album with half its pictures missing. The captions survived, along with a letter in large, uneven writing.
+@doc p1 | photo | Album captions | Each caption sat under one picture.
+هٰذِهِ أُخْتِي مَرْيَم || This is my sister Maryam || i=person.crop.square
+هٰذَا أَبِي، وَهٰذِهِ أُمِّي || This is my father, and this is my mother || i=person.2.crop.square.stack
+هٰذِهِ بِنْتِي نُور. هِيَ صَغِيرَة || This is my daughter Nur. She is little || i=figure.child
+هٰذَا صَدِيقِي كَرِيمٌ فِي الْمَقْهَى || This is my friend Karim in the café || i=cup.and.saucer
+@doc p2 | photo | Back of a photograph | A girl on a beach, squinting at the sun.
+نُورٌ أَمَامَ الْبَحْر || Nur in front of the sea || i=water.waves
+عُمْرُهَا سَبْعُ سَنَوَات || She is seven years old || n=٧
+مَعَهَا كِتَابٌ وَقَلَم || She has a book and a pen with her || i=book
+@doc p3 | form | Registry card | Typed headings, handwritten answers.
+الِاسْم: يُوسُف حَدَّاد || Name: Yusuf Haddad
+الْمِهْنَة: رَسَّامُ خَرَائِط || Occupation: mapmaker || i=map
+الْمَدِينَة: الْإِسْكَنْدَرِيَّة || City: Alexandria || i=building.2
+الْأَوْلَاد: بِنْتٌ وَاحِدَة || Children: one daughter || n=١
+@doc p4 | letter | A letter in pencil | The writing gets larger towards the end.
+أَبِي الْعَزِيز || My dear father
+أَنَا نُور || I am Nur
+بَيْتُنَا جَمِيلٌ وَبَحْرُنَا كَبِير || Our house is beautiful and our sea is big
+عِنْدِي كِتَابٌ جَدِيد || I have a new book || i=book
+لَيْسَ عِنْدِي قَلَم || I do not have a pen || i=pencil.slash
+أَيْنَ أَنْتَ يَا أَبِي؟ || Where are you, Father?
+@unknown ukht | Maryam is a woman in the album, and she is neither his mother nor his daughter.
+@unknown ab | Nur opens her letter with it and closes with it.
+@unknown umm | She shares a caption with his father.
+@unknown bint | The registry card says he has one. The album says she is small.
+@unknown bahr | It is behind Nur in the photograph, and there is a beach.
+@unknown kitab | The photograph shows a girl with one, and Nur’s letter has a new one.
+@unknown qalam | Nur has none now. Her letter is in pencil.
+@unknown ism | The registry card asks for it first.
+@unknown madina | The answer beside this heading is Alexandria.
+@unknown jamil | Nur says it of her house. She is fond of it.
+@unknown jadid | Nur’s book. The opposite of the café clock.
+@decoy brother; ugly; street; son
+@observe Endings that mean “my” and “her” | أَخ is brother and أَخِي is my brother. In عُمْرُهَا, what does ـهَا mean? | her | my | our | Possession is an ending: -ī my, -ka your, -hu his, -hā her, -nā our. The word then never takes al-. bayt-u-nā is our house.
+@ex p1.1 p2.2 p4.3 c3.2
+@drill بَيْتِي | my house | her house | our house
+@drill كِتَابُهَا | her book | his book | your book
+@drill صَدِيقُنَا | our friend | my friend | their friend
+@observe Having without a verb | Nur writes عِنْدِي كِتَاب. Word for word that is “at-me a book”. How do you say “I don’t have”? | لَيْسَ عِنْدِي | لَا عِنْدِي | أَنَا عِنْدِي | Arabic has no verb “to have”. It says something is at you (ʿinda) or with you (maʿa). laysa turns the sentence into a “not”.
+@ex p4.4 p4.5 p2.3
+@drill عِنْدَهَا بَيْت | She has a house | Her house | I have a house
+@drill لَيْسَ عِنْدِي سُكَّر | I have no sugar | It is not sugar | My sugar is here
+@finding How old was Nur? | Seven | Ten | Two | p2.2
+@finding What work did Yusuf do? | He drew maps | He ran a café | He taught | p3.2
+@finding Was Yusuf at home when Nur wrote? | No, she asks where he is | Yes, he has a new book | Yes, in the café | p4.6
+@reply Write a new caption: “This is my beautiful daughter.” | هٰذِهِ بِنْتِي الْجَمِيلَة | هٰذَا جَمِيل | The album has a caption again.
+@reply Tell Nur what she needs to hear: “I have a new pen.” | عِنْدِي قَلَمٌ جَدِيد | لَيْسَ كِتَاب | A pen is posted. Sixty years late, but posted.
+@log Yusuf had a sister, Maryam, and one daughter, Nur, who was seven. She wrote to ask where he was. He had already gone.
+@beat Half the album is empty. The paper corners that held the pictures are still glued in.
+@beat An official filled in the registry card. The captions were written by someone who was fond of the people in them.
+@beat The pencil letter was folded very small, and opened many times.
+@puzzle sort | Whose words? | Two people wrote these lines. Sort them by who is speaking. | Father and daughter use the same small ending for “my”. She asks him a question, and nothing in these papers answers it. | Yusuf: p1.1, p1.3, p1.4 | Nur: p4.3, p4.4, p4.5
+@hunch 6 | Will Nur ever hear from him? | Yes, he will write | No, never | Only after his death | He wrote to her from a small town, and told her he loved her.
+@next A customer has written to the shop. He does not say good morning, and he wants one thing only.
+
+# 4 | The House of Maps | دَارُ الْخَرَائِط | map | Papers from the shop itself: an inventory, a plan of the room, and three letters about one particular map.
+@doc m1 | ledger | Shop inventory | The number of each item is in the margin.
+خَرَائِطُ قَدِيمَة || Old maps || n=٤; i=map
+كُتُب || Books || n=٣; i=books.vertical
+كُرْسِيّ || Chair || n=٢; i=chair
+طَاوِلَة || Table || n=١; i=table.furniture
+مِصْبَاح || Lamp || n=١; i=lamp.desk
+صُنْدُوقٌ مُغْلَق || A locked box || n=١; i=shippingbox
+@doc m2 | plan | Plan of the shop | Yusuf drew everything, even his own furniture, to scale.
+الصُّنْدُوقُ تَحْتَ الطَّاوِلَة || The box is under the table || i=arrow.down
+الْمِصْبَاحُ فَوْقَ الطَّاوِلَة || The lamp is above the table || i=arrow.up
+الْخَرِيطَةُ الْكَبِيرَةُ عَلَى الْحَائِط || The big map is on the wall || i=map
+الْكُتُبُ بِجَانِبِ الْبَاب || The books are beside the door || i=arrow.left.and.right
+@doc m3 | letter | From the city library | Headed paper, signed by the director.
+إِلَى السَّيِّدِ يُوسُف حَدَّاد || To Mr Yusuf Haddad
+خَرِيطَةُ الْمِينَاءِ مِنْ مَكْتَبَةِ الْمَدِينَة || The map of the harbour is from the city library || i=building.columns
+هِيَ قَدِيمَةٌ وَمُهِمَّةٌ جِدًّا || It is old and very important
+الْخَرِيطَةُ عِنْدَكَ الْآنَ لِلتَّرْمِيم || The map is with you now for restoration
+مُدِيرَةُ الْمَكْتَبَة || The director of the library
+@doc m4 | note | From a customer | Expensive paper. No greeting.
+السَّيِّدُ يُوسُف || Mr Yusuf
+خَرِيطَةُ الْمِينَاءِ جَمِيلَة || The map of the harbour is beautiful
+كَمِ الثَّمَن؟ || What is the price?
+فُؤَاد || Fuad
+@doc m5 | note | Yusuf’s answer, a draft | Written on the back of the same sheet.
+الْخَرِيطَةُ لَيْسَتْ لِي || The map is not mine
+هِيَ لِلْمَدِينَة || It belongs to the city
+@unknown kharita | It hung on the shop sign, and four old ones top the inventory.
+@unknown sunduq | The inventory says it is locked.
+@unknown tawila | One thing is under it and a lamp stands above it.
+@unknown misbah | It is above the table on the plan, and there is one in the shop.
+@unknown tahta | The plan puts an arrow beside it.
+@unknown fawqa | The lamp’s position. The opposite of the box’s.
+@unknown bijanib | The books and the door: neither above nor below.
+@unknown mina | Alexandria lives by it, and the map shows it.
+@unknown maktaba | The director signs for it. Hidden inside is k-t-b, as in kitāb.
+@unknown thaman | Fuad is a customer. What does a customer ask with “how much?”
+@unknown muhimm | The library says it of the map, and adds “very”.
+@decoy inside; kitchen; window; cheap
+@observe Two nouns side by side | خَرِيطَةُ الْمِينَاء is “the map of the harbour”. Where is the word “of”? | Nowhere: the order says it | In the ending ة | In al- | Put two nouns together and the second owns the first. Only the last one takes al-, but the whole phrase is “the”. It is called iḍāfa, and you will meet it on every page.
+@ex k1.1 k2.1 m3.2 m3.5
+@drill بَابُ الْبَيْت | the door of the house | the house has a door | a door and a house
+@drill كِتَابُ نُور | Nur’s book | Nur is a book | a book for Nur
+@drill صَاحِبُ ___ : the owner of the shop | الدُّكَّان | دُكَّان | لِلدُّكَّان
+@observe One root, many words | كِتَاب book, كُتُب books, مَكْتَبَة library. What do all three share? | The letters k-t-b, in that order | The letter m | The ending ة | Most Arabic words grow from three letters. k-t-b carries writing. The pattern around it makes the rest: maktaba is the place of books. When a word is new, find its three letters first.
+@ex m1.2 m3.2 p4.4
+@drill Which belongs to k-t-b? | كَاتِب | كَبِير | كَرِيم
+@drill مَكْتَب is most likely… | a desk or office | a large house | a cup
+@finding Who owned the harbour map? | The city library | Yusuf | Fuad | m3.2
+@finding Why was it in Yusuf’s shop? | He was restoring it | He had bought it | He stole it | m3.4
+@finding What did Fuad want? | To buy it | To repair it | To see it once | m4.3
+@finding What did Yusuf tell him? | That it was not his to sell | A high price | To come back later | m5.1
+@reply Describe the scene for the file: “The box is under the table.” | الصُّنْدُوقُ تَحْتَ الطَّاوِلَة | فَوْقَ الْبَاب | Noted. Remember that box.
+@reply Answer Fuad yourself: “The map belongs to the library.” | الْخَرِيطَةُ لِلْمَكْتَبَة | فَوْقَ جَمِيلَة | Fuad does not reply. He was never one for letters.
+@log The library had lent Yusuf an old map of the harbour to restore. Fuad, a customer, asked its price. Yusuf refused: it belonged to the city.
+@beat The plan shows every piece of furniture to scale. This man measured everything.
+@beat One sheet is thick and expensive, and forgets to say good morning.
+@beat The answer was drafted on the back of the question. Did it ever get sent?
+@puzzle sort | Does it fit the plan? | A new assistant described the shop from memory. Check each line against the plan and the inventory. | Three slips in six lines. The box is just where Yusuf drew it, and it is still locked. | It fits: الطَّاوِلَةُ تَحْتَ الْمِصْبَاح = The table is under the lamp, الصُّنْدُوقُ مُغْلَق = The box is locked, الْكُتُبُ بِجَانِبِ الْبَاب = The books are beside the door | It doesn’t: الْمِصْبَاحُ تَحْتَ الطَّاوِلَة = The lamp is under the table, الْكُتُبُ فَوْقَ الصُّنْدُوق = The books are above the box, الْبَابُ بِجَانِبِ الْمِصْبَاح = The door is beside the lamp
+@hunch 7 | Fuad has been told no. What will he do? | Come back for the map at night | Buy a different map | Complain to the library | He came back in the night and broke the door.
+@next Next comes a ticket. It is for one person, and it goes one way.
+
+# 5 | The ticket | التَّذْكِرَة | tram | A one-way train ticket, a timetable with one line circled, and directions in a woman’s hand.
+@doc t1 | ticket | Railway ticket, single | Punched once.
+تَذْكِرَةُ قِطَار || Train ticket || i=tram
+مِنَ الْإِسْكَنْدَرِيَّةِ إِلَى رَشِيد || From Alexandria to Rosetta || i=arrow.left
+يَوْمُ الْخَمِيس || Thursday || i=calendar
+السَّاعَةُ السَّابِعَةُ صَبَاحًا || Seven o’clock in the morning || n=٧:٠٠
+@doc t2 | timetable | Trains to Rosetta | The third line is circled in pencil.
+يَوْمُ السَّبْت، السَّاعَةُ الثَّامِنَة || Saturday, eight o’clock || n=٨:٠٠
+يَوْمُ الْأَحَد، السَّاعَةُ التَّاسِعَة || Sunday, nine o’clock || n=٩:٠٠
+يَوْمُ الْخَمِيس، السَّاعَةُ السَّابِعَة || Thursday, seven o’clock || n=٧:٠٠
+يَوْمُ الْجُمُعَة، لَا قِطَار || Friday, no train || n=—
+@doc t3 | note | Directions | Not Yusuf’s writing. A small map is drawn underneath.
+اُخْرُجْ مِنَ الْمَحَطَّة || Leave the station || i=figure.walk
+اِذْهَبْ يَمِينًا ثُمَّ يَسَارًا || Go right, then left || i=arrow.turn.up.right
+الْمَدْرَسَةُ قَرِيبَةٌ مِنَ الْمَسْجِد || The school is near the mosque || i=graduationcap
+الْبَيْتُ الْأَبْيَضُ بَعِيدٌ عَنِ الطَّرِيق || The white house is far from the road || i=house
+مَعَ السَّلَامَةِ يَا أَخِي || Goodbye, my brother
+@doc t4 | tape | Reel 2: the station | Steam, a whistle, a porter.
+أَيْنَ قِطَارُ رَشِيد؟ || Where is the Rosetta train? || s=Yusuf
+عَلَى الرَّصِيفِ الثَّانِي || On the second platform || s=Porter
+مَتَى يُغَادِر؟ || When does it leave? || s=Yusuf
+بَعْدَ عَشْرِ دَقَائِق || In ten minutes || s=Porter
+شُكْرًا || Thank you || s=Yusuf
+مَعَ السَّلَامَة || Goodbye || s=Porter
+@unknown qitar | It leaves from a platform, and there is none on Friday.
+@unknown tadhkira | It is printed at the top of the thing you are holding.
+@unknown yawm | It stands before every name in the timetable’s first column.
+@unknown ila | The ticket goes from Alexandria … Rosetta.
+@unknown mahatta | The directions begin by leaving it. Think of where a train stops.
+@unknown yamin | The arrow beside this line turns twice. This is the first turn.
+@unknown yasar | The second turn.
+@unknown madrasa | The picture beside it is a graduate’s cap.
+@unknown qarib | The school and the mosque: the word pairs with “from”, as “near” does in Arabic.
+@unknown baid | The white house keeps its distance from the road. The opposite of the school.
+@unknown mata | Yusuf asks it, and the porter answers with a time.
+@decoy why; aeroplane; week; straight ahead
+@observe Telling the time | The seven o’clock train is السَّاعَةُ السَّابِعَة. Word for word, what is that? | the hour, the seventh | seven hours | the clock is seven | sāʿa is hour, clock and watch at once. The time is “the hour the seventh”, with an ordinal that agrees: feminine, and with al-. Only one o’clock is different: as-sāʿatu l-wāḥida.
+@ex t1.4 t2.1 t2.2 c3.3
+@drill السَّاعَةُ الثَّامِنَة | eight o’clock | eight clocks | the eighth day
+@drill ٩:٠٠ | السَّاعَةُ التَّاسِعَة | السَّاعَةُ السَّابِعَة | السَّاعَةُ الثَّامِنَة
+@observe Telling someone to do something | The directions open with اُخْرُجْ and اِذْهَبْ. What are they? | Commands | Questions | Names of places | A command starts with a helping vowel (u- or i-), drops the ending and stops short: idhhab, go. To a woman, add -ī: idhhabī.
+@ex t3.1 t3.2
+@drill اِذْهَبْ إِلَى الْمَحَطَّة | Go to the station | He went to the station | Where is the station?
+@drill Said to a woman: “Go!” | اِذْهَبِي | اِذْهَبْ | يَذْهَب
+@finding Where was Yusuf going? | Rosetta | Cairo | Alexandria | t1.2
+@finding On what day? | Thursday | Friday | Saturday | t1.3
+@finding Who wrote the directions? | His sister, who calls him brother | Karim | Fuad | t3.5
+@reply Ask the porter: “When does the train leave?” | مَتَى يُغَادِرُ الْقِطَار؟ | أَيْنَ الْمَحَطَّة | “In ten minutes,” he says, for the second time today.
+@reply Give a direction of your own: “Go left, then right.” | اِذْهَبْ يَسَارًا ثُمَّ يَمِينًا | قَرِيب إِلَى | You would have found the house from the other side.
+@log One Thursday at seven in the morning, Yusuf took the train to Rosetta, one way. His sister Maryam had told him where to go.
+@beat One punch mark. Whoever travelled on this did not come back on it.
+@beat The handwriting on the third paper is not Yusuf’s. Someone helped him.
+@beat The line circled in pencil matches the first paper exactly. He had chosen his moment.
+@puzzle order | The torn tape | The reel snapped, and the pieces are out of order. Put the conversation back together. | Five short lines, and he is gone. The porter never knew who had asked him. | t4.1, t4.2, t4.3, t4.4, t4.5
+@hunch 12 | Did Yusuf take the map with him? | No, it stayed in Alexandria | Yes, in his bag | He had already given it back | The map never left the city. It was in Karim’s café all along.
+@next A man buys a one-way ticket and disappears. The papers should stop here. They don’t: next comes a postcard.
+
+# 6 | The postcard | الْبِطَاقَة | envelope | The first papers written after he vanished. So he was alive, and someone in Alexandria was answering him.
+@doc a1 | postcard | Postcard, no return address | A river, two boats, a white minaret.
+عَزِيزَتِي نُور || My dear Nur
+أَكْتُبُ إِلَيْكِ مِنْ مَدِينَةٍ صَغِيرَة || I am writing to you from a small town || i=pencil
+أَسْكُنُ فِي بَيْتٍ قَرِيبٍ مِنَ النَّهْر || I live in a house near the river || i=house
+كُلَّ صَبَاحٍ أَشْرَبُ الْقَهْوَةَ وَأَرْسُمُ النَّهْر || Every morning I drink coffee and draw the river || i=cup.and.saucer
+لَا أَعْرِفُ النَّاسَ هُنَا، وَلٰكِنَّهُمْ طَيِّبُون || I do not know the people here, but they are kind
+أُحِبُّكِ كَثِيرًا || I love you very much || i=heart
+أَبُوكِ || Your father
+@doc a2 | letter | From Maryam | Posted in Alexandria, two weeks later.
+أَخِي الْعَزِيز || My dear brother
+نُورٌ تَدْرُسُ كُلَّ يَوْم || Nur studies every day || i=graduationcap
+تَقْرَأُ الْكُتُبَ وَتَكْتُبُ رَسَائِل || She reads books and writes letters || i=book
+تَسْأَلُ عَنْكَ دَائِمًا || She always asks about you
+يَقُولُ النَّاسُ إِنَّكَ لِصّ || People say that you are a thief
+وَأَنَا أَعْرِفُ الْحَقِيقَة || And I know the truth
+@doc a3 | note | A page from a notebook | A day, hour by hour.
+فِي الصَّبَاحِ أَعْمَلُ فِي الْمَدْرَسَة || In the morning I work at the school || i=sunrise
+فِي الْمَسَاءِ أَقْرَأ || In the evening I read || i=moon.stars
+لَا يَعْرِفُ أَحَدٌ اسْمِي || Nobody knows my name
+@doc a4 | tape | Reel 3: the radio | An announcer, recorded off a loudspeaker.
+هُنَا الْقَاهِرَة || This is Cairo || s=Announcer
+الْجَوُّ جَمِيلٌ الْيَوْم || The weather is fine today || s=Announcer
+فِي الْإِسْكَنْدَرِيَّةِ يَنْزِلُ الْمَطَر || In Alexandria rain is falling || s=Announcer
+تَبْحَثُ الشُّرْطَةُ عَنْ خَرِيطَةٍ قَدِيمَة || The police are looking for an old map || s=Announcer
+@unknown kataba | Yusuf does it to Nur, from far away. You know its three letters.
+@unknown shariba | He does it to coffee every morning.
+@unknown rasama | He did it for a living, and now he does it to the river.
+@unknown arafa | “I do … the people here”, with a “not”. Maryam does it to the truth.
+@unknown qaraa | Nur does it to books.
+@unknown sakana | He does it in a house near the river.
+@unknown nahr | It is on the front of the postcard, with two boats.
+@unknown kull | It comes before “morning” and before “day”. These are habits.
+@unknown nas | He does not know them, but they are kind.
+@unknown liss | Maryam reports what people call a man who left with a valuable map.
+@unknown haqiqa | People say one thing. Maryam knows another.
+@unknown bahatha | The police do it for an old map.
+@decoy to sell; tree; never; lie
+@observe Who is doing it? | أَكْتُبُ is “I write”. تَكْتُبُ is “she writes”. Where is the person hidden? | In the first letter | In the last letter | In a separate word | The present wears its person on the front: a- I, ta- you or she, ya- he, na- we. That is why Arabic rarely needs a separate “I”.
+@ex a1.2 a1.3 a2.2 a2.3
+@drill أَقْرَأ | I read | she reads | he reads
+@drill تَشْرَبُ نُورٌ الْمَاء | Nur drinks water | I drink water with Nur | Nur, drink the water
+@drill we know | نَعْرِف | أَعْرِف | يَعْرِف
+@observe Not doing it | How does Yusuf turn “I know” into “I don’t know”? | He puts لَا in front | He puts لَيْسَ in front | He changes the ending | lā goes before a present verb and changes nothing else. laysa is for sentences with no verb.
+@ex a1.5 a3.3 p4.5
+@drill لَا أَشْرَبُ الشَّاي | I don’t drink tea | It is not tea | Don’t drink the tea
+@drill The house is not big | لَيْسَ الْبَيْتُ كَبِيرًا | لَا الْبَيْتُ كَبِير | لَا بَيْت
+@finding Where was he living? | Near the river | By the sea | At the school | a1.3
+@finding What was he doing in the mornings, besides drawing? | Working at a school | Working in a café | Looking for the map | a3.1
+@finding Did Maryam believe he was a thief? | No, she knew the truth | Yes, like everyone | She does not say | a2.6
+@finding Who was looking for the map? | The police | The library | Karim | a4.4
+@reply Write to him as Nur: “I read every day.” | أَقْرَأُ كُلَّ يَوْم | تَشْرَبُ نَهْر | He would have kept that postcard for ever.
+@reply Say what you do and don’t know yet: “I don’t know the truth.” | لَا أَعْرِفُ الْحَقِيقَة | لَيْسَ النَّاس | An honest archivist. The next chapter helps.
+@log Yusuf was alive, living quietly by the river in Rosetta and working at a school under no name. In Alexandria people called him a thief.
+@beat No return address. He was careful even with his own family.
+@beat Two weeks passed before anyone answered. Perhaps the post was being watched.
+@beat The notebook page describes a whole day and doesn’t name a single person.
+@beat The radio announcer is talking about the weather. Then comes one more line, and it is not about the weather.
+@puzzle sort | Two cities | The family is split between two cities. Where does each line take place? | His days are quiet and hers are full of questions. Between them runs one railway line. | Rosetta: a1.3, a1.4, a3.1 | Alexandria: a2.2, a2.3, a4.3
+@hunch 8 | Who first called Yusuf a thief? | The man who wanted the map | The library | His neighbour | Fuad said it to the police, in a statement full of lies.
+@next After the postcard comes his diary, torn from its cover. It is about one week, the one everybody asks about.
+
+# 7 | The diary | الْيَوْمِيَّات | book.closed | Torn from Yusuf’s diary: the week before the train. This is what happened.
+@doc d1 | telegram | Telegram | Handed in at Rosetta, Thursday, 10:40.
+وَصَلْتُ إِلَى رَشِيد || I have arrived in Rosetta || i=checkmark
+الْخَرِيطَةُ فِي مَكَانٍ آمِن || The map is in a safe place || i=lock
+لَا تَكْتُبِي اسْمِي || Do not write my name
+@doc d2 | diary | Diary, Tuesday | The ink is smudged.
+جَاءَ فُؤَادٌ إِلَى الدُّكَّان || Fuad came to the shop
+قَالَ: أُرِيدُ الْخَرِيطَة || He said: I want the map
+قُلْتُ: لَا || I said: no
+رَجَعَ فِي اللَّيْلِ وَكَسَرَ الْبَاب || He came back in the night and broke the door || i=moon
+وَلٰكِنَّهُ لَمْ يَجِدِ الْخَرِيطَة || But he did not find the map
+@doc d3 | diary | Diary, Wednesday | A coffee ring on the corner.
+أَخَذْتُ الْخَرِيطَةَ مِنَ الصُّنْدُوق || I took the map from the box || i=shippingbox
+ذَهَبْتُ إِلَى الْمَقْهَى لَيْلًا || I went to the café at night || i=moon
+فَتَحَ كَرِيمٌ الْبَاب || Karim opened the door || i=door.left.hand.open
+شَرِبْنَا الْقَهْوَةَ وَتَكَلَّمْنَا كَثِيرًا || We drank coffee and talked a lot || i=cup.and.saucer
+ثُمَّ نَظَرَ كَرِيمٌ إِلَى السَّاعَة || Then Karim looked at the clock || i=clock
+@doc d4 | receipt | Locksmith’s bill | The date is that same Wednesday.
+صَنَعْتُ مِفْتَاحًا صَغِيرًا لِلسَّيِّدِ يُوسُف || I made a small key for Mr Yusuf || i=key
+الْمِفْتَاحُ لِبَابٍ صَغِيرٍ جِدًّا || The key is for a very small door || i=door.left.hand.closed
+دَفَعَ خَمْسَةَ جُنَيْهَات || He paid five pounds || n=٥
+@unknown wasala | The telegram was sent from Rosetta. What would he report first?
+@unknown amin | What would he say about a hidden map to calm his sister?
+@unknown makan | The map is in one. It pairs with “safe”.
+@unknown rajaa | Fuad had already come once that day.
+@unknown kasara | He did it to a door, at night, uninvited.
+@unknown layl | A moon stands beside it twice.
+@unknown akhadha | He did it to the map, out of the box.
+@unknown dhahaba | You know its command from Maryam’s directions.
+@unknown fataha | Karim did it to a door. Compare miftāḥ, a key.
+@unknown nazara | Karim did it towards the clock.
+@unknown sanaa | The locksmith did it to a key, and sent a bill for it.
+@unknown dafaa | It comes before five pounds.
+@decoy to sleep; dangerous; to forget; to close
+@observe The past | فَتَحَ is “he opened”. What does ـتُ at the end of ذَهَبْتُ mean? | I | he | we | The past wears its person at the end: fataḥa he, fataḥat she, fataḥtu I, fataḥnā we. The plain “he” form is the one dictionaries list.
+@ex d3.1 d3.2 d3.3 d3.4
+@drill كَتَبْنَا | we wrote | I wrote | he wrote
+@drill فَتَحْتُ الْبَاب | I opened the door | He opened the door | Open the door
+@drill she drank | شَرِبَتْ | شَرِبْتُ | تَشْرَب
+@observe A root opens a door | فَتَحَ is to open, and مِفْتَاح is a key. What does the mi- pattern make? | A tool for the action | The person who does it | The place of it | miftāḥ is a thing for opening. miṣbāḥ, a lamp, follows the same pattern. Patterns are worth collecting: each one works on hundreds of roots.
+@ex d3.3 d4.1 m2.2
+@drill مِكْنَسَة, from k-n-s to sweep, is… | a broom | a sweeper | a clean room
+@drill مِنْشَار, from n-sh-r to saw, is… | a saw | a carpenter | a workshop
+@finding Who broke the shop door? | Fuad | Yusuf | The police | d2.4
+@finding Did he get the map? | No, he did not find it | Yes, that night | Yes, he paid for it | d2.5
+@finding Where did Yusuf go with it on Wednesday? | To the café | To the library | To the station | d3.2
+@finding What did Karim look at? | The clock | The map | The door | d3.5
+@reply Sum up for the file: “Fuad broke the door at night.” | كَسَرَ فُؤَادٌ الْبَابَ لَيْلًا | فَتَحْتُ السَّاعَة | That is now evidence.
+@reply Report as Yusuf: “I went to Rosetta.” | ذَهَبْتُ إِلَى رَشِيد | ذَهَبَ مِن | Four letters and a sound, and a man changes cities.
+@log Fuad broke in and found nothing. The next night Yusuf took the map to Karim’s café, and had a very small key cut. Karim looked at the clock.
+@beat The telegram is the last thing to happen and the first paper here. Read it once more at the end.
+@beat The ink on Tuesday’s page is smudged. He wrote it in a hurry, or his hand was shaking.
+@beat There is a coffee ring on Wednesday’s page. You can guess where he was sitting.
+@beat The bill and the diary share a date. He did two things that Wednesday, and told his diary about only one.
+@puzzle order | What happened that week? | The pages are loose. Put the week in order, from the first event to the last. | Tuesday, Wednesday, Thursday. In three days he lost his shop, his city and his name, and kept the map safe. | d2.1, d2.3, d2.4, d3.1, d3.2, d1.1
+@hunch 12 | What does the little key open? | A door in the café | The box in the shop | A case in Rosetta | It opens the small door behind the old clock in Karim’s café.
+@next The police opened a file on that night. The people in it cannot all be telling the truth.
+
+# 8 | The testimony | الشَّهَادَة | text.bubble | A police file, copied by hand. Two witnesses and an inspector who could count.
+@doc w1 | tape | Reel 4: the neighbour | Question and answer. A kettle in the background.
+مَا اسْمُكِ؟ || What is your name? || s=Inspector
+اِسْمِي سُعَاد. أَنَا جَارَةُ يُوسُف || My name is Suad. I am Yusuf’s neighbour || s=Suad
+مَتَى رَأَيْتِ يُوسُف؟ || When did you see Yusuf? || s=Inspector
+رَأَيْتُهُ يَوْمَ الْأَرْبِعَاءِ فِي الْمَسَاء || I saw him on Wednesday in the evening || s=Suad
+هَلْ كَانَ وَحْدَهُ؟ || Was he alone? || s=Inspector
+نَعَم. كَانَتْ مَعَهُ حَقِيبَةٌ وَمِظَلَّة || Yes. He had a bag and an umbrella with him || s=Suad
+هَلْ سَمِعْتِ شَيْئًا يَوْمَ الثُّلَاثَاء؟ || Did you hear anything on Tuesday? || s=Inspector
+نَعَم، سَمِعْتُ صَوْتَ رَجُلٍ فِي اللَّيْل || Yes, I heard a man’s voice in the night || s=Suad
+@doc w2 | form | Statement of Fuad | Signed with a flourish.
+أَنَا تَاجِر || I am a merchant
+أَشْتَرِي الْخَرَائِطَ وَأَبِيعُهَا || I buy maps and sell them
+لَمْ أَذْهَبْ إِلَى الدُّكَّان || I did not go to the shop
+كُنْتُ فِي الْبَيْتِ مَعَ زَوْجَتِي || I was at home with my wife
+سَرَقَ يُوسُفُ الْخَرِيطَة || Yusuf stole the map
+@doc w3 | letter | From Fuad’s wife | Unsigned, but she names herself in the first line.
+أَنَا زَوْجَةُ فُؤَاد || I am Fuad’s wife
+زَوْجِي لَمْ يَكُنْ فِي الْبَيْت || My husband was not at home
+خَرَجَ بَعْدَ الْعَشَاءِ وَرَجَعَ مُتَأَخِّرًا || He went out after dinner and came back late
+أَنَا خَائِفَة || I am afraid
+@doc w4 | note | The inspector’s notes | Short lines, heavily underlined.
+كَلَامُ فُؤَادٍ لَيْسَ صَحِيحًا || What Fuad says is not true
+الْبَابُ مَكْسُور || The door is broken
+وَجَدْنَا زِرًّا مِنْ مِعْطَفِهِ أَمَامَ الدُّكَّان || We found a button from his coat in front of the shop
+لِمَاذَا يَكْذِب؟ || Why is he lying?
+@unknown jar | Suad says what she is to Yusuf. She sees him come and go, and hears the street at night.
+@unknown raa | The inspector asks when, and she answers with a day and a time.
+@unknown hal | It opens two questions, and both are answered “yes”.
+@unknown samia | She did it to a voice.
+@unknown sawt | A man made it, in the night, and she heard it.
+@unknown haqiba | He carried one with an umbrella.
+@unknown tajir | He buys and he sells.
+@unknown shtara | Fuad does it to maps before he sells them.
+@unknown baa | Fuad does it to maps after he buys them.
+@unknown saraqa | Fuad accuses Yusuf of it. The noun for the man was in chapter 6.
+@unknown zawj | He was at home with her, he says. She says he was not.
+@unknown kadhaba | The inspector knows Fuad was at the shop. Fuad says he was not. What is he doing?
+@unknown wajada | They did it to a button, in front of the shop.
+@decoy to dance; soldier; song; to lend
+@observe Two ways to say it didn’t happen | Fuad says لَمْ أَذْهَبْ. The verb looks present. What does لَم do to it? | Makes it “did not” | Makes it “will not” | Makes it a command | lam takes the present form, cuts its ending short, and means the past did not happen: lam adhhab, I did not go.
+@ex w2.3 w3.2 d2.5
+@drill لَمْ أَكْتُبْ | I did not write | I do not write | I will not write
+@drill He did not open the door | لَمْ يَفْتَحِ الْبَاب | لَا يَفْتَحُ الْبَاب | لَيْسَ يَفْتَحُ الْبَاب
+@observe Was and were | The present needs no “is”. What does the past use? | كَانَ | هُوَ | لَم | kāna is “he was”, kānat “she was”, kuntu “I was”. The word after it, if it is a description, ends in -an: kāna kabīran, it was big.
+@ex w2.4 w1.5 w1.6
+@drill كُنْتُ فِي الْمَقْهَى | I was in the café | I am in the café | He was in the café
+@drill The clock was old | كَانَتِ السَّاعَةُ قَدِيمَة | السَّاعَةُ قَدِيمَة | كَانَ السَّاعَةُ قَدِيم
+@finding What does Fuad claim about Tuesday night? | That he was at home | That he was at the café | That he saw Yusuf | w2.4
+@finding Who proves him wrong? | His wife | Suad | Karim | w3.2
+@finding What did the police find at the shop? | A button from Fuad’s coat | The map | A small key | w4.3
+@finding What did Yusuf carry on Wednesday? | A bag and an umbrella | A clock | Nothing | w1.6
+@reply Ask Suad: “Did you hear a voice?” | هَلْ سَمِعْتِ صَوْتًا؟ | مَتَى كَانَ | She did. So did half the street.
+@reply Write the inspector’s conclusion: “Yusuf did not steal the map.” | لَمْ يَسْرِقْ يُوسُفُ الْخَرِيطَة | لَيْسَ كَانَ | The inspector underlines it twice.
+@log Fuad swore he was at home. His wife and a coat button said otherwise. The police knew he was lying, and still had no map.
+@beat The inspector asks short questions, and waits.
+@beat One statement is signed with a flourish. Another isn’t signed at all.
+@beat Someone in this file is frightened, and wrote anyway.
+@beat On his last line the inspector pressed so hard that the pencil went through the paper.
+@puzzle sort | Does the evidence back it up? | Six claims from the file. Weigh each one against everything else you have read. | Three false claims, all from one man. The inspector could count too. | It holds: w2.1, w3.3, w4.3 | It’s false: w2.3, w2.4, w2.5
+@hunch 10 | Will Fuad ever be caught? | Yes, over other maps | Yes, over the broken door | No, he gets away | A year later he was arrested for selling stolen maps.
+@next The next papers come from a kitchen drawer: a recipe, a shopping list, and one sheet with a scorched edge.
+
+# 9 | Kitchen papers | أَوْرَاقُ الْمَطْبَخ | fork.knife | Maryam’s kitchen drawer. A recipe, a shopping list, a game for a child. And one letter that should have been burned.
+@doc r1 | recipe | Fish and rice, for Friday | Oil stains. Written to a woman: every command ends in -ī.
+اِغْسِلِي السَّمَكَ وَالْأَرُزّ || Wash the fish and the rice || i=fish
+قَطِّعِي ثَلَاثَ بَصَلَات || Chop three onions || n=٣
+ضَعِي الزَّيْتَ فِي الْقِدْر || Put the oil in the pot || i=frying.pan
+أَضِيفِي الْمِلْحَ وَالْكَمُّون || Add the salt and the cumin || i=plus
+اُطْبُخِي الْأَرُزَّ عِشْرِينَ دَقِيقَة || Cook the rice for twenty minutes || n=٢٠
+لَا تَنْسَيِ اللَّيْمُون || Don’t forget the lemon || i=exclamationmark
+@doc r2 | ledger | Shopping list | On the back of an envelope.
+سَمَكٌ مِنَ السُّوق || Fish from the market || i=fish
+أَرُزٌّ وَمِلْح || Rice and salt || i=bag
+بَصَل || Onions || i=circle.circle
+لَيْمُون || Lemons || i=circle.fill
+زَيْت || Oil || i=drop.fill
+@doc r3 | sketch | A treasure game for Nur | Yusuf’s hand. He must have posted it.
+اُنْظُرِي إِلَى الْخَرِيطَة || Look at the map || i=eye
+اِمْشِي عَشْرَ خُطُوَاتٍ إِلَى الْأَمَام || Walk ten steps forward || n=١٠
+قِفِي عِنْدَ الشَّجَرَة || Stop at the tree || i=tree
+اِفْتَحِي الصُّنْدُوق || Open the box || i=shippingbox
+خُذِي الْكَنْز || Take the treasure || i=sparkles
+@doc r4 | letter | From Karim | Scorched along one edge.
+يَا مَرْيَم، الْأَصْدِقَاءُ بِخَيْر || Maryam, our friends are well
+السَّاعَةُ لَا تَعْمَلُ مُنْذُ الْخَرِيف || The clock has not worked since the autumn || i=clock
+لَا تُصْلِحُوهَا || Do not repair it
+خَلْفَهَا شَيْءٌ مُهِمّ || Behind it is something important
+اِحْرِقِي هٰذِهِ الرِّسَالَة || Burn this letter || i=flame
+@unknown samak | The list says it comes from the market. The recipe washes it first.
+@unknown aruzz | It cooks for twenty minutes.
+@unknown basal | The recipe chops three.
+@unknown zayt | It goes into the pot before anything else.
+@unknown milh | It is added with the cumin.
+@unknown suq | The list says where the fish comes from.
+@unknown tabakha | The recipe does it to the rice for twenty minutes.
+@unknown shajara | The picture in the game has leaves.
+@unknown kanz | It is what is waiting in the box at the end of the game.
+@unknown aslaha | The clock does not work, yet Karim says not to do this to it.
+@unknown khalfa | Something important is here, and the clock hides it.
+@unknown risala | Karim asks Maryam to burn this. She is holding it.
+@decoy chicken; in front of; to draw; river
+@observe Don’t | Karim writes لَا تُصْلِحُوهَا and the recipe says لَا تَنْسَيْ. How does Arabic say “don’t”? | لَا and the “you” form, cut short | لَا and the command | لَمْ and the command | Take the present “you” form, cut its ending, and put lā before it: lā taktub, don’t write. The command form is only for “do”.
+@ex r1.6 r4.3 d1.3
+@drill لَا تَذْهَبْ | Don’t go | You don’t go | Go!
+@drill Don’t open the door (to a man) | لَا تَفْتَحِ الْبَاب | لَا اِفْتَحِ الْبَاب | لَمْ تَفْتَحِ الْبَاب
+@observe Plurals that break | صَدِيق is a friend, أَصْدِقَاء friends. خَرِيطَة a map, خَرَائِط maps. What changes? | The vowels inside the word | Only the ending | The first letter | Many plurals are made by reshaping the inside: kitāb, kutub. The three root letters stay. Learn each one with its singular, as a pair.
+@ex r4.1 k2.1 m1.2
+@drill كُتُب is the plural of… | كِتَاب | مَكْتَبَة | كَاتِب
+@drill The root of أَصْدِقَاء is… | ص د ق | ء ص د | د ق ء
+@finding What was wrong with the café clock? | It had stopped, and Karim wanted it left alone | It was sold | It was new | r4.3
+@finding Where was the important thing? | Behind the clock | In the pot | Under a tree | r4.4
+@finding What should Maryam have done with the letter? | Burned it | Answered it | Given it to Nur | r4.5
+@reply Tell a man, as Karim would: “Don’t open the clock.” | لَا تَفْتَحِ السَّاعَة | اِفْتَحِ خَلْفَ | Karim approves. He also moves a chair in front of it.
+@reply Write the clue for Nur: “The treasure is behind the clock.” | الْكَنْزُ خَلْفَ السَّاعَة | فَوْقَ الشَّجَرَة | You see it now, don’t you.
+@log Maryam never burned Karim’s letter. Something important is behind the café clock, which stopped that autumn and was never repaired.
+@beat There are grease spots on one sheet and scorch marks on another. Both lay near the same stove.
+@beat The game is in Yusuf’s hand, but he was far away by then. Somebody was still getting post.
+@beat One of these papers asks not to be kept.
+@beat The child’s game and the scorched sheet have one subject: where a thing is hidden.
+@puzzle order | Play the game | Nur’s game has been cut into strips. Put the steps back in order. | A father teaches his daughter to follow a map to a hidden thing. He may have been thinking of someone else too. | r3.1, r3.2, r3.3, r3.4, r3.5
+@hunch 10 | Did anyone defend Yusuf in public? | The library did | Only his sister did | Nobody did | The library’s director told the newspaper that he was an honest man.
+@next Now the story reaches the newspapers. A name you know is on an inside page, in very small type.
+
+# 10 | The newspaper | الْجَرِيدَة | newspaper | Clippings and one school report. The language is stiffer here, and nobody in it admits to doing anything.
+@doc n1 | clipping | Front page, November 1961 | The headline runs across three columns.
+اِخْتِفَاءُ رَسَّامِ الْخَرَائِط || Disappearance of the mapmaker || h=1
+اِخْتَفَى يُوسُفُ حَدَّادٌ قَبْلَ أُسْبُوعَيْن || Yusuf Haddad disappeared two weeks ago
+فُقِدَتْ خَرِيطَةٌ مَشْهُورَةٌ مِنْ دُكَّانِهِ || A famous map has been lost from his shop
+يَظُنُّ بَعْضُ النَّاسِ أَنَّهُ سَرَقَهَا || Some people think that he stole it
+قَالَتْ مُدِيرَةُ الْمَكْتَبَةِ إِنَّهُ رَجُلٌ أَمِين || The director of the library said that he is an honest man
+@doc n2 | clipping | Inside page, a year later | Much smaller type.
+الْقَبْضُ عَلَى تَاجِر || Arrest of a merchant || h=1
+قُبِضَ عَلَى التَّاجِرِ فُؤَادٍ أَمْس || The merchant Fuad was arrested yesterday
+كَانَ يَبِيعُ خَرَائِطَ مَسْرُوقَة || He used to sell stolen maps
+عُرِفَتِ الْحَقِيقَةُ بَعْدَ سَنَة || The truth became known after a year
+أَيْنَ يُوسُفُ الْآن؟ || Where is Yusuf now?
+@doc n3 | form | School report, Rosetta | On the new teacher.
+الْمُعَلِّمُ الْجَدِيدُ مَاهِرٌ وَصَبُور || The new teacher is skilled and patient
+يُعَلِّمُ الْأَطْفَالَ رَسْمَ الْخَرَائِط || He teaches the children to draw maps || i=map
+الطُّلَّابُ يُحِبُّونَهُ || The pupils love him || i=heart
+لَا نَعْرِفُ مِنْ أَيْنَ جَاء || We do not know where he came from
+@unknown ikhtafa | The headline names it, and the first line says when he did it.
+@unknown usbu | Yusuf left “two of these” ago, and a month has four.
+@unknown faqada | It happened to the map, according to the paper.
+@unknown mashhur | Everyone in the city had heard of this map.
+@unknown bad | It stands before “people”. Not all of them think so.
+@unknown zanna | Those people have no proof. They only do this.
+@unknown amin2 | The director defends him with this word. The opposite of a thief.
+@unknown sana | The truth came out after one. The heading says a year later.
+@unknown muallim | The report describes him, and he works at a school.
+@unknown tifl | He teaches them to draw.
+@unknown talib | They love him, and they come to the school to learn.
+@unknown amsi | The arrest was in yesterday’s news.
+@decoy tomorrow; to win; dishonest; hour
+@observe Nobody did it | عَرَفَ is “he knew”. The paper prints عُرِفَت. What does the change to u–i do? | “was known”: no one is named | “she will know” | “she made known” | Swap the past vowels for u–i and the doer disappears: kataba he wrote, kutiba it was written. Newspapers love it.
+@ex n1.3 n2.2 n2.4
+@drill كُسِرَ الْبَاب | The door was broken | He broke the door | Break the door
+@drill كُتِبَتِ الرِّسَالَة | The letter was written | She wrote the letter | She writes letters
+@observe Saying that | قَالَتْ … إِنَّهُ but يَظُنُّ … أَنَّهُ. Which goes with “said”? | إِنَّ | أَنَّ | Neither | After qāla, to say, “that” is inna. After thinking, knowing and hearing it is anna. Both take an ending for the person: innahu, that he.
+@ex n1.4 n1.5 a2.5
+@drill أَعْرِفُ ___ لِصّ | أَنَّهُ | إِنَّهُ | لِأَنَّهُ
+@drill قَالَ ___ فِي الْبَيْت | إِنَّهُ | أَنَّهُ | لَمْ
+@finding When did the paper report it? | Two weeks after he disappeared | The next day | A year later | n1.2
+@finding Who defended him in print? | The library’s director | His sister | Nobody | n1.5
+@finding Why was Fuad arrested? | He sold stolen maps | He broke a clock | He burned a letter | n2.3
+@finding What did the school not know? | Where the teacher came from | Whether he could draw | His age | n3.4
+@reply Correct the paper: “Yusuf is not a thief.” | يُوسُفُ لَيْسَ لِصًّا | لَا سَرَقَ | The correction runs on page nine.
+@reply Write the headline it never printed: “The truth was known.” | عُرِفَتِ الْحَقِيقَة | عَرَفَ اخْتِفَاء | A good headline. No doer, no blame.
+@log A year after Yusuf vanished, Fuad was caught selling stolen maps. By then a patient new teacher in Rosetta was showing children how to draw them.
+@beat The front page gave the story three columns. What came later got a corner.
+@beat The paper never says who is accusing him. Look at who is missing from each sentence.
+@beat A name you know is in the smaller story.
+@beat The school’s report gives no surname. Someone there was careless, or kind.
+@puzzle sort | Fact or opinion? | A newspaper mixes what happened with what people say. Pull them apart. | Take the opinions out and very little is left: a man gone, a map gone, a merchant arrested. | Reported as fact: n1.2, n1.3, n2.2 | Somebody’s view: n1.4, n1.5
+@hunch 12 | Did Yusuf ever plan to come home? | No, he chose to stay in Rosetta | Yes, once Fuad was caught | He meant to go abroad | He stayed in Rosetta, to teach the children.
+@next Two reels are left. So far these people have been careful with their words. Now you will hear how they really talk.
+
+# 11 | Voices in the café | أَصْوَات | waveform | The last reels. Nobody writes the way they speak, and here at last they are speaking. This is Egyptian.
+@doc e1 | tape | Reel 5: Karim and Maryam | Egyptian Arabic. The vowels are written as they sound.
+إِزَّيِّك يَا مَرْيَم؟ || How are you, Maryam? || s=Karim; tr=izzayyik ya maryam?
+كْوَيِّسَة، الْحَمْدُ لِلّٰه || I’m well, thank God || s=Maryam; tr=kwayyisa, il-ḥamdu li-llāh
+عَايْزَة إِيه؟ || What would you like? || s=Karim; tr=ʿayza ēh?
+عَايْزَة شَاي مِن فَضْلَك || I’d like tea, please || s=Maryam; tr=ʿayza shāy min faḍlak
+السَّاعَة دِي مِش شَغَّالَة لِيه؟ || Why isn’t this clock working? || s=Maryam; tr=is-sāʿa di mish shaghghāla lēh?
+سِيبِيهَا! دِي بِتَاعِة يُوسُف || Leave it! It’s Yusuf’s || s=Karim; tr=sibīha! di bitāʿit yūsuf
+فِين يُوسُف دِلْوَقْتِي؟ || Where is Yusuf now? || s=Maryam; tr=fēn yūsuf dilwaʾti?
+مِش عَارِف || I don’t know || s=Karim; tr=mish ʿārif
+@doc e2 | tape | Reel 6: on the tram | Egyptian Arabic. Two strangers.
+التَّذْكَرَة بِكَام؟ || How much is the ticket? || s=Woman; tr=it-tazkara bi-kām?
+بِقِرْش || One piastre || s=Conductor; tr=bi-ʾirsh
+الْمَحَطَّة فِين؟ || Where is the station? || s=Woman; tr=il-maḥaṭṭa fēn?
+هِنَا. اِنْزِلِي دِلْوَقْتِي || Here. Get off now || s=Conductor; tr=hina. inzili dilwaʾti
+@doc e3 | note | Karim explains it to a foreigner | Left: what we write. Right: what we say.
+مَاذَا تُرِيد؟ ← عَايِز إِيه؟ || What do you want? || tr=mādhā turīd? → ʿāyiz ēh?
+أَيْنَ الْمَقْهَى؟ ← الْقَهْوَة فِين؟ || Where is the café? || tr=ayna l-maqhā? → il-ʾahwa fēn?
+لَا أَعْرِف ← مِش عَارِف || I don’t know || tr=lā aʿrif → mish ʿārif
+الْآن ← دِلْوَقْتِي || now || tr=al-ān → dilwaʾti
+@unknown izzay | Karim opens with it, and Maryam answers that she is well.
+@unknown kwayyis | It answers “how are you?”
+@unknown ayiz | Karim’s own note sets it beside turīd.
+@unknown eh | Karim’s note sets it beside mādhā.
+@unknown fen | It comes at the end. The written word for it was in the very first chapter.
+@unknown dilwaqti | Karim’s note sets it beside al-ān.
+@unknown mish | It stands before “working” and before “know”, where writing has laysa or lā.
+@unknown leh | Maryam ends her question about the clock with it.
+@unknown bikam | She asks it about a ticket, and the answer is a price.
+@decoy tomorrow; who; very; big
+@observe Question words move | Written: أَيْنَ يُوسُف؟ Spoken: يُوسُف فِين؟ Where does Egyptian put the question word? | Often at the end | Always first | In the middle | Egyptian usually leaves the question word where the answer would go, at the end: il-maḥaṭṭa fēn? Fēn can also come first with a person, as Maryam does.
+@ex e2.1 e2.3 e1.5 k3.4
+@drill الْبَاب فِين؟ | Where is the door? | Who is at the door? | Open the door
+@drill How would you say it in Cairo: مَاذَا تُرِيد؟ | عَايِز إِيه؟ | فِين دِلْوَقْتِي؟ | بِكَام؟
+@observe Two letters sound different | In Egyptian the conductor says ʾirsh for قِرْش. What happens to ق? | It becomes a catch in the throat | It becomes k | It disappears | In Cairo and Alexandria q is usually a glottal stop, and j is a hard g: jamīl is gamīl. The spelling stays the same, so what you can read you can learn to hear.
+@ex e2.2 e3.2
+@drill جَمِيل in Cairo sounds like… | gamīl | jamīl | yamīl
+@drill قَهْوَة in Cairo sounds like… | ʾahwa | kahwa | gahwa
+@finding Does Karim admit where Yusuf is? | No, he says he doesn’t know | Yes, in Rosetta | He says he is dead | e1.8
+@finding Whose is the clock, according to Karim? | Yusuf’s | His own | Maryam’s | e1.6
+@finding What does a tram ticket cost? | One piastre | Five pounds | Nothing | e2.2
+@reply Ask in Egyptian: “Where is the clock?” | السَّاعَة فِين؟ | إِيه أَيْنَ | “On the wall,” says Karim. “Drink your tea.”
+@reply Answer like Karim: “I don’t know.” (man speaking) | مِش عَارِف | لِيه دِي | Convincing. Nobody believes you either.
+@log On the tapes Maryam asks why the clock has stopped. Leave it, says Karim: it is Yusuf’s. He claims not to know where Yusuf is.
+@beat On paper these people are polite. On tape they talk like family.
+@beat Maryam asks about two things. Listen to how Karim gets out of both.
+@beat Somebody switched this recorder on. Karim’s answers make more sense if he knew.
+@puzzle sort | On paper or out loud? | Six lines, three written and three spoken. Which would you read, and which would you hear in the café? | You can now tell the two apart at a glance. Most learners meet the second one only when they get off the plane. | Written: أَيْنَ الْمَقْهَى؟ = Where is the café?, مَاذَا تُرِيد؟ = What do you want?, لَا أَعْرِف = I don’t know | Spoken: الْمَحَطَّة فِين؟ = Where is the station?, عَايِز إِيه؟ = What do you want?, مِش عَارِف = I don’t know
+@hunch 12 | Who put this box together and sent it? | Nur | Karim | The library | Nur did. She is seventy now, and had waited for someone to read it.
+@next One envelope is left at the bottom of the box. It is addressed to whoever reads it, and that is you.
+
+# 12 | The last letter | الرِّسَالَةُ الْأَخِيرَة | seal | At the bottom, in an envelope addressed to nobody in particular. You have learned enough to be the person it was written for.
+@doc l1 | letter | To whoever reads this | Rosetta, 1962.
+إِلَى مَنْ يَقْرَأُ هٰذِهِ الرِّسَالَة || To whoever reads this letter
+أَنَا يُوسُفُ حَدَّاد، وَأَنَا لَسْتُ لِصًّا || I am Yusuf Haddad, and I am not a thief
+أَخْفَيْتُ الْخَرِيطَةَ لِأَنَّ فُؤَادًا أَرَادَ أَنْ يَبِيعَهَا || I hid the map because Fuad wanted to sell it
+الْخَرِيطَةُ الَّتِي تَبْحَثُ عَنْهَا فِي مَقْهَى كَرِيم || The map you are looking for is in Karim’s café
+خَلْفَ السَّاعَةِ الْقَدِيمَةِ بَابٌ صَغِير || Behind the old clock is a small door || i=clock
+الْمِفْتَاحُ الَّذِي مَعَكَ يَفْتَحُهُ || The key you have opens it || i=key
+@doc l2 | letter | The second page | The hand is steadier here.
+سَأَبْقَى فِي رَشِيد || I will stay in Rosetta
+سَأُعَلِّمُ الْأَطْفَال || I will teach the children
+سَتَزُورُنِي نُورٌ فِي الصَّيْف || Nur will visit me in the summer || i=sun.max
+إِذَا وَجَدْتَ الْخَرِيطَة، فَأَعِدْهَا إِلَى الْمَكْتَبَة || If you find the map, return it to the library
+لَا أُرِيدُ مَالًا وَلَا شُهْرَة || I want neither money nor fame
+كُلُّ إِنْسَانٍ يَتْرُكُ أَثَرًا || Every person leaves a trace
+وَهٰذَا أَثَرِي || And this is mine
+@doc l3 | map | The harbour map | Found behind the clock in Café Karim, rolled in oilcloth.
+خَرِيطَةُ مِينَاءِ الْإِسْكَنْدَرِيَّة || Map of the harbour of Alexandria || h=1
+الشَّمَال || North || i=arrow.up
+الْجَنُوب || South || i=arrow.down
+الشَّرْق || East || i=arrow.right
+الْغَرْب || West || i=arrow.left
+مِلْكُ مَكْتَبَةِ الْمَدِينَة || Property of the city library
+@doc l4 | letter | A letter to the archive | Dated this year. A firm hand, blue ink.
+أَنَا نُور، بِنْتُ يُوسُف || I am Nur, Yusuf’s daughter
+عُمْرِي الْآنَ سَبْعُونَ سَنَة || I am seventy years old now || n=٧٠
+لَمْ يَقْرَأْ أَحَدٌ أَوْرَاقَ أَبِي حَتَّى الْيَوْم || No one had read my father’s papers until today
+أَنْتَ قَرَأْتَهَا كُلَّهَا || You have read them all
+الْمَقْهَى مَا زَالَ مَفْتُوحًا، وَالْقَهْوَةُ عَلَيَّ || The café is still open, and the coffee is on me || i=cup.and.saucer
+@unknown akhfa | He did this to the map. The newspaper used a cousin of this word for Yusuf himself.
+@unknown lianna | It joins what he did to the reason for it.
+@unknown alladhi | It ties “the key” to “with you”. Compare allatī, after “the map”.
+@unknown baqiya | He is not coming back. He will do this in Rosetta.
+@unknown zara | Nur will do this in the summer.
+@unknown sayf | School is closed, and there is a sun beside it.
+@unknown idha | It opens a sentence with a condition: … you find the map.
+@unknown aada | The map belongs to the library. What should you do with it?
+@unknown mal | A merchant wants it. Yusuf does not.
+@unknown insan | “Every … leaves a trace.”
+@unknown taraka | Every person does this to a trace.
+@unknown athar | It closes Yusuf’s last page. Every person leaves one.
+@unknown shamal | The map’s arrow points straight up.
+@decoy winter; to burn; animal; although
+@observe What will be | سَأَبْقَى is “I will stay”. What makes it the future? | سَـ at the front | The ending ى | The word order | sa- joins the front of a present verb: aʿmalu I work, sa-aʿmalu I will work. You will also see sawfa as a separate word. Nothing else changes.
+@ex l2.1 l2.2 l2.3
+@drill سَأَكْتُبُ إِلَيْك | I will write to you | I wrote to you | Write to me
+@drill We will go | سَنَذْهَب | ذَهَبْنَا | نَذْهَب
+@observe The one that… | الْمِفْتَاحُ الَّذِي مَعَك, but الْخَرِيطَةُ الَّتِي تَبْحَثُ عَنْهَا. Why the difference? | Key is masculine, map is feminine | One is a person | One is plural | alladhī and allatī mean who, which and that. They follow a noun with al-, and Arabic then points back to it: the map which you search for it, ʿanhā.
+@ex l1.4 l1.6
+@drill السَّاعَةُ ___ عَلَى الْحَائِط | الَّتِي | الَّذِي | هٰذَا
+@drill الرَّجُلُ الَّذِي كَسَرَ الْبَاب | the man who broke the door | the man broke the door | the man whose door is broken
+@finding Why did Yusuf hide the map? | Fuad wanted to sell it | He wanted money | The library asked him to | l1.3
+@finding What does your key open? | The small door behind the clock | The shop | The box under the table | l1.6
+@finding What does he ask of you? | To return the map to the library | To keep it | To find Fuad | l2.4
+@finding Who sent the box? | Nur | Karim | The police | l4.1
+@reply Answer Yusuf: “I found the map behind the clock.” | وَجَدْتُ الْخَرِيطَةَ خَلْفَ السَّاعَة | سَأَبْقَى لِأَنَّ | The map hangs in the city library today, with his name beneath it.
+@reply Answer Nur: “I will visit the café in the summer.” | سَأَزُورُ الْمَقْهَى فِي الصَّيْف | زَارَ الَّذِي | She will be at the table by the clock. Without sugar.
+@log The map was behind the clock for sixty years. You read the papers, found the door and sent it home. Every person leaves a trace. This one was his, and the reading of it was yours.
+@beat This is the first paper in the box that is written to you.
+@beat The clock, the key, the café. He is picking up every thread, one after another.
+@beat The map is rolled in oilcloth. Whoever put it away expected it to wait.
+@beat One of these letters is in blue ink, and dated this year.
+@puzzle order | The whole story | Six lines from six papers. Put sixty years in order. | That is the case, and you told it entirely in Arabic. | m3.4, d2.4, d3.2, d1.1, n2.2, l4.4

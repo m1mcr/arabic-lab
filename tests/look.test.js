@@ -42,6 +42,6 @@ test('every font to choose has its file, with its licence', () => {
     assert.match(src, /SIL OPEN FONT LICENSE Version 1\.1/i);
     for (const [weight, range, data] of load(`js/font-${id}.js`).AL_FONTS[id]) { assert.match(weight, /^\d+( \d+)?$/); assert.match(range, /^U\+/); assert.equal(Buffer.from(data, 'base64').subarray(0, 4).toString(), 'wOF2'); }
   }
-  const used = Object.values(K.FONTS).flatMap(Object.keys);
+  const hands = fs.readFileSync(path.join(load.ROOT, 'js', 'hands.js'), 'utf8'), used = Object.values(K.FONTS).flatMap(Object.keys).concat(Object.keys(K.FILES).filter(id => hands.includes(`'${id}'`)));   /* some are only for the lettering page */
   assert.deepEqual(Object.keys(K.FILES).filter(id => !used.includes(id)), []);
 });

@@ -38,6 +38,7 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 - **Branches:** A prayer and Qur'an, B Egyptian (main dialect, 5 units), C Levantine (2 units), D the body and the clinic.
 - **Question types:** read, listen, letter shapes, spell with tiles, build the sentence, dictation (on-screen Arabic keyboard), say it aloud (in every unit from Unit 6; `SAY` in `js/data.js` lists which items, and new ones go there), checkpoints at 80%.
 - **Three steps** (in the main menu): a short daily round of common words, easy Arabic and speaking, set to your own pace: what you are learning for (the Qur’an, conversation or both), minutes a day, what you like most, a word goal and a deadline, with the words a day worked out from them. Work done elsewhere in the app counts towards it. Once a week it looks back and offers to keep the plan, make it lighter or do more.
+- **Learning engine:** works out how many new words a day fit your time and memory from your own answers, plans each day, shares it between everyday and Qur'anic Arabic as you choose, and adjusts once a week (by itself, only when you agree, or not at all). It is statistics that run on the device, not a neural network, and it shows how close its guesses came.
 - **Review:** one schedule for every kind of word (1, 3, 7, 16, 35, 90 days, fitted to your own memory after 300 reviews), questions that move from choices to typing and saying and follow how you are doing, Daily 5, dictation drill, speaking practice, ear training on sound pairs. Its second tab is the teacher review sheet (fill it in on the page, or in a downloaded PDF or Excel file that can be loaded back; the Mac app can also update the loaded file).
 - **Library:** my words, practice (flashcards, matching pairs, gap-fill paragraphs), reading your own text, a translator for Arabic and English, 67 graded texts (tap any word, listen-first mode, how many of the words you know), 39 of them five lines long and ten built around common words the units leave out, telling a story back three times, letters with tracing, writing letters and short words from memory, ear training on the hardest sounds with recordings of real people, word builder, sounds with how-to-say guides, roots (practice for 14 word families) and root builder, grammar (19 topics with quick checks), verb table (13 persons) with a quiz, case endings practice, verb forms I–X and weak verbs, top 10,000 news words, a page to paste your own Arabic and point at its words, phrasebook (three varieties, formal-to-street ladder), books and online courses. Its first page is a list of all of these.
 - **Qur'an:** its own section. Every surah with translations, word meanings and tafsir, reciters, verses marked as read and a daily goal; 81 topics such as marriage, divorce and patience with the verses about each; prayer and two surahs word by word; the Qur'an's 500 commonest words; the words that stand out in each surah; and short surahs to learn by heart by hiding the words.
@@ -56,6 +57,7 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 | `js/review-files.js` | Puts review answers into the PDF and Excel files, and reads them back |
 | `js/pdf-lib.min.js`, `js/fflate.min.js` | Outside libraries (MIT) for those files; loaded only when needed |
 | `js/engine.js` | State, storage and sync, the one review schedule and its timing, points, skills, audio and speech helpers |
+| `js/coach.js` | The learning engine: the pace, the weekly check-in and today's plan |
 | `js/saving.js` | Choosing where progress is saved (this device, a cloud drive or the Claude account) |
 | `js/meaning.js` | The English for an Arabic word you point at, or a phrase or verses you select. Words that only appear inside phrases are in `WORDS` in `js/data.js` |
 | `js/quran.js`, `js/quran/` | The Qur'an reader, and its texts: one file for each surah, loaded when it is opened. Made by `tools/quran/` from published sources (see `QURAN-SOURCES.md`); not to be edited by hand |
@@ -81,6 +83,10 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 | `js/ears.js` | Ear training with the recordings in `js/voices.js` |
 | `js/write.js` | Writing letters and short words from memory |
 | `js/retell.js` | Telling a story back three times |
+| `js/mystery-data.js`, `js/verbs-data.js` | The missing mapmaker's papers and words, the labels, and 51 more verbs. Made by `tools/mystery/build.js` from the texts in `tools/mystery/content/`; not to be edited by hand. Unchecked by a teacher |
+| `js/mystery.js` | The missing mapmaker: a mystery in twelve chapters, read from its papers |
+| `js/lines.js` | Lines the learner has read, for “More about this word”, meanings under words, the missing-word question and reading aloud |
+| `js/labels.js`, `js/hands.js` | Words you already know, and Lettering (six styles of writing) |
 | `js/app.js` | Views (Path, Review, Library and Qur'an pages, Talk, Me) and actions; boots the app |
 | `tests/` | Automatic checks (see Tests) |
 | `windowsapp/` | Windows app: `Program.cs` (C#, .NET Framework 4.8 and WebView2, both part of Windows), installer script, icon |

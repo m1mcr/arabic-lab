@@ -1,0 +1,68 @@
+# lp1 | 2 | postcard | A cup left behind
+الْقَهْوَةُ هُنَا، وَيُوسُفُ لَيْسَ هُنَا || The coffee is here, and Yusuf is not here
+أَيْنَ يُوسُف؟ || Where is Yusuf?
+هٰذَا كُرْسِيُّ يُوسُف || This is Yusuf’s chair
+السَّاعَةُ عَلَى الْحَائِط، وَالْبَابُ مُغْلَق || The clock is on the wall, and the door is closed
+@q What is missing from the café? | Yusuf | The clock | The coffee
+# lp2 | 3 | sketch | Nur describes her room
+هٰذَا بَيْتِي || This is my house
+عِنْدِي كُرْسِيٌّ صَغِيرٌ وَطَاوِلَةٌ صَغِيرَة || I have a small chair and a small table
+كِتَابِي عَلَى الطَّاوِلَة || My book is on the table
+أَمَامَ بَابِي الْبَحْر || In front of my door is the sea
+لَيْسَ عِنْدِي أَخ، وَلَيْسَ عِنْدِي أُخْت || I have no brother, and I have no sister
+@q What is in front of Nur’s door? | The sea | A table | Her brother
+# lp3 | 4 | ledger | An index card about a box
+الصُّنْدُوقُ مُغْلَق || The box is locked
+الْمِفْتَاحُ فَوْقَ الْكُتُب || The key is on top of the books
+الْكُتُبُ بِجَانِبِ الْمِصْبَاح || The books are beside the lamp
+وَالْمِصْبَاحُ فَوْقَ الطَّاوِلَة || And the lamp is on the table
+@q Where would you look for the key first? | Beside the lamp | Under the box | At the library
+# lp4 | 5 | timetable | A porter’s chalkboard
+الْيَوْمَ يَوْمُ الْجُمُعَة || Today is Friday
+لَا قِطَارَ إِلَى رَشِيدَ الْيَوْم || There is no train to Rosetta today
+قِطَارُ السَّبْتِ السَّاعَةَ الثَّامِنَةَ صَبَاحًا || The Saturday train is at eight in the morning
+الرَّصِيفُ الثَّانِي قَرِيبٌ مِنَ الْبَاب || Platform two is near the door
+@q You arrive on Friday. When is the next train? | Tomorrow at eight | Today at eight | Sunday at nine
+# lp5 | 6 | letter | A letter Karim never posted
+صَدِيقِي الْعَزِيز || My dear friend
+أَعْمَلُ كُلَّ يَوْمٍ فِي الْمَقْهَى || I work every day in the café
+يَسْأَلُ النَّاسُ عَنْكَ، وَأَنَا لَا أَقُولُ شَيْئًا || People ask about you, and I say nothing
+نُورٌ تَشْرَبُ الشَّايَ هُنَا مَعَ مَرْيَم || Nur drinks tea here with Maryam
+تَرْسُمُ الْبَحْرَ وَتَكْتُبُ اسْمَكَ || She draws the sea and writes your name
+@q What does Karim tell people who ask? | Nothing | That Yusuf is in Rosetta | That he is a thief
+# lp6 | 7 | diary | Maryam’s diary
+ذَهَبْتُ إِلَى الْمَحَطَّةِ مَعَ أَخِي || I went to the station with my brother
+أَخَذَ حَقِيبَةً صَغِيرَةً وَكِتَابًا || He took a small bag and a book
+قَالَ: لَا أَعْرِفُ مَتَى أَرْجِع || He said: I do not know when I will return
+رَجَعْتُ إِلَى الْبَيْتِ وَفَتَحْتُ الْبَاب || I went back home and opened the door
+كَانَتْ نُورٌ أَمَامَ الْحَائِط، تَنْظُرُ إِلَى خَرِيطَة || Nur was in front of the wall, looking at a map
+@q What did Yusuf not know? | When he would come back | Where the station was | Where the map was
+# lp7 | 8 | tape | A joke Suad told the inspector
+سَرَقَ رَجُلٌ سَاعَة || A man stole a clock
+سَأَلَتْهُ الشُّرْطَة: لِمَاذَا؟ || The police asked him: why?
+قَالَ: لَمْ أَسْرِقِ السَّاعَة || He said: I did not steal the clock
+وَجَدْتُهَا فِي بَيْتٍ مَفْتُوح || I found it in an open house
+قَالُوا: وَهَلْ كَانَ الْبَابُ مَفْتُوحًا؟ || They said: and was the door open?
+قَالَ: نَعَم، بَعْدَ دَقِيقَة || He said: yes, after a minute
+@q When was the door open? | After he had opened it | Before he arrived | Never
+# lp8 | 9 | recipe | Karim’s coffee, for people in a hurry
+ضَعِ الْمَاءَ فِي الْقِدْر || Put the water in the pot
+أَضِفِ الْقَهْوَة || Add the coffee
+لَا تَنْسَ السُّكَّر || Don’t forget the sugar
+اِشْرَبِ الْقَهْوَةَ أَمَامَ الْبَحْر || Drink the coffee in front of the sea
+لَا تَنْظُرْ إِلَى السَّاعَة || Don’t look at the clock
+@q What must you not do? | Look at the clock | Add sugar | Drink by the sea
+# lp9 | 10 | clipping | A small advertisement
+فُقِدَ قَلَمٌ قَدِيمٌ فِي السُّوقِ أَمْس || An old pen was lost in the market yesterday
+الْقَلَمُ لَيْسَ جَمِيلًا، وَلٰكِنَّهُ مُهِمٌّ جِدًّا || The pen is not beautiful, but it is very important
+كَتَبَ بِهِ أَبِي كُلَّ رَسَائِلِهِ || My father wrote all his letters with it
+مَنْ وَجَدَهُ؟ || Who has found it?
+أَنَا فِي الْمَدْرَسَةِ كُلَّ صَبَاح || I am at the school every morning
+@q Why does the pen matter? | The writer’s father used it | It is beautiful | It is worth money
+# lp10 | 12 | letter | One of Yusuf’s pupils remembers
+كَانَ عِنْدَنَا مُعَلِّمٌ مِنَ الْإِسْكَنْدَرِيَّة || We had a teacher from Alexandria
+لَمْ يَقُلْ لَنَا اسْمَهُ || He did not tell us his name
+عَلَّمَنَا أَنْ نَنْظُرَ إِلَى النَّهْرِ وَأَنْ نَرْسُمَ الطَّرِيق || He taught us to look at the river and to draw the road
+قَالَ إِنَّ الْخَرِيطَةَ رِسَالَةٌ إِلَى إِنْسَانٍ لَا تَعْرِفُه || He said that a map is a letter to a person you do not know
+أَنَا الْآنَ رَسَّامُ خَرَائِطَ، وَهٰذَا أَثَرُهُ || I am a mapmaker now, and this is his trace
+@q What did he say a map is? | A letter to a stranger | A road to the river | A secret

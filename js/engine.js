@@ -122,10 +122,12 @@ E.merge = o => {
   for (const [id, r] of Object.entries(o.items || {})) { const m = S.items[id]; if (!m || itemWins(r, m)) { S.items[id] = r; n++; } }
   for (const [id, r] of Object.entries(o.units || {})) put(S.units, id, JSON.parse(JSON.stringify(mergeUnit(S.units[id] || {}, r))));
   for (const [d, v] of Object.entries(o.days || {})) { if ((S.days[d] || 0) < v) { S.days[d] = v; n++; } }
-  for (const [d, v] of Object.entries(o.study || {})) { const m = (S.study = S.study || {})[d] || {}, r = {}; for (const k of ['n', 'r', 's', 'd', 'off']) if (m[k] || v[k]) r[k] = Math.max(m[k] || 0, v[k] || 0); put(S.study, d, r); }
+  for (const [d, v] of Object.entries(o.study || {})) { const m = (S.study = S.study || {})[d] || {}, r = {}; for (const k of ['n', 'r', 's', 'w', 'ws', 'rs', 'd', 'off']) if (m[k] || v[k]) r[k] = Math.max(m[k] || 0, v[k] || 0); put(S.study, d, r); }
   for (const [b, v] of Object.entries(o.badges || {})) if (!S.badges[b]) { S.badges[b] = v; n++; }
   const ahead = (o.earned || 0) - (S.earned || 0) || (o.lost || 0) - (S.lost || 0);
   if (ahead > 0) { S.earned = o.earned || 0; S.lost = o.lost || 0; S.points = o.points || 0; n++; }
+  /* The learning engine's weekly check-ins, by day: the one written last wins. */
+  for (const [d, v] of Object.entries(o.checks || {})) { const m = (S.checks = S.checks || {})[d]; if (!m || v.t > m.t || (v.t === m.t && JSON.stringify(canon(v)) > JSON.stringify(canon(m)))) put(S.checks, d, v); }
   put(S, 'log', mergeList(S.log, o.log, x => x[0], LOG_MAX));
   put(S, 'answers', mergeList(S.answers, o.answers, x => x[0], ANSWERS_MAX));
   if ((o.retention || []).length) put(S, 'retention', mergeList(S.retention, o.retention, x => x.at, RETENTION_MAX));
@@ -141,6 +143,12 @@ E.merge = o => {
   /* Ear training: the copy with more answers wins. Stories told back: the most times, and the latest day. */
   for (const [k, v] of Object.entries(o.ears || {})) { const m = (S.ears = S.ears || {})[k]; if (!m || v.n > m.n || (v.n === m.n && v.t > m.t)) put(S.ears, k, v); }
   for (const [k, v] of Object.entries(o.retold || {})) { const m = (S.retold = S.retold || {})[k] || { n: 0, t: 0 }; put(S.retold, k, { n: Math.max(m.n, v.n), t: Math.max(m.t, v.t) }); }
+  /* The mystery (js/mystery.js): nothing done on either device is lost. A chapter's lists are joined, the earlier finish is kept, and of two guesses the lower number. */
+  if (o.mystery) {
+    const m = S.mystery || {}, both = (a, b, how) => { const r = Object.assign({}, a); for (const [k, v] of Object.entries(b || {})) r[k] = r[k] === undefined ? v : how(r[k], v); return r; };
+    const join = (a, b) => both(a, b, (x, y) => Array.isArray(x) ? [...new Set([...x, ...y])].sort() : Math.min(x, y));
+    put(S, 'mystery', { c: both(m.c, o.mystery.c, join), x: both(m.x, o.mystery.x, Math.min), h: both(m.h, o.mystery.h, Math.max), l: both(m.l, o.mystery.l, Math.max) });
+  }
   for (const [k, v] of Object.entries(o.gaps || {})) { const all = S.gaps = S.gaps || {}, r = Object.assign({}, all[k]); for (const [l, p] of Object.entries(v)) r[l] = Math.max(r[l] || 0, p); put(all, k, r); }
   /* A rest day used on one device is used up on both: take it off the count of a copy that hasn't heard about it. */
   const mine = S.usedFreezes || [], theirs = o.usedFreezes || [], used = [...new Set([...mine, ...theirs])].sort();
@@ -259,8 +267,10 @@ const fit = list => {
   }
   return best;
 };
-let timed = null, timedAt = '';
+let timed = null, timedAt = '', timedFor = null, timedLen = -1;
 E.timing = () => {
+  if (timed && timedFor === S.answers && timedLen === (S.answers || []).length) return timed;   /* asked for every word on the schedule, so be quick */
+  timedFor = S.answers; timedLen = (S.answers || []).length;
   const list = (S.answers || []).filter(x => x[4] >= 1 && x[3] >= 1), key = `${list.length}:${(list[list.length - 1] || [])[0]}`;
   if (timed && timedAt === key) return timed;
   const groups = {}; timedAt = key;
@@ -271,6 +281,7 @@ E.timing = () => {
 };
 const stretch = (lvl, r) => E.timing().stretch[groupOf(lvl, r && r.lapses)] || 1;
 /* How many days until a word at this level comes back. */
+E.STEPS = STEPS; E.chance = chance;
 E.gap = (lvl, r) => lvl < 1 ? 0 : Math.max(1, Math.round(STEPS[lvl] * stretch(lvl, r)));
 /* The chance, 0 to 1, that a word is remembered now. A new word has none. */
 E.recall = id => { const r = S.items[id]; if (!r) return 0; if (!r.lvl) return .5; return chance(daysSince(r.last || r.first), E.gap(r.lvl, r)); };
@@ -344,7 +355,8 @@ E.award = (n, why) => {
   S.log.push([Date.now(), n, why]); if (S.log.length > LOG_MAX) S.log = S.log.slice(-LOG_MAX);
   document.dispatchEvent(new CustomEvent('al-points', { detail: { n, why } }));
 };
-/* Study days. study[day] is { n: answers, r: of them, words that were waiting, s: seconds spent answering, d: 1 once the day counts, off: 1 for a day off }.
+/* Study days. study[day] is { n: answers, r: of them, words that were waiting, s: seconds spent answering, w: words met for the first time,
+   ws and rs: seconds spent on those and on reviews, including asking a missed one again, d: 1 once the day counts, off: 1 for a day off }.
    A day counts once ROUND waiting words have been answered, or all of them if there are fewer. With nothing waiting, ROUND answers
    of any kind or one finished step will do. Every activity lands here through E.studied and E.stepDone, never by its points.
    Days from before this existed have points and no record: any points counted then, and still do. */
@@ -364,7 +376,10 @@ let answeredAt = 0;
 E.studied = id => {
   const c = studyDay(), wait = E.waiting(), was = wait.includes(id), left = wait.length - (was ? 1 : 0), now = Date.now();
   c.n = (c.n || 0) + 1; if (was) c.r = (c.r || 0) + 1;
-  const gap = Math.round((now - answeredAt) / 1000); c.s = (c.s || 0) + (gap > 120 ? 10 : Math.max(1, gap)); answeredAt = now;   /* after a longer gap they were away */
+  const gap = Math.round((now - answeredAt) / 1000); secs = gap > 120 ? 10 : Math.max(1, gap); c.s = (c.s || 0) + secs; answeredAt = now;   /* after a longer gap they were away */
+  const word = id && E.item(id), rec = S.items[id], on = x => x && E.today(new Date(x)) === E.today(), fresh = !rec || (!rec.reps && !rec.placed);
+  if (word && fresh) c.w = (c.w || 0) + 1;
+  if (word && (fresh || (on(rec.first) && !rec.placed))) c.ws = (c.ws || 0) + secs; else if (word && (was || on(rec.last))) c.rs = (c.rs || 0) + secs;
   if (c.r >= ROUND || (!left && (c.r || c.n >= ROUND))) dayCounts(c);
 };
 /* Today so far. need is how many answers are left until it counts, and waiting how many words are still to review. */

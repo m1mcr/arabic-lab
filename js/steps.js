@@ -14,8 +14,8 @@ const MINUTES = [10, 15, 20, 30, 45, 60], TARGETS = [100, 250], MONTHS = [1, 3, 
 const WHY = { both: ['Both', 'The Qur’an and everyday conversation', 'AB'], quran: ['The Qur’an and prayer', 'Read the Qur’an with a translation in step 2', 'A'], talk: ['Talking to people', 'Everyday conversation, mostly in Egyptian', 'B'] };
 const LIKES = { even: ['A bit of everything', 'Time shared across the three steps'], words: ['Learning words', 'More time on step 1'], read: ['Reading and listening', 'More time on step 2'], say: ['Speaking', 'More time on step 3'] };
 const SHARE = { even: [.4, .3, .3], words: [.6, .2, .2], read: [.25, .5, .25], say: [.25, .25, .5] };
-/* An estimate: a new word takes about a minute, counting the times it comes back. A phrase said aloud takes about 25 seconds. */
-const MANY_DUE = 40, WORD_MIN = 1, PHRASE_MIN = .4, TEXT_MIN = 5;
+/* A phrase said aloud takes about 25 seconds. How many words fit, and so how long one takes with its reviews, comes from the learning engine (coach.js). */
+const PHRASE_MIN = .4, TEXT_MIN = 5;
 const EASY = { why: 'both', min: 20, like: 'even', target: 0, by: '', words: 0 };   /* target 0 is every word in the list */
 /* The Qur'an version keeps its own goal, deadline and words a day in plan.q; everything else is shared. The switch is settings.stepsQuran. */
 const saved = () => E.S().settings.plan || null, OWN = ['target', 'by', 'words'], inQ = () => !!E.S().settings.stepsQuran;
@@ -23,10 +23,12 @@ const plan = () => { const p = saved(); return p && inQ() ? Object.assign({}, p,
 const setPlan = x => {
   const p = Object.assign({}, EASY, saved());
   if (inQ()) { p.q = Object.assign({}, p.q); x = Object.assign({}, x); for (const k of OWN) if (k in x) { p.q[k] = x[k]; delete x[k]; } }
-  E.S().settings.plan = Object.assign(p, x); X.check(); E.save();
+  const { min, like } = p; E.S().settings.plan = Object.assign(p, x); if (min !== p.min || like !== p.like) AL.coach.replan();
+  X.check(); E.save();
 };
 const pool = () => inQ() ? AL.practice.commonQuran() : AL.practice.common();
-const fits = p => Math.max(1, Math.min(MOST, Math.round(p.min * SHARE[p.like][0] / WORD_MIN)));
+const fits = p => Math.min(MOST, AL.coach.cards(p, inQ()));
+X.plan = saved; X.setPlan = setPlan; X.MINUTES = MINUTES; X.split = p => SHARE[p.like] || SHARE.even;
 const at = key => { const [y, m, d] = key.split('-').map(Number); return Date.UTC(y, m - 1, d); };
 const daysTo = key => Math.round((at(key) - at(E.today())) / 864e5) + 1;   /* today counts */
 const inMonths = n => { const d = new Date(), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return E.today(d); };
@@ -38,10 +40,10 @@ const pace = (p = plan() || EASY) => {
   const { met, all } = pool(), fresh = newToday(), target = Math.min(p.target || all, all), left = Math.max(0, target - (met - fresh));
   const days = p.by ? daysTo(p.by) : 0, fit = fits(p), need = p.by && days > 0 ? Math.ceil(left / days) : 0;
   /* When reviews pile up, new words wait: each one adds more reviews later. A number the learner set themselves, or needs for a deadline, stands. */
-  const heavy = !p.words && !need && E.dueItems().length > MANY_DUE, goal = p.words || Math.max(1, need ? Math.min(need, fit) : heavy ? Math.ceil(fit / 2) : fit);
-  const [, r, s] = SHARE[p.like], rest = Math.max(4, p.min - goal * WORD_MIN), read = Math.max(2, Math.round(rest * r / (r + s))), say = Math.max(2, Math.round(rest) - read);
+  const heavy = !p.words && !need && AL.coach.heavy(), goal = p.words || Math.max(1, need ? Math.min(need, fit) : heavy ? Math.ceil(fit / 2) : fit);
+  const [, r, s] = SHARE[p.like], word = p.min * SHARE[p.like][0] / fit, rest = Math.max(4, p.min - goal * word), read = Math.max(2, Math.round(rest * r / (r + s))), say = Math.max(2, Math.round(rest) - read);
   const ends = left ? E.addDays(E.today(), Math.ceil(left / goal) - 1) : E.today();
-  return { met, all, fresh, target, left, days, heavy, fit, need, goal, ends, reached: met >= target, late: p.by && days <= 0, short: need > goal, mins: { words: Math.max(1, Math.round(goal * WORD_MIN)), read, say } };
+  return { met, all, fresh, target, left, days, heavy, fit, need, goal, ends, reached: met >= target, late: p.by && days <= 0, short: need > goal, mins: { words: Math.max(1, Math.round(goal * word)), read, say } };
 };
 X.pace = pace;
 /* After a flashcard anywhere: enough new words for today marks step 1. */
@@ -78,6 +80,8 @@ const quran = () => {
   const at = E.S().quran || { s: 1, a: 1 }, x = window.AL_QURAN.surahs[at.s - 1];
   return { t: `${x.tr}, verse ${at.a}`, ar: x.ar, about: 'Read with the translation, and point at words for their meaning.', go: `data-a="stepquran" data-h="surah/${at.s}/${at.a}"`, l: 'Read the Qur’an' };
 };
+/* For the learning engine's plan of the day. */
+X.text = reading; X.verse = quran;
 /* Shown in the reader when it was opened from here. */
 X.reading = learning => { if (!X.on) return '';
   if (learning && inQ()) { const said = E.stepsOn(E.today()).say; return `<div class="note stepread"><span>${said ? '<b>Step 3 is done for today.</b> Recite as much more as you like.' : '<b>Today’s reciting: about ' + pace().mins.say + ' minutes.</b> Listen, repeat, then hide the words.'}</span><div class="row">${said ? '' : '<button class="btn p sm" data-a="steprecite">I’ve recited today</button>'}${X.back('sm')}</div></div>`; }
@@ -205,6 +209,7 @@ X.page = () => {
   X.on = false; AL.practice.leave();
   if (!plan() && !ask) ask = { q: 0, a: {} };
   if (ask) return questions();
+  AL.coach.tick();
   const c = cards(), rounds = Object.values(E.S().steps || {}).filter(s => Object.keys(NAMES).every(k => s[k])).length;
   const g = D.GRAMMAR.find(x => x.units.some(u => E.unit(u) && !E.passed(u)));
   const watch = D.IMMERSE.filter(x => x.easy), canWatch = E.passed(watch[0].req);
@@ -220,7 +225,7 @@ X.page = () => {
     <div class="card opt-card"><h3>Just enough grammar</h3><p class="mut">${g ? `In the first weeks, learn only the basics. Your next one: <b>${esc(g.title)}</b>.` : 'You have passed the units behind every grammar point. Look one up whenever you need it.'}</p><a class="btn" href="#grammar">Open Grammar</a></div>
     <div class="card opt-card"><h3>Watch or listen outside the app</h3><p class="mut">${canWatch ? 'Look for videos and podcasts made for learners, where you can follow most of what is said.' : `Easy videos and podcasts make sense once you pass “${esc(E.unit(watch[0].req).title)}”.`}</p>${canWatch ? `<div class="row foot">${watch.map(x => `<a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.q)}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join('')}</div>` : ''}</div>
     <div class="card opt-card"><h3>Teach someone else</h3><p class="mut">${E.passed('u4') ? 'Show a friend or a child a few letters, or explain one new word. If you get stuck explaining it, you have found what to go back over.' : 'Once you know the letters, show a few to a friend or a child. Explaining something is a good test of whether you know it.'}</p><a class="btn" href="#letters">Open Letters</a></div></div></div>
-  <details class="card fold about stepabout"><summary><b>How this fits with the course</b></summary><p>The course on the Path teaches the letters, grammar and phrases in order. This round keeps your vocabulary, reading and speaking moving alongside it, and anything you do elsewhere in the app counts here too.</p><p>If you can’t read Arabic yet, press play on each card and learn the words by ear. Units 1 to 5 teach you to read them.</p><p>${inQ() ? 'The words are the 500 commonest in the Qur’an, with the Quranic Arabic Corpus’s meanings. Turning the Qur’an version off brings back your everyday words and their own goal, and nothing you have learned is lost.' : 'The words come from the 500 commonest in Arabic news. Ones your lessons have taught are left out. Ones you missed, and a few you learned a week or more ago, come back each day. Their meanings are waiting for a teacher’s check.'}</p><p>The pace counts about a minute for each new word, including the times it comes back. That is an estimate, so change the number if it feels too fast or too slow. If you miss a day, the words left are shared over the days that remain.</p></details>`;
+  <details class="card fold about stepabout"><summary><b>How this fits with the course</b></summary><p>The course on the Path teaches the letters, grammar and phrases in order. This round keeps your vocabulary, reading and speaking moving alongside it, and anything you do elsewhere in the app counts here too.</p><p>If you can’t read Arabic yet, press play on each card and learn the words by ear. Units 1 to 5 teach you to read them.</p><p>${inQ() ? 'The words are the 500 commonest in the Qur’an, with the Quranic Arabic Corpus’s meanings. Turning the Qur’an version off brings back your everyday words and their own goal, and nothing you have learned is lost.' : 'The words come from the 500 commonest in Arabic news. Ones your lessons have taught are left out. Ones you missed, and a few you learned a week or more ago, come back each day. Their meanings are waiting for a teacher’s check.'}</p><p>The pace comes from the <a href="#engine">learning engine</a>, which works it out from how you have been doing. Change the number if it feels too fast or too slow. If you miss a day, the words left are shared over the days that remain.</p></details>`;
 };
 
 /* ---------- actions ---------- */
