@@ -25,7 +25,7 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
 const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = S().points.toLocaleString(); const r = E.rank(); $('#h-rank').innerHTML = `<span class="ar" style="font-size:17px;line-height:1">${esc(r.ar)}</span>&nbsp;${esc(r.en)}`; };
 document.addEventListener('al-points', e => { hud(); const n = e.detail.n; if (!n) return; const p = document.createElement('div'); p.className = 'pop' + (n < 0 ? ' neg' : ''); p.textContent = (n > 0 ? '+' : '') + n; document.body.appendChild(p); setTimeout(() => p.remove(), 1100); });
 
-const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'mywords', 'practice', 'stories', 'own', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'settings'];
+const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'mywords', 'practice', 'stories', 'own', 'many', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'settings'];
 const route = () => { const h = location.hash.slice(1).split('/')[0]; return ROUTES.includes(h) ? h : 'path'; };
 AL.render = () => {
   if (L.active()) return;
@@ -33,7 +33,7 @@ AL.render = () => {
   const top = AL.steps.links(r) ? 'steps' : r === 'teacher' ? 'review' : r === 'course' ? 'path' : ME.some(x => x[0] === r) ? 'me' : LIB.includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud();
-  const v = { path, course, steps: AL.steps.page, review, library, mywords, practice: AL.practice.page, stories, own: AL.own.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, phrases, books, teacher, talk, me, skills, badges, settings }[r];
+  const v = { path, course, steps: AL.steps.page, review, library, mywords, practice: AL.practice.page, stories, own: AL.own.page, many: AL.senses.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, phrases, books, teacher, talk, me, skills, badges, settings }[r];
   main().className = r === 'path' ? '' : 'tidy';
   main().innerHTML = v();
   if (r === 'letters') setupPad();
@@ -167,7 +167,7 @@ function review() {
 const vowBar = () => { const m = S().settings.vowels || 'auto'; return `<div class="ctl"><span class="mut">Vowel marks</span>${seg('Vowel marks', [['auto', 'Auto'], ['full', 'Full'], ['light', 'Light'], ['none', 'None']], m, 'vow', 'v')}<span class="mut hint">${m === 'auto' ? (E.vowMode() === 'full' ? 'Full until Unit 13, then light' : 'Light since Unit 13') : m === 'light' ? 'Only the marks a reader needs' : m === 'none' ? 'Like a newspaper' : 'Every mark shown'}</span></div>`; };
 /* Every Library page: address, name, sign on its card, and what it's for. */
 const LIBG = [
-  ['Practise', [['mywords', 'My words', 'كلمة', 'Everything you have met, and how well you know it'], ['practice', 'Practice', 'تمرين', 'Flashcards, matching pairs and paragraphs with gaps'], ['stories', 'Stories', 'قصة', 'Short stories to read or follow by ear'], ['own', 'Read your own', 'نص', 'Paste any Arabic and point at a word to see what it means']]],
+  ['Practise', [['mywords', 'My words', 'كلمة', 'Everything you have met, and how well you know it'], ['practice', 'Practice', 'تمرين', 'Flashcards, matching pairs and paragraphs with gaps'], ['stories', 'Stories', 'قصة', 'Short stories to read or follow by ear'], ['own', 'Read your own', 'نص', 'Paste any Arabic and point at a word to see what it means'], ['many', 'Several meanings', 'عين', 'Words whose meaning depends on the sentence']]],
   ['Script and sounds', [['letters', 'Letters', 'أ ب', 'Shapes, sounds and a pad to trace them'], ['build', 'Word builder', 'بـيـت', 'Join letters and see them change shape'], ['sounds', 'Sounds', 'ع', 'How to make the sounds English doesn’t have']]],
   ['Grammar', [['roots', 'Roots', 'ك ت ب', 'Three letters and the words they make'], ['grammar', 'Grammar', 'نحو', 'Every grammar point, with a quick check'], ['endings', 'Case endings', 'ـُ ـَ ـِ', 'Why the last vowel changes, and practice at spotting it'], ['verbs', 'Verb table', 'كتب', 'Past and present for every person, with a quiz'], ['forms', 'Verb forms I–X', 'فعل', 'Ten patterns that shift a verb’s meaning']]],
   ['Words and texts', [['phrases', 'Phrasebook', 'مرحبا', 'Everyday phrases in three kinds of Arabic'], ['top', 'Top 10,000', '١٠٠٠', 'The commonest words in the news'], ['qwords', 'Qur’an words', '٪', 'The commonest words in the Qur’an, and how much of it you recognise'], ['quran', 'Prayer and Qur’an', 'سورة', 'The words of the prayer, one by one'], ['surah', 'Read the Qur’an', 'قرآن', 'Every surah, with translation, word meanings and tafsir'], ['books', 'Books and courses', 'كتاب', 'Textbooks, free courses and videos to go with the app']]],

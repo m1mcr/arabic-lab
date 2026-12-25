@@ -66,6 +66,7 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 | `site/` | The public pages (privacy, terms). Published with the King Fahd Complex recitations by `.github/workflows/recitation.yml` |
 | `js/quran/r*.js` | The recitation of al-Fātiḥa and surahs 99 to 114, one MP3 for each verse. Made by `tools/voices/recite.py` |
 | `js/practice.js` | The Practice page: flashcards, matching pairs, gap-fill paragraphs at three levels |
+| `js/senses.js` | Words with several meanings: the page and quiz, and other meanings of a word in the Qur'an reader (`js/quran/senses.js`, made by `tools/quran/senses.py`) |
 | `js/steps.js` | The Three steps page: what each step offers today, and the week |
 | `js/practice-data.js` | Its words (`TOP`, the 500 commonest news words with vowels and usual meanings) and passages (`GAPS`). Not yet checked by a native speaker |
 | `js/lesson.js` | Lessons, practice, checkpoints, placement test, every question type and grading |

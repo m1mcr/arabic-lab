@@ -121,7 +121,7 @@ const wordAt = (x, y) => {
 };
 const tipFor = r => {
   const c = r.startContainer, el = c.nodeType === 3 ? c.parentElement : c, x = inSura(el) || book().word(r.toString(), story(el)); if (!x) return hideTip();
-  tip.innerHTML = `<b>${esc(x.en)}</b>${showTr() && x.tr ? `<span class="tr">${esc(x.tr)}</span>` : ''}${x.from ? `<small>from <span lang="ar" dir="rtl">${esc(x.from.ar)}</span>, ${esc(x.from.en)}</small>` : ''}${x.dict ? '<small>From a dictionary, not checked</small>' : ''}`;
+  tip.innerHTML = `<b>${esc(x.en)}</b>${showTr() && x.tr ? `<span class="tr">${esc(x.tr)}</span>` : ''}${x.from ? `<small>from <span lang="ar" dir="rtl">${esc(x.from.ar)}</span>, ${esc(x.from.en)}</small>` : ''}${x.dict ? '<small>From a dictionary, not checked</small>' : ''}${!inSura(el) && AL.senses ? AL.senses.also(r.toString(), x.en) : ''}`;
   mark(r); place(tip, r.getBoundingClientRect());
 };
 document.addEventListener('pointermove', e => {
@@ -154,7 +154,9 @@ const picked = () => {
   return lines.length ? { range, lines } : null;
 };
 let now = null;
-const hideBox = () => { box.hidden = true; now = null; };
+const hideBox = () => { if (now && now.card) mark(null); box.hidden = true; now = null; };
+/* A page's own card about one word, in the same place. */
+const card = (range, html) => { hideTip(); now = { range, card: performance.now() }; box.innerHTML = html; place(box, range.getBoundingClientRect(), true); mark(range); };
 const drawBox = () => {
   const { lines, ai } = now, tr = showTr(), full = l => l.el.dataset.lineEn && l.known.length === book().words([...l.el.childNodes].map(n => n.textContent).join(' ')).length;
   const all = lines.map(l => full(l) ? { whole: true, parts: [{ phrase: true, en: l.el.dataset.lineEn, tr: l.el.dataset.lineTr }] } : book().read(l.text, l.gloss, l.known)), sources = [...new Set(lines.filter(full).map(l => l.el.dataset.source).filter(Boolean))], whole = all.every(x => x.whole), n = all.reduce((c, x) => c + x.parts.length, 0);
@@ -166,28 +168,28 @@ const drawBox = () => {
     <div class="row"><button class="btn sm" data-a="say" data-t="${esc(lines.map(l => l.text.trim()).join('. '))}">Play</button><button class="btn sm" data-mean="tr" aria-pressed="${tr}">Transliteration: ${tr ? 'on' : 'off'}</button>${!whole && !one && !(ai && ai.en) && E.canAI() ? `<button class="btn sm" data-mean="ai" ${ai ? 'disabled' : ''}>${ai ? (ai.err ? 'Couldn’t reach Claude' : 'Translating…') : 'Translate with Claude'}</button>` : ''}<button class="btn sm" data-mean="x">Close</button></div>`;
   place(box, now.range.getBoundingClientRect(), true);
 };
-const readSelection = () => {
-  const p = picked(); if (!p) return hideBox();
+const readSelection = since => {
+  const p = picked(); if (!p && now && now.card >= since) return; if (!p) return hideBox();
   if (now && now.key === String(getSelection())) return;
   if (p.lines.reduce((n, l) => n + l.known.length, 0) > 120) return hideBox();
   hideTip(); now = Object.assign(p, { key: String(getSelection()) }); drawBox();
 };
 box.addEventListener('pointerdown', e => e.preventDefault()); box.addEventListener('mousedown', e => e.preventDefault());
 box.addEventListener('click', async e => {
-  const b = e.target.closest('[data-mean]'); if (!b || !now) return; const a = b.dataset.mean;
-  if (a === 'x') { getSelection().removeAllRanges(); return hideBox(); }
+  const b = e.target.closest('[data-mean]'); if (e.target.closest('a')) return hideBox(); if (!b || !now) return; const a = b.dataset.mean;
+  if (a === 'x') { mark(null); getSelection().removeAllRanges(); return hideBox(); }
   if (a === 'tr') { E.S().settings.hoverTr = !showTr(); E.save(); return drawBox(); }
   const mine = now; mine.ai = {}; drawBox();
   try { const r = await E.ask(`Translate this Arabic into plain, natural English. Reply with the translation only.\n\n${mine.lines.map(l => l.text.trim()).join('\n')}`); mine.ai.en = String(r.text || '').trim(); if (!mine.ai.en) mine.ai.err = true; } catch (err) { mine.ai.err = true; }
   if (now === mine) drawBox();
 });
-['pointerup', 'keyup'].forEach(t => document.addEventListener(t, e => { if (e.key !== 'Escape' && !box.contains(e.target)) setTimeout(readSelection); }));
+['pointerup', 'keyup'].forEach(t => document.addEventListener(t, e => { if (e.key !== 'Escape' && !box.contains(e.target)) setTimeout(readSelection, 0, e.timeStamp); }));
 /* On a phone the selection is changed with its handles, which send no pointer events. */
 let still = 0; document.addEventListener('selectionchange', () => { if (getSelection().isCollapsed) { if (now) hideBox(); return; } if (matchMedia('(pointer:coarse)').matches) { clearTimeout(still); still = setTimeout(readSelection, 400); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { hideTip(); hideBox(); } });
 window.addEventListener('scroll', () => { hideTip(); if (now) { if (now.range.startContainer.isConnected) place(box, now.range.getBoundingClientRect(), true); else hideBox(); } }, true);
 /* For pages that build their own lines: what the dictionary knows, and whether transliteration is on. */
-AL.meaning = { word: (ar, gloss) => book().word(ar, gloss), read: (ar, gloss) => book().read(ar, gloss), showTr };
+AL.meaning = { card, word: (ar, gloss) => book().word(ar, gloss), read: (ar, gloss) => book().read(ar, gloss), showTr };
 window.addEventListener('hashchange', () => { hideTip(); hideBox(); });
 /* Words you can tap are plain text rather than buttons, because text in a button can't be selected. Selecting isn't tapping, and the keyboard still works. */
 document.addEventListener('click', e => { if (e.target.closest('[role=button]') && !getSelection().isCollapsed) e.stopPropagation(); }, true);

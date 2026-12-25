@@ -118,7 +118,7 @@ E.merge = o => {
   if ((op.n - ps.n || op.ok - ps.ok) > 0) put(S, 'pairStats', op);
   for (const [k, v] of Object.entries(o.stories || {})) { const m = S.stories[k] || {}; const r = { read: Math.max(m.read || 0, v.read || 0), listen: Math.max(m.listen || 0, v.listen || 0) }; if (!same(r, { read: m.read || 0, listen: m.listen || 0 })) { S.stories[k] = r; n++; } }
   /* Words and verb forms practised on cards: the newest answer wins, and the day each was first met is kept. */
-  for (const box of ['cards', 'qwords', 'conj', 'endings']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
+  for (const box of ['cards', 'qwords', 'conj', 'endings', 'many']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
   for (const [d, v] of Object.entries(o.steps || {})) put(S.steps = S.steps || {}, d, Object.assign({}, S.steps[d], v));
   for (const [k, v] of Object.entries(o.gaps || {})) { const all = S.gaps = S.gaps || {}, r = Object.assign({}, all[k]); for (const [l, p] of Object.entries(v)) r[l] = Math.max(r[l] || 0, p); put(all, k, r); }
   /* A rest day used on one device is used up on both: take it off the count of a copy that hasn't heard about it. */
@@ -363,7 +363,7 @@ E.qreadAgain = () => {
   for (const x of Object.values(q.s)) for (let i = 0; i < x.length; i += 4) top = Math.max(top, parseInt(x.slice(i, i + 4), 36));
   q.from = top + 2 - top % 2; q.ends = [...new Set([...(q.ends || []), E.today()])].sort(); E.save();
 };
-E.cardsToday = () => { const t = E.today(); return Object.keys(S.cards || {}).filter(w => E.today(new Date(S.cards[w].t)) === t); };
+E.cardsToday = (box = 'cards') => { const t = E.today(), all = S[box] || {}; return Object.keys(all).filter(w => E.today(new Date(all[w].t)) === t); };
 E.showTr = () => { const m = S.settings.translit; if (m === 'always') return true; if (m === 'never') return false; return !E.passed('u4'); };
 
 /* ---------- audio ---------- */
@@ -388,7 +388,7 @@ E.playClip = async (b64, rate = 1, onEnd, onCut) => {
   quiet(); const me = playing; cut = onCut || null;
   const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type: 'audio/mpeg' })), a = player = new Audio(url);
   a.preservesPitch = true; a.playbackRate = rate;
-  a.onpause = () => URL.revokeObjectURL(url);
+  a.onpause = () => { if (me !== playing || a.ended) URL.revokeObjectURL(url); };   /* not when it is only paused */
   a.onended = () => { if (me !== playing) return; cut = null; if (onEnd) onEnd(); };
   try { await a.play(); return true; } catch (e) { if (me !== playing) return true; cut = null; return false; }   /* stopped by the next sound is not a failure */
 };
@@ -400,6 +400,9 @@ E.playUrl = async (src, at, onCut) => {
     await a.play(); return a;
   } catch (e) { if (me === playing) cut = null; return null; }
 };
+/* Pauses what is playing, or carries on. E.clock() is how far it has got, in seconds. */
+E.pause = on => { if (!player) return; if (on) player.pause(); else player.play().catch(() => { }); };
+E.clock = () => player ? player.currentTime : 0;
 let voices = null;
 E.loadVoices = () => voices = voices || new Promise(done => {
   const el = document.createElement('script'); el.src = 'js/voices.js'; el.onload = done;

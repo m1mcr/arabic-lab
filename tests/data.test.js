@@ -221,6 +221,25 @@ test('every real recording says something in the app, and names who said it', ()
   none(Object.keys(V.say).filter(w => !course.includes(w)), 'recordings of words the app does not have');
 });
 
+test('inside recitation: every word has a time, in order', () => {
+  const recited = [1, ...Array.from({ length: 16 }, (_, i) => 99 + i)], files = recited.map(s => `js/quran/s${String(s).padStart(3, '0')}.js`);
+  const { AL_QURAN: Q } = load('js/quran/index.js', 'js/quran/t-inside.js', ...files);
+  none(recited.flatMap(s => Q.text[s].wen.map((w, v) => [s, v, w.length, Q.insideTimes[s][v]])).filter(([, , n, l]) => new Set(l.map(x => x[0])).size !== n || l.some((x, i) => i && x[1] < l[i - 1][1])).map(x => x.slice(0, 2).join(':')), 'verses with a missing word time');
+});
+
+test('other meanings: every example is a real place in the Qur’an that the reader finds by its spelling', () => {
+  const surahs = Array.from({ length: 114 }, (_, i) => `js/quran/s${String(i + 1).padStart(3, '0')}.js`), { AL_QURAN: Q } = load('js/quran/index.js', 'js/quran/senses.js', ...surahs);
+  const src = fs.readFileSync(path.join(load.ROOT, 'js/senses.js'), 'utf8'), key = new Function(`return ${src.slice(src.indexOf('w => {', src.indexOf('X.key =')), src.indexOf('};', src.indexOf('X.key =')) + 1)}`)();
+  const wordsOf = (s, a) => { const out = [], pair = Q.text[s].pairs[a]; let joined = false; Q.text[s].ar[a - 1].split(' ').filter(t => /[ء-يٱ]/.test(t)).forEach(t => { if (!joined && out.length - 1 === pair) { out[pair] += ' ' + t; joined = true; } else out.push(t); }); return out; };
+  const bad = []; Object.entries(Q.senses).forEach(([k, [n, ...list]]) => list.forEach(([en, c, s, a, i]) => { if (key(wordsOf(s, a)[i] || '') !== k || !en || c > n) bad.push(`${k} ${s}:${a}`); }));
+  assert.ok(Object.keys(Q.senses).length > 2000); none(bad, 'meanings the reader would not find');
+});
+
+test('several meanings: each word has two or more, each with a sentence that marks it once', () => {
+  none(D.MANY.filter(([ar, tr, l]) => !text(ar) || !text(tr) || l.length < 2 || repeats(l.map(x => x[0])).length).map(x => x[0]), 'words with too few meanings');
+  none(D.MANY.flatMap(x => x[2]).filter(x => x.length !== 4 || !x.every(text) || x[1].split(' ').filter(w => w[0] === '*').length !== 1).map(x => x[1]), 'broken sentences');
+});
+
 test('case endings: each sentence has one word to ask about, one cause, and three different endings', () => {
   const bad = [];
   D.ENDINGS.forEach(g => g.s.forEach(([ar, tr, en]) => {
