@@ -59,9 +59,25 @@ E.personalize = () => {
   else Object.assign(it, it.base);
 };
 
+/* ---------- every other kind of word on the schedule ----------
+   News words, Qur'an words, words looked up in stories, verb forms, case endings and words with several meanings aren't course items, but they come back in review
+   like the rest. Each kind has a prefix, and its id is the prefix, a colon and the word's key: news:في. The page that owns a kind says how
+   to look one up: E.source('news', { name, get: key => item or null }). E.ITEMS stays the course's own items, so use E.item(id) for any id.
+   Each kind also keeps its older record in the progress (box), which says whether it was known last time and when it was first met. */
+const KINDS = { news: 'cards', quran: 'qwords', verb: 'conj', ending: 'endings', many: 'many', story: 'swords' };
+const SOURCES = {}, found = {};
+E.source = (kind, src) => { SOURCES[kind] = src; };
+E.kindOf = id => { const k = id.slice(0, Math.max(0, id.indexOf(':'))); return KINDS[k] ? k : 'course'; };
+E.item = id => {
+  if (ITEMS[id]) return ITEMS[id]; if (found[id]) return found[id];
+  const k = E.kindOf(id), src = SOURCES[k], it = src && src.get(id.slice(k.length + 1));
+  return it ? found[id] = Object.assign({ id, unit: null, ext: k }, it) : null;
+};
+const boxId = (box, key) => Object.keys(KINDS).find(k => KINDS[k] === box) + ':' + key;
+
 /* ---------- state ---------- */
 const KEY = 'arabic-lab-v1';
-const fresh = () => ({ app: 'arabic-lab', v: 1, t: 0, points: 0, earned: 0, lost: 0, items: {}, units: {}, days: {}, freezes: 0, usedFreezes: [], badges: {}, log: [], speakPasses: 0, pairStats: { n: 0, ok: 0 }, skills: {}, stories: {},
+const fresh = () => ({ app: 'arabic-lab', v: 1, t: 0, points: 0, earned: 0, lost: 0, items: {}, units: {}, days: {}, freezes: 0, usedFreezes: [], badges: {}, log: [], speakPasses: 0, pairStats: { n: 0, ok: 0 }, skills: {}, stories: {}, answers: [],
   settings: { translit: 'auto', voice: 'auto', rate: 0.85, goal: 60, ai: true } });
 let S = fresh();
 E.S = () => S;
@@ -73,7 +89,7 @@ E.save = () => { S.t = Date.now(); LS.set(S); clearTimeout(saveT); saveT = setTi
 
 /* Merge another copy of the progress (another device) into this one. Safe in any order.
    Every progress field needs a rule here and a sample in tests/sync.test.js, or it is lost between devices. */
-const LOG_MAX = 400, RETENTION_MAX = 20;
+const LOG_MAX = 400, RETENTION_MAX = 20, ANSWERS_MAX = 2000;
 /* Compare as saved: undefined fields and the order of keys don't count. */
 const canon = x => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(k => [k, canon(x[k])])) : x;
 const same = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
@@ -110,6 +126,7 @@ E.merge = o => {
   const ahead = (o.earned || 0) - (S.earned || 0) || (o.lost || 0) - (S.lost || 0);
   if (ahead > 0) { S.earned = o.earned || 0; S.lost = o.lost || 0; S.points = o.points || 0; n++; }
   put(S, 'log', mergeList(S.log, o.log, x => x[0], LOG_MAX));
+  put(S, 'answers', mergeList(S.answers, o.answers, x => x[0], ANSWERS_MAX));
   if ((o.retention || []).length) put(S, 'retention', mergeList(S.retention, o.retention, x => x.at, RETENTION_MAX));
   for (const k of ['speakPasses', 'selfSpeak', 'fast']) put(S, k, newer(S[k], o[k]));
   S.skills = S.skills || {}; S.stories = S.stories || {};
@@ -118,7 +135,7 @@ E.merge = o => {
   if ((op.n - ps.n || op.ok - ps.ok) > 0) put(S, 'pairStats', op);
   for (const [k, v] of Object.entries(o.stories || {})) { const m = S.stories[k] || {}; const r = { read: Math.max(m.read || 0, v.read || 0), listen: Math.max(m.listen || 0, v.listen || 0) }; if (!same(r, { read: m.read || 0, listen: m.listen || 0 })) { S.stories[k] = r; n++; } }
   /* Words and verb forms practised on cards: the newest answer wins, and the day each was first met is kept. */
-  for (const box of ['cards', 'qwords', 'conj', 'endings', 'many']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
+  for (const box of ['cards', 'qwords', 'conj', 'endings', 'many', 'swords']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
   for (const [d, v] of Object.entries(o.steps || {})) put(S.steps = S.steps || {}, d, Object.assign({}, S.steps[d], v));
   /* Ear training: the copy with more answers wins. Stories told back: the most times, and the latest day. */
   for (const [k, v] of Object.entries(o.ears || {})) { const m = (S.ears = S.ears || {})[k]; if (!m || v.n > m.n || (v.n === m.n && v.t > m.t)) put(S.ears, k, v); }
@@ -135,6 +152,7 @@ E.merge = o => {
       if (d > 0 || (!d && JSON.stringify(canon(x)) > JSON.stringify(canon(y)))) put(m[part], k, x);
     }
   }
+  adopt();   /* a copy from an older version may bring words that aren't on the schedule yet */
   if (o.quran && (!S.quran || o.quran.at > S.quran.at)) put(S, 'quran', o.quran);
   for (const [k, v] of Object.entries(o.hifz || {})) { const all = S.hifz = S.hifz || {}, m = all[k]; if (!m || v.t > m.t || (v.t === m.t && v.on > m.on)) put(all, k, v); }
   if (o.qread) {
@@ -211,19 +229,85 @@ E.saveTo = async where => {
   return done;
 };
 
-/* ---------- spaced repetition ---------- */
+/* ---------- spaced repetition ----------
+   One schedule for every kind of word. A record is { lvl, reps, lapses, due, first, last, upDay }. lvl goes up by one for a right answer
+   on a day the word was due (or nearly), so level 3 means it was right on three separate days: that is what the app calls learned. */
 const STEPS = [0, 1, 3, 7, 16, 35, 90, 180];
+const LEARNED = 3;
 E.rec = id => S.items[id] || null;
 E.seen = id => !!S.items[id];
 E.isDue = id => { const r = S.items[id]; return r && r.due <= E.today(); };
-E.grade = (id, ok) => {
-  const t = E.today(); const r = S.items[id] || { lvl: 0, reps: 0, lapses: 0, due: t, first: Date.now() };
-  r.reps = (r.reps || 0) + 1; r.last = Date.now();
-  /* A level is earned at most once a day: answering the same item five times in one sitting is not five days of memory. */
-  if (ok) { if (r.upDay !== t || !r.lvl) { r.lvl = Math.min(STEPS.length - 1, (r.lvl || 0) + 1); r.upDay = t; } r.due = E.addDays(t, STEPS[r.lvl]); }
-  else { r.lapses = (r.lapses || 0) + 1; r.lvl = Math.max(0, (r.lvl || 0) - 2); r.due = t; }
-  S.items[id] = r;
+E.learned = id => ((S.items[id] || {}).lvl || 0) >= LEARNED;
+const dayNo = key => { const [y, m, d] = key.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / DAY); };
+const daysSince = at => at ? Math.max(0, dayNo(E.today()) - dayNo(E.today(new Date(at)))) : 0;
+
+/* Timing that learns from the person. Each answer given a day or more after the last one is kept in answers: [when, id, 1 or 0, days since
+   the last answer, level then, how it was asked, times missed by then]. The standard gaps assume nine words in ten are still remembered when they come back.
+   Once there are enough answers, each of four groups (short or long gaps, words often missed or not) gets its own stretch: the one that
+   best explains what was remembered. A few answers move it only a little, and it never goes below half or above double. */
+const TIMING_FROM = 300, GROUP_FROM = 40, HARD = 2;
+const groupOf = (lvl, lapses) => (lvl >= 4 ? 'long' : 'short') + ((lapses || 0) >= HARD ? 'Hard' : '');
+/* The chance of remembering after t days when the gap g suits this person: 1 straight away, 0.9 at t = g, then falling ever more slowly. */
+const chance = (t, g) => 1 / Math.sqrt(1 + .2346 * t / g);
+const fit = list => {
+  let best = 1, top = -Infinity;
+  for (let i = -20; i <= 20; i++) {
+    const m = 2 ** (i / 20); let l = -((Math.log(m) / .35) ** 2) / 2;
+    for (const [t, g, ok, guess] of list) { const p = guess + (1 - guess) * chance(t, g * m); l += Math.log(ok ? p : 1 - p); }
+    if (l > top + 1e-9) { top = l; best = m; }
+  }
+  return best;
 };
+let timed = null, timedAt = '';
+E.timing = () => {
+  const list = (S.answers || []).filter(x => x[4] >= 1 && x[3] >= 1), key = `${list.length}:${(list[list.length - 1] || [])[0]}`;
+  if (timed && timedAt === key) return timed;
+  const groups = {}; timedAt = key;
+  /* One in four choices is right by luck. */
+  for (const [, , ok, days, lvl, how, lapses] of list) { const g = groupOf(lvl, lapses); (groups[g] = groups[g] || []).push([days, STEPS[lvl] || 180, ok, how === 'pick' ? .25 : 0]); }
+  const on = list.length >= TIMING_FROM;
+  return timed = { on, n: list.length, need: TIMING_FROM, right: list.filter(x => x[2]).length, stretch: Object.fromEntries(Object.entries(groups).filter(([, l]) => on && l.length >= GROUP_FROM).map(([k, l]) => [k, fit(l)])) };
+};
+const stretch = (lvl, r) => E.timing().stretch[groupOf(lvl, r && r.lapses)] || 1;
+/* How many days until a word at this level comes back. */
+E.gap = (lvl, r) => lvl < 1 ? 0 : Math.max(1, Math.round(STEPS[lvl] * stretch(lvl, r)));
+/* The chance, 0 to 1, that a word is remembered now. A new word has none. */
+E.recall = id => { const r = S.items[id]; if (!r) return 0; if (!r.lvl) return .5; return chance(daysSince(r.last || r.first), E.gap(r.lvl, r)); };
+
+/* Every answer in the app comes through here. how: pick (chose it), build (tiles), type, say, card (recalled, then checked), write or hear.
+   helped: right, but with choices or a hint on a word that was ready for more, so it doesn't move up. */
+E.grade = (id, ok, { how = 'pick', helped = false } = {}) => {
+  if (E.studied) E.studied(id);
+  const t = E.today(), now = Date.now(), r = S.items[id] || { lvl: 0, reps: 0, lapses: 0, due: t, first: now }, days = daysSince(r.last || (r.placed && r.first));
+  if (days >= 1 && how !== 'claim') S.answers = (S.answers || []).concat([[now, id, ok ? 1 : 0, days, r.lvl || 0, how, r.lapses || 0]]).slice(-ANSWERS_MAX);
+  r.reps = (r.reps || 0) + 1; r.last = now; r.ok = ok ? 1 : 0;
+  /* A level is earned at most once a day: answering the same item five times in one sitting is not five days of memory.
+     Nor is practising it every day: until half the gap has passed, a right answer only starts the gap again. */
+  if (ok) {
+    const early = r.lvl > 0 && r.due > t && days * 2 < E.gap(r.lvl, r);
+    if ((r.upDay !== t && !early && !helped) || !r.lvl) { r.lvl = Math.min(STEPS.length - 1, (r.lvl || 0) + 1); r.upDay = t; }
+    const due = E.addDays(t, E.gap(r.lvl, r)); r.due = early && r.due > due ? r.due : due;
+  } else { r.lapses = (r.lapses || 0) + 1; r.lvl = Math.max(0, (r.lvl || 0) - 2); r.due = r.upDay = t; }
+  S.items[id] = r;
+  const box = KINDS[E.kindOf(id)];
+  if (box) { const all = S[box] = S[box] || {}, k = id.slice(id.indexOf(':') + 1), was = all[k]; all[k] = { k: ok ? 1 : 0, t: now, f: was ? was.f : t }; }
+};
+/* Words practised before they had a place on the schedule get one, worked out only from what was saved, so two devices agree:
+   a word known last time starts at level 2, a missed one at the beginning. An answer given since then in an older version of the app, on
+   another device, is counted here too. Those already overdue are spread out, so they don't all come at once. */
+const PER_DAY = 12;
+const adopt = () => {
+  const t = E.today(), late = [];
+  for (const [kind, box] of Object.entries(KINDS)) for (const [k, c] of Object.entries(S[box] || {})) {
+    const id = `${kind}:${k}`, r = S.items[id]; if (r && (r.last || 0) >= c.t) continue;
+    if (r) { r.last = c.t; r.ok = c.k; r.reps = (r.reps || 0) + 1; if (!c.k) { r.lvl = Math.max(0, r.lvl - 2); r.lapses = (r.lapses || 0) + 1; } r.due = E.addDays(E.today(new Date(c.t)), c.k ? E.gap(Math.max(1, r.lvl), r) : 0); continue; }
+    const due = E.addDays(E.today(new Date(c.t)), c.k ? STEPS[2] : 0);
+    S.items[id] = { lvl: c.k ? 2 : 0, reps: 1, lapses: c.k ? 0 : 1, first: c.f ? Math.min(c.t, new Date(c.f + 'T12:00').getTime()) : c.t, last: c.t, ok: c.k, due };
+    if (due < t) late.push([c.k, c.t, id]);
+  }
+  late.sort(([a, x, i], [b, y, j]) => a - b || x - y || (i < j ? -1 : 1)).forEach(([, , id], i) => { S.items[id].due = E.addDays(t, Math.floor(i / PER_DAY)); });
+};
+adopt();
 /* Placement: mark units passed and put their items in review at an easy level, spread over the next week. */
 E.applyPlacement = unitIds => {
   const t = E.today();
@@ -233,7 +317,19 @@ E.applyPlacement = unitIds => {
   });
 };
 E.learn = id => { if (!S.items[id]) S.items[id] = { lvl: 0, reps: 0, lapses: 0, due: E.today(), first: Date.now() }; };
-E.dueItems = () => Object.keys(S.items).filter(id => ITEMS[id] && E.isDue(id)).sort((a, b) => (S.items[a].due > S.items[b].due ? 1 : -1));
+/* Everything due, of every kind, the longest overdue for its gap first. */
+E.dueItems = () => { const t = dayNo(E.today()), late = id => { const r = S.items[id]; return (t - dayNo(r.due)) / Math.max(1, E.gap(r.lvl || 0, r)); }; return Object.keys(S.items).filter(id => E.isDue(id) && E.item(id)).map(id => [late(id), id]).sort(([a, i], [b, j]) => b - a || (i < j ? -1 : 1)).map(x => x[1]); };
+/* Course items met, and the real measures: words right on three separate days, and words still right 30 days or more after they were first met. */
+E.met = () => Object.keys(S.items).filter(id => ITEMS[id]);
+const MONTH = 30;
+E.measures = () => {
+  const words = Object.keys(S.items).filter(id => { const it = E.item(id); return it && !['letter', 'mark', 'pair'].includes(it.kind); });
+  const asked = words.filter(id => { const r = S.items[id]; return r.last && dayNo(E.today(new Date(r.last))) - dayNo(E.today(new Date(r.first))) >= MONTH; });
+  /* Records from before ok was saved: a miss made a word due the same day, so a later due date means the last answer was right. */
+  const kept = asked.filter(id => { const r = S.items[id]; return r.ok !== undefined ? r.ok : r.due > E.today(new Date(r.last)); });
+  const firsts = words.map(id => S.items[id].first).filter(Boolean), from = firsts.length ? E.addDays(E.today(new Date(Math.min(...firsts))), MONTH) : '';
+  return { met: words.length, learned: words.filter(E.learned).length, asked: asked.length, kept: kept.length, from };
+};
 E.strength = id => { const r = S.items[id]; return r ? Math.min(1, (r.lvl || 0) / 5) : 0; };
 
 /* ---------- points, streaks, badges ---------- */
@@ -272,8 +368,8 @@ E.BADGES = [
   { id: 'roots', t: 'Root reader', d: 'Passed the roots unit', test: () => !!(S.units.u7 && S.units.u7.passed) },
   { id: 'prayer', t: 'Prayer understood', d: 'Passed the prayer unit', test: () => !!(S.units.a1 && S.units.a1.passed) },
   { id: 'fatiha', t: 'Al-Fātiḥa', d: 'Understands every word of al-Fātiḥa', test: () => !!(S.units.a2 && S.units.a2.passed) },
-  { id: 'w50', t: '50 words', d: 'Learned 50 items', test: () => Object.keys(S.items).length >= 50 },
-  { id: 'w150', t: '150 words', d: 'Learned 150 items', test: () => Object.keys(S.items).length >= 150 },
+  { id: 'w50', t: '50 words', d: 'Learned 50 items', test: () => E.met().length >= 50 },
+  { id: 'w150', t: '150 words', d: 'Learned 150 items', test: () => E.met().length >= 150 },
   { id: 'speak10', t: 'Speaks up', d: '10 phrases said and recognised', test: () => (S.speakPasses || 0) >= 10 },
   { id: 'ear', t: 'Trained ear', d: '20 sound pairs heard right', test: () => (S.pairStats.ok || 0) >= 20 },
   { id: 's7', t: 'One week', d: 'A 7-day streak', test: () => E.streak() >= 7 },
@@ -282,7 +378,14 @@ E.BADGES = [
 E.checkBadges = () => { const got = []; for (const b of E.BADGES) if (!S.badges[b.id] && b.test()) { S.badges[b.id] = Date.now(); got.push(b); } return got; };
 
 /* ---------- unlocks ---------- */
-E.unlocked = id => { const u = E.unit(id); if (!u) return false; if (!u.req) return true; return !!(S.units[u.req] && S.units[u.req].passed); };
+/* "One kind of Arabic first" (settings.oneArabic, off unless chosen): fusha keeps the dialect branches closed until the main path is passed;
+   egy opens Egyptian after Unit 6 and keeps the rest of the main path and Levantine closed until it is passed. A unit already begun stays open. */
+const ONE = { fusha: ['Standard Arabic', u => u.branch === 'B' || u.branch === 'C', u => !u.branch], egy: ['Egyptian', u => u.branch === 'C' || (!u.branch && +u.n > 6), u => u.branch === 'B'] };
+E.heldBy = id => {
+  const one = ONE[S.settings.oneArabic], u = E.unit(id); if (!one || !u || !one[1](u) || E.passed(id) || (E.unitItems[id] || []).some(x => !x.extra && S.items[x.id])) return '';
+  return D.UNITS.filter(one[2]).every(x => E.passed(x.id)) ? '' : `Waits while you learn ${one[0]} first. You can change that in Me → Settings.`;
+};
+E.unlocked = id => { const u = E.unit(id); if (!u || E.heldBy(id)) return false; if (!u.req) return true; return !!(S.units[u.req] && S.units[u.req].passed); };
 E.passed = id => !!(S.units[id] && S.units[id].passed);
 E.unitProgress = id => { const list = E.unitItems[id] || []; const seen = list.filter(x => S.items[x.id]).length; const strong = list.filter(x => E.strength(x.id) >= 0.4).length; return { total: list.length, seen, strong }; };
 /* Honesty rules. A failed checkpoint locks for 15 minutes unless you practise the unit first, so it can't be retaken
@@ -292,7 +395,7 @@ E.checkWait = id => { const st = S.units[id] || {}; if (!st.failAt || (st.practi
 E.retainPool = () => { const old = Date.now() - 7 * 864e5; return D.UNITS.filter(u => { const st = S.units[u.id]; return st && st.passed && st.passed <= old; }); };
 E.retainDue = () => { const units = E.retainPool(); if (units.length < 2) return false; const last = (S.retention || []).slice(-1)[0]; return !last || Date.now() - last.at >= 7 * 864e5; };
 E.allLearned = id => { const p = E.unitProgress(id); return p.total > 0 && p.seen >= p.total; };
-E.nextUnit = () => D.UNITS.find(u => !u.branch && E.unlocked(u.id) && !E.passed(u.id)) || D.UNITS.find(u => E.unlocked(u.id) && !E.passed(u.id));
+E.nextUnit = () => (S.settings.oneArabic === 'egy' && D.UNITS.find(u => u.branch === 'B' && E.unlocked(u.id) && !E.passed(u.id))) || D.UNITS.find(u => !u.branch && E.unlocked(u.id) && !E.passed(u.id)) || D.UNITS.find(u => E.unlocked(u.id) && !E.passed(u.id));
 E.knownWords = () => Object.keys(S.items).map(id => ITEMS[id]).filter(x => x && x.kind !== 'letter' && x.kind !== 'mark' && x.kind !== 'pair');
 
 /* Transliteration fades: shown before Unit 4 passes, then hidden until asked (unless set always/never). */
@@ -313,14 +416,20 @@ const lighten = s => s.split(/(\s+)/).map(word => {
   return cl.map(x => x.c + x.m.join('')).join('');
 }).join('');
 /* Fading, word by word (settings.fade, on unless it is 'off'): once marks thin out, a word keeps all of them until it is learned (level 3), then the ones a
-   reader needs, and none once it has lasted a month (level 5). A word that shares its letters with another always keeps some, so they stay apart. */
+   reader needs, and none once it has lasted a month (level 5). A word that can be read more than one way always keeps some: it shares its letters
+   with another word of the course, or with a common word that has other vowels. */
 const FADE = [3, 5]; let byBare = null;
 E.fades = () => (S.settings.vowels || 'auto') === 'auto' && S.settings.fade !== 'off' && E.passed('u9');
+const plainMarks = w => w.replace(/[ًٌٍَُِْ]*$/, ''); let topBare = null;
+const twoWays = word => {
+  if (!topBare) { topBare = {}; Object.values(D.TOP || {}).forEach(x => { const k = E.norm(x.ar); (topBare[k] = topBare[k] || []).push(plainMarks(x.ar)); }); }
+  const w = word.replace(/[؟،.!:«»]/g, ''); return (topBare[E.norm(w)] || []).some(x => x !== plainMarks(w));
+};
 const thin = (word, lvl, twin) => lvl < FADE[0] ? word : lvl < FADE[1] || twin ? lighten(word) : word.replace(/[ً-ْٰ]/g, '');
 const fadeWord = word => {
   if (!byBare) { byBare = {}; Object.values(ITEMS).forEach(x => { if (['word', 'root'].includes(x.kind) && x.tag === 'fusha' && !/\s/.test(x.ar.trim())) (byBare[E.norm(x.ar)] = byBare[E.norm(x.ar)] || []).push(x); }); }
   const k = E.norm(word), its = byBare[k] || byBare[k.replace(/^و?ال/, '')]; if (!its) return word;
-  return thin(word, Math.min(...its.map(x => (S.items[x.id] || {}).lvl || 0)), new Set(its.map(x => x.en)).size > 1);
+  return thin(word, Math.min(...its.map(x => (S.items[x.id] || {}).lvl || 0)), new Set(its.map(x => x.en)).size > 1 || twoWays(word));
 };
 E.vow = (ar, it) => {
   if (!ar || (it && (it.tag === 'quran' || ['letter', 'mark', 'pair'].includes(it.kind)))) return ar;
@@ -339,7 +448,9 @@ E.pieces = st => { if (!lookFn) lookFn = D.mkLookup(D, E.norm); return pieceCach
 E.storyOpen = st => E.passed(st.req);
 E.storyDone = (id, mode, pct) => { S.stories = S.stories || {}; const r = S.stories[id] || (S.stories[id] = {}); const prev = r[mode] || 0; r[mode] = Math.max(prev, pct); return prev; };
 /* Practice page. Flashcards of news words, which aren't course items: k is 1 if known last time, t when that was, f the day the word was first met. Gaps: the best score at each level. */
-E.cardDone = (w, ok, box = 'cards') => { const all = S[box] = S[box] || {}, was = all[w]; all[w] = { k: ok ? 1 : 0, t: Date.now(), f: was ? was.f : E.today() }; };
+E.cardDone = (w, ok, box = 'cards', how = 'card') => E.grade(boxId(box, w), ok, { how });
+/* "I know it": the learner's word for it. It starts at level 2, like a unit skipped by the level test, and review checks it in a few days. */
+E.claim = (w, on, box) => { const id = boxId(box, w); if (on && !E.learned(id)) S.items[id] = Object.assign({ reps: 0, lapses: 0, first: Date.now() }, S.items[id], { lvl: 1, upDay: '', due: E.today() }); E.grade(id, on, { how: 'claim' }); };
 E.gapDone = (id, level, pct) => { const all = S.gaps = S.gaps || {}, r = all[id] = all[id] || {}, was = r[level] || 0; r[level] = Math.max(was, pct); return was; };
 /* Ear training (js/ears.js), by contrast: n answers, ok right ones, h the last 40 (1 right, 0 wrong), ms spent, t when. */
 E.earDone = (id, ok, ms) => { const all = S.ears = S.ears || {}, r = all[id] = all[id] || { n: 0, ok: 0, h: '', ms: 0 }; r.n++; if (ok) r.ok++; r.h = (r.h + (ok ? '1' : '0')).slice(-40); r.ms += ms; r.t = Date.now(); };
@@ -381,6 +492,8 @@ E.qreadAgain = () => {
   q.from = top + 2 - top % 2; q.ends = [...new Set([...(q.ends || []), E.today()])].sort(); E.save();
 };
 E.cardsToday = (box = 'cards') => { const t = E.today(), all = S[box] || {}; return Object.keys(all).filter(w => E.today(new Date(all[w].t)) === t); };
+/* Is there any sound at all: a recording or a voice? */
+E.canPlay = () => E.audio.ok();
 E.showTr = () => { const m = S.settings.translit; if (m === 'always') return true; if (m === 'never') return false; return !E.passed('u4'); };
 
 /* ---------- audio ---------- */

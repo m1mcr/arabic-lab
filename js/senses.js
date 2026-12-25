@@ -34,6 +34,7 @@ X.also = (word, shown) => {
   const has = E.senses(shown), more = x[2].map(m => m[0]).filter(en => !E.senses(en).some(s => has.some(h => h.includes(s) || s.includes(h))));
   return more.length ? `<small>Can also mean: ${esc(more.join('; '))}</small>` : '';
 };
+E.source('many', { get: key => { const x = all.find(x => x.key === key); return x ? { kind: 'many', tag: 'fusha', ar: x.plain, tr: x.exTr, en: x.en, line: line(x), why: x.exEn, choices: x.list.map(m => m[0]) } : null; } });
 const line = x => x.ex.split(' ').map(w => w[0] === '*' ? `<span class="hit">${esc(w.slice(1))}</span>` : esc(w)).join(' ');
 const seen = x => (E.S().many || {})[x.key], known = x => !!(seen(x) || {}).k;
 let run = null;
@@ -60,7 +61,7 @@ X.page = () => {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-many]'); if (!b || b.disabled) return; const a = b.dataset.many;
   if (a === 'start') start(); else if (a === 'stop') run = null; else if (a === 'next') { run.at++; run.pick = null; }
-  else { const { x, opts } = run.qs[run.at], ok = opts[run.pick = +b.dataset.i] === x.en; if (ok) run.right++; else run.again.push(x); E.cardDone(x.key, ok, 'many'); E.skill('reading', ok); E.save(); }
+  else { const { x, opts } = run.qs[run.at], ok = opts[run.pick = +b.dataset.i] === x.en; if (ok) run.right++; else run.again.push(x); E.cardDone(x.key, ok, 'many', 'pick'); E.skill('reading', ok); E.save(); }
   AL.render(); if (a !== 'pick') window.scrollTo(0, 0);
   const to = document.querySelector({ start: '.opts .opt', next: '.opts .opt,[data-many=start]', pick: '[data-many=next]', stop: '[data-many=start]' }[a]); if (to) to.focus({ preventScroll: true });
 });

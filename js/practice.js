@@ -20,13 +20,22 @@ const quran = () => qur = qur || window.AL_QURAN.words.list.map(([ar, tr, en, n,
 /* s12 is the words of surah 12 (surah-words.js). */
 const ofSurah = k => /^s\d+$/.test(k || '') && +k.slice(1);
 const words = k => ofSurah(k) ? AL.surahWords.cards(ofSurah(k)) : k === 'mine' ? mine() : k === 'qur' ? quran() : top(TOPS[k]);
+/* The same words in review (E.item): what a question needs, and other words to choose from, near it in the list. */
+const near = (list, key, m) => { const i = list.findIndex(c => c.key === key); return list.slice(Math.max(0, i - 30), i + 31).filter(c => c.key !== key).map(c => m(c)); };
+const asItem = (kind, tag, list) => c => ({ id: `${kind}:${c.key}`, kind, tag, ar: c.ar, tr: c.tr, en: c.en, say: c.say, eg: c.eg, rivals: () => near(list(), c.key, x => ({ id: `${kind}:${x.key}`, ar: x.ar, tr: x.tr, en: x.en })) });
+let news = null; const allNews = () => news = news || [...words('t1'), ...words('t2')];
+const find = (list, key, m) => { const c = list.find(c => c.key === key); return c ? m(c) : null; };
+E.source('news', { get: key => find(allNews(), key, asItem('news', 'fusha', allNews)) });
+E.source('quran', { get: key => find(quran(), key, asItem('quran', 'quran', quran)) || find(AL.surahWords ? AL.surahWords.loaded() : [], key, asItem('quran', 'quran', quran)) });
+/* The place of a card in the schedule. */
+const idOf = c => c.item ? c.key : `${c.box === 'qwords' ? 'quran' : 'news'}:${c.key}`;
 const seenAs = c => (S()[c.box || 'cards'] || {})[c.key] || {};
 const known = c => c.item ? E.strength(c.key) >= .4 : !!seenAs(c).k;
 const lastSeen = c => (c.item ? (E.rec(c.key) || {}).last : seenAs(c).t) || 0;
 const chosen = () => ofSurah(set) ? 'qur' : set || (mine().length >= PAIRS ? 'mine' : 't1');
 /* Two cards with the same Arabic letters or an overlapping meaning would make a pair with two right answers. */
-/* What to practise next: words missed last time, then new ones in order, then known ones, each longest ago first. */
-const stage = c => known(c) ? 2 : lastSeen(c) ? 0 : 1;
+/* What to practise next: words missed last time or due for review, then new ones in order, then known ones, each longest ago first. */
+const stage = c => !lastSeen(c) ? known(c) ? 2 : 1 : !known(c) || E.isDue(idOf(c)) ? 0 : 2;
 const next = (k, n) => distinct(words(k).map((c, i) => [c, i]).sort(([a, i], [b, j]) => stage(a) - stage(b) || lastSeen(a) - lastSeen(b) || i - j).map(x => x[0]), n);
 const distinct = (list, n) => {
   const out = [], used = new Set();
@@ -38,13 +47,12 @@ const distinct = (list, n) => {
 };
 
 /* The Three steps page: n new common words the course hasn't taught, after some to look back at: ones missed last time (up to n)
-   and a few known a week or more ago. Words already answered today are left out. */
-const WEEK = 7 * 864e5;
+   and a few known ones that are due for review. Words already answered today are left out. */
 const inQ = () => !!S().settings.stepsQuran, stepWords = () => inQ() ? quran() : [...words('t1'), ...words('t2')], met = c => lastSeen(c) || !inQ() && E.knowsNews(c.ar);
 const common = n => {
   const today = new Set(E.cardsToday(inQ() ? 'qwords' : 'cards')), all = stepWords().filter(c => !today.has(c.key));
   const seen = all.filter(lastSeen).sort((a, b) => lastSeen(a) - lastSeen(b)), learnt = seen.filter(known);
-  const old = learnt.filter(c => Date.now() - lastSeen(c) >= WEEK).slice(0, Math.ceil(n / 5));
+  const old = learnt.filter(c => E.isDue(idOf(c))).slice(0, Math.ceil(n / 5));
   const back = [...seen.filter(c => !known(c)).slice(0, n), ...old], fresh = all.filter(c => !met(c));
   const list = distinct([...back, ...fresh], back.length + n);
   return list.length ? list : distinct(learnt, n);
@@ -103,7 +111,7 @@ function cards() {
   const r = run, ok = r.all.filter(c => r.first[c.key]).length;
   if (!r.left.length) {
     const miss = r.all.filter(c => !r.first[c.key]);
-    return `${head('Round finished')}<div class="px"><div class="card pxend peach"><b class="num">${ok} of ${r.all.length}</b><p>recalled first time.${r.set === 'mine' ? ' Your review dates have moved to match.' : ''}</p>
+    return `${head('Round finished')}<div class="px"><div class="card pxend peach"><b class="num">${ok} of ${r.all.length}</b><p>recalled first time. They will come back in Review just before you would forget them.</p>
       <div class="row">${r.steps ? '<a class="btn p" href="#steps">Back to your three steps</a>' : `<button class="btn p" data-px="cards" data-k="${r.set}">Next cards</button><button class="btn" data-px="matchthese">Match these words</button>`}</div></div>
       ${miss.length ? `<div class="card"><h3>Worth another look</h3>${AL.parts.wlist(miss.map(c => AL.parts.wrow({ ar: c.ar, tr: c.tr, en: c.en })))}</div>` : ''}</div>`;
   }
@@ -177,7 +185,7 @@ const answer = ok => {
   const r = run, c = r.left.shift();
   if (!(c.key in r.first)) {
     r.first[c.key] = ok;
-    if (c.item) E.grade(c.key, ok); else { E.cardDone(c.key, ok, c.box); if (!!c.box === inQ()) AL.steps.check(); }
+    if (c.item) E.grade(c.key, ok, { how: r.say ? 'say' : 'card' }); else { E.cardDone(c.key, ok, c.box, r.say ? 'say' : 'card'); if (!!c.box === inQ()) AL.steps.check(); }
     E.skill('vocab', ok);
   }
   if (!ok) r.left.splice(Math.min(3, r.left.length), 0, c);

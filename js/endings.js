@@ -9,6 +9,9 @@ const all = D.ENDINGS.flatMap(g => g.s.map(([ar, tr, en, why], i) => {
   const form = ws[at].replace(/[؟.،]/g, ''); return { g, key: `${g.id}:${i}`, ws, at, by, form, forms: D.endingsOf(ws[at], g.verb), ar: ws.join(' '), tr, en, why: why || g.rule };
 }));
 X.all = all;
+/* In review only the ending is asked for; finding its cause stays on this page. */
+E.source('ending', { get: key => { const q = all.find(q => q.key === key); return q ? { kind: 'ending', tag: 'fusha', ar: q.ar, tr: q.tr, en: q.en, form: q.form, forms: q.forms, why: q.why,
+  line: q.ws.map((w, i) => i === q.at ? `<span class="hit">${esc(bare(w.replace(/[؟.،]/g, '')))}</span>` : esc(w)).join(' ') } : null; } });
 const seen = q => (E.S().endings || {})[q.key], known = q => !!(seen(q) || {}).k;
 const of = id => all.filter(q => id === 'all' || q.g.id === id);
 const start = id => {
@@ -47,7 +50,7 @@ document.addEventListener('click', e => {
   else if (a === 'pick') run.pick = +b.dataset.i;
   else if (a === 'tap') {
     const r = run, q = r.qs[r.at]; r.tap = +b.dataset.i; const ok = q.forms[r.pick] === q.form && r.tap === q.by, first = r.at < r.n;
-    if (first) { E.cardDone(q.key, ok, 'endings'); E.skill('reading', ok); if (ok) r.right++; else r.again.push(q); }
+    if (first) { E.cardDone(q.key, ok, 'endings', 'pick'); E.skill('reading', ok); if (ok) r.right++; else r.again.push(q); }
     if (!ok) r.qs.push(q);
     E.save();
   } else if (a === 'next') { run.at++; run.pick = run.tap = null; window.scrollTo(0, 0); if (run.at === run.qs.length) { E.award(run.right || 1, 'Case endings'); E.checkBadges(); E.save(); } }

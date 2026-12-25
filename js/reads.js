@@ -6,7 +6,7 @@ const strip = k => [k, k.replace(/^و/, ''), k.replace(/^و?ال/, '')];
 const extra = () => {
   const s = E.S(), out = new Set();
   Object.entries(s.cards || {}).forEach(([w, c]) => { if (c.k) out.add(E.norm(w)); });
-  Object.keys(s.items).forEach(id => { if (id.startsWith('news:')) out.add(E.norm(id.slice(5))); });
+  Object.keys(s.items).forEach(id => { if (/^(news|story):/.test(id)) out.add(E.norm(id.slice(id.lastIndexOf(':') + 1))); });
   D.STORIES.forEach(st => { const r = (s.stories || {})[st.id]; if (r && (r.read || r.listen)) E.pieces(st).flat().forEach(p => { if (['new', 'common'].includes(p.src)) out.add(E.norm(p.text)); }); });
   return out;
 };
@@ -32,4 +32,27 @@ X.easiest = n => {
   const left = D.STORIES.filter(st => E.storyOpen(st) && !rec(st).read), next = left.find(st => st.set === 'common');
   return X.byEase(left.filter(st => st.set !== 'common' || st === next)).slice(0, n);
 };
+
+/* Words looked up in a story join the review schedule: as the course word they are (or come from), as a news word, or else as a story word,
+   whose key is the kind of Arabic and the bare word. */
+const bare = p => p.text.replace(/[؟،.!:«»…]/g, '').trim();
+let newsKey = null, words = null;
+const newsOf = k => { if (!newsKey) { newsKey = {}; Object.entries(D.TOP).forEach(([r, x]) => { const n = E.norm(x.ar); if (!newsKey[n]) newsKey[n] = window.AL_FREQ[r - 1][0]; }); } return newsKey[k]; };
+const storyWords = () => {
+  if (words) return words; words = new Map();
+  D.STORIES.forEach(st => E.pieces(st).flat().forEach(p => { const key = `${st.tag}:${E.norm(p.text)}`; if (p.en && !p.id && !p.base && p.src !== 'name' && !words.has(key)) words.set(key, { ar: bare(p), tr: p.tr || '', en: p.en, tag: st.tag }); }));
+  return words;
+};
+E.source('story', { get: key => {
+  const x = storyWords().get(key); if (!x) return null;
+  const all = [...storyWords()].filter(([k, y]) => k !== key && y.tag === x.tag), at = [...storyWords().keys()].indexOf(key);
+  return Object.assign({ kind: 'story', rivals: () => all.slice(Math.max(0, at - 20), at + 20).map(([k, y]) => Object.assign({ id: 'story:' + k }, y)) }, x);
+} });
+X.wordId = (p, st) => {
+  if (p.src === 'name') return null; if (p.id && E.ITEMS[p.id]) return p.id; if (p.base) return p.base.id;
+  const k = E.norm(p.text), news = st.tag === 'fusha' && newsOf(k); if (news) return 'news:' + news;
+  return storyWords().has(`${st.tag}:${k}`) ? `story:${st.tag}:${k}` : null;
+};
+/* At most eight from one story, so that reading never floods the reviews. Returns how many were new to the schedule. */
+X.keep = ids => { const fresh = [...ids].filter(id => !E.S().items[id] && E.item(id)).slice(0, 8); fresh.forEach(E.learn); return fresh.length; };
 })(window.AL = window.AL || {});

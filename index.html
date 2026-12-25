@@ -567,6 +567,7 @@ input[type=color]{width:52px;height:40px;padding:3px;border:1.5px solid var(--li
 .shorts .wr .row{flex-wrap:nowrap}
 /* Tell it back */
 .rtime{font-size:clamp(44px,9vw,64px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.rhelp{list-style:none;margin:16px 0 0;padding:0;text-align:start}.rhelp li{padding:10px 0;border-top:1px solid var(--line)}.rhelp .ar{font-size:24px;line-height:1.7;margin-inline-end:12px}
+.rcheck{list-style:none;margin:0;padding:0}.rcheck li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.rcheck .ar{display:block;font-size:24px;line-height:1.7}
 .rsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px;padding:0;list-style:none;font-size:14px;text-align:center}.rsteps li{padding:10px 6px;border-radius:12px;background:var(--pan)}.rsteps .on{background:var(--yel);font-weight:700}.rsteps .did{background:var(--sage)}
 /* Ear training */
 .earopts .opt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px}.earopts .ar{font-size:44px;line-height:1.5}.earword .ar{font-size:clamp(38px,7vw,52px);line-height:1.6}.earword .hit{color:var(--orange)}
@@ -575,6 +576,11 @@ input[type=color]{width:52px;height:40px;padding:3px;border:1.5px solid var(--li
 .wpad{width:100%;max-width:380px;aspect-ratio:1;border-radius:18px;border:2px dashed var(--line);background:var(--pan);touch-action:none;display:block;margin:12px auto;cursor:crosshair}.wpad.wide{max-width:640px;aspect-ratio:2}
 .wask{text-align:center}.wask h2{margin-bottom:4px}.wans{display:flex;gap:8px 28px;justify-content:center;align-items:center;flex-wrap:wrap}.wans .ar{font-size:clamp(46px,8vw,64px);line-height:1.5}
 @media(max-width:720px){.easyrow{grid-template-columns:1fr}.shorts .wr .w-ar{display:none}.rsteps{font-size:13px}}
+/* Review sessions matched to the learner, and the review page's measures */
+.lift{display:flex;gap:6px;flex:none}.qbig .turned{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.runf .runin>.row{gap:10px}.duekinds{width:100%;gap:8px}.below{margin-top:16px}.timing{margin:0;padding-left:18px;line-height:1.7}
+.qbig .esent .hit{border-radius:8px;background:var(--yel);padding:0 8px}
+@media(max-width:480px){.lift .btn{padding-inline:10px}}
 </style>
 </head>
 <body>
@@ -591,7 +597,7 @@ input[type=color]{width:52px;height:40px;padding:3px;border:1.5px solid var(--li
   </nav>
   <div class="hud">
     <span class="chip fire" title="Day streak"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg><b id="h-streak">0</b></span>
-    <span class="chip" title="Points"><svg class="ic" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><b id="h-pts">0</b></span>
+    <span class="chip" title="Words learned: right on three separate days"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><b id="h-pts">0</b></span>
     <span class="chip rk" id="h-rank"></span>
   </div>
 </div></header>

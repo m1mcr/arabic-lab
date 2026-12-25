@@ -29,7 +29,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-qw]'); if (!b) return;
   if (band === null) band = +document.querySelector('#qwband').value;   /* stay on this group while ticking words off */
   if (b.dataset.qw === 'fresh') fresh = !fresh;
-  else { const c = AL.practice.quran()[b.dataset.i]; E.cardDone(c.key, !AL.practice.known(c), 'qwords'); E.save(); }
+  else { const c = AL.practice.quran()[b.dataset.i]; E.claim(c.key, !AL.practice.known(c), 'qwords'); E.save(); }
   AL.render();
   const to = document.querySelector(b.dataset.qw === 'fresh' ? '[data-qw=fresh]' : `[data-qw=know][data-i="${b.dataset.i}"]`); if (to) to.focus({ preventScroll: true });
 });

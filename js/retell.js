@@ -3,7 +3,7 @@
 (function (AL) {
 const D = AL.D, E = AL.E, esc = E.esc, I = AL.L.I, X = AL.retell = {};
 const TIME = [12, 9, 6];   /* seconds a line, each time */
-const HELP = ['The story in English, and its main words', 'Only the main words', 'Only the title'];
+const HELP = ['The story in English, and its main words', 'Only the main words', 'Only the title and the lines you marked'];
 let run = null, clock = null;
 const story = id => D.STORIES.find(s => s.id === id), rec = id => (E.S().retold || {})[id];
 const secs = (st, n) => Math.round(st.lines.length * TIME[n] / 5) * 5, mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -25,19 +25,22 @@ X.offer = st => E.S().settings.retell === 'off' ? '' : `<div class="card sage le
 
 const help = (st, n) => {
   const k = keys(st), row = (l, i) => `<li>${k[i].map(w => `<span class="ar">${esc(shown(st, w))}</span>`).join('')}${n ? '' : `<span>${esc(l[3])}</span>`}</li>`;
-  return n > 1 ? '' : `<ul class="rhelp">${st.lines.map((l, i) => n && !k[i].length ? '' : row(l, i)).join('')}</ul>`;
+  if (n > 1) return run.fix.size ? `<ul class="rhelp">${st.lines.map((l, i) => run.fix.has(i) ? row(l, i) : '').join('')}</ul>` : '';
+  return `<ul class="rhelp">${st.lines.map((l, i) => n && !k[i].length ? '' : row(l, i)).join('')}</ul>`;
 };
 X.page = () => {
   if (!run) return home();
   const r = run, st = story(r.id), done = r.n > 2;
   const steps = `<ol class="rsteps">${TIME.map((_, i) => `<li class="${i < r.n ? 'did' : i === r.n ? 'on' : ''}">${i < r.n ? '✓ ' : ''}${['First', 'Second', 'Third'][i]} time · ${mmss(secs(st, i))}</li>`).join('')}</ol>`;
   const take = r.take && !r.on ? `<button class="btn" data-rt="hear">${I('play')} Hear yourself</button>` : '';
-  const text = r.text ? `<div class="card"><h3>The story</h3>${AL.parts.wlist(st.lines.map(l => AL.parts.wrow({ ar: l[1], arHtml: esc(shown(st, l[1])), en: l[3] })), 'long')}</div>` : '';
+  /* Between tries: check against the story, and mark what to put right next time. */
+  const check = r.n && !done && !r.on ? `<div class="card"><h3>Before the next time, check yourself</h3><p>Read the story through. Mark any line you left out or got stuck on, and say it aloud once.</p><ul class="rcheck">${st.lines.map((l, i) => `<li><button class="btn sm${r.fix.has(i) ? ' b' : ''}" data-rt="fix" data-i="${i}" aria-pressed="${r.fix.has(i)}" aria-label="Line ${i + 1}: ${r.fix.has(i) ? 'marked' : 'mark it'}">${r.fix.has(i) ? 'Marked' : 'Mark'}</button><div><span class="ar" lang="ar">${esc(shown(st, l[1]))}</span><span class="mut">${esc(l[3])}</span></div><button class="play sm" data-a="say" data-t="${esc(l[1])}" aria-label="Play line ${i + 1}">${I('play')}</button></li>`).join('')}</ul></div>` : '';
+  const text = r.text && !check ? `<div class="card"><h3>The story</h3>${AL.parts.wlist(st.lines.map(l => AL.parts.wrow({ ar: l[1], arHtml: esc(shown(st, l[1])), en: l[3] })), 'long')}</div>` : '';
   return `<header class="phead"><div class="ptop"><button class="crumb" data-rt="stop">Tell it back</button></div><div class="chead"><h1>${esc(st.t)}</h1><span class="ar">${esc(st.ar)}</span></div></header>
   <div class="px">${steps}${done ? `<div class="card pxend peach"><b class="num">3 times</b><p>You told the whole story three times, each time faster.</p><div class="row">${take}<button class="btn" data-rt="open" data-s="${st.id}">Tell it again</button><button class="btn p" data-rt="stop">Another story</button>${AL.steps.back()}</div></div>`
     : `<div class="card" style="text-align:center">${r.on ? `<p class="mut" style="margin:0">Tell the story now. Keep going, even with mistakes.</p><div class="rtime" id="rtime" role="timer">${mmss(r.left)}</div><button class="btn p" data-rt="end">I’ve finished</button>`
-      : `<h2>${r.n ? 'Tell the same story again' : 'Tell the story in Arabic'}</h2><p>${r.n ? 'This time there is less help and less time.' : 'Say as much as you can, in your own words.'} You have <b>${secs(st, r.n)} seconds</b>. You will see: ${HELP[r.n].toLowerCase()}.</p><div class="row pxbtns">${take}<button class="btn" data-rt="text" aria-pressed="${!!r.text}">${r.text ? 'Hide' : 'Look at'} the story</button><button class="btn p" data-rt="go">Start</button></div>`}
-      ${r.on ? help(st, r.n) : ''}</div>`}${r.on ? '' : text}</div>`;
+      : `<h2>${r.n ? 'Tell the same story again' : 'Tell the story in Arabic'}</h2><p>${r.n ? 'This time there is less help and less time. Check yourself below first.' : 'Say as much as you can, in your own words.'} You have <b>${secs(st, r.n)} seconds</b>. You will see: ${HELP[r.n].toLowerCase()}.</p><div class="row pxbtns">${take}${r.n ? '' : `<button class="btn" data-rt="text" aria-pressed="${!!r.text}">${r.text ? 'Hide' : 'Look at'} the story</button>`}<button class="btn p" data-rt="go">Start</button></div>`}
+      ${r.on ? help(st, r.n) : ''}</div>`}${r.on ? '' : check + text}</div>`;
 };
 const tick = () => { if (!run || !run.on) return stop(); run.left = Math.max(0, Math.ceil((run.until - Date.now()) / 1000)); const t = document.getElementById('rtime'); if (t) t.textContent = mmss(run.left); if (!run.left) { end(); AL.render(); } };
 const end = () => {
@@ -47,9 +50,10 @@ const end = () => {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-rt]'); if (!b) return; const a = b.dataset.rt;
   if (a === 'hear') { E.replay().then(ok => { if (!ok) AL.toast('There’s no recording to play.'); }); return; }
-  if (a === 'open') { stop(); run = { id: b.dataset.s, n: 0, on: false, text: false, take: false }; window.scrollTo(0, 0); if (location.hash !== '#retell') { X.coming = true; location.hash = 'retell'; return; } }
+  if (a === 'open') { stop(); run = { id: b.dataset.s, n: 0, on: false, text: false, take: false, fix: new Set() }; window.scrollTo(0, 0); if (location.hash !== '#retell') { X.coming = true; location.hash = 'retell'; return; } }
   else if (a === 'stop') { stop(); run = null; }
   else if (a === 'text') run.text = !run.text;
+  else if (a === 'fix') { const i = +b.dataset.i; if (!run.fix.delete(i)) run.fix.add(i); }
   else if (a === 'go') {
     const r = run, s = secs(story(r.id), r.n); Object.assign(r, { on: true, text: false, take: false, left: s, until: Date.now() + s * 1000 });
     E.quiet(); clearInterval(clock); clock = setInterval(tick, 250); window.scrollTo(0, 0);
