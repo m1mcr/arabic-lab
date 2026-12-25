@@ -7,7 +7,7 @@ rm -rf "$OUT"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/web/js/qu
 swiftc -O -o "$APP/Contents/MacOS/ArabicLab" "$HERE/Shared.swift" "$HERE/main.swift" -framework Cocoa -framework WebKit -framework Security -framework Speech -framework AVFoundation
 cp "$ROOT/index.html" "$APP/Contents/Resources/web/"
 cp "$ROOT"/js/*.js "$APP/Contents/Resources/web/js/"; cp "$ROOT"/js/quran/*.js "$APP/Contents/Resources/web/js/quran/"
-cp "$ROOT/FREQUENCY-SOURCES.md" "$ROOT/QURAN-SOURCES.md" "$APP/Contents/Resources/web/"
+cp "$ROOT/FREQUENCY-SOURCES.md" "$ROOT/QURAN-SOURCES.md" "$ROOT/VOICE-SOURCES.md" "$APP/Contents/Resources/web/"
 # icon
 TMP="$OUT/icon"; mkdir -p "$TMP/AppIcon.iconset"
 swiftc -o "$TMP/mkicon" "$HERE/icon.swift" -framework Cocoa
