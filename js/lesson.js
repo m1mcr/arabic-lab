@@ -15,14 +15,18 @@ L.I = I;
 /* ---------- choosing distractors ---------- */
 const pool = (it, kind) => {
   const same = Object.values(E.ITEMS).filter(x => x.id !== it.id && (kind ? kind.includes(x.kind) : x.kind === it.kind));
-  const near = same.filter(x => x.unit === it.unit);
+  const near = same.filter(x => x.unit === it.unit && (!x.extra || E.seen(x.id)));
   return near.length >= 3 ? near.concat(E.pick(same.filter(x => x.unit !== it.unit && E.seen(x.id)), 4)) : same;
 };
+/* Two words of one family can mean nearly the same (a drink: sharāb, mashrūb), so they never share a question. */
+const ALIKE = [['r-skn-2', 'r-skn-5']];
+const alike = (a, b) => { const s = E.senses(a.en); return E.senses(b.en).some(x => s.includes(x)) || ALIKE.some(p => p.includes(a.id) && p.includes(b.id)); };
 const options = (it, key, n = 4, kinds) => {
   const out = [it]; const seenVals = new Set([E.norm(it[key]) || it[key]]);
   for (const x of E.shuffle(pool(it, kinds))) {
     const v = key === 'ar' ? E.norm(x.ar) : x[key]; if (!v || seenVals.has(v)) continue;
     if (key === 'en' && x.en.toLowerCase() === it.en.toLowerCase()) continue;
+    if (it.kind === 'root' && alike(it, x)) continue;
     seenVals.add(v); out.push(x); if (out.length >= n) break;
   }
   return E.shuffle(out);
@@ -96,6 +100,19 @@ L.checkpoint = unitId => {
   const list = E.unitItems[unitId] || []; const n = Math.min(12, Math.max(8, list.length));
   const its = E.pick(list, n); while (its.length < n) its.push(E.pick(list, 1)[0]);
   return { title: 'Checkpoint: ' + E.unit(unitId).title, unit: unitId, mode: 'check', steps: its.map(it => L.question(it, null, 'check')) };
+};
+/* The Roots page. One family: teach the words not met yet, then ask for each by its meaning among its relatives. */
+L.family = rid => {
+  const r = D.ROOTS.find(x => x.id === rid), list = r.words.map(x => E.ITEMS[x.id]), fresh = list.filter(x => !E.seen(x.id));
+  const q = (it, type) => L.question(it, type, 'practice'), steps = fresh.flatMap(it => [{ kind: 'teach', it }, q(it, 'ar-en')]);
+  steps.push(...E.shuffle(list).map(it => q(it, 'in-family')), ...E.pick(list, fresh.length ? 2 : list.length).map((it, i) => q(it, i % 2 ? 'ar-en' : 'hear')));
+  return { title: 'Word family: ' + r.core, mode: 'practice', steps };
+};
+/* Every family met so far, mixed: which root is this word from, and which relative means this. */
+L.metRoots = () => D.ROOTS.filter(r => r.words.some(x => E.seen(x.id)));
+L.families = () => {
+  const its = L.metRoots().flatMap(r => r.words.filter(x => E.seen(x.id)).map(x => E.ITEMS[x.id])).sort((a, b) => E.strength(a.id) - E.strength(b.id));
+  return { title: 'Mixed roots', mode: 'practice', steps: E.shuffle(its.slice(0, 24)).slice(0, 10).map((it, i) => L.question(it, i % 2 ? 'in-family' : 'root-of', 'practice')) };
 };
 L.review = (limit = 15) => {
   const due = E.dueItems().slice(0, limit).map(id => E.ITEMS[id]);
@@ -206,6 +223,12 @@ const hearMe = st => (st.take ? `<button class="btn" data-a="replay">${I('play')
 function ask(st) {
   const it = st.it, t = st.type; let h = '';
   const optHtml = (opts, key) => `<div class="opts">${opts.map((o, i) => `<button class="opt" data-a="choose" data-i="${i}"${key === 'ar' ? ' lang="ar"' : ''}>${key === 'ar' ? `<span class="ar">${esc(o.ar)}</span>` : esc(key === 'tr' ? o.tr : key === 'name' ? o.name + ' · ' + o.tr : o.en)}</button>`).join('')}</div>`;
+  if (!st.opts && t === 'in-family') st.opts = E.shuffle([it, ...E.pick(D.ROOTS.find(r => r.id === it.rootId).words.filter(x => x.id !== it.id && !alike(it, x)), 3)]);
+  if (!st.opts && t === 'root-of') {
+    /* One wrong root shares as many letters as possible (ع ل م and ع م ل), so the order has to be read. */
+    const near = r => r.root.split(' ').filter(c => it.root.includes(c)).length, rest = E.shuffle(D.ROOTS.filter(r => r.id !== it.rootId)).sort((a, b) => near(b) - near(a));
+    st.opts = E.shuffle([D.ROOTS.find(r => r.id === it.rootId), rest[0], ...E.pick(rest.slice(1), 2)].map(r => ({ id: r.id, ar: r.root }))); st.answerId = it.rootId;
+  }
   if (!st.opts && ['ar-en', 'en-ar', 'hear', 'letter-sound', 'hear-letter', 'mark-tr', 'hear-mark', 'pattern', 'in-ayah', 'form', 'in-word'].includes(t)) {
     if (t === 'form') st.opts = options(it, 'ar', 4, ['letter']);
     else if (t === 'in-word') { const yes = E.pick(wordsWith(it.ar), 1)[0]; const no = E.shuffle(Object.values(E.ITEMS).filter(x => x.kind === 'word' && E.seen(x.id) && !E.bare(x.ar).includes(it.ar))).slice(0, 3); if (!yes || no.length < 2) st.type = 'letter-sound'; else { st.opts = E.shuffle([yes].concat(no)); st.answerId = yes.id; } }
@@ -220,6 +243,8 @@ function ask(st) {
   else if (T === 'form') { if (!st.shape) { const f = D.forms(it.ar); st.shape = E.pick(['ini', 'med', 'fin'].filter(k => f[k] !== f.iso || k === 'fin'), 1)[0]; st.shapeText = f[st.shape]; } h = `<p class="prompt">This letter is written ${{ ini: 'at the start of a word', med: 'in the middle of a word', fin: 'at the end of a word' }[st.shape]}. Which letter is it?</p><div class="qbig"><span class="ar">${esc(st.shapeText)}</span></div>${optHtml(st.opts, 'ar')}`; }
   else if (T === 'in-word') h = `<p class="prompt">Which word contains <span class="ar" style="font-size:26px">${esc(it.ar)}</span> (${esc(it.name)})?</p>${optHtml(st.opts, 'ar')}`;
   else if (T === 'pattern') { const r = D.ROOTS.find(x => x.id === it.rootId); h = `<p class="prompt">Root <span class="ar" style="font-size:24px">${esc(r.root)}</span> means ${esc(r.core)}. Which word means “${esc(it.en)}”?</p><p class="mut">Pattern hint: ${esc(it.pat || '')}</p>${optHtml(st.opts.map(o => o), 'ar')}`; }
+  else if (T === 'in-family') h = `<p class="prompt">These words all come from <span class="ar" style="font-size:24px">${esc(it.root)}</span> (${esc(it.core)}). Which one means “${esc(it.en)}”?</p>${it.pat ? `<p class="mut">Pattern hint: ${esc(it.pat)}</p>` : ''}${optHtml(st.opts, 'ar')}`;
+  else if (T === 'root-of') h = `<p class="prompt">Which root does this word come from?</p><div class="qbig"><span class="ar">${esc(E.vow(it.ar, it))}</span>${trLine(it)}${audioBtns(it.ar, true)}</div><p class="mut">Look for the three letters, in the same order.</p>${optHtml(st.opts, 'ar')}`;
   else if (T === 'in-ayah') h = `<p class="prompt">What does the highlighted word mean?</p>${ayahHtml(it)}${trLine(it)}${optHtml(st.opts, 'en')}`;
   else if (T === 'pair') {
     if (!st.target) st.target = Math.random() < .5 ? it.a : it.b;
@@ -257,7 +282,7 @@ function ask(st) {
         : E.canRecord() ? `<button class="mic" id="mic" data-a="take" aria-label="Record yourself">${I('mic')}</button><p class="mut" style="text-align:center" id="speak-tip">Listen first, then tap the microphone, say it, and tap again to stop. Nothing scores you here, so compare the two yourself.</p>`
         : `<div class="note">Say it aloud three times, copying the audio. Speech recognition isn’t available here (it works in Chrome and in the Claude desktop app), so this one is on your honour.</div>`}<div class="row" id="hearme" style="justify-content:center">${hearMe(st)}</div>`;
   }
-  if (R.mode !== 'check' && R.mode !== 'place' && !E.showTr() && it.tr && !['speak', 'pair', 'mark-tr', 'letter-sound', 'dict'].includes(T) && st.state !== 'hinted') h += `<div class="row" style="justify-content:center;margin-top:14px"><button class="btn sm" data-a="hint">Show transliteration (−2)</button></div>`;
+  if (R.mode !== 'check' && R.mode !== 'place' && !E.showTr() && it.tr && !['speak', 'pair', 'mark-tr', 'letter-sound', 'dict', 'in-family'].includes(T) && st.state !== 'hinted') h += `<div class="row" style="justify-content:center;margin-top:14px"><button class="btn sm" data-a="hint">Show transliteration (−2)</button></div>`;
   if (st.state === 'hinted') h += `<p class="tr" style="text-align:center;margin-top:12px">${esc(it.tr)}</p>`;
   return h;
 }
@@ -276,7 +301,8 @@ function foot(st) {
   const ok = R.answer === true;
   const it = st.it;
   const right = st.type === 'pair' ? st.target : it;
-  const msg = R.answer === 'fast' ? '<span>Too fast to have read it: no points. Take a breath.</span>' : ok ? `${I('ok')}<span>${E.shuffle(['Correct', 'Well done', 'Excellent', 'Spot on', 'أَحْسَنْتَ'])[0]}${R.lastPts ? ` · +${R.lastPts}` : ''}</span>` : `${I('x')}<span>Not quite${R.lastPts ? ` · ${R.lastPts}` : ''}<small>Answer: <span class="ar" style="font-size:22px">${esc(right.ar)}</span> ${esc(right.tr)} · ${esc(right.en)}</small></span>`;
+  const from = st.type === 'root-of' ? `<small>From <span class="ar" style="font-size:22px">${esc(it.root)}</span> ${esc(it.core)}</small>` : '';
+  const msg = R.answer === 'fast' ? '<span>Too fast to have read it: no points. Take a breath.</span>' : ok ? `${I('ok')}<span>${E.shuffle(['Correct', 'Well done', 'Excellent', 'Spot on', 'أَحْسَنْتَ'])[0]}${R.lastPts ? ` · +${R.lastPts}` : ''}${from}</span>` : `${I('x')}<span>Not quite${R.lastPts ? ` · ${R.lastPts}` : ''}<small>Answer: <span class="ar" style="font-size:22px">${esc(right.ar)}</span> ${esc(right.tr)} · ${esc(right.en)}</small>${from}</span>`;
   return `<div class="runin"><div class="fb">${msg}</div><button class="btn ${ok ? 'p' : 'b'}" data-a="next">Continue</button></div>`;
 }
 
@@ -326,8 +352,8 @@ L.onClick = async e => {
   if (a === 'hint') { st.state = 'hinted'; document.getElementById('rbody').innerHTML = body(st); return true; }
   if (a === 'choose' && R.state === 'ask') {
     const o = st.opts[+b.dataset.i];
-    const ok = st.type === 'pair' ? o === st.target : st.type === 'in-word' ? o.id === st.answerId : o.id === st.it.id;
-    layer().querySelectorAll('.opt').forEach((el, i) => { const oo = st.opts[i]; const r = st.type === 'pair' ? oo === st.target : st.type === 'in-word' ? oo.id === st.answerId : oo.id === st.it.id; if (r) el.classList.add('right'); else if (el === b) el.classList.add('wrong'); });
+    const isRight = x => st.type === 'pair' ? x === st.target : x.id === (st.answerId || st.it.id), ok = isRight(o);
+    layer().querySelectorAll('.opt').forEach((el, i) => { if (isRight(st.opts[i])) el.classList.add('right'); else if (el === b) el.classList.add('wrong'); });
     setTimeout(() => grade(ok), 250); return true;
   }
   if (a === 'tile') { const i = +b.dataset.i; st.tiles[i].used = true; st.built.push(i); document.getElementById('rbody').innerHTML = body(st); document.getElementById('rfoot').innerHTML = foot(st); return true; }

@@ -380,6 +380,7 @@ const ROOTS = [
     w('r-qra-2', 'قُرْآن', 'qurʾān', 'the Qur’an (“the recitation”)', { pat: 'fuʿlān', tag: 'quran' }),
     w('r-qra-3', 'قِرَاءَة', 'qirāʾa', 'reading', { pat: 'fiʿāla: the act of it' }),
     w('r-qra-4', 'قَارِئ', 'qāriʾ', 'reader, reciter', { pat: 'fāʿil' }),
+    w('r-qra-5', 'يَقْرَأُ', 'yaqraʾu', 'he reads, recites', { pat: 'yafʿalu: the present' }),
   ] },
   { id: 'r-rhm', root: 'ر ح م', tr: 'r-ḥ-m', core: 'mercy', words: [
     w('r-rhm-1', 'رَحْمَة', 'raḥma', 'mercy', { pat: 'faʿla' }),
@@ -398,6 +399,8 @@ const ROOTS = [
     w('r-jls-1', 'جَلَسَ', 'jalasa', 'he sat', { pat: 'faʿala' }),
     w('r-jls-2', 'جَالِس', 'jālis', 'sitting', { pat: 'fāʿil' }),
     w('r-jls-3', 'مَجْلِس', 'majlis', 'sitting room, council', { pat: 'mafʿil: the place of it' }),
+    w('r-jls-4', 'يَجْلِسُ', 'yajlisu', 'he sits', { pat: 'yafʿilu: the present' }),
+    w('r-jls-5', 'جُلُوس', 'julūs', 'sitting (the action)', { pat: 'fuʿūl: the action' }),
   ] },
 ];
 const PATTERNS = [
@@ -693,7 +696,7 @@ const LETTER_DIA = {
   'ظ': 'The dialects usually say a heavy z: Egyptian ẓarf sounds like “zarf”.',
 };
 
-/* Six more roots for the Library. Units don't quiz them. */
+/* Six more roots. No unit teaches these: they are learnt and practised on the Roots page. */
 const R_ = (rid, i, ar, tr, en, pat) => w(rid + '-' + i, ar, tr, en, pat ? { pat } : {});
 ROOTS.push(
   { id: 'r-shrb', root: 'ش ر ب', tr: 'sh-r-b', core: 'drinking', words: [R_('r-shrb', 1, 'شَرِبَ', 'shariba', 'he drank', 'faʿila: the base verb'), R_('r-shrb', 2, 'يَشْرَبُ', 'yashrabu', 'he drinks', 'yafʿalu: the present'), R_('r-shrb', 3, 'شَرَاب', 'sharāb', 'a drink; syrup'), R_('r-shrb', 4, 'مَشْرُوب', 'mashrūb', 'a drink', 'mafʿūl: the thing done'), R_('r-shrb', 5, 'مَشْرُوبَات', 'mashrūbāt', 'drinks (the menu heading)', '-āt: plural')] },

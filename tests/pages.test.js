@@ -384,6 +384,54 @@ test('Roots builds a word and shows a family, and Verb forms remembers which sec
   assert.deepEqual(errors(), []);
 });
 
+test('every root family can be learnt and practised, alone and mixed', async t => {
+  const { page, errors } = await openApp(t);
+  const go = h => page.evaluate(x => { location.hash = x; window.AL.render(); }, h);
+  await go('roots');
+  assert.equal(await page.locator('[data-a=family]').isDisabled(), true, 'waits for Unit 7 to open');
+  await page.evaluate(() => { const { D, E } = window.AL; E.applyPlacement(D.UNITS.slice(0, D.UNITS.findIndex(u => u.id === 'u7')).map(u => u.id)); E.save(); window.AL.render(); });
+  const unit = () => page.evaluate(() => window.AL.E.unitProgress('u7').total), before = await unit();
+  /* Every question a family can ask has one right answer among at least three. */
+  const thin = await page.evaluate(() => {
+    const { D, E, L } = window.AL, bad = [];
+    for (const r of D.ROOTS) { L.start(L.family(r.id)); L.peek(); for (const w of r.words) for (const type of ['in-family', 'root-of', 'ar-en', 'hear', 'pattern']) {
+      const st = L.question(E.ITEMS[w.id], type, 'practice'); L.start({ title: 'Check', mode: 'practice', steps: [st] });
+      const right = st.opts.filter(o => o.id === (st.answerId || w.id)).length, same = st.opts.filter(o => o.en && E.senses(o.en).some(x => E.senses(w.en).includes(x))).length;
+      if (st.opts.length < 3 || right !== 1 || same > 1) bad.push(`${w.id} ${type}: ${st.opts.map(o => o.ar)}`);
+    } }
+    return bad;
+  });
+  assert.deepEqual(thin, []);
+  await page.reload();
+  const play = async () => {
+    const asked = [];
+    for (let i = 0; i < 60 && await page.locator('.run').count(); i++) {
+      const st = await page.evaluate(() => { const s = window.AL.L.peek(); s.shownAt = 1; return { kind: s.kind, type: s.type, i: s.opts && s.opts.findIndex(o => o.id === (s.answerId || s.it.id)) }; });
+      if (st.kind === 'q') { asked.push(st.type); assert.doesNotMatch(await page.innerText('.run'), BROKEN); await page.click(`.run .opt >> nth=${st.i}`); await page.waitForSelector('.runf.ok'); }
+      await page.click('.run [data-a=next]');
+    }
+    await page.click('.veil .btn.p');
+    return asked;
+  };
+  await go('roots');
+  assert.equal(await page.locator('[data-a=families]').isDisabled(), true, 'mixing needs two families');
+  for (const id of ['r-jls', 'r-aml']) {
+    await page.click(`[data-a=fam][data-r=${id}]`);
+    await page.click('[data-a=family]');
+    assert.equal((await play()).filter(x => x === 'in-family').length, 5);
+    assert.match(await page.innerText('.famgo'), /Practise this family[^]*5 of 5/);
+  }
+  await page.click('[data-a=families]');
+  await page.click('.run [data-a=quit]');
+  await page.click('.veil .btn.b', { timeout: 5000 });
+  assert.equal(await page.locator('.run').count(), 0, 'a session can be left');
+  await page.click('[data-a=families]');
+  assert.equal((await play()).filter(x => x === 'root-of').length, 5);
+  assert.equal(await unit(), before, 'Unit 7 is no longer than it was');
+  assert.ok(await page.evaluate(() => { const { E } = window.AL, r = E.S().items['r-jls-4']; return r.lvl === 1 && r.due > E.today(); }), 'the words come back in review');
+  assert.deepEqual(errors(), []);
+});
+
 test('the Qur’an reader opens a surah, shows word meanings and tafsir, and remembers your place and settings', async t => {
   const { page, errors } = await openApp(t);
   await page.evaluate(() => { location.hash = 'surah'; });

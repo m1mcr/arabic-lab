@@ -20,6 +20,8 @@ E.lev = (a, b) => { const m = a.length, n = b.length; if (!m) return n; if (!n) 
 const NUM = { 1: 'واحد', 2: 'اثنان', 3: 'ثلاثة', 4: 'أربعة', 5: 'خمسة', 6: 'ستة', 7: 'سبعة', 8: 'ثمانية', 9: 'تسعة', 10: 'عشرة', 20: 'عشرون', 100: 'مئة' };
 const spellNums = s => String(s || '').replace(/[٠-٩]/g, c => c.charCodeAt(0) - 0x660).replace(/:30\b/g, ' والنصف').replace(/\d+/g, n => NUM[n] || '');
 E.similar = (said, target) => { const a = E.norm(spellNums(said)).replace(/\s/g, ''), b = E.norm(target).replace(/\s/g, ''); if (!b) return 0; return Math.max(0, 1 - E.lev(a, b) / Math.max(a.length, b.length)); };
+/* The separate meanings in a translation, to tell when two words could both be the right answer. */
+E.senses = en => en.toLowerCase().replace(/\([^)]*\)/g, '').split(/[,;·]/).map(s => s.trim().replace(/^(the|an?) /, '')).filter(Boolean);
 /* The base letters of a word, in order, for the spelling tiles. */
 E.letters = s => [...E.bare(s).replace(/[\s؟،.!?]/g, '')];
 
@@ -35,7 +37,12 @@ E.buildUnit = (u, settings) => {
   if (u.marks) list = list.concat(D.MARKS.map(m => add({ id: m.id, kind: 'mark', ar: m.ar, tr: m.tr, en: m.name, note: m.meaning, tag: 'fusha' }, u.id)));
   if (u.words) list = list.concat(D.VOCAB[u.words].map(x => add(Object.assign({ kind: 'word' }, x), u.id)));
   if (u.pairs) list = list.concat(u.pairs.map(pid => { const p = D.PAIRS.find(x => x.id === pid); return add({ id: p.id, kind: 'pair', ar: p.a.ar + ' · ' + p.b.ar, tr: p.a.tr + ' · ' + p.b.tr, en: p.what, a: p.a, b: p.b, tag: 'fusha' }, u.id); }));
-  if (u.roots) u.roots.forEach(rid => { const r = D.ROOTS.find(x => x.id === rid); r.words.forEach(x => list.push(add(Object.assign({ kind: 'root', rootId: r.id, root: r.root, core: r.core }, x), u.id))); });
+  if (u.roots) {
+    const rootItems = (r, more) => r.words.map(x => add(Object.assign({ kind: 'root', rootId: r.id, root: r.root, core: r.core }, more, x), u.id));
+    u.roots.forEach(rid => list.push(...rootItems(D.ROOTS.find(x => x.id === rid))));
+    /* The other families are practised on the Roots page. They can come back in review, but the unit and its checkpoint don't count them. */
+    D.ROOTS.filter(r => !u.roots.includes(r.id)).forEach(r => rootItems(r, { extra: true }));
+  }
   if (u.items === 'prayer') list = list.concat(D.PRAYER.map(x => add(Object.assign({ kind: 'word' }, x), u.id)));
   if (u.items === 'qwords') list = list.concat(D.QWORDS.map(x => add(Object.assign({ kind: 'word' }, x), u.id)));
   if (u.sura) { const s = D.SURAS[u.sura]; const seen = new Set(); s.ayat.forEach((ay, ai) => ay.forEach((wd, wi) => { const key = E.norm(wd[0]); if (seen.has(key)) return; seen.add(key); list.push(add({ id: `${u.sura}-${ai + 1}-${wi + 1}`, kind: 'qword', ar: wd[0], tr: wd[1], en: wd[2], root: wd[3], sura: u.sura, ayah: ai, word: wi, tag: 'quran' }, u.id)); })); }
