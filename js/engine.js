@@ -122,6 +122,7 @@ E.merge = o => {
   for (const [id, r] of Object.entries(o.items || {})) { const m = S.items[id]; if (!m || itemWins(r, m)) { S.items[id] = r; n++; } }
   for (const [id, r] of Object.entries(o.units || {})) put(S.units, id, JSON.parse(JSON.stringify(mergeUnit(S.units[id] || {}, r))));
   for (const [d, v] of Object.entries(o.days || {})) { if ((S.days[d] || 0) < v) { S.days[d] = v; n++; } }
+  for (const [d, v] of Object.entries(o.study || {})) { const m = (S.study = S.study || {})[d] || {}, r = {}; for (const k of ['n', 'r', 's', 'd', 'off']) if (m[k] || v[k]) r[k] = Math.max(m[k] || 0, v[k] || 0); put(S.study, d, r); }
   for (const [b, v] of Object.entries(o.badges || {})) if (!S.badges[b]) { S.badges[b] = v; n++; }
   const ahead = (o.earned || 0) - (S.earned || 0) || (o.lost || 0) - (S.lost || 0);
   if (ahead > 0) { S.earned = o.earned || 0; S.lost = o.lost || 0; S.points = o.points || 0; n++; }
@@ -274,7 +275,7 @@ E.recall = id => { const r = S.items[id]; if (!r) return 0; if (!r.lvl) return .
 /* Every answer in the app comes through here. how: pick (chose it), build (tiles), type, say, card (recalled, then checked), write or hear.
    helped: right, but with choices on a word that was ready for more, so it doesn't move up. */
 E.grade = (id, ok, { how = 'pick', helped = false } = {}) => {
-  if (E.studied) E.studied(id);
+  if (how !== 'claim') E.studied(id);
   const t = E.today(), now = Date.now(), r = S.items[id] || { lvl: 0, reps: 0, lapses: 0, due: t, first: now }, days = daysSince(r.last || (r.placed && r.first));
   if (days >= 1 && how !== 'claim') S.answers = (S.answers || []).concat([[now, id, ok ? 1 : 0, days, r.lvl || 0, how, r.lapses || 0]]).slice(-ANSWERS_MAX);
   r.reps = (r.reps || 0) + 1; r.last = now; r.ok = ok ? 1 : 0;
@@ -315,7 +316,7 @@ E.applyPlacement = unitIds => {
 };
 E.learn = id => { if (!S.items[id]) S.items[id] = { lvl: 0, reps: 0, lapses: 0, due: E.today(), first: Date.now() }; };
 /* Everything due, of every kind, the longest overdue for its gap first. */
-E.dueItems = () => { const t = dayNo(E.today()), late = id => { const r = S.items[id]; return (t - dayNo(r.due)) / Math.max(1, E.gap(r.lvl || 0, r)); }; return Object.keys(S.items).filter(id => E.isDue(id) && E.item(id)).map(id => [late(id), id]).sort(([a, i], [b, j]) => b - a || (i < j ? -1 : 1)).map(x => x[1]); };
+E.dueItems = (day = E.today()) => { const t = dayNo(E.today()), late = id => { const r = S.items[id]; return (t - dayNo(r.due)) / Math.max(1, E.gap(r.lvl || 0, r)); }; return Object.keys(S.items).filter(id => S.items[id].due <= day && E.item(id)).map(id => [late(id), id]).sort(([a, i], [b, j]) => b - a || (i < j ? -1 : 1)).map(x => x[1]); };
 /* Course items met, and the real measures: words right on three separate days, and words still right 30 days or more after they were first met. */
 E.met = () => Object.keys(S.items).filter(id => ITEMS[id]);
 const MONTH = 30;
@@ -329,32 +330,59 @@ E.measures = () => {
 };
 E.strength = id => { const r = S.items[id]; return r ? Math.min(1, (r.lvl || 0) / 5) : 0; };
 
-/* ---------- points, streaks, badges ---------- */
+/* ---------- points, study days, badges ---------- */
 E.RANKS = [[0, 'مُبْتَدِئ', 'Beginner'], [300, 'طَالِب', 'Student'], [1000, 'قَارِئ', 'Reader'], [2500, 'مُتَكَلِّم', 'Speaker'], [5000, 'فَاهِم', 'Understander'], [10000, 'مُتْقِن', 'Master']];
 E.rank = (p = S.points) => { let r = E.RANKS[0], next = null; for (let i = 0; i < E.RANKS.length; i++) { if (p >= E.RANKS[i][0]) { r = E.RANKS[i]; next = E.RANKS[i + 1] || null; } } return { ar: r[1], en: r[2], from: r[0], next }; };
 E.award = (n, why) => {
   const t = E.today();
-  if (n > 0) { S.earned = (S.earned || 0) + n; S.days[t] = (S.days[t] || 0) + n; }
+  if (n > 0) { studyDay(); S.earned = (S.earned || 0) + n; S.days[t] = (S.days[t] || 0) + n; }
   if (n < 0) S.lost = (S.lost || 0) - n;
   S.points = Math.max(0, (S.points || 0) + n);
   S.log.push([Date.now(), n, why]); if (S.log.length > LOG_MAX) S.log = S.log.slice(-LOG_MAX);
-  E.checkFreeze();
   document.dispatchEvent(new CustomEvent('al-points', { detail: { n, why } }));
 };
-/* The streak counts days with any points. A missed single day is covered by a rest day if you have one. */
+/* Study days. study[day] is { n: answers, r: of them, words that were waiting, s: seconds spent answering, d: 1 once the day counts, off: 1 for a day off }.
+   A day counts once ROUND waiting words have been answered, or all of them if there are fewer. With nothing waiting, ROUND answers
+   of any kind or one finished step will do. Every activity lands here through E.studied and E.stepDone, never by its points.
+   Days from before this existed have points and no record: any points counted then, and still do. */
+const ROUND = E.ROUND = 10, SKIPS = E.SKIPS = 2;
+const studyDay = () => { const all = S.study = S.study || {}, t = E.today(); return all[t] = all[t] || (S.days[t] ? { d: 1 } : {}); };
+const counted = d => { const c = (S.study || {})[d]; return c ? !!c.d : S.days[d] > 0; };
+const monday = d => { const [y, m, n] = d.split('-').map(Number); return E.addDays(d, -((new Date(y, m - 1, n).getDay() + 6) % 7)); };
+/* The words due on a day, by default today. Today's leaves out words met or answered today, so a word missed a minute ago isn't waiting again. */
+E.waiting = (day = E.today()) => { const t = E.today(), on = x => x && E.today(new Date(x)) === t; return E.dueItems(day).filter(id => { const r = S.items[id]; return day !== t || !(on(r.last) || on(r.first)); }); };
+const dayCounts = c => { if (c.d) return; c.d = 1; document.dispatchEvent(new Event('al-day')); };
+let answeredAt = 0;
+/* Called once for every answer, before the word's own record changes. */
+E.studied = id => {
+  const c = studyDay(), wait = E.waiting(), was = wait.includes(id), left = wait.length - (was ? 1 : 0), now = Date.now();
+  c.n = (c.n || 0) + 1; if (was) c.r = (c.r || 0) + 1;
+  const gap = Math.round((now - answeredAt) / 1000); c.s = (c.s || 0) + (gap > 120 ? 10 : Math.max(1, gap)); answeredAt = now;   /* after a longer gap they were away */
+  if (c.r >= ROUND || (!left && (c.r || c.n >= ROUND))) dayCounts(c);
+};
+/* Today so far. need is how many answers are left until it counts, and waiting how many words are still to review. */
+E.day = () => {
+  const c = (S.study || {})[E.today()] || {}, waiting = E.waiting().length, done = counted(E.today()), got = waiting || c.r ? c.r || 0 : c.n || 0;
+  return { done, off: !done && !!c.off, waiting, got, need: done ? 0 : waiting ? Math.min(ROUND - got, waiting) : Math.max(0, ROUND - got), secs: c.s || 0 };
+};
+E.dayOff = () => { studyDay().off = 1; E.save(); };
+/* The streak is the number of days studied, going back until a week (Monday to Sunday) with more than two days missed.
+   Nothing is stored for a skipped day, so it can't be lost between devices. Rest days used before this existed still cover their day. */
 E.streak = () => {
-  let n = 0, d = E.today(); if (!S.days[d]) d = E.addDays(d, -1);
-  const used = new Set(S.usedFreezes || []);
-  for (let i = 0; i < 2000; i++) { if (S.days[d]) { n++; d = E.addDays(d, -1); continue; } if (used.has(d)) { d = E.addDays(d, -1); continue; } break; }
+  const used = new Set(S.usedFreezes || []), missed = {}; let n = 0, d = E.today(); if (!counted(d)) d = E.addDays(d, -1);
+  for (let i = 0; i < 4000; i++, d = E.addDays(d, -1)) {
+    if (counted(d)) n++;
+    else if (!used.has(d)) { const w = monday(d); missed[w] = (missed[w] || 0) + 1; if (missed[w] > SKIPS) break; }
+  }
   return n;
 };
-E.checkFreeze = () => {
-  /* Apply a rest day to yesterday if it was missed and the day before kept the streak. */
-  const t = E.today(), y = E.addDays(t, -1), y2 = E.addDays(t, -2);
-  if (S.days[t] && !S.days[y] && S.days[y2] && S.freezes > 0 && !(S.usedFreezes || []).includes(y)) { S.freezes--; (S.usedFreezes = S.usedFreezes || []).push(y); }
-  const s = E.streak(); const key = 'fz' + Math.floor(s / 7);
-  if (s >= 7 && s % 7 === 0 && !S.badges[key]) { S.badges[key] = Date.now(); S.freezes = Math.min(2, (S.freezes || 0) + 1); }
-};
+const studyDays = () => [...new Set([...Object.keys(S.days || {}), ...Object.keys(S.study || {})])].filter(counted).sort();
+/* How many days have ever been studied. This never goes down. */
+E.daysStudied = () => studyDays().length;
+/* Days off left this week, not counting days before the first one ever studied. */
+E.skipsLeft = () => { const t = E.today(), first = studyDays()[0] || t; let n = SKIPS; for (let d = monday(t); d < t; d = E.addDays(d, 1)) if (d > first && !counted(d)) n--; return Math.max(0, n); };
+/* Whole days missed since the last day studied before today. */
+E.away = () => { const last = studyDays().filter(d => d < E.today()).pop(); if (!last) return 0; let n = 0; for (let d = E.addDays(last, 1); d < E.today(); d = E.addDays(d, 1)) n++; return n; };
 E.todayPts = () => S.days[E.today()] || 0;
 
 E.BADGES = [
@@ -436,7 +464,8 @@ E.gapDone = (id, level, pct) => { const all = S.gaps = S.gaps || {}, r = all[id]
 E.stepsOn = day => (S.steps || {})[day] || {};
 E.stepDone = k => {
   const all = S.steps = S.steps || {}, t = E.today(), d = all[t] = all[t] || {}; if (d[k]) return;
-  d[k] = 1; const round = !!(d.words && d.read && d.say);
+  d[k] = 1; const c = studyDay(); if (!E.waiting().length) dayCounts(c);
+  const round = !!(d.words && d.read && d.say);
   if (round) E.award(10, 'Finished the three steps');
   document.dispatchEvent(new CustomEvent('al-step', { detail: { k, all: round } }));
 };
