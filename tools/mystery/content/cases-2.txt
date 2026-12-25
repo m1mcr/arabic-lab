@@ -1,0 +1,227 @@
+== lit | 4 | The light in the tower | الْمَنَارَة | lamp.desk | A lighthouse near Tangier. For years its light has been white. Now, on certain nights, it is green.
+# 1 | The green light | الضَّوْءُ الْأَخْضَر | eye | A fisherman’s complaint, the tower’s timetable, and the rules on the wall.
+@doc lit1 | letter | From a fisherman | To the harbour office, in capital letters as it were.
+أَعْمَلُ فِي الْبَحْرِ كُلَّ لَيْلَة || I work at sea every night || i=water.waves
+أَعْرِفُ ضَوْءَ الْمَنَارَة، هُوَ أَبْيَض || I know the lighthouse’s light, it is white || i=lamp.desk
+لٰكِنَّنِي أَرَى الْآنَ ضَوْءًا أَخْضَر || But now I see a green light || i=eye
+مَاذَا يَحْدُثُ فِي الْمَنَارَة؟ || What is happening in the lighthouse? || i=questionmark
+@doc lit2 | timetable | Who works when | Pinned inside the tower door. The fisherman’s green nights are circled.
+يَوْمُ السَّبْت: يَعْمَلُ إِدْرِيس || Saturday: Idris works
+يَوْمُ الْأَحَد: يَعْمَلُ وَلِيد || Sunday: Walid works || i=circle.circle
+يَوْمُ الثُّلَاثَاء: يَعْمَلُ إِدْرِيس || Tuesday: Idris works
+يَوْمُ الْخَمِيس: يَعْمَلُ وَلِيد || Thursday: Walid works || i=circle.circle
+@doc lit3 | sign | Rules of the tower | Enamel, white on blue.
+لَا تَتْرُكِ الْمَنَارَةَ لَيْلًا || Don’t leave the lighthouse at night || i=moon
+اِغْسِلِ الزُّجَاجَ كُلَّ يَوْم || Wash the glass every day || i=drop.fill
+لَا تُغَيِّرْ لَوْنَ الضَّوْء || Don’t change the colour of the light
+اُكْتُبْ أَسْمَاءَ السُّفُنِ فِي الدَّفْتَر || Write the names of the ships in the logbook || i=book
+@unknown manara | It has a light, and it stands by the sea. The letter is about it.
+@unknown akhdar | The light was white. Now it is this.
+@unknown raa | The fisherman does it every night with his own eyes.
+@unknown hadatha | He asks what is doing this in the tower.
+@unknown zujaj | You wash it, and the light shines through it.
+@unknown ghayyara | You must not do this to the colour. It is exactly what somebody has done.
+@unknown daftar | You write names in it. Look at the picture.
+@decoy to repair; red; wood
+@observe One verb, four people | The papers have أَعْمَلُ and يَعْمَلُ. What tells you who is working? | The first letter | The last letter | Nothing does | The present tense wears its person at the front: a- I, ta- you or she, ya- he, na- we. The rest of the verb stays still.
+@ex lit1.1 lit2.1 lit1.3
+@drill نَعْمَلُ فِي الْبَحْر | We work at sea | I work at sea | He works at sea
+@drill she knows | تَعْرِفُ | يَعْرِفُ | أَعْرِفُ
+@drill أَرَى سَفِينَة | I see a ship | He sees a ship | I saw a ship
+@finding Which rule has been broken? | The colour of the light was changed | The glass is dirty | The tower is empty | lit3.3
+@finding Who works on the green nights? | Walid | Idris | The fisherman | lit2.2
+@reply Answer the fisherman: “I see the green light.” | أَرَى الضَّوْءَ الْأَخْضَر | يَعْمَلُ السُّفُنَ | He writes back one word: finally.
+@reply Write a rule of your own: “Do not leave the logbook in the lighthouse.” | لَا تَتْرُكِ الدَّفْتَرَ فِي الْمَنَارَة | تَعْرِفُ زُجَاج | You take the logbook with you. It turns out to be worth reading.
+@log On Sundays and Thursdays the light is green. On both nights Walid is on duty, and the rules forbid it.
+@beat Green doesn’t warn a ship. It tells it to come.
+@beat The rule about the colour is older than Walid. Somebody has tried this before.
+@hunch What is the green light for? | A signal to a boat | A mistake with the glass | A joke | It told a boat that the beach was empty.
+@next The logbook has a page for every night. Two of them have been cut out, not quite neatly enough.
+# 2 | The boat | الْقَارِب | shippingbox | What is left of the logbook, a message on Walid’s phone, and a conversation on the beach.
+@doc lit4 | ledger | The logbook | The stubs of two pages can still be read.
+سَفِينَةٌ مِنْ إِسْبَانِيَا، تَحْمِلُ سَمَكًا || A ship from Spain, carrying fish || i=fish
+قَارِبٌ صَغِير، بِلَا اسْم || A small boat, without a name || i=questionmark
+مَاذَا يَحْمِل؟ لَا أَكْتُبُهُ هُنَا || What is it carrying? I don’t write it here
+@doc lit5 | note | Messages on a phone | The other number has no name.
+هَلِ الشَّاطِئُ فَارِغ؟ || Is the beach empty? || s=Unknown
+نَعَم. سَتَرَى الضَّوْءَ الْأَخْضَر || Yes. You will see the green light || s=Walid
+سَنَصِلُ بَعْدَ مُنْتَصَفِ اللَّيْل || We will arrive after midnight || s=Unknown; i=moon
+لَا تَنْسَ نُقُودِي! || Don’t forget my money! || s=Walid
+@doc lit6 | tape | On the beach | Wind, waves, and a torch being switched on.
+قِفْ! شُرْطَة! || Stop! Police! || s=Officer
+مَاذَا فِي هٰذِهِ الصَّنَادِيق؟ || What is in these boxes? || s=Officer
+لَا أَعْرِف. أَنَا أَحْمِلُهَا فَقَط || I don’t know. I only carry them || s=Boatman
+هٰذِهِ سَجَائِرُ مُهَرَّبَة || These are smuggled cigarettes || s=Officer
+مَنْ يَدْفَعُ لَك؟ || Who pays you? || s=Officer
+اِسْأَلْ صَاحِبَ الضَّوْء || Ask the man with the light || s=Boatman
+@unknown hamala | A ship does it with fish, and the boatman does it with boxes.
+@unknown qarib2 | It is small, on the sea, and it has no name.
+@unknown shati | It has to be empty. The police are waiting there.
+@unknown muntasaf | After this, at night, they arrive. It is made from niṣf, half.
+@unknown nuqud | Walid does not want them to forget it.
+@unknown faqat | He carries the boxes, and that is all he does, he says.
+@unknown muharrab | The officer says it of the cigarettes. No tax was paid on them.
+@decoy always; to break; mountain
+@observe What will happen | سَنَصِلُ and سَتَرَى both begin with سَـ. What does it add? | will | did | must | Put sa- in front of a present verb and it is about the future: naṣilu we arrive, sanaṣilu we will arrive.
+@ex lit5.2 lit5.3
+@drill سَأَكْتُبُ اسْمَهُ | I will write his name | I wrote his name | I don’t write his name
+@drill he will see | سَيَرَى | يَرَى | رَأَى
+@drill سَنَدْفَعُ لَك | We will pay you | We paid you | You will pay us
+@finding What was in the boat? | Cigarettes | Fish | Nothing | lit6.4
+@finding Why did Walid do it? | For money | By mistake | To help a friend | lit5.4
+@finding How did the boat know when to come? | It waited for the green light | Idris telephoned | It came every night | lit5.2
+@reply Write the report’s last line: “Walid works for the boat’s owner.” | يَعْمَلُ وَلِيدٌ لِصَاحِبِ الْقَارِب | سَتَرَى فَارِغ | The officer underlines the name.
+@reply Leave a note for Idris: “I will wash the glass.” | سَأَغْسِلُ الزُّجَاج | تَحْمِلُ الضَّوْءَ | The light has been white ever since.
+@puzzle order | One Sunday night | Put the night in order. | A question, an answer, a light, and then a different light on the beach. | lit5.1, lit5.2, lit5.3, lit6.1, lit6.4, lit6.6
+@log Case closed. Walid turned the light green for money, to tell smugglers that the beach was empty.
+@beat He cut out two pages, and left the paper beneath, with the marks of the pen.
+@beat The boatman never says a name. He doesn’t need to.
+
+== rec | 4 | The secret recipe | الْوَصْفَةُ السِّرِّيَّة | frying.pan | Two restaurants face each other in Aleppo. For forty years only one of them could make this soup. Now both can.
+# 1 | The same soup | الْحَسَاءُ نَفْسُه | fork.knife | A furious cook, the recipe she never shows anyone, and the people who work in her kitchen.
+@doc rec1 | letter | From Umm Nizar | To her sister, underlined three times.
+يَطْبُخُ جَارِي حَسَائِي! || My neighbour is cooking my soup! || i=frying.pan
+يَضَعُ فِيهِ اللَّيْمُونَ الْأَسْوَدَ مِثْلِي || He puts black lemon in it, like me || i=exclamationmark
+لَا يَعْرِفُ أَحَدٌ هٰذَا السِّرّ || Nobody knows this secret || i=lock
+الْوَصْفَةُ فِي رَأْسِي، وَلَيْسَتْ عَلَى وَرَقَة || The recipe is in my head, and not on paper
+@doc rec2 | recipe | What she says as she cooks | Her nephew wrote it down, by permission. She says it aloud every morning.
+خُذْ ثَلَاثَ بَصَلَات || Take three onions || n=٣
+أَضِفِ الْعَدَسَ وَالْمَاءَ الْحَارّ || Add the lentils and the hot water || i=drop.fill
+ضَعْ لَيْمُونَةً سَوْدَاءَ وَاحِدَة || Put in one black lemon || n=١
+لَا تَفْتَحِ الْقِدْرَ سَاعَة || Don’t open the pot for an hour || i=clock
+@doc rec3 | ledger | Who is in the kitchen | Umm Nizar’s own list of suspects.
+سَمِيرٌ يَغْسِلُ الْأَطْبَاق، وَلَا يَسْمَعُ جَيِّدًا || Samir washes the dishes, and does not hear well
+لَيْلَى تَعْمَلُ مَسَاءً فَقَط || Layla works only in the evening || i=moon
+وَالْبَبَّغَاءُ فِي النَّافِذَةِ يَأْكُلُ وَيَنَام || And the parrot in the window eats and sleeps || i=bird
+@unknown tabakha | She does it every day, and now her neighbour does it too.
+@unknown hasa | It has lentils and hot water in it, and both restaurants sell it.
+@unknown sirr | Nobody else is supposed to know it.
+@unknown wasfa | It is in her head: three onions, one lemon, an hour.
+@unknown ras | The recipe is in it, so nobody can steal the paper.
+@unknown adas | You add it to the onions. It is small, round and makes a good soup.
+@unknown tabaq | Samir washes them all day.
+@unknown babbagha | Look at the picture beside the window.
+@decoy bread; cat; hand
+@observe Telling a man what to do | خُذْ and ضَعْ and أَضِفْ are commands. What do they leave off? | The front letter of the “you” form | The root | Nothing | A command is the “you” form with ta- taken off and the ending cut: taḍaʿu you put, ḍaʿ put! “Don’t” keeps the ta-: lā taḍaʿ.
+@ex rec2.1 rec2.2 rec2.3 rec2.4
+@drill اِفْتَحْ | Open! | He opens | Don’t open!
+@drill Don’t put the lemon in | لَا تَضَعِ اللَّيْمُون | ضَعِ اللَّيْمُون | لَا يَضَعُ اللَّيْمُون
+@drill اِغْسِلِ الْأَطْبَاق | Wash the dishes | He washes the dishes | You wash the dishes
+@finding Why can’t it have been stolen on paper? | It was never written down | The paper was burned | It is in another language | rec1.4
+@finding Why not Samir? | He doesn’t hear well | He is new | He hates soup | rec3.1
+@finding Why not Layla? | She isn’t there in the morning | She is his sister | She can’t cook | rec3.2
+@reply Give her some advice: “Do not open the window.” | لَا تَفْتَحِي النَّافِذَة | يَطْبُخُ الْقِدْر | She says it is too hot in there. She opens it.
+@log Umm Nizar’s recipe is only in her head. She says it aloud every morning, and the neighbour has every detail right.
+@beat If a recipe is never written down, there is only one other way for it to leave a kitchen.
+@beat She has listed everyone in the kitchen. Read the list again: everyone.
+@hunch How did the recipe get out? | Someone repeats it aloud | Layla sold it | The neighbour guessed it | The parrot said it from the window every morning.
+@next You cross the street and order the soup. It is excellent. The cook is happy to talk.
+# 2 | Across the street | أَمَامَ الْمَطْعَم | bubble | The other cook, his notebook, and twenty minutes of tape from an empty kitchen.
+@doc rec4 | tape | The other cook | He has nothing to hide, he says.
+مَنْ يُعَلِّمُكَ هٰذِهِ الْوَصْفَة؟ || Who is teaching you this recipe? || s=You
+لَا أَعْرِفُ اسْمَهُ || I don’t know his name || s=Cook
+أَفْتَحُ النَّافِذَةَ كُلَّ صَبَاحٍ وَأَسْمَع || I open the window every morning and listen || s=Cook
+صَوْتٌ غَرِيبٌ يَقُول: خُذْ ثَلَاثَ بَصَلَات! || A strange voice says: take three onions! || s=Cook
+@doc rec5 | note | The cook’s notebook | His writing is very neat. One line puzzles him.
+لَا تَفْتَحِ الْقِدْرَ سَاعَة || Don’t open the pot for an hour || i=clock
+ثُمَّ يَقُولُ الصَّوْت: أَنَا جَمِيل! || Then the voice says: I am beautiful!
+لِمَاذَا؟ لَا أَفْهَم || Why? I don’t understand || i=questionmark
+@doc rec6 | tape | An empty kitchen | Recorded at seven in the morning, with everybody out.
+خُذْ ثَلَاثَ بَصَلَات! || Take three onions! || s=A voice
+أَنَا جَمِيل! أَنَا جَمِيل! || I am beautiful! I am beautiful! || s=A voice
+يَا بَبَّغَاء، اُسْكُتْ! || Parrot, be quiet! || s=Umm Nizar
+@unknown allama | A teacher does this. Somebody has been doing it to the cook without knowing.
+@unknown gharib | He says it of the voice. It isn’t like a person’s.
+@unknown fahima | The cook does not do this when the voice says it is beautiful.
+@unknown sakata | Umm Nizar shouts it at the parrot.
+@decoy to sleep; familiar; market
+@observe The one it is done to | يُعَلِّمُكَ is one word. What does it say? | He teaches you | You teach him | He teaches | An object pronoun is joined to the end of the verb: -nī me, -ka you, -hu him, -hā her. So one Arabic word can be a whole English sentence.
+@ex rec4.1 lit6.3
+@drill أَسْمَعُهُ | I hear him | He hears me | I hear you
+@drill she teaches me | تُعَلِّمُنِي | تُعَلِّمُكَ | أُعَلِّمُهَا
+@drill لَا أَفْهَمُكَ | I don’t understand you | You don’t understand me | Don’t understand
+@finding How does the cook learn the recipe? | He listens at his window | He reads it | He asks Layla | rec4.3
+@finding What gives the speaker away? | It says “I am beautiful” | It has a woman’s voice | It says its name | rec5.2
+@finding Who is it? | The parrot | Samir | Umm Nizar’s sister | rec6.3
+@reply Explain it to the cook: “The parrot teaches you the recipe.” | الْبَبَّغَاءُ يُعَلِّمُكَ الْوَصْفَة | أَفْهَمُ غَرِيب | He laughs so hard that he has to sit down.
+@reply Say it to the parrot: “Don’t say the secret!” | لَا تَقُلِ السِّرّ | يَسْمَعُ الْقِدْرَ | He tells you that he is beautiful.
+@puzzle sort | Person or parrot? | Who is speaking in each of these lines? | One of them knows the recipe by heart. The other one understands it. | The parrot: rec6.1, rec6.2 | A person: rec4.2, rec4.3, rec5.3, rec6.3
+@log Case closed. The parrot in the window repeated the recipe every morning, and then complimented himself. The two cooks now share the soup, and the parrot.
+@beat She wrote “eats and sleeps”. She forgot the third thing he does.
+@next The menu in both restaurants now has a new name for it: parrot soup. There is no parrot in it.
+
+== num | 4 | Numbers in the margin | أَرْقَامٌ فِي الْكِتَاب | books.vertical | An old book in a library in Baghdad. Someone has written small numbers in pencil, next to some of the lines.
+# 1 | Pencil marks | أَرْقَام | pencil | A student’s find, the page itself, and the rules of the library.
+@doc num1 | letter | From Hiba, a student | To the head of the library.
+وَجَدْتُ أَرْقَامًا فِي كِتَابٍ قَدِيم || I found numbers in an old book || i=book
+الْأَرْقَامُ صَغِيرَةٌ وَمَكْتُوبَةٌ بِالْقَلَم || The numbers are small and written in pencil || i=pencil
+مَنْ يَكْتُبُ فِي كُتُبِ الْمَكْتَبَة؟ || Who writes in the library’s books? || i=questionmark
+@doc num2 | note | Page seventeen | Four lines have a number beside them.
+يَدْخُلُ الْمَلِكُ مِنَ الْبَابِ الْأَحْمَر || The king enters by the red door || n=٣; i=door.left.hand.open
+يَجْلِسُ عَلَى الْكُرْسِيِّ الْخَامِس || He sits on the fifth chair || n=٥; i=chair
+يَفْتَحُ الْكِتَابَ الْأَزْرَق || He opens the blue book || n=٩; i=book
+وَيَقْرَأُ الصَّفْحَةَ الْأَخِيرَة || And he reads the last page || n=١
+@doc num3 | plan | Plan of the library | A copy hangs beside the stairs.
+الْبَابُ الْأَحْمَرُ فِي الطَّابِقِ الثَّالِث || The red door is on the third floor || i=door.left.hand.closed
+هُنَاكَ تِسْعَةُ رُفُوف || There are nine shelves there || n=٩; i=books.vertical
+لَا أَحَدَ يَدْخُلُ هٰذِهِ الْغُرْفَةَ الْآن || Nobody goes into this room now
+@unknown raqm | Three, five, nine, one. They are beside the lines.
+@unknown maktub | Somebody did this to the numbers, in pencil. k-t-b.
+@unknown malik | He goes in, he sits down, and he reads. A story is about him.
+@unknown ahmar | The door is this, in the book and on the plan.
+@unknown safha | He reads the last one of the book.
+@unknown tabiq | The red door is on the third.
+@unknown raff | There are nine, and there are books on them.
+@decoy queen; black; window
+@observe First to tenth | ثَلَاثَة is three and ثَالِث is third. Which word means “ninth”? | تَاسِع | تِسْعَة | تِسْعُون | Most order numbers put a long ā after the first root letter and an i after the second: thālith, khāmis, tāsiʿ. “First” is different: awwal.
+@ex num2.2 num3.1
+@drill الرَّفُّ الثَّامِن | the eighth shelf | eight shelves | the eightieth shelf
+@drill the fourth page | الصَّفْحَةُ الرَّابِعَة | أَرْبَعُ صَفَحَات | الصَّفْحَةُ الْأَرْبَعَة
+@drill تِسْعَةُ كُتُب | nine books | the ninth book | nineteen books
+@finding Which part of the building does the story describe? | A real room with a red door | The palace | The street | num3.1
+@finding Who uses that room? | Nobody | Students | The king | num3.3
+@finding What should you look for on the shelf? | A blue book | A red book | A chair | num2.3
+@reply Tell Hiba: “The numbers are written in pencil.” | الْأَرْقَامُ مَكْتُوبَةٌ بِالْقَلَم | يَدْخُلُ أَحْمَر | She knew that. She wants to know what they are for.
+@log Four numbered lines in an old story describe a real room: the third floor, the red door, a chair, a blue book and its last page.
+@beat Pencil can be rubbed out. Whoever did this respects books.
+@beat The numbers aren’t page numbers. The story isn’t really about a king.
+@hunch What will be on the last page? | An invitation | A treasure map | A confession | An invitation to look after the room, from the librarian who was about to retire.
+@next The key to the third floor is kept in a teapot. Hiba goes up, and you go with her.
+# 2 | The red door | الْبَابُ الْأَحْمَر | door.left.hand.closed | What was in the blue book, a card from the staff drawer, and an old man on the telephone.
+@doc num4 | note | The last page | Slipped into a blue book on the ninth shelf.
+أَنْتَ تَقْرَأُ جَيِّدًا، وَتَبْحَثُ جَيِّدًا || You read well, and you search well || i=eye
+لِلْمَكْتَبَةِ غُرْفَةٌ لَا يَعْرِفُهَا أَحَد || The library has a room that nobody knows
+هُنَا أَقْدَمُ كُتُبِ الْمَدِينَة || Here are the city’s oldest books || i=books.vertical
+أَبْحَثُ عَنْ شَخْصٍ يُحِبُّ الْكُتُبَ أَكْثَرَ مِنِّي || I am looking for a person who loves books more than me || i=heart
+اِتَّصِلْ بِي || Call me || n=٧
+@doc num5 | card | Staff card | From a drawer nobody had opened for years.
+الِاسْم: دَاوُد || Name: Dawud
+الْعَمَل: حَارِسُ الْكُتُبِ الْقَدِيمَة || Work: keeper of the old books || i=key
+يَعْمَلُ هُنَا مُنْذُ خَمْسِينَ سَنَة || He has worked here for fifty years || n=٥٠
+@doc num6 | tape | The telephone | It rings eleven times.
+هَلْ أَنْتَ دَاوُد؟ || Are you Dawud? || s=Hiba
+نَعَم. أَنْتَظِرُ هٰذَا الِاتِّصَالَ مُنْذُ سَنَتَيْن! || Yes. I have been waiting for this call for two years! || s=Dawud
+لِمَاذَا لَا تَسْأَلُ الْمُدِير؟ || Why don’t you ask the director? || s=Hiba
+الْمُدِيرُ يُرِيدُ الْأَسْرَع، وَأَنَا أُرِيدُ الْأَفْضَل || The director wants the fastest, and I want the best || s=Dawud
+هَلْ تُرِيدِينَ الْمِفْتَاح؟ || Do you want the key? || s=Dawud; i=key
+@unknown shakhs | He is looking for one, and it should love books.
+@unknown akthar | He loves books a lot. The person he wants loves them ___ than he does.
+@unknown ittasala | He leaves a number, and asks you to do this.
+@unknown haris | Dawud’s job: he looks after the old books, and has the key.
+@unknown intazara | He has been doing this for two years, beside a telephone.
+@unknown afdal | The director wants somebody quickly. Dawud does not mind waiting for this.
+@decoy to forget; worst; smaller
+@observe Older, faster, best | قَدِيم is old. What does أَقْدَم mean? | older or oldest | very old | not old | One pattern, a--a-, makes both “more” and “most”: qadīm, aqdam. With min it compares: akthara minnī, more than me. Before a noun, or with al-, it is “the most”.
+@ex num4.3 num4.4 num6.4
+@drill أَصْغَرُ مِنْ | smaller than | the small one | very small
+@drill bigger than the library | أَكْبَرُ مِنَ الْمَكْتَبَة | الْمَكْتَبَةُ كَبِيرَة | أَكْبَرُ مَكْتَبَة
+@drill أَجْمَلُ كِتَاب | the most beautiful book | a beautiful book | more beautiful than a book
+@finding Who wrote the numbers? | The old keeper, Dawud | The director | Another student | num6.2
+@finding Why did he hide the message? | He wanted someone who reads carefully | He was afraid of the police | He forgot about it | num4.4
+@finding What does he offer Hiba? | The key | Money | A blue book | num6.5
+@reply Answer him for Hiba: “I want the key.” | أُرِيدُ الْمِفْتَاح | يَنْتَظِرُ أَكْثَرَ | He says he will put the kettle on.
+@reply Write the first line in the staff book, as Hiba: “I love the old books.” | أُحِبُّ الْكُتُبَ الْقَدِيمَة | أَقْدَمُ الشَّخْص | The room has a keeper again. She writes only in pencil.
+@puzzle order | Follow the king | Put the path in order, as Hiba walked it. | The numbers were a floor, a chair, a shelf and a page. | num2.1, num2.2, num2.3, num2.4, num4.5
+@log Case closed. Dawud, the keeper of the old books, hid an invitation where only a careful reader would find it. Hiba has the key now.
+@beat He wrote to “you” without knowing who you were.
+@beat Fifty years in one room, and two more beside a telephone.

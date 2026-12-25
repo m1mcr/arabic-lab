@@ -1467,9 +1467,9 @@ test('a plan in your own words goes through Claude, and only a sensible answer i
 test('the mystery opens after the letters, and its first chapter can be read to the end', async t => {
   const { page, errors } = await openApp(t);
   await page.evaluate(() => { location.hash = 'mystery'; }); await page.waitForSelector('#main h1');
-  assert.equal(await page.locator('button.mchap:not([disabled])').count(), 0, 'closed for a new learner');
+  assert.equal(await page.locator('button.mcase, button.mchap').count(), 0, 'closed for a new learner');
   await page.evaluate(() => { const { D, E } = window.AL; E.applyPlacement(D.UNITS.slice(0, 5).map(u => u.id)); E.save(); window.AL.render(); });
-  await page.click('[data-ms=open]');
+  assert.equal(await page.locator('button.mcase').count(), 3, 'three to choose from'); await page.click('.mcase[data-c=map]'); await page.click('[data-ms=open]');
   const c = await page.evaluate(() => window.AL.D.MYSTERY.chapters[0]);
   /* A wrong guess is never marked right, and the right one stays written under the word. */
   for (const [id] of c.find) {
@@ -1485,9 +1485,58 @@ test('the mystery opens after the letters, and its first chapter can be read to 
   for (const q of c.prove) { await opt(q[1]); await page.click(`.prove[data-l="${q[4]}"]`); await on(); }
   for (const r of c.reply) { for (let i = 0; i < r.ar.split(' ').length; i++) await page.click(`[data-ms=tile][data-i="${i}"]`); await page.click('[data-ms=check]'); await on(); }
   await page.waitForSelector('.mend'); assert.doesNotMatch(await page.innerText('#main'), BROKEN);
-  await page.click('[data-ms=home]'); assert.equal(await page.locator('button.mchap:not([disabled])').count(), 2, 'chapter 2 is open');
+  await page.click('[data-ms=case]'); assert.equal(await page.locator('button.mchap:not([disabled])').count(), 2, 'chapter 2 is open');
   assert.equal(await page.evaluate(() => { const { E } = window.AL, S = E.S(); return Object.keys(S.items).filter(id => !E.item(id)).length; }), 0, 'every word it schedules can be looked up');
   assert.deepEqual(errors(), []);
+});
+
+test('each stage of mysteries opens only when its unit is passed', async t => {
+  const { page, errors } = await openApp(t); const order = ['u5', 'u11', 'u9', 'u17', 'u22', 'u26'];
+  const count = () => page.evaluate(() => document.querySelectorAll('.mcase').length);
+  /* Everything but the units: points, words, a finished case, and a made-up button. */
+  await page.evaluate(() => { const { E } = window.AL, S = E.S(); E.award(5000, 'Check'); Object.values(E.ITEMS).forEach(i => { S.items[i.id] = { lvl: 6, due: E.today(), first: Date.now(), n: 9, ok: 9 }; }); E.save(); location.hash = 'mystery'; });
+  await page.waitForSelector('#main h1'); assert.equal(await count(), 0);
+  const force = n => page.evaluate(n => { const b = document.createElement('button'); b.dataset.ms = 'open'; b.dataset.n = n; document.body.append(b); b.click(); b.remove(); return !!document.querySelector('.mpapers'); }, n);
+  assert.equal(await force('bag.1'), false);
+  const units = await page.evaluate(() => window.AL.D.UNITS.filter(u => !u.branch).map(u => u.id)); let want = 0;
+  for (const u of units) {
+    await page.evaluate(u => { const { E } = window.AL; E.S().units[u] = { passed: Date.now(), best: 90, tries: 1 }; E.save(); window.AL.render(); }, u);
+    if (order.includes(u)) want += 3; assert.equal(await count(), want, `after ${u}`); assert.equal(await page.evaluate(u => window.AL.mystery.opens(u), u), order.includes(u) ? 3 : 0);
+  }
+  assert.equal(want, 18); assert.equal(await force('bag.2'), false, 'part 2 waits for part 1'); assert.deepEqual(errors(), []);
+});
+
+test('every case can be solved from its papers, from the first word to the last', async t => {
+  const { page, errors } = await openApp(t); await passEverything(page); await page.evaluate(() => { location.hash = 'mystery'; }); await page.waitForSelector('.mcase');
+  const stuck = await page.evaluate(() => {
+    const { D: { MYSTERY: M }, E } = window.AL, bad = [], $ = q => document.querySelector(q), all = q => [...document.querySelectorAll(q)];
+    const press = (el, what) => { if (!el || el.disabled) throw new Error(what); el.click(); if (/undefined|NaN|\[object/.test($('#main').innerText)) throw new Error('broken text: ' + what); };
+    const opt = v => press(all('.mtask .opt').find(o => o.dataset.o === v), 'choice ' + v), on = () => press($('[data-ms=next]'), 'next');
+    for (const k of M.cases) for (const c of k.parts) try {
+      if (c.n.endsWith('.1')) press($(`.mcase[data-n="${c.n}"]`), 'card');
+      for (const [id] of c.find) {
+        const tok = all('.tok.q[data-ms]').find(x => { const [p, l] = x.dataset.l.split('.'); return c.papers.find(q => q.id === p)?.lines[l - 1].w[x.dataset.i][1] === id; });
+        if (!tok) { press(all('[data-ms=tape]')[0], 'tape for ' + id); }
+        press(tok || all('.tok.q[data-ms]').find(x => { const [p, l] = x.dataset.l.split('.'); return c.papers.find(q => q.id === p).lines[l - 1].w[x.dataset.i][1] === id; }), 'word ' + id);
+        press(all('[data-ms=guess]').find(b => b.dataset.g === M.words[id][1].replace(/^\((.*)\)$/, '$1')), 'guess ' + id);
+      }
+      if ($('[data-ms=next]')) on();
+      for (const s of c.spot) for (const q of [s.q, ...s.drills]) { opt(q[1]); on(); }
+      for (const q of c.prove) { opt(q[1]); press($(`.prove[data-l="${q[4]}"]`), 'proof ' + q[4]); on(); }
+      if (c.puzzle) {
+        const line = id => { const [p, n] = id.split('.'); return k.parts.flatMap(x => x.papers).find(x => x.id === p).lines[n - 1]; };
+        if (c.puzzle.order) c.puzzle.order.forEach((x, i) => { if (!line(x)) throw new Error('strip ' + x); press($(`[data-ms=put][data-i="${i}"]`), 'strip ' + i); });
+        else c.puzzle.sort.flatMap(([, xs], g) => xs.map(() => g)).forEach((g, i) => press($(`[data-ms=sort][data-i="${i}"][data-g="${g}"]`), 'sort ' + i));
+        press($('[data-ms=check]'), 'check the puzzle'); on();
+      }
+      for (const r of c.reply) { r.ar.split(' ').forEach((_, i) => press($(`[data-ms=tile][data-i="${i}"]`), 'tile ' + i)); press($('[data-ms=check]'), 'check the reply'); on(); }
+      if (!$('.mend')) throw new Error('no ending');
+      if (c.n.endsWith('.1')) { press($('[data-ms=hunch]'), 'hunch'); press($('.mend [data-ms=open]'), 'part 2'); } else press($('.mend [data-ms=home]'), 'back to the list');
+    } catch (e) { bad.push(`${c.n}: ${e.message}`); break; }
+    const S = E.S(); Object.keys(S.items).filter(id => !E.item(id)).forEach(id => bad.push('cannot look up ' + id)); if (Object.keys(S.mystery.c).length !== 34) bad.push('not every part was saved');
+    return bad;
+  });
+  assert.deepEqual(stuck, []); assert.match(await page.innerText('#main'), /17 of 18 cases solved/); assert.deepEqual(errors(), []);
 });
 
 test('the plan for the day and the card on Path never offer the mystery twice', async t => {

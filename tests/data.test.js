@@ -330,8 +330,12 @@ test('the short texts open in course order, and every word of theirs can be look
 });
 
 test('the mystery: every word is explained, and every answer is there', () => {
-  const { AL: { D: { MYSTERY: M, LABELS } } } = load('js/data.js', 'js/verbs-data.js', 'js/mystery-data.js');
-  const problems = [], papers = [...M.chapters.flatMap(c => c.papers.map(p => [c.n, p])), ...M.extras.map(p => [p.after, p])];
+  const { AL: { D: { MYSTERY: M, LABELS } } } = load('js/data.js', 'js/verbs-data.js', 'js/mystery-data.js', 'js/cases-data.js');
+  /* The mapmaker's chapters are numbered 1 to 12; each shorter case's parts are counted on their own, from 1000 up, so “not later than” works in both. */
+  const parts = M.cases.flatMap((k, i) => k.parts.map((c, j) => ({ ...c, n: 1000 + i * 10 + j, id: c.n }))), whole = [...M.chapters, ...parts], sameCase = (a, b) => a < 1000 ? b < 1000 : Math.floor(a / 10) === Math.floor(b / 10);
+  const problems = [], papers = [...whole.flatMap(c => c.papers.map(p => [c.n, p])), ...M.extras.map(p => [p.after, p])];
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map(s => M.cases.filter(k => k.stage === s).length), [2, 3, 3, 3, 3, 3]); none(repeats(M.cases.map(k => k.id)), 'repeated case ids');
+  parts.forEach((c, i) => { const last = i % 2; if (c.id.split('.')[1] !== String(last + 1) || !text(c.log) || (!last && (!text(c.next) || !text(c.hunch.truth) || new Set(c.hunch.q).size !== 4))) problems.push(`${c.id}: its ending`); });
   assert.deepEqual([...M.chapters.map(c => c.n)], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]); assert.equal(M.extras.length, 10);
   none(repeats(papers.map(([, p]) => p.id)), 'repeated paper ids');
   for (const [k, w] of Object.entries(M.words)) if (!ARABIC.test(w[0]) || !text(w[1]) || !text(w[2]) || LATIN.test(w[0])) problems.push(`word ${k}`);
@@ -344,12 +348,12 @@ test('the mystery: every word is explained, and every answer is there', () => {
   });
   const three = (q, where) => { if (q.length < 4 || new Set(q.slice(1, 4)).size !== 3 || !q.slice(1, 4).every(text)) problems.push(`${where}: choices of ${q[0]}`); };
   const found = [];
-  for (const c of M.chapters) {
-    const at = `chapter ${c.n}`, here = new Set(c.papers.flatMap(p => p.lines.flatMap(l => l.w.map(w => w[1]))));
-    for (const [id, clue] of c.find) { found.push(id); if (!here.has(id) || !text(clue)) problems.push(`${at}: ${id}`); }
+  for (const c of whole) {
+    const at = `chapter ${c.id || c.n}`, here = new Set(c.papers.flatMap(p => p.lines.flatMap(l => l.w.map(w => w[1]))));
+    for (const [id, clue] of c.find) { found.push(c.id ? c.id.split('.')[0] + ' ' + id : id); if (!here.has(id) || !text(clue)) problems.push(`${at}: ${id}`); }
     const near = [...c.find.map(f => M.words[f[0]][1]), ...c.decoys]; if (new Set(near).size !== near.length) problems.push(`${at}: two choices mean the same`);
-    c.spot.forEach(s => { three(s.q, at); s.drills.forEach(d => three(d, at)); s.ex.forEach(x => { if (!(line[x] <= c.n)) problems.push(`${at}: example ${x}`); }); });
-    c.prove.forEach(q => { three(q, at); if (line[q[4]] !== c.n) problems.push(`${at}: proof ${q[4]}`); });
+    c.spot.forEach(s => { three(s.q, at); s.drills.forEach(d => three(d, at)); s.ex.forEach(x => { if (!(line[x] <= c.n) || !sameCase(c.n, line[x])) problems.push(`${at}: example ${x}`); }); });
+    c.prove.forEach(q => { three(q, at); if (c.id ? !(line[q[4]] <= c.n && sameCase(c.n, line[q[4]])) : line[q[4]] !== c.n) problems.push(`${at}: proof ${q[4]}`); });
     c.puzzle && !text(c.puzzle.then) && problems.push(`${at}: puzzle`);
     c.reply.forEach(r => { if (!text(r.ar) || !text(r.then) || r.extra.some(x => r.ar.split(' ').includes(x))) problems.push(`${at}: reply ${r.ar}`); });
     const strips = c.puzzle ? c.puzzle.order || c.puzzle.sort.flatMap(g => g[1]) : [];

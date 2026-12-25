@@ -166,7 +166,7 @@ X.today = () => {
   /* Reading and speaking take turns between the two kinds, as often as each kind's share. */
   const quranDay = !letters() && today(q / 100) === 1, story = letters() ? null : AL.steps.text(), read = quranDay || (!story && q && !letters()) ? AL.steps.verse() : story;
   const tale = !quranDay && !letters() && AL.mystery ? AL.mystery.next() : null, r = tale && dayNo(E.today()) % 2 ? tale : read;
-  if (r) out.push({ k: 'read', t: r.t, about: `${r.about}${r !== tale && !quranDay && Math.round(rd / 5) > 1 ? `. Time for about ${Math.round(rd / 5)} texts` : ''}`, mins: Math.max(2, Math.round(rd)), done: !!steps.read, go: `${r.go} data-steps`, l: r === tale ? r.begun ? 'Carry on' : 'Open' : r.l && r.l.length < 12 ? r.l : 'Read' });
+  if (r) out.push({ k: 'read', t: r.t, about: `${r.about}${r !== tale && !quranDay && Math.round(rd / 5) > 1 ? `. Time for about ${Math.round(rd / 5)} texts` : ''}`, mins: Math.max(2, Math.round(rd)), done: !!steps.read, go: `${r.go} data-steps`, l: r === tale ? r.begun ? 'Carry on' : 'Choose' : r.l && r.l.length < 12 ? r.l : 'Read' });
   const weak = weakest(), phrases = Object.values(E.ITEMS).filter(x => x.speak && E.seen(x.id)).length;
   const heart = quranDay && AL.quran && AL.quran.byHeart().go;
   if (heart) { const x = window.AL_QURAN.surahs[heart - 1]; out.push({ k: 'say', t: `Recite ${x.tr}`, about: 'Listen, repeat, then say it from memory', mins: Math.max(2, Math.round(sy)), done: !!steps.say, go: `data-coach="go" data-h="surah/${heart}"`, l: 'Recite' }); }
