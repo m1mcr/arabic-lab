@@ -17,6 +17,13 @@ const question = (f, n) => {
   for (const x of others) if (opts.length < 4 && !opts.some(o => o.ar === x.ar)) opts.push(x);
   return { f, who, opts: E.shuffle(opts), pick: null };
 };
+/* A form in review. It can be typed only when no one else in its tense is spelled the same without vowels (katabta, katabti). */
+E.source('verb', { get: key => {
+  const [verb, t, n] = key.split(':'), c = D.CONJS.find(c => c.en === 'to ' + verb), r = c && c.rows[n]; if (!r || !COL[t]) return null;
+  const f = { c, t, i: +n, r, ar: r[COL[t]], tr: r[COL[t] + 1], key }, id = 'verb:' + key, bare = E.norm(f.ar);
+  return { kind: 'verb', tag: t === 'egy' ? 'egy' : 'fusha', full: true, ar: f.ar, tr: f.tr, en: english(f), typed: c.rows.every((_, i) => i === f.i || E.norm(same(f, i).ar) !== bare),
+    choose: who => question(f, who ? 1 : 0).opts.map(o => ({ id: o === f ? id : '', ar: o.ar, tr: o.tr, en: english(o) })) };
+} });
 /* Forms missed last time come first, then new ones, then the known ones that were seen longest ago. */
 const start = () => {
   const stage = f => known(f) ? 2 : seen(f) ? 0 : 1, list = E.shuffle(forms()).sort((a, b) => stage(a) - stage(b) || (stage(a) !== 1 ? seen(a).t - seen(b).t : 0)).slice(0, ROUND);
@@ -52,7 +59,7 @@ document.addEventListener('click', e => {
   else if (a === 'stop') run = null;
   else if (a === 'pick') {
     const q = run.qs[run.at], f = q.f, ok = q.opts[b.dataset.i] === f; q.pick = +b.dataset.i;
-    if (!q.redo) { E.cardDone(f.key, ok, 'conj'); E.skill(q.who ? 'reading' : 'writing', ok); if (ok) run.right++; }
+    if (!q.redo) { E.cardDone(f.key, ok, 'conj', 'pick'); E.skill(q.who ? 'reading' : 'writing', ok); if (ok) run.right++; }
     if (!ok) { run.again.add(f); run.qs.push({ ...question(f, run.qs.length), redo: true }); }
     E.save(); E.say(f.ar);
   } else if (a === 'next') { run.at++; window.scrollTo(0, 0); if (run.at === run.qs.length) { E.award(run.right || 1, 'Verb quiz'); E.checkBadges(); E.save(); } }

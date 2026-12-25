@@ -23,10 +23,10 @@ const ALIKE = [['r-skn-2', 'r-skn-5']];
 const alike = (a, b) => { const s = E.senses(a.en); return E.senses(b.en).some(x => s.includes(x)) || ALIKE.some(p => p.includes(a.id) && p.includes(b.id)); };
 const options = (it, key, n = 4, kinds) => {
   const out = [it]; const seenVals = new Set([E.norm(it[key]) || it[key]]);
-  for (const x of E.shuffle(pool(it, kinds))) {
+  for (const x of E.shuffle(it.rivals ? it.rivals() : pool(it, kinds))) {
     const v = key === 'ar' ? E.norm(x.ar) : x[key]; if (!v || seenVals.has(v)) continue;
     if (key === 'en' && x.en.toLowerCase() === it.en.toLowerCase()) continue;
-    if (it.kind === 'root' && alike(it, x)) continue;
+    if ((it.kind === 'root' || it.ext) && alike(it, x)) continue;
     seenVals.add(v); out.push(x); if (out.length >= n) break;
   }
   return E.shuffle(out);
@@ -43,6 +43,9 @@ L.typesFor = (it, mode) => {
   else if (it.kind === 'pair') t.push('pair', 'pair');
   else if (it.kind === 'root') { t.push('ar-en', 'pattern', 'hear'); if (sayable(it, mode)) t.push('speak'); }
   else if (it.kind === 'qword') t.push('in-ayah', 'ar-en', 'en-ar');
+  else if (it.kind === 'ending' || it.kind === 'many') t.push(it.kind);
+  else if (it.kind === 'verb') t.push('ar-en', 'en-ar');
+  else if (it.kind === 'quran') t.push('ar-en', 'en-ar');
   else {
     t.push('ar-en', 'en-ar', 'hear');
     if (E.letters(it.ar).length <= 7 && !/\s/.test(E.bare(it.ar).trim())) t.push('spell');
@@ -51,6 +54,23 @@ L.typesFor = (it, mode) => {
     const nw = it.ar.trim().split(/\s+/).length; if (nw >= 3 && nw <= 9 && !it.ar.includes('…')) t.push('order');
   }
   return t;
+};
+/* ---------- from choosing to producing ----------
+   A word starts with choices. Once it has been right on two separate days it is built from tiles, and from three it is typed or said, or for
+   Qur'an words, whose spelling isn't today's, recalled before the card is turned. A miss takes it back down two levels, and so back to choices.
+   A word that can't be asked a certain way is asked the nearest easier way. */
+const STAGES = [['letter-sound', 'hear-letter', 'form', 'in-word', 'mark-tr', 'hear-mark', 'pair', 'ar-en', 'en-ar', 'hear', 'pattern', 'in-ayah', 'ending', 'many'], ['spell', 'order'], ['type', 'dict', 'speak', 'card']];
+L.stage = it => { const n = (E.rec(it.id) || {}).lvl || 0; return n >= 3 ? 2 : n === 2 ? 1 : 0; };
+const recallTypes = (it, mode) => {
+  const t = L.typesFor(it, mode).filter(x => x !== 'dict' || E.canPlay());
+  if (['quran', 'qword'].includes(it.kind)) t.push('card');
+  else if (['word', 'root', 'news', 'verb'].includes(it.kind) && it.typed !== false && L.canDict(it)) t.push('type');
+  return t;
+};
+L.typeAt = (it, stage, mode, last) => {
+  const all = recallTypes(it, mode);
+  for (let s = Math.max(0, Math.min(2, stage)); s >= 0; s--) { const t = all.filter(x => STAGES[s].includes(x)); if (t.length) { const other = t.filter(x => x !== last); return E.pick(other.length ? other : t, 1)[0]; } }
+  return E.pick(all, 1)[0];
 };
 /* Dictation: hear it, type it. Only for short items once the alphabet units are done, and only words written in letters the keyboard has. */
 const KB = ['ض','ص','ث','ق','ف','غ','ع','ه','خ','ح','ج','د','ش','س','ي','ب','ل','ا','ت','ن','م','ك','ط','ذ','ء','ئ','ؤ','ر','ى','ة','و','ز','ظ','أ','إ','آ'];
@@ -94,7 +114,7 @@ L.lesson = unitId => {
 L.practice = unitId => {
   const list = (E.unitItems[unitId] || []).filter(x => E.seen(x.id));
   const pickd = list.sort((a, b) => E.strength(a.id) - E.strength(b.id)).slice(0, 10);
-  return { title: 'Practice: ' + E.unit(unitId).title, unit: unitId, mode: 'practice', steps: E.shuffle(pickd).map(it => L.question(it, null, 'practice')) };
+  return { title: 'Practice: ' + E.unit(unitId).title, unit: unitId, mode: 'practice', steps: E.shuffle(pickd).map(it => ({ kind: 'q', it, type: null, mode: 'practice' })) };
 };
 L.checkpoint = unitId => {
   const list = E.unitItems[unitId] || []; const n = Math.min(12, Math.max(8, list.length));
@@ -114,9 +134,21 @@ L.families = () => {
   const its = L.metRoots().flatMap(r => r.words.filter(x => E.seen(x.id)).map(x => E.ITEMS[x.id])).sort((a, b) => E.strength(a.id) - E.strength(b.id));
   return { title: 'Mixed roots', mode: 'practice', steps: E.shuffle(its.slice(0, 24)).slice(0, 10).map((it, i) => L.question(it, i % 2 ? 'in-family' : 'root-of', 'practice')) };
 };
-L.review = (limit = 15) => {
-  const due = E.dueItems().slice(0, limit).map(id => E.ITEMS[id]);
-  return { title: limit <= 5 ? 'Daily 5' : 'Review', mode: 'review', steps: E.shuffle(due).map(it => L.question(it, null, 'review')) };
+/* What is due, of every kind (or one: kind). The same word met in two places is asked once. It opens with two of the surest words, then the
+   kinds are mixed. easy: the words most likely to be remembered, made up to the number with words that aren't due yet. The kind of question is
+   chosen when each word comes up (see match below). */
+const mixed = list => {
+  const out = [], left = E.shuffle(list);
+  while (left.length) { const last = out[out.length - 1], i = left.findIndex(x => !last || x.ext !== last.ext); out.push(...left.splice(Math.max(0, i), 1)); }
+  return out;
+};
+L.review = (limit = 15, { easy = false, kind = null } = {}) => {
+  const got = new Set(), list = [], sure = (a, b) => E.recall(b.id) - E.recall(a.id);
+  const take = its => { for (const it of its) { const k = E.norm(it.ar) || it.id; if (list.length >= limit) break; if (!got.has(k)) { got.add(k); list.push(it); } } };
+  const due = E.dueItems().filter(id => !kind || E.kindOf(id) === kind).map(E.item); take(easy ? due.sort(sure) : due);
+  if (easy) take(Object.keys(S().items).filter(id => !E.isDue(id) && (!kind || E.kindOf(id) === kind)).map(E.item).filter(Boolean).sort((a, b) => (E.rec(a.id).last || 0) - (E.rec(b.id).last || 0)));
+  const first = list.slice().sort(sure).slice(0, list.length > 4 ? 2 : 0);
+  return { title: limit <= 5 ? 'Daily 5' : 'Review', mode: 'review', limit, kind, easy, steps: first.concat(mixed(list.filter(x => !first.includes(x)))).map(it => ({ kind: 'q', it, type: null, mode: 'review' })) };
 };
 L.retention = () => {
   const units = E.retainPool().map(u => u.id);
@@ -159,10 +191,26 @@ const placeAdvance = () => {
 /* ---------- running ---------- */
 let R = null;
 const layer = () => document.getElementById('layer');
+/* ---------- matching the session to the person ----------
+   The last few answers set how the next one is asked. Two misses in the last four: the surest word next, one step easier. Five right in a
+   row: the least sure word next, one step harder. The learner can also ask for easier or harder at any time, and that choice is kept
+   (settings.lift). No exact share of right answers is aimed for: the research has none for people, only that three in four or more is good. */
+const adapts = () => R && ['review', 'practice'].includes(R.mode) && !R.aloud;
+const lift = () => S().settings.lift || 0;
+const form = () => { const h = R.recent; return h.length >= 2 && h.slice(-4).filter(x => !x).length >= 2 ? -1 : h.length >= 5 && h.slice(-5).every(Boolean) ? 1 : 0; };
+const match = () => {
+  const st = cur(); if (!st || st.kind !== 'q' || st.type) return;
+  const f = adapts() ? form() : 0, open = R.steps.map((x, i) => [x, i]).slice(R.i).filter(([x]) => x.kind === 'q' && !x.type && !x.again);
+  if (f && !st.again && open.length > 1) { const [, i] = open.sort(([a], [b]) => f * (E.recall(a.it.id) - E.recall(b.it.id)))[0]; R.steps.splice(R.i, 0, R.steps.splice(i, 1)[0]); }
+  const now = cur(); now.stage = now.again ? 0 : Math.max(0, Math.min(2, L.stage(now.it) + f + lift())); now.type = L.typeAt(now.it, now.stage, R.mode, R.lastType);
+};
+/* Easier or harder, from the buttons or from one question ("Show choices"). The question on show changes at once, if it can. */
+const reask = to => { const st = cur(), t = L.typeAt(st.it, to, R.mode); if (t === st.type) return false; const { it, mode, again } = st; R.steps[R.i] = { kind: 'q', it, mode, again, type: t, stage: to }; return true; };
+
 const PTS = { lesson: 10, practice: 6, review: 8, check: 0 };
 L.start = sess => {
   if (!sess.steps.length) { AL.toast(sess.mode === 'review' ? 'Nothing is due. Come back tomorrow, or learn something new.' : 'Nothing to practise here yet.'); return; }
-  R = Object.assign({ i: 0, right: 0, wrong: 0, pts: 0, graded: 0, state: 'ask', answer: null, shownAt: 0, mistakes: [], hinted: false, tries: 0 }, sess);
+  R = Object.assign({ i: 0, right: 0, wrong: 0, pts: 0, graded: 0, state: 'ask', answer: null, shownAt: 0, mistakes: [], hinted: false, tries: 0, recent: [], kept: [], up: [] }, sess);
   E.initTTS(); E.initDictation();
   draw();
 };
@@ -174,7 +222,8 @@ const trLine = (it, force) => (force || E.showTr()) ? `<div class="tr">${esc(it.
 const audioBtns = (text, small) => `<button class="play${small ? ' sm' : ''}" data-a="say" data-t="${esc(text)}" aria-label="Play">${I('play')}</button>${small ? '' : ` <button class="btn sm" data-a="say" data-t="${esc(text)}" data-slow="1">${I('slow')} Slowly</button>`}`;
 const tag = t => t ? `<span class="tag-${t}">${{ fusha: 'Fuṣḥā', quran: 'Qur’anic', lev: 'Levantine', egy: 'Egyptian' }[t]}</span>` : '';
 
-const sayText = it => it.kind === 'letter' ? it.ar : it.kind === 'pair' ? '' : it.ar;
+const sayText = it => it.kind === 'pair' ? '' : it.say || it.ar;
+const shownAr = it => it.full ? it.ar : E.vow(it.ar, it);
 
 function body(st) {
   if (st.kind === 'intro') {
@@ -229,14 +278,20 @@ function ask(st) {
     const near = r => r.root.split(' ').filter(c => it.root.includes(c)).length, rest = E.shuffle(D.ROOTS.filter(r => r.id !== it.rootId)).sort((a, b) => near(b) - near(a));
     st.opts = E.shuffle([D.ROOTS.find(r => r.id === it.rootId), rest[0], ...E.pick(rest.slice(1), 2)].map(r => ({ id: r.id, ar: r.root }))); st.answerId = it.rootId;
   }
+  if (!st.opts && it.choose && ['ar-en', 'en-ar'].includes(t)) st.opts = it.choose(t === 'ar-en');
+  if (!st.opts && t === 'many') st.opts = E.shuffle(it.choices).map(en => ({ id: en === it.en ? it.id : '', en }));
+  if (!st.opts && t === 'ending') st.opts = it.forms.map(ar => ({ id: ar === it.form ? it.id : '', ar }));
   if (!st.opts && ['ar-en', 'en-ar', 'hear', 'letter-sound', 'hear-letter', 'mark-tr', 'hear-mark', 'pattern', 'in-ayah', 'form', 'in-word'].includes(t)) {
     if (t === 'form') st.opts = options(it, 'ar', 4, ['letter']);
     else if (t === 'in-word') { const yes = E.pick(wordsWith(it.ar), 1)[0]; const no = E.shuffle(Object.values(E.ITEMS).filter(x => x.kind === 'word' && E.seen(x.id) && !E.bare(x.ar).includes(it.ar))).slice(0, 3); if (!yes || no.length < 2) st.type = 'letter-sound'; else { st.opts = E.shuffle([yes].concat(no)); st.answerId = yes.id; } }
     if (!st.opts) st.opts = options(it, ['en-ar', 'hear', 'hear-letter', 'hear-mark', 'pattern'].includes(st.type) ? 'ar' : ['mark-tr'].includes(st.type) ? 'tr' : st.type === 'letter-sound' ? 'name' : 'en', 4, it.kind === 'root' ? ['root', 'word'] : it.kind === 'qword' ? ['qword'] : null);
   }
   const T = st.type;
-  if (T === 'ar-en') h = `<p class="prompt">What does this mean?</p><div class="qbig"><span class="ar">${esc(E.vow(it.ar, it))}</span>${trLine(it)}${audioBtns(it.ar, true)}</div>${optHtml(st.opts, 'en')}`;
-  else if (T === 'en-ar') h = `<p class="prompt">Choose the Arabic</p><div class="qbig"><div class="en">${esc(it.en)}</div></div>${optHtml(st.opts, 'ar')}`;
+  if (T === 'ar-en') h = `<p class="prompt">What does this mean?</p><div class="qbig"><span class="ar">${esc(shownAr(it))}</span>${trLine(it)}${audioBtns(sayText(it), true)}</div>${optHtml(st.opts, 'en')}`;
+  else if (T === 'many') h = `<p class="prompt">What does the highlighted word mean here?</p><div class="qbig"><span class="ar esent" lang="ar">${it.line}</span>${trLine(it)}${audioBtns(sayText(it), true)}</div>${optHtml(st.opts, 'en')}`;
+  else if (T === 'ending') h = `<p class="prompt">Which ending does the highlighted word need?</p><div class="qbig"><span class="ar esent" lang="ar">${it.line}</span><p class="mut">${esc(it.en)}</p></div>${optHtml(st.opts, 'ar')}`;
+  else if (T === 'card') h = `<p class="prompt">Say what it means, then check</p><div class="qbig"><span class="ar">${esc(shownAr(it))}</span>${trLine(it)}${audioBtns(sayText(it), true)}${st.open ? `<div class="en turned">${esc(it.en)}</div>${it.tr ? `<div class="tr">${esc(it.tr)}</div>` : ''}` : ''}</div>`;
+  else if (T === 'en-ar') h = `<p class="prompt">Choose the Arabic${it.tag === 'egy' && it.kind === 'verb' ? ' (Egyptian)' : ''}</p><div class="qbig"><div class="en">${esc(it.en)}</div></div>${optHtml(st.opts, 'ar')}`;
   else if (T === 'hear' || T === 'hear-letter' || T === 'hear-mark') h = `<p class="prompt">Listen and choose what you hear</p><div class="qbig">${audioBtns(it.ar)}</div>${optHtml(st.opts, 'ar')}`;
   else if (T === 'letter-sound') h = `<p class="prompt">Which letter is this?</p><div class="qbig"><span class="ar">${esc(it.ar)}</span></div>${optHtml(st.opts, 'name')}`;
   else if (T === 'mark-tr') h = `<p class="prompt">How is this read?</p><div class="qbig"><span class="ar">${esc(it.ar)}</span></div>${optHtml(st.opts, 'tr')}`;
@@ -257,17 +312,18 @@ function ask(st) {
       <div class="tiles">${st.tiles.map((t, i) => `<button class="tile" data-a="tile" data-i="${i}" ${t.used ? 'disabled' : ''}>${esc(t.c)}</button>`).join('')}</div>
       <div class="row" style="justify-content:center"><button class="btn sm" data-a="untile">${I('back')} Undo</button></div>`;
   }
-  else if (T === 'dict') {
+  else if (T === 'dict' || T === 'type') {
+    const heard = T === 'dict', ask = heard ? 'Type what you hear' : 'Type the Arabic';
     if (R.state === 'shown') {
       const d = L.dictDiff(st.typed || '', it.ar); let k = 0;
       const shown = [...E.bare(it.ar)].map(c => /\s/.test(c) ? ' ' : `<span class="${d.hit.has(k++) ? 'dok' : 'dmiss'}">${esc(c)}</span>`).join('');
-      h = `<p class="prompt">Type what you hear</p><div class="qbig"><span class="ar dres" style="font-size:clamp(34px,7vw,54px)">${shown}</span><div class="ar" style="font-size:24px;margin-top:4px">${esc(E.vow(it.ar, it))}</div>${trLine(it, true)}<div style="font-weight:700;margin-top:6px">${esc(it.en)}</div><div style="margin-top:8px">${audioBtns(it.ar)}</div></div>
+      h = `<p class="prompt">${ask}</p><div class="qbig"><span class="ar dres" style="font-size:clamp(34px,7vw,54px)">${shown}</span><div class="ar" style="font-size:24px;margin-top:4px">${esc(shownAr(it))}</div>${trLine(it, true)}<div style="font-weight:700;margin-top:6px">${esc(it.en)}</div><div style="margin-top:8px">${audioBtns(it.ar)}</div></div>
         <p class="mut" style="text-align:center">You typed: <span class="ar" style="font-size:22px">${esc(st.typed || '—')}</span>${R.answer === true ? '' : ` · ${d.hit.size} of ${d.n} letters right${d.extra ? `, ${d.extra} extra` : ''}`}. ${R.answer === true ? '' : ' Letters in red are the ones you missed.'}</p>`;
     } else {
-      h = `<p class="prompt">Type what you hear</p><div class="qbig">${audioBtns(it.ar)}</div>
-        <input id="dictin" class="dictin" type="text" lang="ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the Arabic you hear" value="${esc(st.typed || '')}">
+      h = `<p class="prompt">${ask}${it.tag === 'egy' ? ' ' + tag('egy') : ''}</p><div class="qbig">${heard ? audioBtns(it.ar) : `<div class="en">${esc(it.en)}</div>`}</div>
+        <input id="dictin" class="dictin" type="text" lang="ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${heard ? 'Type the Arabic you hear' : 'Type it in Arabic'}" value="${esc(st.typed || '')}">
         <div class="kb" role="group" aria-label="Arabic keyboard">${KB.map(c => `<button class="key" data-a="key" data-k="${c}">${c}</button>`).join('')}<button class="key wide" data-a="key" data-k=" ">space</button><button class="key wide" data-a="key" data-k="⌫" aria-label="Delete">⌫</button></div>
-        <p class="mut" style="text-align:center;font-size:14px">No need for vowel marks, and أ/ا or ة/ه both count. ${E.showTr() ? '' : 'Stuck? Play it slowly first.'}</p>`;
+        <p class="mut" id="dtip" role="status" style="text-align:center;font-size:14px">${st.tip ? `<b>${st.tip}</b> ` : ''}No need for vowel marks, and أ/ا or ة/ه both count. ${E.showTr() || !heard ? '' : 'Stuck? Play it slowly first.'}</p>`;
     }
   }
   else if (T === 'order') {
@@ -282,15 +338,17 @@ function ask(st) {
         : E.canRecord() ? `<button class="mic" id="mic" data-a="take" aria-label="Record yourself">${I('mic')}</button><p class="mut" style="text-align:center" id="speak-tip">Listen first, then tap the microphone, say it, and tap again to stop. Nothing scores you here, so compare the two yourself.</p>`
         : `<div class="note">Say it aloud three times, copying the audio. Speech recognition isn’t available here (it works in Chrome and in the Claude desktop app), so this one is on your honour.</div>`}<div class="row" id="hearme" style="justify-content:center">${hearMe(st)}</div>`;
   }
-  if (R.mode !== 'check' && R.mode !== 'place' && !E.showTr() && it.tr && !['speak', 'pair', 'mark-tr', 'letter-sound', 'dict', 'in-family'].includes(T) && st.state !== 'hinted') h += `<div class="row" style="justify-content:center;margin-top:14px"><button class="btn sm" data-a="hint">Show transliteration (−2)</button></div>`;
+  if (R.mode !== 'check' && R.mode !== 'place' && !E.showTr() && it.tr && !['speak', 'pair', 'mark-tr', 'letter-sound', 'dict', 'type', 'in-family', 'ending'].includes(T) && !st.open && st.state !== 'hinted') h += `<div class="row" style="justify-content:center;margin-top:14px"><button class="btn sm" data-a="hint">Show transliteration</button></div>`;
   if (st.state === 'hinted') h += `<p class="tr" style="text-align:center;margin-top:12px">${esc(it.tr)}</p>`;
   return h;
 }
 
 function foot(st) {
   if (R.state === 'ask' && st.kind === 'q') {
-    if (st.type === 'dict') return `<div class="runin"><button class="btn" data-a="dictskip">I don’t know</button><button class="btn p" data-a="check">Check</button></div>`;
-    if (st.type === 'spell' || st.type === 'order') return `<div class="runin"><span></span><button class="btn p" data-a="check" ${st.built && st.built.length ? '' : 'disabled'}>Check</button></div>`;
+    const ease = adapts() && ['dict', 'type', 'card', 'spell', 'order'].includes(st.type) ? '<button class="btn" data-a="choices">Show choices</button>' : '<span></span>';
+    if (st.type === 'card') return `<div class="runin">${st.open ? '<button class="btn" data-a="cardno">Still learning</button><button class="btn p" data-a="cardyes">I knew it</button>' : `${ease}<button class="btn p" data-a="turn">Show the answer</button>`}</div>`;
+    if (st.type === 'dict' || st.type === 'type') return `<div class="runin"><div class="row"><button class="btn" data-a="dictskip">I don’t know</button>${ease}</div><button class="btn p" data-a="check">Check</button></div>`;
+    if (st.type === 'spell' || st.type === 'order') return `<div class="runin">${ease}<button class="btn p" data-a="check" ${st.built && st.built.length ? '' : 'disabled'}>Check</button></div>`;
     if (st.type === 'speak') return `<div class="runin"><button class="btn" data-a="skipspeak">I can’t speak now</button>${E.canDictate() ? `<button class="btn" data-a="selfok" ${R.tries ? '' : 'disabled'} title="After one try">I said it right</button>` : `<button class="btn p" data-a="selfok">I said it aloud</button>`}</div>`;
     if (R.mode === 'place') return `<div class="runin"><span class="mut">Level ${R.place.li + 1} of ${D.PLACEMENT.length}: ${esc(D.PLACEMENT[R.place.li].label)}</span><button class="btn" data-a="dunno">I don’t know</button></div>`;
     return `<div class="runin"><span class="mut">${R.retain ? 'Retention check: no hints, from units passed a week or more ago' : R.mode === 'check' ? 'Checkpoint: no hints, 80% to pass' : ''}</span><span></span></div>`;
@@ -302,7 +360,7 @@ function foot(st) {
   const it = st.it;
   const right = st.type === 'pair' ? st.target : it;
   const from = st.type === 'root-of' ? `<small>From <span class="ar" style="font-size:22px">${esc(it.root)}</span> ${esc(it.core)}</small>` : '';
-  const msg = R.answer === 'fast' ? '<span>Too fast to have read it: no points. Take a breath.</span>' : ok ? `${I('ok')}<span>${E.shuffle(['Correct', 'Well done', 'Excellent', 'Spot on', 'أَحْسَنْتَ'])[0]}${R.lastPts ? ` · +${R.lastPts}` : ''}${from}</span>` : `${I('x')}<span>Not quite${R.lastPts ? ` · ${R.lastPts}` : ''}<small>Answer: <span class="ar" style="font-size:22px">${esc(right.ar)}</span> ${esc(right.tr)} · ${esc(right.en)}</small>${from}</span>`;
+  const msg = R.answer === 'fast' ? '<span>Too fast to have read it, so it doesn’t count.</span>' : ok ? `${I('ok')}<span>${E.shuffle(['Correct', 'Well done', 'Excellent', 'Spot on', 'أَحْسَنْتَ'])[0]}${from}${ok && it.why ? `<small>${esc(it.why)}</small>` : `<small>${esc(R.next || '')}</small>`}</span>` : `${I('x')}<span>Not quite<small>Answer: <span class="ar" style="font-size:22px">${esc(it.form || right.ar)}</span> ${it.form ? '' : `${esc(right.tr)}${right.tr ? ' · ' : ''}${esc(right.en)}`}</small>${it.why ? `<small>${esc(it.why)}</small>` : ''}${from}</span>`;
   return `<div class="runin"><div class="fb">${msg}</div><button class="btn ${ok ? 'p' : 'b'}" data-a="next">Continue</button></div>`;
 }
 
@@ -310,33 +368,46 @@ function draw() {
   E.stopTake();
   if (!R) { layer().innerHTML = ''; return; }
   if (R.i >= R.steps.length) return finish();
-  const st = cur(); if (!st.shownAt) st.shownAt = Date.now();
+  match(); const st = cur(); if (!st.shownAt) st.shownAt = Date.now();
   const pct = R.mode === 'place' ? Math.round(100 * (R.place.li + (R.steps.filter(x => x.lvl === (D.PLACEMENT[R.place.li] || {}).id && x.answered).length / 5)) / D.PLACEMENT.length) : Math.round(100 * R.i / R.steps.length);
   layer().innerHTML = `<div class="run" role="dialog" aria-label="${esc(R.title)}">
-    <div class="runh"><button class="btn sm" data-a="quit" aria-label="Leave">${I('x')}</button><div class="bar" aria-label="Progress"><i style="width:${pct}%"></i></div><b class="mut">${R.mode === 'place' ? '' : (R.pts >= 0 ? '+' : '') + R.pts}</b></div>
+    <div class="runh"><button class="btn sm" data-a="quit" aria-label="Leave">${I('x')}</button><div class="bar" aria-label="Progress"><i style="width:${pct}%"></i></div>${adapts() ? `<div class="lift" role="group" aria-label="How hard the questions are"><button class="btn sm" data-a="lift" data-v="-1" ${lift() < 0 ? 'disabled' : ''}>Easier</button><button class="btn sm" data-a="lift" data-v="1" ${lift() > 0 ? 'disabled' : ''}>Harder</button></div>` : ''}</div>
     <div class="runb"><div class="runin" id="rbody">${body(st)}</div></div>
     <div class="runf ${R.state === 'shown' && st.kind === 'q' ? (R.answer === true ? 'ok' : 'bad') : ''}" id="rfoot">${foot(st)}</div></div>`;
-  if (R.state === 'ask' && st.kind === 'q' && ['hear', 'hear-letter', 'hear-mark', 'pair'].includes(st.type) && !st.played) { st.played = true; setTimeout(() => E.say(st.type === 'pair' ? st.target.ar : st.it.ar), 250); }
+  if (R.state === 'ask' && st.kind === 'q' && ['hear', 'hear-letter', 'hear-mark', 'pair'].includes(st.type) && !st.played) { st.played = true; setTimeout(() => E.say(st.type === 'pair' ? st.target.ar : sayText(st.it)), 250); }
+  if (R.state === 'ask' && ['dict', 'type'].includes(st.type) && window.matchMedia('(pointer:fine)').matches) { const f = document.getElementById('dictin'); if (f) f.focus(); }
+  if (R.state === 'ask' && st.type === 'dict' && adapts() && !st.played) { st.played = true; setTimeout(() => E.say(sayText(st.it)), 250); }
   if (st.kind === 'teach' && !st.played) { st.played = true; setTimeout(() => { const t = sayText(st.it); if (t) E.say(t); }, 300); }
   const f = layer().querySelector('.runb'); if (f) f.scrollTop = 0;
 }
 
-const SKILL_OF = { 'letter-sound': 'script', form: 'script', 'in-word': 'script', 'mark-tr': 'script', hear: 'listening', 'hear-letter': 'listening', 'hear-mark': 'listening', pair: 'listening', speak: 'speaking', spell: 'writing', order: 'writing', dict: 'writing', 'ar-en': 'vocab', 'en-ar': 'vocab', pattern: 'vocab' };
+const SKILL_OF = { 'letter-sound': 'script', form: 'script', 'in-word': 'script', 'mark-tr': 'script', hear: 'listening', 'hear-letter': 'listening', 'hear-mark': 'listening', pair: 'listening', speak: 'speaking', spell: 'writing', order: 'writing', dict: 'writing', type: 'writing', card: 'vocab', ending: 'reading', many: 'reading', 'ar-en': 'vocab', 'en-ar': 'vocab', pattern: 'vocab' };
+const HOW = { spell: 'build', order: 'build', dict: 'hear', type: 'type', speak: 'say', card: 'card' };
+const inDays = n => n < 1 ? 'Back later today' : n === 1 ? 'Back tomorrow' : `Back in ${n} days`;
 function grade(ok, extra = 0) {
   const st = cur(); if (!st || st.answered) return; const it = st.it;
-  if (R.mode === 'place') { st.answered = true; if (ok) { R.right++; R.place.got[st.lvl] = (R.place.got[st.lvl] || 0) + 1; } else R.wrong++; R.answer = ok; R.state = 'shown'; R.lastPts = 0; placeAdvance(); return draw(); } const fast = Date.now() - st.shownAt < 700 && !['speak', 'spell'].includes(st.type);
+  if (R.mode === 'place') { st.answered = true; if (ok) { R.right++; R.place.got[st.lvl] = (R.place.got[st.lvl] || 0) + 1; } else R.wrong++; R.answer = ok; R.state = 'shown'; R.lastPts = 0; placeAdvance(); return draw(); } const fast = Date.now() - st.shownAt < 700 && !['speak', 'spell', 'card'].includes(st.type);
   if (fast && R.mode !== 'review') { E.S().fast = (E.S().fast || 0) + 1; R.answer = 'fast'; R.lastPts = 0; R.state = 'shown'; R.wrong++; return draw(); }
   R.answer = ok; R.state = 'shown'; R.graded++;
   let p = 0;
   if (R.mode === 'check') { if (ok) R.right++; else { R.wrong++; R.mistakes.push(it); } }
   else {
     if (ok) { R.right++; p = (PTS[R.mode] || 8) + extra - (st.state === 'hinted' ? 2 : 0); }
-    else { R.wrong++; p = -5; R.mistakes.push(it); R.again = R.again || {}; R.again[it.id] = (R.again[it.id] || 0) + 1; if (R.again[it.id] <= 2) R.steps.push(L.question(it, null, R.mode)); }
+    else {
+      /* A miss costs no points. The word comes back after a few others, with choices, up to twice. */
+      R.wrong++; R.mistakes.push(it); R.again = R.again || {}; R.again[it.id] = (R.again[it.id] || 0) + 1;
+      if (R.again[it.id] <= 2) { if (adapts()) R.steps.splice(Math.min(R.steps.length, R.i + 5), 0, { kind: 'q', it, type: null, mode: R.mode, again: true }); else R.steps.push(L.question(it, null, R.mode)); }
+    }
   }
+  R.recent.push(ok); R.lastType = st.type;
   if (st.type === 'pair') { E.S().pairStats.n++; if (ok) E.S().pairStats.ok++; }
-  E.grade(it.id, ok);
+  const was = Object.assign({}, E.rec(it.id));
+  if (ok && was.last && Date.now() - was.last >= 7 * 864e5) R.kept.push(it);
+  E.grade(it.id, ok, { how: HOW[st.type] || 'pick', helped: !!st.helped || st.state === 'hinted' });
+  const r = E.rec(it.id); if (ok && r.lvl === 3 && (was.lvl || 0) < 3) R.up.push(it);
+  R.next = R.mode === 'check' ? '' : inDays(Math.round((new Date(r.due) - new Date(E.today())) / 864e5));
   E.skill(SKILL_OF[st.type] || 'vocab', ok);
-  if (p) { E.award(p, ok ? 'Correct: ' + it.en : 'Missed: ' + it.en); R.pts += p; }
+  if (p) { E.award(p, 'Correct: ' + it.en); R.pts += p; }
   R.lastPts = p; E.save(); draw();
 }
 
@@ -346,9 +417,19 @@ L.onClick = async e => {
   const a = b.dataset.a, st = cur();
   if (a === 'say') { E.initTTS(); const ok = await E.say(b.dataset.t, !!b.dataset.slow); if (!ok) AL.toast(AL.noVoice()); return true; }
   if (a === 'quit' && R.mode === 'place') { const done = R.place.passed.length; AL.modal('Stop the test?', `<p>${done ? 'You will be placed on what you have passed so far.' : 'You will start from the first unit. You can take the test later from Me → Settings.'}</p>`, [{ l: 'Keep going' }, { l: 'Stop here', c: 'b', fn: () => { R.steps.length = R.i; R.i = R.steps.length; draw(); } }]); return true; }
-  if (a === 'quit') { AL.modal('Leave this ' + (R.mode === 'check' ? 'checkpoint' : 'session') + '?', `<p>Points you earned so far stay. ${R.mode === 'check' ? 'The checkpoint won’t count.' : ''}</p>`, [{ l: 'Keep going' }, { l: 'Leave', c: 'b', fn: () => { R = null; draw(); AL.render(); } }]); return true; }
+  if (a === 'quit') { AL.modal('Leave this ' + (R.mode === 'check' ? 'checkpoint' : 'session') + '?', `<p>What you have answered so far is saved. ${R.mode === 'check' ? 'The checkpoint won’t count.' : ''}</p>`, [{ l: 'Keep going' }, { l: 'Leave', c: 'b', fn: () => { R = null; draw(); AL.render(); } }]); return true; }
   if (a === 'next') { if (st.kind === 'teach') E.learn(st.it.id); R.i++; R.state = 'ask'; R.answer = null; R.tries = 0; draw(); return true; }
   if (a === 'dunno' && R.mode === 'place' && R.state === 'ask') { st.shownAt = 0; grade(false); return true; }
+  if (a === 'turn') { st.open = true; document.getElementById('rbody').innerHTML = body(st); document.getElementById('rfoot').innerHTML = foot(st); const y = layer().querySelector('[data-a=cardyes]'); if (y) y.focus(); return true; }
+  if (a === 'cardyes' || a === 'cardno') { grade(a === 'cardyes'); return true; }
+  /* Choices for this one question: a right answer counts, but the word stays at its level. */
+  if (a === 'choices') { if (reask(0)) cur().helped = L.stage(cur().it) > 0; draw(); return true; }
+  if (a === 'lift') {
+    const v = +b.dataset.v, set = S().settings; set.lift = Math.max(-1, Math.min(1, lift() + v)); E.save();
+    if (R.state === 'ask' && st.kind === 'q' && !st.again) reask(Math.max(0, Math.min(2, (st.stage || 0) + v)));
+    AL.toast(set.lift < 0 ? 'Easier: more choices, less typing. This is kept until you change it.' : set.lift > 0 ? 'Harder: typing and recalling sooner. This is kept until you change it.' : 'Matched to you: each word’s questions follow how well you know it.');
+    draw(); return true;
+  }
   if (a === 'hint') { st.state = 'hinted'; document.getElementById('rbody').innerHTML = body(st); return true; }
   if (a === 'choose' && R.state === 'ask') {
     const o = st.opts[+b.dataset.i];
@@ -358,8 +439,15 @@ L.onClick = async e => {
   }
   if (a === 'tile') { const i = +b.dataset.i; st.tiles[i].used = true; st.built.push(i); document.getElementById('rbody').innerHTML = body(st); document.getElementById('rfoot').innerHTML = foot(st); return true; }
   if (a === 'untile') { const i = st.built.pop(); if (i != null) st.tiles[i].used = false; document.getElementById('rbody').innerHTML = body(st); document.getElementById('rfoot').innerHTML = foot(st); return true; }
-  if (a === 'key' && st.type === 'dict') { const inp = document.getElementById('dictin'); const k = b.dataset.k; inp.value = k === '⌫' ? [...inp.value].slice(0, -1).join('') : inp.value + k; st.typed = inp.value; return true; }
-  if ((a === 'check' || a === 'dictskip') && st.type === 'dict') { const inp = document.getElementById('dictin'); st.typed = a === 'dictskip' ? '' : (inp ? inp.value.trim() : st.typed || ''); if (a === 'check' && !E.norm(st.typed)) { inp && inp.focus(); return true; } grade(E.norm(st.typed).replace(/\s/g, '') === E.norm(st.it.ar).replace(/\s/g, ''), 4); return true; }
+  if (a === 'key' && ['dict', 'type'].includes(st.type)) { const inp = document.getElementById('dictin'); const k = b.dataset.k; inp.value = k === '⌫' ? [...inp.value].slice(0, -1).join('') : inp.value + k; st.typed = inp.value; return true; }
+  if ((a === 'check' || a === 'dictskip') && ['dict', 'type'].includes(st.type)) { const inp = document.getElementById('dictin'); st.typed = a === 'dictskip' ? '' : (inp ? inp.value.trim() : st.typed || ''); if (a === 'check' && !E.norm(st.typed)) { inp && inp.focus(); return true; }
+    const flat = x => E.norm(x).replace(/\s/g, ''), ok = flat(st.typed) === flat(st.it.ar);
+    /* One second try, for another word that means the same, or for a slip of one letter in a longer word. */
+    if (!ok && a === 'check' && !st.tip) {
+      const other = st.type === 'type' && Object.values(E.ITEMS).some(x => x.id !== st.it.id && flat(x.ar) === flat(st.typed) && alike(x, st.it)), slip = flat(st.it.ar).length >= 4 && E.lev(flat(st.typed), flat(st.it.ar)) === 1;
+      if (other || slip) { st.tip = other ? 'That can mean this too. Try the other word you know for it.' : 'Nearly. One letter is off, so look again.'; draw(); return true; }
+    }
+    grade(ok, 4); return true; }
   if (a === 'check' && st.type === 'order') { const built = st.built.map(i => st.tiles[i].c).join(' '); grade(E.norm(built) === E.norm(st.it.ar)); return true; }
   if (a === 'check' && st.type === 'spell') { const built = st.built.map(i => st.tiles[i].c).join(''); grade(E.norm(built) === E.norm(st.it.ar)); return true; }
   if (a === 'replay') { if (!await E.replay()) AL.toast('There’s no recording to play. Try saying it again.'); return true; }
@@ -372,8 +460,8 @@ L.onClick = async e => {
     } catch (err) { if (cur() !== st) return true; tip.textContent = 'The microphone isn’t available here. Say it aloud three times, copying the audio.'; b.hidden = !E.canRecord(); }
     b.classList.remove('on'); document.getElementById('hearme').innerHTML = hearMe(st); return true;
   }
-  if (a === 'skipspeak') { R.steps.splice(R.i, 1); R.state = 'ask'; draw(); return true; }
-  if (a === 'selfok') { E.S().selfSpeak = (E.S().selfSpeak || 0) + 1; const st2 = cur(); st2.shownAt = 0; R.answer = true; R.state = 'shown'; R.right++; R.graded++; const p = R.mode === 'check' ? 0 : 5; if (p) { E.award(p, 'Spoke: ' + st.it.en); R.pts += p; } R.lastPts = p; E.grade(st.it.id, true); E.save(); draw(); return true; }
+  if (a === 'skipspeak') { if (adapts() && !R.aloud) { reask(0); } else R.steps.splice(R.i, 1); R.state = 'ask'; draw(); return true; }
+  if (a === 'selfok') { E.S().selfSpeak = (E.S().selfSpeak || 0) + 1; const st2 = cur(); st2.shownAt = 0; R.answer = true; R.state = 'shown'; R.right++; R.graded++; const p = R.mode === 'check' ? 0 : 5; if (p) { E.award(p, 'Spoke: ' + st.it.en); R.pts += p; } R.lastPts = p; R.recent.push(true); R.lastType = 'speak'; E.grade(st.it.id, true, { how: 'say' }); R.next = ''; E.save(); draw(); return true; }
   if (a === 'listen') {
     const mic = document.getElementById('mic'), heard = document.getElementById('heard'), tip = document.getElementById('speak-tip');
     if (mic.classList.contains('on')) { E.stopListening(); return true; }
@@ -439,10 +527,10 @@ function finish() {
     flagged.forEach(id => { const st = S.units[id]; st.refresh = Date.now(); (E.unitItems[id] || []).forEach(it => { const rec = S.items[it.id]; if (rec) { rec.due = E.today(); rec.lvl = Math.min(rec.lvl || 0, 1); } }); });
     S.retention = (S.retention || []).concat([{ at: Date.now(), pct, n: total, flagged }]).slice(-20);
     if (pct >= 80) { E.award(20, 'Retention check passed'); r.pts += 20; }
-    extra = pct >= 80 ? `<div class="note gold" style="margin-top:12px"><b>${pct}%: it stuck.</b> +20 points. The next check is in a week.</div>`
+    extra = pct >= 80 ? `<div class="note gold" style="margin-top:12px"><b>${pct}%: it stuck.</b> The next check is in a week.</div>`
       : `<div class="note" style="margin-top:12px"><b>${pct}%: some of it has faded.</b> ${flagged.length ? `${flagged.map(id => '“' + esc(E.unit(id).title) + '”').join(', ')} ${flagged.length > 1 ? 'are' : 'is'} marked <b>needs a refresh</b>: their words are due today, and the mark clears when you pass that checkpoint again.` : 'The words you missed are due today.'}</div>`;
     const badges = E.checkBadges(); E.save();
-    AL.modal(pct >= 80 ? 'Retention check passed' : 'Time for a refresh', `<div class="grid sum" style="margin:6px 0 4px"><div class="card"><b style="font-size:28px">${pct}%</b><div class="mut">remembered</div></div><div class="card"><b style="font-size:28px">${r.pts >= 0 ? '+' : ''}${r.pts}</b><div class="mut">points</div></div><div class="card"><b style="font-size:28px">${total}</b><div class="mut">questions</div></div></div>${extra}`, [{ l: 'Done', c: 'p', fn: () => AL.render() }]);
+    AL.modal(pct >= 80 ? 'Retention check passed' : 'Time for a refresh', `<div class="grid sum" style="margin:6px 0 4px"><div class="card"><b style="font-size:28px">${pct}%</b><div class="mut">remembered</div></div><div class="card"><b style="font-size:28px">${r.kept.length}</b><div class="mut">right after a week or more</div></div><div class="card"><b style="font-size:28px">${total}</b><div class="mut">questions</div></div></div>${extra}${AL.habit ? AL.habit.end(r) : ''}`, [{ l: 'Done', c: 'p', fn: () => AL.render() }]);
     return draw();
   }
   if (r.mode === 'check') {
@@ -452,16 +540,21 @@ function finish() {
       const first = !st.passed; st.passed = Date.now();
       if (first) { E.award(50, 'Passed checkpoint: ' + u.title); r.pts += 50; if (pct === 100) { E.award(25, 'Perfect checkpoint'); r.pts += 25; } }
       const opened = D.UNITS.filter(x => x.req === r.unit).map(x => x.title);
-      extra = `<div class="note gold" style="margin-top:12px"><b>Passed at ${pct}%.</b> ${first ? '+50 points' + (pct === 100 ? ', +25 for a perfect score' : '') + '.' : 'You had already passed this one.'} ${opened.length ? 'Unlocked: ' + opened.map(esc).join(', ') + '.' : ''}</div>`;
+      extra = `<div class="note gold" style="margin-top:12px"><b>Passed at ${pct}%.</b> ${first ? '' : 'You had already passed this one.'} ${opened.length ? 'Unlocked: ' + opened.map(esc).join(', ') + '.' : ''}</div>`;
     } else { st.failAt = Date.now(); extra = `<div class="note" style="margin-top:12px"><b>${pct}%: you need 80% to pass.</b> The items you missed are now due for review. The checkpoint opens again after a practice round on this unit, or in 15 minutes. The questions are drawn fresh each time.</div>`; }
   } else if (r.mode === 'lesson' && total) { E.award(5, 'Finished a lesson'); r.pts += 5; }
   const badges = E.checkBadges(); E.save();
+  /* A review runs on into the next one while there is more to do, and says plainly when there isn't. */
+  const left = r.mode === 'review' && !r.easy ? E.dueItems().filter(id => !r.kind || E.kindOf(id) === r.kind).length : 0;
+  const done = { l: 'Done', c: left ? '' : 'p', fn: () => AL.render() }, more = left ? [done, { l: `Next ${Math.min(left, r.limit)}`, c: 'p', fn: () => { AL.render(); L.start(L.review(r.limit, { kind: r.kind })); } }] : [done];
+  if (r.mode === 'review' && !r.easy && !left && !AL.habit) extra += '<div class="note gold" style="margin-top:12px"><b>Nothing more is due today.</b> A good place to stop.</div>';
   const miss = [...new Map(r.mistakes.map(x => [x.id, x])).values()].slice(0, 8);
   AL.modal(r.mode === 'check' ? (pct >= 80 ? 'Checkpoint passed' : 'Not yet') : 'Session complete',
-    `<div class="grid sum" style="margin:6px 0 4px"><div class="card"><b style="font-size:28px">${pct}%</b><div class="mut">correct</div></div><div class="card"><b style="font-size:28px">${r.pts >= 0 ? '+' : ''}${r.pts}</b><div class="mut">points</div></div><div class="card"><b style="font-size:28px">${E.streak()}</b><div class="mut">day streak</div></div></div>${extra}
+    `<div class="grid sum" style="margin:6px 0 4px"><div class="card"><b style="font-size:28px">${pct}%</b><div class="mut">correct</div></div><div class="card"><b style="font-size:28px">${r.up.length}</b><div class="mut">newly learned</div></div><div class="card"><b style="font-size:28px">${E.streak()}</b><div class="mut">day streak</div></div></div>${extra}${AL.habit ? AL.habit.end(r) : ''}
+     ${r.up.length ? `<p class="mut" style="margin:12px 0 0">Learned means right on three separate days: ${r.up.slice(0, 6).map(x => `<span class="ar" style="font-size:20px">${esc(x.ar)}</span> ${esc(x.en)}`).join(' · ')}</p>` : ''}${left ? `<p class="mut" style="margin:12px 0 0">${left} more due today.</p>` : ''}
      ${miss.length ? `<h4 style="margin-top:16px">To review</h4><div class="chips">${miss.map(x => `<span class="pill"><span class="ar" style="font-size:20px">${esc(x.ar)}</span> ${esc(x.en)}</span>`).join('')}</div>` : ''}
      ${badges.length ? `<h4 style="margin-top:16px">New badge${badges.length > 1 ? 's' : ''}</h4><div class="chips">${badges.map(b => `<span class="pill s">${esc(b.t)}</span>`).join('')}</div>` : ''}`,
-    [{ l: 'Done', c: 'p', fn: () => AL.render() }]);
+    more);
   draw();
 }
 

@@ -22,8 +22,8 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
   document.body.appendChild(v); const f = v.querySelector('.btn.p,.btn.b'); if (f) f.focus();
   return v;
 };
-const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = S().points.toLocaleString(); const r = E.rank(); $('#h-rank').innerHTML = `<span class="ar" style="font-size:17px;line-height:1">${esc(r.ar)}</span>&nbsp;${esc(r.en)}`; };
-document.addEventListener('al-points', e => { hud(); const n = e.detail.n; if (!n) return; const p = document.createElement('div'); p.className = 'pop' + (n < 0 ? ' neg' : ''); p.textContent = (n > 0 ? '+' : '') + n; document.body.appendChild(p); setTimeout(() => p.remove(), 1100); });
+const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = E.measures().learned.toLocaleString(); const r = E.rank(); $('#h-rank').innerHTML = `<span class="ar" style="font-size:17px;line-height:1">${esc(r.ar)}</span>&nbsp;${esc(r.en)}`; };
+document.addEventListener('al-points', () => hud());
 
 const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'quranhome', 'mywords', 'practice', 'stories', 'own', 'many', 'translate', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'byheart', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'appearance', 'settings'];
 const route = () => { const h = location.hash.slice(1).split('/')[0]; return ROUTES.includes(h) ? h : 'path'; };
@@ -32,7 +32,7 @@ AL.render = () => {
   const r = route(); if (r !== 'steps' && !AL.steps.links(r)) AL.steps.on = false;
   const top = AL.steps.links(r) ? 'steps' : r === 'teacher' ? 'review' : r === 'course' ? 'path' : ME.some(x => x[0] === r) ? 'me' : QUR.includes(r) || (r === 'practice' && AL.practice.ofQuran()) ? 'quranhome' : LIB.includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
-  hud();
+  hud(); AL.surahWords.need();
   const v = { path, course, steps: AL.steps.page, review, library, quranhome, mywords, practice: AL.practice.page, stories, own: AL.own.page, many: AL.senses.page, translate: AL.translate.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, byheart: AL.quran.heart, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings }[r];
   main().className = r === 'path' ? '' : 'tidy';
   main().innerHTML = v();
@@ -51,7 +51,7 @@ const node = u => {
   const open = E.unlocked(u.id), done = E.passed(u.id), nu = E.nextUnit(); const cur = nu && nu.id === u.id;
   const pr = E.unitProgress(u.id);
   const cls = done ? 'done' : cur ? 'cur' : open ? 'open' : 'lock';
-  const tip = u.req && !open ? `Pass “${E.unit(u.req).title}” to unlock` : u.goal;
+  const tip = open ? u.goal : E.heldBy(u.id) || `Pass “${E.unit(u.req).title}” to unlock`;
   const status = done && (S().units[u.id] || {}).refresh ? 'Needs a refresh' : done ? 'Passed' : cur ? 'Up next' : open ? `${pr.seen} of ${pr.total} met` : 'Locked';
   return `<li><button class="node ${cls}" data-a="unit" data-u="${u.id}" title="${esc(tip)}" aria-label="${esc(u.title)}: ${esc(status)}"><span class="dot">${!done && open && pr.seen ? ring(pr.seen / pr.total, 'var(--gold)') : ''}${done ? I('ok') : open ? esc(u.n) : LOCK}</span>
     <span class="nt"><b>${esc(u.title)}</b><small>${esc(status)}</small></span></button></li>`;
@@ -59,7 +59,7 @@ const node = u => {
 /* One horizontal track: a heading, how far along it is, and its units left to right. */
 const track = (title, tag, units, note) => {
   const done = units.filter(u => E.passed(u.id)).length, open = units.some(u => E.unlocked(u.id));
-  const first = units[0], gate = !open && first.req ? `Opens after “${E.unit(first.req).title}”` : '';
+  const first = units[0], gate = open || !first.req ? '' : E.heldBy(first.id) ? 'Waits for the Arabic you chose first' : `Opens after “${E.unit(first.req).title}”`;
   return `<section class="track${open ? '' : ' shut'}"><header><div><h3>${esc(title)}</h3>${tag ? `<span class="tag">${esc(tag)}</span>` : ''}</div><span class="mut">${gate || `${done} of ${units.length} passed`}</span></header>
     ${note ? `<p class="mut tnote">${esc(note)}</p>` : ''}<div class="rail"><ol class="nodes">${units.map(node).join('')}</ol></div></section>`;
 };
@@ -73,29 +73,28 @@ function course() {
   return `${pageHead('<a class="crumb" href="#path">Path</a>', null, 'course', 'Your course', `${done} of ${D.UNITS.length} units passed. Pick any open unit to start it or go back over it.`)}
   <div class="sec"><h2>Main path</h2><p class="mut">Fuṣḥā, for everyone, in this order.</p>${tracks(TRACKS.slice(0, 3))}</div>
   <div class="sec"><h2>Branches</h2><p class="mut">These open as you go. Take them in any order.</p>${tracks(TRACKS.slice(3))}</div>
-  <div class="card how"><h3>How this works</h3><p class="mut">Each unit: meet the items, hear them, read and spell them, say them aloud, then pass a checkpoint at 80% to unlock the next. Right answers earn points; wrong ones cost 5 and come back later. Answers given too fast to have read the question score nothing.</p><div class="row"><button class="btn sm" data-a="place">Retake the level test</button><a href="${RESEARCH}" target="_blank" rel="noopener">The research behind the design</a></div></div>`;
+  <div class="card how"><h3>How this works</h3><p class="mut">Each unit: meet the items, hear them, read and spell them, say them aloud, then pass a checkpoint at 80% to unlock the next. A miss costs nothing and comes back a few questions later. Answers given too fast to have read the question don’t count.</p><div class="row"><button class="btn sm" data-a="place">Retake the level test</button><a href="${RESEARCH}" target="_blank" rel="noopener">The research behind the design</a></div></div>`;
 }
 function welcome() {
   return `<section class="hero" style="text-align:center"><div class="ar" style="font-size:clamp(54px,9vw,88px);line-height:1.4">أَهْلًا وَسَهْلًا</div><p class="over" style="margin-top:6px">Your daily journey</p><h1 style="margin:0 0 8px">Make Arabic part of your <em>everyday.</em></h1>
     <p class="lead" style="max-width:56ch;margin:0 auto 20px">Some people start with no Arabic at all; others can already read, or know the prayer, or did a year at school. Take a five-minute test and start at the right unit, or begin from the alphabet.</p>
     <div class="row" style="justify-content:center"><button class="btn p" data-a="place">Find my level (5 min)</button><button class="btn" data-a="zero">I’m new: start from zero</button></div>${AL.saving.welcome()}</section>`;
 }
+const shortDay = key => { const [y, mo, d] = key.split('-').map(Number); return new Date(y, mo - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }); };
 function path() {
-  if (!Object.keys(S().items).length && !S().placement && !S().skipPlace) return welcome();
-  const nu = E.nextUnit(); const due = E.dueItems().length; const goal = S().settings.goal || 60; const tp = E.todayPts();
-  const r = E.rank(); const pct = r.next ? Math.min(100, Math.round(100 * (S().points - r.from) / (r.next[0] - r.from))) : 100;
-  const learned = Object.keys(S().items).length;
+  if (!E.met().length && !S().placement && !S().skipPlace) return welcome();
+  const nu = E.nextUnit(); const due = E.dueItems().length; const m = E.measures(), learned = m.met;
   const hero = nu ? (nu.letters ? D.VOCAB[nu.words][0].ar : nu.id === 'u5' ? 'بَ بِ بُ' : nu.id === 'u7' ? 'ك ت ب' : nu.id === 'u6' ? 'مَرْحَبًا' : nu.id === 'a1' ? 'اللّٰهُ أَكْبَر' : nu.id === 'a2' ? 'ٱلْحَمْدُ' : nu.id === 'u8' ? 'أَنَا' : nu.id === 'u9' ? 'كَتَبَ' : nu.id === 'u10' ? 'مَا هٰذَا؟' : nu.id === 'u11' ? 'كَبِيرٌ' : nu.id === 'u12' ? 'أَيْنَ؟' : nu.id === 'u13' ? 'عَائِلَةٌ' : nu.id === 'u14' ? '١ ٢ ٣' : nu.id === 'u15' ? 'كُتُبٌ' : nu.id === 'u16' ? 'عِنْدِي' : nu.id === 'u17' ? 'أَذْهَبُ' : nu.id === 'u18' ? 'أَكْبَرُ' : nu.branch === 'D' ? 'ظَهْرٌ' : nu.branch === 'B' ? 'إِزَّيَّك' : nu.branch === 'C' ? 'كِيفَك' : 'عَرَبِي') : 'أَحْسَنْتَ';
   const pr = nu ? E.unitProgress(nu.id) : null;
   const cta = !nu ? '' : E.allLearned(nu.id) ? `<button class="btn p" data-a="go" data-k="check" data-u="${nu.id}">Take the checkpoint</button><button class="btn ghost" data-a="go" data-k="practice" data-u="${nu.id}">Practise first</button>` : `<button class="btn p" data-a="go" data-k="lesson" data-u="${nu.id}">${pr.seen ? 'Continue' : 'Start'} lesson</button>`;
   const now = TRACKS.find(t => nu && t[2].includes(nu)) || TRACKS[2];
   return `<section class="band"><div class="deco" aria-hidden="true">ع</div><div class="band-in"><div>
-      <p class="kick">${learned ? `Day ${E.streak() || 1} · ${learned} items learned` : 'Welcome. Your first word is ten minutes away.'}</p>
+      <p class="kick">${learned ? `Day ${E.streak() || 1} · ${learned} words met, ${m.learned} learned` : 'Welcome. Your first word is ten minutes away.'}</p>
       <h1>${nu ? `Unit ${esc(nu.n)}: ${esc(nu.title)}` : 'Every unit passed'}</h1>
       <p style="max-width:52ch;color:var(--band-t,#dce6f5)">${nu ? esc(nu.goal) + '. ' + (pr && pr.total ? `${pr.seen} of ${pr.total} items met.` : '') : 'Keep your reviews going and talk with Claude to stay sharp.'}</p>
       <div class="row" style="margin-top:18px">${cta}${due ? `<button class="btn ghost" data-a="daily">Daily 5 · ${due} due</button>` : ''}</div>
-      <div class="stats"><div class="stat"><b>${tp}<small style="font-size:14px;font-weight:600;color:var(--band-t,#c9d7ee)"> / ${goal}</small></b><span>points today</span></div><div class="stat"><b>${E.streak()}</b><span>day streak${S().freezes ? ` · ${S().freezes} rest day${S().freezes > 1 ? 's' : ''}` : ''}</span></div><div class="stat"><b>${due}</b><span>reviews due</span></div></div>
-      <div class="lvl"><b class="ar" style="font-size:20px">${esc(r.ar)}</b> ${esc(r.en)} · ${S().points.toLocaleString()} points${r.next ? ` · ${(r.next[0] - S().points).toLocaleString()} to ${esc(r.next[2])}` : ''}<div class="bar"><i style="width:${pct}%"></i></div></div>
+      <div class="stats"><div class="stat"><b>${m.asked ? m.kept : '–'}${m.asked ? `<small style="font-size:14px;font-weight:600;color:var(--band-t,#c9d7ee)"> of ${m.asked}</small>` : ''}</b><span>${m.asked ? 'remembered after 30 days' : m.from > E.today() ? `remembered after 30 days: from ${shortDay(m.from)}` : 'remembered after 30 days'}</span></div><div class="stat"><b>${E.streak()}</b><span>day streak${S().freezes ? ` · ${S().freezes} rest day${S().freezes > 1 ? 's' : ''}` : ''}</span></div><div class="stat"><b>${due}</b><span>reviews due</span></div></div>
+      <div class="lvl">${m.met ? `${m.learned} of ${m.met} words learned: right on three separate days` : 'A word counts as learned once you get it right on three separate days'}<div class="bar"><i style="width:${m.met ? Math.round(100 * m.learned / m.met) : 0}%"></i></div></div>
     </div><div class="big-ar" aria-hidden="true">${esc(hero)}<small>${nu ? esc(nu.title) : 'Well done'}</small></div></div></section>
     <div class="today">${E.retainDue() ? `<div class="card nudge retain"><div><p class="over">Weekly retention check</p><h3 style="margin:2px 0">Is it still there?</h3><p class="mut" style="margin:0">14 questions from units you passed a week or more ago. No hints. Anything that has faded gets marked for a refresh.</p></div><button class="btn p" data-a="retain">Start the check</button></div>` : ''}${wordOfDay(nu)}${storyNudge()}</div>
     <div class="paths"><div class="paths-h"><div><h2>Your path</h2><p class="mut">The part of the course you’re on now.</p></div><a class="btn" href="#course">See the whole course</a></div>
@@ -126,7 +125,7 @@ function unitSheet(id) {
     if (E.allLearned(id)) { const w = E.checkWait(id); btns.push(w ? { l: `Checkpoint in ${Math.ceil(w / 60000)} min, or practise first`, fn: () => L.start(L.practice(id)) } : { l: st.passed ? 'Retake checkpoint' : 'Take the checkpoint', c: 'p', fn: () => L.start(L.checkpoint(id)) }); }
   }
   AL.modal(`Unit ${u.n}: ${u.title}`, `<p>${esc(u.intro)}</p>
-    <div class="note gold"><b>Goal:</b> ${esc(u.goal)}${open ? '' : `<br><b>Locked:</b> pass “${esc(E.unit(u.req).title)}” first.`}</div>
+    <div class="note gold"><b>Goal:</b> ${esc(u.goal)}${open ? '' : `<br><b>Locked:</b> ${esc(E.heldBy(id)) || `pass “${esc(E.unit(u.req).title)}” first.`}`}</div>
     <p class="mut" style="margin-top:12px">${pr.seen} of ${pr.total} met · ${pr.strong} strong${st.best ? ` · best checkpoint ${st.best}%` : ''}${st.passed ? ' · passed' : ''}</p>
     ${!E.allLearned(id) && open ? `<div class="bar"><i style="width:${Math.round(100 * pr.seen / Math.max(1, pr.total))}%"></i></div><p class="mut" style="margin-top:6px">The checkpoint opens once you have met every item.</p>` : ''}
     <div class="chips">${prev}${list.length > 40 ? `<span class="pill">+${list.length - 40} more</span>` : ''}</div>`, btns.length ? btns.concat([{ l: 'Close' }]) : [{ l: 'Close' }]);
@@ -146,21 +145,32 @@ const pageHead = (back, links, r, title, lead) => `<header class="phead">${back 
 
 /* ---------- Review ---------- */
 const reviewHead = (r, title, lead) => pageHead('', [['review', 'Your review'], ['teacher', 'Teacher review']], r, title, lead);
+const KIND = { course: 'Course words', news: 'News words', quran: 'Qur’an words', verb: 'Verb forms', ending: 'Case endings', many: 'Several meanings' };
+/* How the gaps have been stretched for this learner, in words (E.timing). */
+const GROUP = { short: ['New words', 'up to a week'], shortHard: ['New words you have missed before', 'up to a week'], long: ['Words you know well', 'over two weeks'], longHard: ['Known words you have missed before', 'over two weeks'] };
+const timingCard = () => {
+  const x = E.timing(), pct = x.n ? Math.round(100 * x.right / x.n) : 0, say = m => m > 1.05 ? `${Math.round(100 * (m - 1))}% longer than usual` : m < .95 ? `${Math.round(100 * (1 - m))}% shorter than usual` : 'the usual gaps';
+  return `<div class="card"><h3>Timing that learns from you</h3>${x.on ? `<p>You remembered ${pct}% of the words that came back, over ${x.n.toLocaleString()} reviews. Your gaps are set to match:</p><ul class="plain timing">${Object.entries(GROUP).filter(([k]) => x.stretch[k]).map(([k, [l, g]]) => `<li><b>${l}</b> <span class="mut">(gaps of ${g})</span>: ${say(x.stretch[k])}</li>`).join('')}</ul>`
+    : `<p class="mut">For now everyone’s words come back after the same gaps. After ${x.need} reviews on later days, the gaps start to follow your own memory.</p><div class="bar" role="img" aria-label="${x.n} of ${x.need} reviews"><i style="width:${Math.round(100 * x.n / x.need)}%"></i></div><p class="mut" style="margin:8px 0 0">${x.n} of ${x.need} so far${x.n >= 20 ? `, ${pct}% remembered` : ''}</p>`}</div>`;
+};
+const keptCard = () => { const m = E.measures(); return `<div class="card"><h3>Still there after 30 days</h3>${m.asked ? `<p><b class="num">${m.kept}</b> of the ${m.asked} words you were asked 30 days or more after first meeting them were right last time.</p>` : `<p class="mut">${m.from ? `The first words reach 30 days on ${shortDay(m.from)}. From then on, this shows how many you still know.` : 'This shows how many words you still know a month after meeting them.'}</p>`}<p class="mut" style="margin:8px 0 0">${m.learned} of ${m.met} words learned, which means right on three separate days.</p></div>`; };
 function review() {
-  const due = E.dueItems().length; const all = Object.keys(S().items);
-  const lv = [0, 0, 0]; all.forEach(id => { const s = E.strength(id); lv[s >= .8 ? 2 : s >= .4 ? 1 : 0]++; });
-  const weak = all.filter(id => E.ITEMS[id]).sort((a, b) => (S().items[b].lapses || 0) - (S().items[a].lapses || 0)).slice(0, 12).filter(id => S().items[id].lapses);
+  const ids = E.dueItems(), due = ids.length, all = Object.keys(S().items).filter(E.item);
+  const kinds = Object.keys(KIND).map(k => [k, ids.filter(id => E.kindOf(id) === k).length]).filter(([, n]) => n);
+  const lv = [0, 0, 0]; all.forEach(id => { lv[E.learned(id) ? 2 : (E.rec(id).lvl || 0) ? 1 : 0]++; });
+  const weak = all.sort((a, b) => (S().items[b].lapses || 0) - (S().items[a].lapses || 0)).slice(0, 12).filter(id => S().items[id].lapses);
   const drill = (tint, title, text, act, open, go, later) => `<div class="card opt-card ${tint}"><h3>${title}</h3><p class="mut">${text}</p><button class="btn" data-a="${act}" ${open ? '' : 'disabled'}>${open ? go : later}</button></div>`;
-  return `${reviewHead('review', 'Review', 'Everything you have met comes back just before you would forget it: after 1 day, then 3, 7, 16, 35 and 90. A miss sends it back to the start.')}
+  return `${reviewHead('review', 'Review', 'Every word you meet comes back just before you would forget it, whether it is from the course, the news, the Qur’an or the verb table. Each time you get it right, the gap grows. New words come with choices, and ones you know better are typed or said.')}
   <div class="card duecard${due ? ' peach' : ''}"><div><b class="num">${due}</b><span>${due === 1 ? 'item' : 'items'} due today</span></div>
-    ${due ? `<div class="row"><button class="btn p" data-a="daily">Daily 5</button>${due > 5 ? `<button class="btn b" data-a="fullrev">Review ${Math.min(15, due)}</button>` : ''}</div>` : `<p class="mut">${all.length ? 'You’re up to date. Come back tomorrow, or practise below.' : 'Nothing learned yet. Start Unit 1 on the Path.'}</p>`}</div>
+    ${due ? `<div class="row"><button class="btn p" data-a="daily">Daily 5</button>${due > 5 ? `<button class="btn b" data-a="fullrev">Review ${Math.min(15, due)}</button>` : ''}</div>` : `<p class="mut">${all.length ? 'You’re up to date. Come back tomorrow, or practise below.' : 'Nothing learned yet. Start Unit 1 on the Path.'}</p>`}
+    ${kinds.length > 1 ? `<div class="row duekinds"><span class="mut">Or one kind:</span>${kinds.map(([k, n]) => `<button class="btn sm" data-a="kindrev" data-k="${k}">${KIND[k]} · ${n}</button>`).join('')}</div>` : ''}</div>
   <div class="sec"><h2>Extra practice</h2><div class="grid g3">
     ${drill('sage', 'Dictation', 'Hear a word or short phrase you know and type it. Trains spelling, listening and the keyboard together.', 'dict', E.passed('u4'), 'Start dictation', 'Opens after Unit 4')}
     ${drill('peach', 'Speaking practice', 'Say ten phrases you know out loud, weakest first.', 'speaking', E.unlocked('u6'), 'Start speaking', 'Opens in Unit 6')}
     ${drill('yel', 'Ear training', 'Hear one of two near-identical words and pick it. New pairs open as you go.', 'ear', E.unlocked('u3'), 'Train my ear', 'Opens in Unit 3')}</div></div>
-  ${all.length ? `<div class="sec"><h2>Memory strength</h2><div class="card"><div class="stack-bar" aria-hidden="true">${lv.map((n, i) => n ? `<i class="s${i}" style="flex:${n}"></i>` : '').join('')}</div>
-    <ul class="legend">${['New', 'Learning', 'Strong'].map((l, i) => `<li><i class="s${i}"></i><b>${lv[i]}</b> ${l}</li>`).join('')}</ul></div></div>` : ''}
-  ${weak.length ? `<div class="sec"><h2>Your trickiest items</h2><div class="card">${wlist(weak.map(id => { const x = E.ITEMS[id], n = S().items[id].lapses; return wrow({ ar: x.kind === 'pair' ? x.a.ar : x.ar, tr: x.tr, en: x.en, note: `Missed ${n === 1 ? 'once' : n + ' times'}` }); }), 'two')}</div></div>` : ''}`;
+  ${all.length ? `<div class="sec"><h2>Is it sticking?</h2><div class="card"><div class="stack-bar" aria-hidden="true">${lv.map((n, i) => n ? `<i class="s${i}" style="flex:${n}"></i>` : '').join('')}</div>
+    <ul class="legend">${['New', 'Learning', 'Learned'].map((l, i) => `<li><i class="s${i}"></i><b>${lv[i]}</b> ${l}</li>`).join('')}</ul></div><div class="grid g2 below">${keptCard()}${timingCard()}</div></div>` : ''}
+  ${weak.length ? `<div class="sec"><h2>Your trickiest items</h2><div class="card">${wlist(weak.map(id => { const x = E.item(id), n = S().items[id].lapses; return wrow({ ar: x.kind === 'pair' ? x.a.ar : x.ar, say: x.say, tr: x.tr, en: x.en, note: `Missed ${n === 1 ? 'once' : n + ' times'}` }); }), 'two')}</div></div>` : ''}`;
 }
 
 /* ---------- Library ---------- */
@@ -187,7 +197,7 @@ const cards = (groups, tints, now) => groups.map(([g, items], i) => `<section cl
 /* Lent to practice.js, steps.js and quran.js. */
 AL.parts = { pageHead, libHead, newWords: st => newCount(st), seg, wrow, wlist, say, mix, tags: t => `<span class="tag-${t}">${esc(TAGN[t])}</span>` };
 function library() {
-  const met = Object.keys(S().items).length, open = D.STORIES.filter(E.storyOpen).length;
+  const met = E.met().length, open = D.STORIES.filter(E.storyOpen).length;
   const now = { mywords: `${met} met`, stories: `${open} of ${D.STORIES.length} open`, letters: `${Object.keys(D.LETTERS).filter(c => E.seen('L' + c)).length} of 28 learned` };
   return `${pageHead('', null, 'library', 'Library', 'Everything in the course to look up, read and practise in your own time. The Qur’an has <a href="#quranhome">its own section</a>.')}
   ${cards(LIBG, ['practise', 'script', 'grammar', 'texts'], now)}`;
@@ -410,15 +420,16 @@ async function saveFile(filename, bytes, type) {
 let wordQ = '', wordF = 'all'; const folds = {};
 function mywords() {
   const S0 = S();
-  let list = Object.keys(S0.items).map(id => E.ITEMS[id]).filter(x => x && x.kind !== 'pair');
-  const q = wordQ.toLowerCase(), total = Object.keys(S0.items).length;
+  let list = Object.keys(S0.items).map(E.item).filter(x => x && x.kind !== 'pair');
+  const q = wordQ.toLowerCase(), total = list.length;
   if (q) list = list.filter(x => (x.en || '').toLowerCase().includes(q) || (x.tr || '').toLowerCase().includes(q) || (E.norm(q) && E.norm(x.ar).includes(E.norm(q))));
   if (wordF === 'weak') list = list.filter(x => E.strength(x.id) < 0.4); if (wordF === 'due') list = list.filter(x => E.isDue(x.id));
   const back = r => r.due <= E.today() ? 'due now' : (d => d === 1 ? 'back tomorrow' : 'back in ' + d + ' days')(Math.round((new Date(r.due) - new Date(E.today())) / 864e5));
-  const row = x => wrow({ ar: E.vow(x.ar, x), say: x.ar, tr: x.tr, en: x.en, side: `<div class="bar" title="${Math.round(100 * E.strength(x.id))}% strong"><i style="width:${Math.round(100 * E.strength(x.id))}%"></i></div><small class="mut">${back(S0.items[x.id])}</small>` });
+  const row = x => wrow({ ar: x.full ? x.ar : E.vow(x.ar, x), say: x.say || x.ar, tr: x.tr, en: x.en, side: `<div class="bar" title="${Math.round(100 * E.strength(x.id))}% strong"><i style="width:${Math.round(100 * E.strength(x.id))}%"></i></div><small class="mut">${back(S0.items[x.id])}</small>` });
   /* One fold for each unit, the furthest along first. Searching or filtering opens them all. */
   const groups = D.UNITS.map(u => [u, list.filter(x => x.unit === u.id)]).filter(g => g[1].length).reverse();
-  const rest = list.filter(x => !E.unit(x.unit)); if (rest.length) groups.push([{ id: 'other', title: 'Other words' }, rest]);
+  Object.keys(KIND).forEach(k => { const xs = list.filter(x => x.ext === k); if (xs.length) groups.push([{ id: k, title: KIND[k] }, xs]); });
+  const rest = list.filter(x => !x.ext && !E.unit(x.unit)); if (rest.length) groups.push([{ id: 'other', title: 'Other words' }, rest]);
   const every = !!q || wordF !== 'all';
   return `${libHead('mywords', `Every letter, word and phrase you have met: ${total} so far. The bar is how well you know it, and it grows each day you get it right.`)}
   <div class="ctls"><input type="search" id="mq" placeholder="Search English or Arabic" value="${esc(wordQ)}" aria-label="Search my words">${seg('Which words', [['all', 'All'], ['weak', 'Weakest'], ['due', 'Due today']], wordF, 'wf', 'f')}</div>${vowBar()}
@@ -598,13 +609,12 @@ function skillParts() {
   const trunk = D.UNITS.filter(u => !u.branch), tp = trunk.filter(u => E.passed(u.id)).length;
   const band = [['u5', 'Pre-A1', 'learning the script'], ['u13', 'A1, early', 'first conversations'], ['u18', 'A1', 'everyday basics'], ['u22', 'A2', 'plans, stories and reasons'], ['u28', 'B1, early', 'work, news and longer texts']].find(b => !E.passed(b[0])) || [null, 'B1', 'every unit passed'];
   const letters = Object.keys(D.LETTERS).filter(c => E.seen('L' + c)).length;
-  const words = Object.keys(s.items).map(id => E.ITEMS[id]).filter(x => x && !['letter', 'mark', 'pair'].includes(x.kind));
-  const strong = words.filter(x => E.strength(x.id) >= 0.6).length;
+  const words = E.measures();
   const read = Object.values(st).filter(r => (r.read || 0) >= 75).length, heard = Object.values(st).filter(r => (r.listen || 0) >= 75).length;
   const open = D.STORIES.filter(E.storyOpen).length;
   const tiles = {
     script: [`${letters}<small> / 28 letters</small>`, 'Shapes, joining and vowel marks', '#letters', 'Letters'],
-    vocab: [`${words.length}<small> words and phrases</small>`, `${strong} strong in memory · ${E.topCoverage(1000)} of the top 1,000 news words`, 'daily', 'Daily 5'],
+    vocab: [`${words.met}<small> words and phrases met</small>`, `${words.learned} learned · ${E.topCoverage(1000)} of the top 1,000 news words`, 'daily', 'Daily 5'],
     reading: [`${read}<small> / ${open} stories read</small>`, 'Answers about stories you read', '#stories', 'Stories'],
     listening: [`${heard}<small> stories by ear</small>`, `Ear drill ${s.pairStats.n ? Math.round(100 * s.pairStats.ok / s.pairStats.n) + '%' : 'not tried'}`, 'ear', 'Ear drill'],
     speaking: [`${s.speakPasses || 0}<small> phrases said aloud</small>`, 'Recognised by speech scoring', '#talk', 'Talk'],
@@ -659,7 +669,7 @@ const SCEN = [
   { id: 'free', g: 'free', t: 'Free chat', p: 'Chat about anything simple the learner brings up.' },
 ];
 const SCEN_GROUPS = [['day', 'Everyday'], ['health', 'Healthcare'], ['uni', 'University'], ['story', 'Longer stories (4 scenes)'], ['free', 'Open']];
-let chat = { scen: null, msgs: [], busy: false }, variety = 'egy';
+let chat = { scen: null, msgs: [], busy: false }, variety = S().settings.oneArabic || 'egy';
 const VARIETY = { fusha: 'Fuṣḥā', egy: 'Egyptian', lev: 'Levantine' };
 let scenG = 'day';
 function talk() {
@@ -722,11 +732,11 @@ const appCard = () => {
 const ME = [['me', 'Overview'], ['skills', 'Skills'], ['badges', 'Badges and points'], ['appearance', 'Appearance'], ['settings', 'Settings']];
 const meHead = (r, title, lead) => pageHead('', ME, r, title, lead);
 function me() {
-  const s = S(), r = E.rank(), st = s.settings, learned = Object.keys(s.items).length;
+  const s = S(), r = E.rank(), st = s.settings, m = E.measures();
   const passed = D.UNITS.filter(u => E.passed(u.id)).length;
   return `${meHead('me', 'Me', 'How you’re doing, at a glance.')}
-  <div class="grid g4 metiles"><div class="card"><div class="mut">Rank</div><b style="font-size:24px"><span class="ar">${esc(r.ar)}</span> ${esc(r.en)}</b></div><div class="card"><div class="mut">Points</div><b style="font-size:28px">${s.points.toLocaleString()}</b><div class="mut">+${(s.earned || 0).toLocaleString()} earned · −${(s.lost || 0).toLocaleString()} lost</div></div>
-  <div class="card"><div class="mut">Streak</div><b style="font-size:28px">${E.streak()} day${E.streak() === 1 ? '' : 's'}</b><div class="mut">${s.freezes || 0} rest day${s.freezes === 1 ? '' : 's'} saved (earn one each 7 days)</div></div><div class="card"><div class="mut">Learned</div><b style="font-size:28px">${learned}</b><div class="mut">${passed} of ${D.UNITS.length} units passed · ${s.speakPasses || 0} spoken</div></div></div>
+  <div class="grid g4 metiles"><div class="card"><div class="mut">Remembered after 30 days</div><b style="font-size:28px">${m.asked ? m.kept : '–'}</b><div class="mut">${m.asked ? `of ${m.asked} words asked again a month or more later` : m.from ? `first result on ${shortDay(m.from)}` : 'starts with your first words'}</div></div><div class="card"><div class="mut">Learned</div><b style="font-size:28px">${m.learned}</b><div class="mut">of ${m.met} words met · right on three separate days</div></div>
+  <div class="card"><div class="mut">Streak</div><b style="font-size:28px">${E.streak()} day${E.streak() === 1 ? '' : 's'}</b><div class="mut">${s.freezes || 0} rest day${s.freezes === 1 ? '' : 's'} saved (earn one each 7 days)</div></div><div class="card"><div class="mut">Units passed</div><b style="font-size:28px">${passed}</b><div class="mut">of ${D.UNITS.length} · ${s.speakPasses || 0} phrases spoken</div></div></div>
   <div class="sec"><h2>Your level</h2>${skillParts().level}</div>
   <div class="sec"><h2>Last 21 days</h2><div class="card"><div class="hist" id="hist"></div><p class="mut" style="margin:8px 0 0">Points per day. Daily goal: ${st.goal}.</p></div></div>`;
 }
@@ -746,7 +756,8 @@ function skills() {
 }
 function badges() {
   const s = S();
-  return `${meHead('badges', 'Badges and points', 'What you’ve earned, and where your points came from.')}
+  return `${meHead('badges', 'Badges and points', 'Points show effort. What you remember is on the <a href="#me">Overview</a>.')}
+  <p class="lead"><b class="ar" style="font-size:22px">${esc(E.rank().ar)}</b> ${esc(E.rank().en)} · ${s.points.toLocaleString()} points</p>
   <div class="badges">${E.BADGES.map(b => `<div class="badge${s.badges[b.id] ? ' got' : ''}"><div class="bi">${s.badges[b.id] ? '✓' : 'ع'}</div><b>${esc(b.t)}</b><small>${esc(b.d)}</small></div>`).join('')}</div>
   <div class="sec"><h2>Points history</h2><div class="card scroll" style="max-height:340px;overflow-y:auto">${(s.log || []).length ? `<table class="plog"><tbody>${s.log.slice(-60).reverse().map(([t, n, why]) => `<tr><td class="mut">${new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td><td>${esc(why || '')}</td><td style="text-align:right;font-weight:700;color:${n >= 0 ? 'var(--ok)' : 'var(--bad)'}">${n >= 0 ? '+' : ''}${n}</td></tr>`).join('')}</tbody></table>` : '<p class="mut">Nothing yet.</p>'}</div></div>`;
 }
@@ -759,6 +770,9 @@ function settings() {
     <label>Your name in Arabic letters <input type="text" data-set="nameAr" value="${esc(st.nameAr || '')}" placeholder="e.g. مُحَمَّد" dir="rtl" lang="ar"><span class="mut">Used in “my name is …” and by the conversation partner. Ask your tutor how to spell it.</span></label>
     <label>Your name in English letters <input type="text" data-set="nameTr" value="${esc(st.nameTr || '')}" placeholder="e.g. Muhammad"></label>
     <label>Daily goal ${sel('goal', st.goal, [[30, '30 points: casual'], [60, '60 points: regular'], [120, '120 points: serious'], [200, '200 points: intense']])}</label></div>
+    <div class="card"><h3>Learning</h3>
+    <label>Reviews ${sel('lift', st.lift || 0, [[-1, 'Easier: mostly choices'], [0, 'Matched to me (recommended)'], [1, 'Harder: typing and recalling sooner']])}<span class="mut">Matched: a word starts with choices and moves to typing or saying as you get it right. You can also change this during a review.</span></label>
+    <label>One kind of Arabic first ${sel('oneArabic', st.oneArabic || '', [['', 'Off: Egyptian opens after Unit 6'], ['fusha', 'Standard Arabic first'], ['egy', 'Egyptian first, from Unit 6']])}<span class="mut">Keeps the other kinds closed until you finish the one you chose. Units you have begun stay open. The research on this is thin, so choose what suits you.</span></label></div>
     <div class="card"><h3>Reading</h3>
     <label>Vowel marks ${sel('vowels', st.vowels || 'auto', [['auto', 'Full, then light from Unit 13 (recommended)'], ['full', 'Always full'], ['light', 'Light: only the marks a reader needs'], ['none', 'None, like real-world text']])}<span class="mut">Qur’anic text always keeps every mark.</span></label>
     <label>Transliteration ${sel('translit', st.translit, [['auto', 'Fade out after Unit 4 (recommended)'], ['always', 'Always show'], ['never', 'Never show']])}</label></div>
@@ -819,6 +833,7 @@ document.addEventListener('click', async e => {
   else if (a === 'zero') { S().skipPlace = true; E.save(); AL.render(); }
   else if (a === 'daily') L.start(L.review(5));
   else if (a === 'fullrev') L.start(L.review(15));
+  else if (a === 'kindrev') L.start(L.review(15, { kind: b.dataset.k }));
   else if (a === 'ear') L.start(L.pairs());
   else if (a === 'retain') { const s = L.retention(); if (s.steps.length >= 5) L.start(s); else AL.toast('Pass a few units first: the check uses units passed a week or more ago.'); }
   else if (a === 'dict') { const s = L.dictation(); if (s.steps.length) L.start(s); else AL.toast('Learn a few words first, then come back.'); }
@@ -883,9 +898,10 @@ document.addEventListener('change', e => {
   if (e.target.id === 'revfile') { const f = e.target.files[0]; e.target.value = ''; if (f) revLoad(f); return; }
   if (e.target.dataset && (e.target.dataset.rev || e.target.dataset.revwho)) return revNow();
   const k = e.target.dataset && e.target.dataset.set; if (!k) return;
-  let v = e.target.value; if (k === 'rate' || k === 'goal') v = Number(v); if (k === 'ai') v = v === 'on';
+  let v = e.target.value; if (['rate', 'goal', 'lift'].includes(k)) v = Number(v); if (k === 'ai') v = v === 'on';
   S().settings[k] = v;
   if (k === 'ai' && v) E.initAI();
+  if (k === 'oneArabic' && v) variety = v;
   if (k === 'nameAr' || k === 'nameTr') { v = String(v).slice(0, 40); S().settings[k] = v; E.personalize(); }
   E.save(); AL.render(); AL.toast('Saved.');
 });
@@ -906,7 +922,7 @@ document.addEventListener('keydown', e => {
   if (!L.active() || e.target.matches('input,textarea')) return;
   const n = Number(e.key); const opts = document.querySelectorAll('.run .opt');
   if (n >= 1 && n <= opts.length) { opts[n - 1].click(); e.preventDefault(); }
-  else if (e.key === 'Enter') { const b = document.querySelector('.run [data-a=next], .run [data-a=check]:not(:disabled)'); if (b) { b.click(); e.preventDefault(); } }
+  else if (e.key === 'Enter') { const b = document.querySelector('.run [data-a=next], .run [data-a=check]:not(:disabled), .run [data-a=turn], .run [data-a=cardyes]'); if (b) { b.click(); e.preventDefault(); } }
 });
 /* Progress from another device redraws the page, but not under someone who is typing in the review sheet. */
 document.addEventListener('al-remote', () => { const f = document.activeElement; if (f && f.dataset && (f.dataset.rev || f.dataset.revwho)) return; AL.render(); });

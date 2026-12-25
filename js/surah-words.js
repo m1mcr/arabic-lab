@@ -13,6 +13,11 @@ const times = n => n === 1 ? 'once' : n === 2 ? 'twice' : `${n.toLocaleString()}
 const made = {};
 const cards = X.cards = s => made[s] = made[s] || (d => [...d.main, ...d.only].map(([root, ar, tr, en, n, of, a, i]) => ({ key: ar, ar, tr, en, n, of, root, eg: [s, a, i], say: AL.practice.voiced(ar), box: 'qwords' })))(Q.surahWords.surahs[s]);
 
+/* For review: every surah's words once the file is here, and a way to fetch it when a word on the schedule is only in there. */
+let every = null;
+X.loaded = () => Q.surahWords ? every = every || Object.keys(Q.surahWords.surahs).flatMap(cards) : [];
+X.need = () => { if (Q.surahWords || failed || !Object.keys(E.S().items).some(id => id.startsWith('quran:') && !E.item(id))) return; load().then(() => { if (!AL.L.active()) AL.render(); }); };
+
 const row = c => { const [s, a] = c.eg, ok = AL.practice.known(c);
   return `<li class="wr"><div class="w-en"><b>${esc(c.en)}</b><small>Root <bdi class="swroot" lang="ar">${[...c.root].join(' ')}</bdi> · ${c.n === c.of ? `${times(c.n)}, only here` : `${times(c.n)} here, ${c.of.toLocaleString()} in the Qur’an`} · <a class="nowrap" href="#surah/${s}/${a}">verse ${s}:${a}</a></small></div>
     <div class="w-side"><button class="btn sm${ok ? ' have' : ''}" data-sw="know" data-k="${esc(c.key)}" aria-pressed="${ok}">${ok ? '✓ Known' : 'I know it'}</button></div><div class="w-ar"><span class="ar" lang="ar" data-en="${esc(c.en)}" data-tr="${esc(c.tr)}">${esc(c.ar)}</span><span class="tr">${esc(c.tr)}</span></div>${AL.parts.say(c.say)}</li>`; };
@@ -38,7 +43,7 @@ X.page = () => {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-sw]'); if (!b) return; const a = b.dataset.sw;
   if (a === 'retry') failed = false; else if (a === 'all') all = true;
-  else { const c = cards(at()).find(c => c.key === b.dataset.k); E.cardDone(c.key, !AL.practice.known(c), 'qwords'); E.save(); }
+  else { const c = cards(at()).find(c => c.key === b.dataset.k); E.claim(c.key, !AL.practice.known(c), 'qwords'); E.save(); }
   AL.render();
   const to = a === 'know' ? [...document.querySelectorAll('[data-sw=know]')].find(x => x.dataset.k === b.dataset.k) : a === 'all' ? document.querySelectorAll('[data-sw=know]')[cards(at()).length - Q.surahWords.surahs[at()].only.length + FIRST] : null; if (to) to.focus({ preventScroll: true });
 });
