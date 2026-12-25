@@ -468,7 +468,8 @@ test('the Qur’an reader opens a surah, shows word meanings and tafsir, and rem
   await page.waitForTimeout(800);
   await page.reload();
   await page.waitForSelector('#v255');
-  assert.match(await verse.innerText(), /none has the right to be worshiped/);
+  /* Verses are only drawn once they are in view, a moment after the page moves to one. */
+  await page.waitForFunction(() => /none has the right to be worshiped/.test(document.querySelector('#v255').innerText), null, { timeout: 5000 });
   await page.evaluate(() => { location.hash = 'surah'; });
   assert.match(await page.innerText('.goon'), /Al-Baqara, verse 25\d/);
   /* A surah that can't be loaded says so, and can be tried again. */
