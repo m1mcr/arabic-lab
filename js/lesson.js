@@ -403,7 +403,7 @@ function grade(ok, extra = 0) {
   if (st.type === 'pair') { E.S().pairStats.n++; if (ok) E.S().pairStats.ok++; }
   const was = Object.assign({}, E.rec(it.id));
   if (ok && was.last && Date.now() - was.last >= 7 * 864e5) R.kept.push(it);
-  E.grade(it.id, ok, { how: HOW[st.type] || 'pick', helped: !!st.helped || st.state === 'hinted' });
+  E.grade(it.id, ok, { how: HOW[st.type] || 'pick', helped: !!st.helped });
   const r = E.rec(it.id); if (ok && r.lvl === 3 && (was.lvl || 0) < 3) R.up.push(it);
   R.next = R.mode === 'check' ? '' : inDays(Math.round((new Date(r.due) - new Date(E.today())) / 864e5));
   E.skill(SKILL_OF[st.type] || 'vocab', ok);
@@ -444,7 +444,7 @@ L.onClick = async e => {
     const flat = x => E.norm(x).replace(/\s/g, ''), ok = flat(st.typed) === flat(st.it.ar);
     /* One second try, for another word that means the same, or for a slip of one letter in a longer word. */
     if (!ok && a === 'check' && !st.tip) {
-      const other = st.type === 'type' && Object.values(E.ITEMS).some(x => x.id !== st.it.id && flat(x.ar) === flat(st.typed) && alike(x, st.it)), slip = flat(st.it.ar).length >= 4 && E.lev(flat(st.typed), flat(st.it.ar)) === 1;
+      const other = st.type === 'type' && [...Object.values(E.ITEMS), ...(st.it.rivals ? st.it.rivals() : [])].some(x => x.id !== st.it.id && flat(x.ar) === flat(st.typed) && alike(x, st.it)), slip = flat(st.it.ar).length >= 4 && E.lev(flat(st.typed), flat(st.it.ar)) === 1;
       if (other || slip) { st.tip = other ? 'That can mean this too. Try the other word you know for it.' : 'Nearly. One letter is off, so look again.'; draw(); return true; }
     }
     grade(ok, 4); return true; }
@@ -546,8 +546,9 @@ function finish() {
   const badges = E.checkBadges(); E.save();
   /* A review runs on into the next one while there is more to do, and says plainly when there isn't. */
   const left = r.mode === 'review' && !r.easy ? E.dueItems().filter(id => !r.kind || E.kindOf(id) === r.kind).length : 0;
-  const done = { l: 'Done', c: left ? '' : 'p', fn: () => AL.render() }, more = left ? [done, { l: `Next ${Math.min(left, r.limit)}`, c: 'p', fn: () => { AL.render(); L.start(L.review(r.limit, { kind: r.kind })); } }] : [done];
+  const done = { l: 'Done', c: left ? '' : 'p', fn: () => AL.render() }, more = left ? [done, { l: `Next ${Math.min(left, r.limit || 15)}`, c: 'p', fn: () => { AL.render(); L.start(L.review(r.limit || 15, { kind: r.kind })); } }] : [done];
   if (r.mode === 'review' && !r.easy && !left && !AL.habit) extra += '<div class="note gold" style="margin-top:12px"><b>Nothing more is due today.</b> A good place to stop.</div>';
+  if (r.mode !== 'check' && total >= 5 && pct < 75) extra += '<p class="mut" style="margin:12px 0 0">That was a hard round. Having to search for a word is part of how it stays with you.</p>';
   const miss = [...new Map(r.mistakes.map(x => [x.id, x])).values()].slice(0, 8);
   AL.modal(r.mode === 'check' ? (pct >= 80 ? 'Checkpoint passed' : 'Not yet') : 'Session complete',
     `<div class="grid sum" style="margin:6px 0 4px"><div class="card"><b style="font-size:28px">${pct}%</b><div class="mut">correct</div></div><div class="card"><b style="font-size:28px">${r.up.length}</b><div class="mut">newly learned</div></div><div class="card"><b style="font-size:28px">${E.streak()}</b><div class="mut">day streak</div></div></div>${extra}${AL.habit ? AL.habit.end(r) : ''}
