@@ -27,12 +27,15 @@ Name: desktopicon; Description: "Put a shortcut on the desktop"
 Type: filesandordirs; Name: "{app}\web"
 [Files]
 Source: "build\app\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+Source: "app.ico"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 ; The ID lets Windows show the study reminder as coming from this app (Reminders in Program.cs).
 Name: "{autoprograms}\Arabic lab"; Filename: "{app}\Arabic lab.exe"; AppUserModelID: "ArabicLab.App"
 Name: "{autodesktop}\Arabic lab"; Filename: "{app}\Arabic lab.exe"; AppUserModelID: "ArabicLab.App"; Tasks: desktopicon
-; Clicking the study reminder opens this address, which opens the app.
+; The name and picture Windows shows on the study reminder. Clicking it opens this address, which opens the app.
 [Registry]
+Root: HKCU; Subkey: "Software\Classes\AppUserModelId\ArabicLab.App"; ValueType: string; ValueName: "DisplayName"; ValueData: "Arabic lab"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\AppUserModelId\ArabicLab.App"; ValueType: string; ValueName: "IconUri"; ValueData: "{app}\app.ico"
 Root: HKCU; Subkey: "Software\Classes\arabiclab"; ValueType: string; ValueData: "URL:Arabic lab"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\arabiclab"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKCU; Subkey: "Software\Classes\arabiclab\shell\open\command"; ValueType: string; ValueData: """{app}\Arabic lab.exe"""

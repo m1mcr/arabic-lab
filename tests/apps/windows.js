@@ -60,7 +60,9 @@ const items = p => p.evaluate(() => Object.keys(AL.E.S().items).sort().join());
   console.log('reminders allowed:', await p.evaluate(async () => { try { return await (await claude.use('reminders')).ask(); } catch (e) { return String(e); } }));
   console.log('reminders set:', await p.evaluate(async () => { const r = await claude.use('reminders'), at = Date.now(); try { await r.set([{ at: at + 9e6, title: 'Old', body: 'Old' }]); return await r.set([{ at: at + 25000, title: 'Time for Arabic', body: '12 reviews & “more” are ready.' }, { at: at + 864e5, title: 'Tomorrow', body: 'x' }]); } catch (e) { return String(e); } }));
   let now = kept(); check(/Tomorrow/.test(now) && !/Old/.test(now), 'reminders are kept by Windows, in place of the last ones'); console.log(now.slice(0, 600));
-  await stop(app); await wait(25000); screen('reminder');
+  /* Does this machine show notifications at all? Tried with PowerShell's own, so a failure below can be told apart. */
+  console.log('machine:', ps(`$ErrorActionPreference='Continue'; Get-Service 'WpnService','WpnUserService*' | % { "$($_.Name) $($_.Status)" }; $x=[Windows.Data.Xml.Dom.XmlDocument,Windows.Data.Xml.Dom,ContentType=WindowsRuntime]::new(); $x.LoadXml('<toast><visual><binding template="ToastGeneric"><text>Try</text></binding></visual></toast>'); $id='{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe'; foreach ($a in $id,'ArabicLab.App') { try { $n=[Windows.UI.Notifications.ToastNotificationManager,Windows.UI.Notifications,ContentType=WindowsRuntime]::CreateToastNotifier($a); $n.Show([Windows.UI.Notifications.ToastNotification]::new($x)); Start-Sleep 2; "$a setting $($n.Setting) shown $([Windows.UI.Notifications.ToastNotificationManager]::History.GetHistory($a).Count)" } catch { "$a $_" } }`));
+  await stop(app); await wait(25000); screen('reminder'); console.log('still set:', kept().length);
   check(/Time for Arabic/.test(inHistory()), 'a reminder comes at its time with the app closed');
   ps(`Start-Process 'arabiclab:open'`);
 
