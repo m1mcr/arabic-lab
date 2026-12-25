@@ -434,6 +434,15 @@ nav.sub a[aria-current]{background:var(--ink);color:var(--bg)}.seg button[aria-p
 .ven{margin:0 0 12px;font-size:17px;line-height:1.7;max-width:70ch}.vfn{margin:-4px 0 12px;font-size:14px;line-height:1.6;color:var(--mut);max-width:80ch}.vfn summary{cursor:pointer}.vfn p{margin:6px 0 0}.ven sup,.vfn sup{font-size:.68em;line-height:0;color:var(--mut)}
 .taf{margin-top:14px;padding:16px 20px;border-radius:14px;background:var(--sage)}.taf h3{margin:0 0 6px}.taf p{margin:0 0 10px;max-width:75ch;line-height:1.7}.taf p.mut{margin:0;font-size:13px;color:color-mix(in srgb,var(--ink) 78%,transparent)}
 .qnear{display:flex;justify-content:space-between}.qend{margin:20px 0}.qsrc p{line-height:1.6}
+.vs.playing .ven{padding:8px 12px;border-radius:12px;background:var(--yel)}.saying .w.now:after{color:#1d1503;font-weight:700}.saying .w.w.now{padding:0 6px}
+/* Several meanings for one word */
+#means .senses{list-style:none;margin:8px 0 0;padding:0}#means .senses li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}#means .senses small{color:var(--mut);white-space:nowrap}#means .here{display:flex;align-items:center;gap:14px;margin-bottom:10px}#means .here .ar{font-family:var(--qf);font-size:30px;line-height:1.7}#means .here b{display:block;font-size:18px}
+.many .chead .ar{font-size:36px}.many ol{margin:0;padding:0;list-style:none}.many li{padding:12px 0;border-top:1px solid var(--line)}.many li:first-child{border-top:0;padding-top:4px}.many li>b{display:block;margin-bottom:2px}.many .mex{display:flex;justify-content:space-between;align-items:center;gap:14px}.many .mex .ar{display:block;font-size:23px;line-height:1.9;text-align:right}.many .mex>div{flex:1}.many .mex .tr{display:block;text-align:right}.many .hit,.vqask .hit{border-radius:8px;background:var(--yel);padding:1px 5px}
+/* The player at the foot of the reader */
+#qplayer{position:fixed;z-index:39;left:50%;bottom:20px;transform:translateX(-50%);width:min(620px,calc(100vw - 24px));padding:12px 18px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 10px 34px rgba(20,30,25,.24)}
+.qp-word{display:flex;align-items:center;justify-content:center;gap:16px;min-height:48px}.qp-word .ar{font-family:var(--qf);font-size:28px;line-height:1.7}.qp-word b{padding:3px 12px;border-radius:9px;background:var(--gold);color:#1d1503;font-size:17px}
+.qp-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}.qp-row>.btn{justify-self:end}.qp-at small{display:block;color:var(--mut);font-size:13px}.qp-ctl{display:flex;gap:6px}.qp-b{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink)}.qp-b svg{width:24px;height:24px;fill:currentColor}.qp-b:hover{background:var(--pan)}.qp-b:disabled{opacity:.3}.qp-b[data-qp=hold]{background:var(--orange);color:#fff}
+@media(min-width:1100px){#qplayer{left:calc(50% + 124px)}}@media(max-width:860px){#qplayer{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.has-player main{padding-bottom:260px!important}.has-player .qtop{position:static}}@media(min-width:861px){.has-player main{padding-bottom:180px}}
 /* How much has been read, and marking verses */
 .qprog{margin-bottom:20px}.qprog .num{font-size:34px}.qprog p{margin:0 0 10px}.qprog>.mut:last-child{margin:0}.qgoal{display:flex;justify-content:space-between;align-items:center;gap:14px 20px;flex-wrap:wrap;margin:16px 0;padding:14px 0;border:solid var(--line);border-width:1px 0}.qgoal small{display:block}
 .snum.full{background:var(--ok);color:#fff}.qr.on{background:var(--sage);border-color:transparent;color:var(--ok)}.qrbox{display:contents}.qrbox .btn{margin-right:4px}.qendbox{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap}.tidy .qendbox{margin:20px 0;padding:14px 18px}.qendbox .btn{flex:none}
@@ -461,7 +470,7 @@ nav.sub a[aria-current]{background:var(--ink);color:var(--bg)}.seg button[aria-p
 .quran .ayah:not(.basmala) .w.w.seen,.h-rest .ayah:not(.basmala) .w.w:not(:first-child).seen{color:inherit;background:none}
 @media(hover:hover){.quran .ayah:not(.basmala) .w.w:not(:first-child):hover,.quran .ayah:not(.basmala) .w.w:hover{color:inherit;background:var(--gold-s)}}
 .h-rest .ayah .w,.h-all .ayah .w{margin:0 2px}.qpanel>p{margin:4px 0 12px}.tidy .grid+.note{margin-top:20px}
-.stepread{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap}.tidy .stepread{margin:0 0 16px}
+.qswitch{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}.qswitch .onoff{flex:none}.qswitch small{display:block}.tidy .qswitch+*{margin-top:0}.stepread{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap}.tidy .stepread{margin:0 0 16px}
 /* Teacher review */
 .whocard label{font-size:14px;font-weight:600}.whocard input{margin-top:6px}.tidy>.whocard{margin-bottom:28px}
 .rev td{padding:14px 8px}.rev td:first-child{width:52px}.rev td:nth-child(2){width:32%}.rev .w-ar{min-width:150px}.rev .ans{width:320px}
@@ -576,6 +585,7 @@ input[type=color]{width:52px;height:40px;padding:3px;border:1.5px solid var(--li
 <script src="js/recite.js"></script>
 <script src="js/quran.js"></script>
 <script src="js/qwords.js"></script>
+<script src="js/senses.js"></script>
 <script src="js/own.js"></script>
 <script src="js/translate.js"></script>
 <script src="js/verbquiz.js"></script>

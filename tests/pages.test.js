@@ -729,9 +729,10 @@ test('a recited surah plays to its end, verse by verse, and can be stopped', asy
   await page.click('[data-a=qlisten]');
   await page.waitForSelector('.vs.playing');
   await page.waitForFunction(() => window.heard.length === 5 && !document.querySelector('.vs.playing'));   /* the opening line and 4 verses */
-  await page.click('[data-a=qlearn]'); await page.click('[data-a=qtimes][data-v="3"]');
+  await page.click('[data-a=qplay][data-v=verse]'); await page.click('[data-a=qlearn]'); await page.click('[data-a=qtimes][data-v="3"]');
   await page.click('[data-a=qsay][data-v="2"]');
   await page.waitForFunction(() => window.heard.length === 8 && !document.querySelector('.vs.playing'));
+  assert.match(await page.innerText('#qplayer'), /Verse 2 of 4 · finished/); await page.click('[data-a=qplay][data-v=surah]');
   await page.click('[data-a=qlisten]'); await page.waitForSelector('[data-a=qlisten][aria-pressed=true]');
   await page.click('[data-a=qlisten]'); await page.waitForSelector('[data-a=qlisten][aria-pressed=false]');
   /* A long surah has no recitation here, and links to one instead. */
@@ -776,7 +777,7 @@ test('a famous reciter: each word lights up in turn, one verse can repeat, and t
   await page.waitForSelector('#v2.playing'); await page.waitForFunction(() => !document.querySelector('.vs.playing'), null, { timeout: 25000 });
   assert.deepEqual(await page.evaluate(() => window.lit), [[1, 4], [2, 2], [3, 4], [4, 5]].flatMap(([v, n]) => Array.from({ length: n }, (_, i) => `v${v}/${i}`)));
   assert.equal(await page.locator('.w.now').count(), 0);
-  await page.click('[data-a=qlearn]'); await page.click('[data-a=qtimes][data-v="3"]');
+  await page.click('[data-a=qplay][data-v=verse]'); await page.click('[data-a=qlearn]'); await page.click('[data-a=qtimes][data-v="3"]');
   await page.evaluate(() => { window.lit = []; }); await page.click('[data-a=qsay][data-v="2"]');
   await page.waitForSelector('#v2.playing'); await page.waitForFunction(() => !document.querySelector('.vs.playing'), null, { timeout: 25000 });
   assert.deepEqual(await page.evaluate(() => window.lit), ['v2/0', 'v2/1', 'v2/0', 'v2/1', 'v2/0', 'v2/1']);
@@ -1025,5 +1026,62 @@ test('Translate with Claude: only when asked, with the kind of Arabic chosen, an
   await page.evaluate(() => { window.fails = 'rate_limited'; });
   await page.fill('#trin', 'Tea'); await page.click('#trunder [data-tl=go]');
   await page.waitForSelector('#trout [role=alert]:has-text("Claude is busy")');
+  assert.deepEqual(errors(), []);
+});
+
+test('listening: the word and its English light up, and the player pauses, moves and plays one verse or the whole surah', async t => {
+  const { page, errors } = await openApp(t);
+  await withReciters(page, { husary: '1'.repeat(114) });
+  await page.evaluate(() => { window.AL.E.S().skipPlace = true; location.hash = 'surah/112'; });
+  await page.waitForSelector('[data-a=qvoice]'); assert.equal(await page.isVisible('#qplayer'), false);
+  /* Whole surah: from a chosen verse onwards. */
+  await page.click('[data-a=qsay][data-v="2"]'); await page.waitForSelector('#v2 .w.now');
+  const under = () => page.locator('.w.now').evaluate(x => getComputedStyle(x, ':after').content), now = await page.locator('.w.now').getAttribute('data-en');
+  assert.equal(await under(), JSON.stringify(now)); assert.match(await page.innerText('.qp-word'), new RegExp(now.replace(/\W+/g, '\\W+')));
+  await page.click('[data-qp=hold]'); await page.waitForSelector('#qplayer :text("paused")');
+  const at = await page.evaluate(() => window.AL.E.clock()); await page.waitForTimeout(400); assert.equal(await page.evaluate(() => window.AL.E.clock()), at);
+  await page.click('[data-qp=hold]'); await page.waitForSelector('#v3.playing', { timeout: 15000 });
+  await page.click('[data-qp=stop]'); assert.equal(await page.isVisible('#qplayer'), false);
+  assert.equal(await page.locator('.quran.saying').count(), 0, 'the meanings go when it stops');
+  /* One verse: it waits, and the learner picks the next. */
+  await page.click('[data-a=qplay][data-v=verse]'); await page.click('[data-a=qsay][data-v="2"]');
+  await page.waitForSelector('#qplayer :text("finished")', { timeout: 15000 }); await page.waitForTimeout(500); assert.equal(await page.locator('.vs.playing').count(), 0);
+  await page.click('[data-qp=next]'); await page.waitForSelector('#v3.playing'); await page.waitForSelector('#qplayer :text("Verse 3 of 4 · finished")', { timeout: 15000 });
+  assert.equal(await page.evaluate(() => window.AL.E.S().settings.quranPlay), 'verse');
+  /* Leaving the page puts the player away. */
+  await page.evaluate(() => { location.hash = 'library'; }); await page.waitForSelector('.libcard'); assert.equal(await page.isVisible('#qplayer'), false);
+  assert.deepEqual(errors(), []);
+});
+
+test('a word in the reader shows its other meanings, and everyday words are quizzed by sentence', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { window.AL.E.S().skipPlace = true; location.hash = 'surah/2/106'; }); await page.waitForSelector('#v106');
+  await page.locator('#v106 .w').nth(3).click(); await page.waitForSelector('#means .senses');
+  assert.match(await page.innerText('#means'), /In this verse[^]*times in the Qur’an[^]*see \d+:\d+/);
+  await page.click('#means .senses a'); await page.waitForFunction(() => location.hash !== '#surah/2/106' && document.querySelector('#means').hidden);
+  await page.evaluate(() => { location.hash = 'many'; }); await page.click('[data-many=start]');
+  for (let i = 0; i < 10; i++) {
+    const n = await page.evaluate(() => { const ar = document.querySelector('.esent').textContent, x = window.AL.senses.all.find(q => q.plain === ar); return [...document.querySelectorAll('[data-many=pick]')].findIndex(b => b.textContent === x.en); });
+    await page.click(`[data-many=pick][data-i="${i ? n : n ? 0 : 1}"]`); await page.click('[data-many=next]');
+  }
+  assert.match(await page.innerText('.pxend'), /9 of 10/); assert.equal(await page.evaluate(() => Object.keys(window.AL.E.S().many).length), 10);
+  assert.deepEqual(errors(), []);
+});
+
+test('the Qur’an version of the three steps switches on and off, with its own words and goal', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { window.AL.E.S().skipPlace = true; location.hash = 'steps'; }); await page.click('[data-a=stepskip]'); await page.waitForSelector('.stepc');
+  const pace = () => page.evaluate(() => window.AL.steps.pace()), was = await pace();
+  await page.click('[data-a=stepmode]'); assert.match(await page.innerText('.stepcs'), /Qur’an’s common words[^]*Read the Qur’an[^]*Recite a short surah/);
+  await page.click('[aria-label="Fewer words"]'); const q = await pace(); assert.equal(q.goal, was.goal - 1); assert.equal(q.all, 500);
+  await page.click('[data-px=stepwords]');
+  for (let i = 0; i < q.goal; i++) { await page.click('[data-px=turn]'); await page.click('[data-px=yes]'); }
+  await page.click('#main .pxend a[href="#steps"]'); await page.waitForSelector('.stepc');
+  assert.equal((await pace()).fresh, q.goal); assert.equal(await page.locator('.wk .now .words.on').count(), 1);
+  assert.equal(await page.evaluate(() => Object.keys(window.AL.E.S().cards || {}).length), 0, 'news words are left alone');
+  await page.locator('.stepc').nth(2).locator('a').click(); await page.waitForSelector('#v7'); await page.click('.stepread [data-a=steprecite]');
+  assert.match(await page.innerText('.stepread'), /Step 3 is done/);
+  await page.click('.stepread a[href="#steps"]'); await page.click('[data-a=stepmode]');
+  const back = await pace(); assert.deepEqual([back.goal, back.met], [was.goal, was.met]); assert.doesNotMatch(await page.innerText('.stepcs'), /Recite a short surah/);
   assert.deepEqual(errors(), []);
 });

@@ -68,6 +68,7 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 | `js/translate.js` | The Translate page: on the device, or with Claude |
 | `js/translate-engine.js` | The engine for translating on the device (Mozilla Public License 2.0), loaded when it is first used. Made by `tools/translate/build.py` (see `TRANSLATOR-SOURCES.md`); not to be edited by hand |
 | `js/practice.js` | The Practice page: flashcards, matching pairs, gap-fill paragraphs at three levels |
+| `js/senses.js` | Words with several meanings: the page and quiz, and other meanings of a word in the Qur'an reader (`js/quran/senses.js`, made by `tools/quran/senses.py`) |
 | `js/steps.js` | The Three steps page: what each step offers today, and the week |
 | `js/practice-data.js` | Its words (`TOP`, the 500 commonest news words with vowels and usual meanings) and passages (`GAPS`). Not yet checked by a native speaker |
 | `js/look.js` | How the app looks: themes, your own colours, light or dark, fonts, and the Appearance page. Runs before anything is drawn |
