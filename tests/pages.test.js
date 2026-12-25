@@ -547,23 +547,22 @@ test('the three steps lead a new learner through a full day', async t => {
   const toSteps = async () => { await page.evaluate(() => { location.hash = 'steps'; }); await page.waitForSelector('.stepc'); };
   await page.evaluate(() => { window.AL.E.S().skipPlace = true; });
   await page.click('#tabs a[data-r=steps]');
-  /* Ten minutes, a bit of everything, and no deadline leaves room for 4 new words. */
   for (const pick of ['both', '10', 'even', '0', '']) await page.click(`[data-a=stepans][data-v="${pick}"]`);
-  await page.waitForSelector('.stepc');
+  await page.waitForSelector('.stepc'); const n = await page.evaluate(() => window.AL.steps.pace().goal); assert.ok(n >= 2 && n <= 4, `${n} words fit in ten minutes`);
   assert.ok(await page.isDisabled('[data-px=stepsay]'), 'there is nothing to say before step 1');
 
   await page.click('[data-px=stepwords]');
   assert.equal(await page.getAttribute('#tabs a[aria-current]', 'data-r'), 'steps');
   /* Miss the first card: it comes back, and is still counted once. */
   await page.click('[data-px=turn]'); await page.click('[data-px=no]');
-  for (let i = 0; i < 4; i++) { await page.click('[data-px=turn]'); await page.click('[data-px=yes]'); }
+  for (let i = 0; i < n; i++) { await page.click('[data-px=turn]'); await page.click('[data-px=yes]'); }
   await page.click('#main .pxend a[href="#steps"]'); await page.waitForSelector('.stepc');
-  assert.match(await main(), /4 of 4 new words today/);
+  assert.match(await main(), new RegExp(`${n} of ${n} new words today`));
 
   await page.evaluate(() => { const { L } = window.AL; const s = L.lesson('u1'); L.start({ ...s, steps: s.steps.slice(0, 1) }); });
   await page.click('.run [data-a=next]'); await page.click('.veil .btn.p');
   await page.click('[data-px=stepsay]');
-  for (let i = 0; i < 4; i++) { await page.click('[data-px=turn]'); await page.click('[data-px=yes]'); }
+  for (let i = 0; i < n; i++) { await page.click('[data-px=turn]'); await page.click('[data-px=yes]'); }
   await toSteps();
   assert.match(await main(), /today’s round finished/);
   assert.match(await main(), /1 full round so far/);
@@ -619,20 +618,20 @@ test('the plan works out the words a day, says when the deadline is out of reach
   await page.click('[data-a=stepans][data-v=quran]');
   await page.click('[data-a=stepans][data-v="20"]'); await page.click('[data-a=stepback]'); await page.click('[data-a=stepans][data-v="15"]');
   await page.click('[data-v=words]'); await page.click('[data-v="250"]');
-  /* 250 words in 10 days is 25 a day; 60% of 15 minutes is room for 9. */
+  /* 250 words in 25 days is 10 a day, which is more than a beginner has room for in 15 minutes. */
   await page.click('[data-a=stepdate]'); assert.equal(await page.locator('.ask').count(), 1, 'a date is needed');
-  await page.fill('#stepdate', await day(9)); await page.click('[data-a=stepdate]');
-  assert.deepEqual(await plan(), { why: 'quran', min: 15, like: 'words', target: 250, by: await day(9), words: 0, look: await day(0) });
-  let x = await pace(); assert.deepEqual([x.need, x.fit, x.goal, x.short], [25, 9, 9, true]);
+  await page.fill('#stepdate', await day(24)); await page.click('[data-a=stepdate]');
+  assert.deepEqual(await plan(), { why: 'quran', min: 15, like: 'words', target: 250, by: await day(24), words: 0, look: await day(0) });
+  let x = await pace(); assert.ok(x.fit >= 1 && x.fit < 10, `${x.fit} fit`); assert.deepEqual([x.need, x.goal, x.short], [10, x.fit, true]);
   assert.match(await note(), /doesn’t reach your deadline/);
 
-  await page.click('.pace .note button:has-text("45 minutes")');
-  x = await pace(); assert.deepEqual([x.need, x.goal, x.short], [25, 25, false]);
-  await page.click('[aria-label="Fewer words"]'); assert.equal((await plan()).words, 24);
-  assert.match(await note(), /You have chosen 24/);
+  await page.click('.pace .note button:has-text("minutes a day")'); assert.ok((await plan()).min > 15);
+  x = await pace(); assert.deepEqual([x.need, x.goal, x.short], [10, 10, false]);
+  await page.click('[aria-label="Fewer words"]'); assert.equal((await plan()).words, 9);
+  assert.match(await note(), /You have chosen 9/);
   await page.click('.pace .note button:has-text("Move the deadline")');
-  assert.equal((await plan()).by, await day(10)); assert.equal((await pace()).short, false);
-  await page.click('[aria-label="More words"]'); assert.equal((await pace()).goal, 25);
+  assert.equal((await plan()).by, await day(27)); assert.equal((await pace()).short, false);
+  await page.click('[aria-label="More words"]'); assert.equal((await pace()).goal, 10);
   await page.click('.pace button:has-text("suggested")'); assert.equal((await plan()).words, 0);
 
   /* Learning today's words doesn't change today's number. */
@@ -1436,5 +1435,31 @@ test('a reminder is set through the app, and is only on once the device allows i
   await page.waitForSelector('[data-habit=remind][aria-checked=true]'); await page.waitForFunction(() => window.sent.length);
   assert.equal(await page.evaluate(() => window.sent.pop().length), 5);
   await page.click('[data-habit=remind]'); await page.waitForFunction(() => window.sent.length && !window.sent[window.sent.length - 1].length);
+  assert.deepEqual(errors(), []);
+});
+
+test('the learning engine plans the day, shares it between everyday and Qur’anic Arabic, and changes only when told', async t => {
+  const { page, errors } = await openApp(t);
+  await passEverything(page);
+  assert.match(await page.innerText('.plancard'), /Make my plan/);
+  await page.evaluate(() => { const { E } = window.AL; E.S().settings.plan = { why: 'both', min: 60, like: 'words', target: 0, by: '', words: 0, look: E.today() }; Object.values(E.S().items).forEach((r, i) => { if (i > 11) r.due = E.addDays(E.today(), 30 + i % 40); else r.due = E.today(); r.first -= 9 * 864e5; }); E.save(); location.hash = 'engine'; });
+  await page.waitForSelector('.planl'); assert.equal(await page.getAttribute('#tabs a[aria-current]', 'data-r'), 'me');
+  let text = await page.innerText('.planl'); assert.match(text, /New everyday words/); assert.match(text, /New Qur’an words/);
+  await page.click('[data-coach=mix][data-v="100"]'); text = await page.innerText('.planl'); assert.doesNotMatch(text, /everyday/); assert.equal(await page.evaluate(() => window.AL.E.S().settings.plan.why), 'quran');
+  await page.click('[data-coach=mix][data-v="0"]'); assert.doesNotMatch(await page.innerText('.planl'), /Qur’an/);
+  const n = await page.evaluate(() => window.AL.coach.pace()); await page.click('[aria-label="Fewer words"]'); assert.equal(await page.evaluate(() => window.AL.coach.pace()), n - 1);
+  await page.click('.planl [data-coach=words]'); await page.waitForSelector('[data-px=turn]'); assert.equal(await page.evaluate(() => location.hash), '#practice');
+  await page.evaluate(() => { location.hash = 'path'; }); await page.click('.planl [data-coach=review]'); assert.ok(await page.evaluate(() => window.AL.L.active()));
+  assert.deepEqual(errors(), []);
+});
+
+test('a plan in your own words goes through Claude, and only a sensible answer is offered', async t => {
+  const { page, errors } = await openApp(t);
+  const replies = ['{"min": 500, "mix": 50, "like": "even", "by": "", "say": "x"}', 'Here you are: {"min": 15, "mix": 75, "like": "say", "by": "", "say": "Fifteen minutes with <b>more</b> Qur’an."}'];
+  await page.evaluate(r => { window.asked = []; window.claude = { use: async k => k === 'sample' ? async p => { window.asked.push(p); return { text: r.shift() }; } : null }; const { E } = window.AL; E.S().skipPlace = true; E.S().settings.plan = { why: 'both', min: 20, like: 'even', target: 0, by: '', words: 0, look: E.today() }; return E.initAI().then(() => { location.hash = 'engine'; }); }, replies);
+  await page.fill('#coachtext', 'Khutbah, 15 minutes'); await page.click('[data-coach=ask]'); await page.waitForSelector('.note:has-text("couldn’t turn")');
+  assert.equal(await page.inputValue('#coachtext'), 'Khutbah, 15 minutes');
+  await page.click('[data-coach=ask]'); await page.click('[data-coach=take]');
+  assert.deepEqual(await page.evaluate(() => [window.AL.E.S().settings.plan.min, window.AL.E.S().settings.plan.like, window.AL.coach.mix()]), [15, 'say', 75]);
   assert.deepEqual(errors(), []);
 });

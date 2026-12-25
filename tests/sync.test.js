@@ -39,7 +39,7 @@ const full = () => ({
     u2: { passed: NOW - 9 * DAY, best: 80, placed: true },
     u3: { best: 50, tries: 2, failAt: NOW - MIN, practisedAt: NOW - 2 * MIN },
   },
-  study: { '2026-12-20': { n: 14, r: 10, s: 130, d: 1 }, '2026-12-21': { off: 1 } }, days: { '2026-12-19': 40 }, usedFreezes: ['2026-12-18'], badges: { 'first-word': NOW - 9 * DAY },
+  study: { '2026-12-20': { n: 14, r: 10, s: 130, w: 4, ws: 60, rs: 70, d: 1 }, '2026-12-21': { off: 1 } }, days: { '2026-12-19': 40 }, usedFreezes: ['2026-12-18'], badges: { 'first-word': NOW - 9 * DAY },
   log: [[NOW - DAY, 10, 'Read'], [NOW - MIN, -2, 'Missed']],
   pairStats: { n: 12, ok: 9 }, skills: { vocab: { n: 5, ok: 4, h: '11101', last: NOW } }, stories: { s1: { read: 80, listen: 60 } },
   cards: { 'في': { k: 1, t: NOW, f: '2026-12-19' } }, gaps: { 'g-uni': { 1: 83, 2: 50 } }, steps: { '2026-12-19': { words: 1, read: 1 } },
@@ -48,9 +48,10 @@ const full = () => ({
   review: { '2026-12-24': { rows: { E1: { v: 'change', n: 'x', t: NOW } }, who: { name: { v: 'A', t: NOW } } } },
   quran: { s: 2, a: 255, at: NOW - MIN }, qwords: { 'مِن': { k: 1, t: NOW, f: '2026-12-19' } }, swords: { 'fusha:قطه': { k: 1, t: NOW, f: '2026-12-21' } }, many: { 'عَيْن:1': { k: 1, t: NOW, f: '2026-12-21' } }, endings: { 'prep:0': { k: 1, t: NOW, f: '2026-12-21' } }, conj: { 'study:past:0': { k: 0, t: NOW, f: '2026-12-20' } },
   qread: { s: { 1: '29t029t2', 112: '000029t0' }, from: 4, ends: ['2026-12-01'] }, hifz: { 112: { on: 1, t: NOW - DAY }, 114: { on: 0, t: NOW } },
+  checks: { '2026-12-12': { t: NOW - 9 * DAY, n: 8, by: 'start', rs: 9, fs: 45, q: .9 }, '2026-12-20': { t: NOW - DAY, n: 9, was: 8, by: 'auto', rs: 9.4, fs: 41, q: .91, seen: 1 } },
   answers: [[NOW - DAY, 'La', 1, 3, 2, 'type', 1], [NOW - MIN, 'news:في', 0, 7, 3, 'pick', 0]],
   placement: { at: NOW - 9 * DAY, level: 'u2', units: ['u1', 'u2'], score: '8/10' },
-  settings: { translit: 'never', voice: 'auto', rate: 0.7, goal: 90, ai: false, vowels: 'light', hoverTr: false, plan: { why: 'quran', look: '2026-12-19', min: 30, like: 'say', target: 250, by: '2027-03-24', words: 0 }, formsHide: ['look'], study: { after: 'own', own: 'After the school run', at: '09:15' }, look: { theme: 'sea', mode: 'dark', own: { sea: { accent: '#c43d62', paper: { 1: '#101010' } } }, ar: 'amiri' }, nameAr: 'سَارَة' },
+  settings: { translit: 'never', voice: 'auto', rate: 0.7, goal: 90, ai: false, vowels: 'light', hoverTr: false, plan: { why: 'quran', look: '2026-12-19', min: 30, like: 'say', target: 250, by: '2027-03-24', words: 0 }, coach: { style: 'ask', mix: 75, why: 'quran' }, formsHide: ['look'], study: { after: 'own', own: 'After the school run', at: '09:15' }, look: { theme: 'sea', mode: 'dark', own: { sea: { accent: '#c43d62', paper: { 1: '#101010' } } }, ar: 'amiri' }, nameAr: 'سَارَة' },
 });
 
 test('a new device receives every field', () => {

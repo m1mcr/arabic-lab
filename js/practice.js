@@ -48,12 +48,12 @@ const distinct = (list, n) => {
 
 /* The Three steps page: n new common words the course hasn't taught, after some to look back at: ones missed last time (up to n)
    and a few known ones that are due for review. Words already answered today are left out. */
-const inQ = () => !!S().settings.stepsQuran, stepWords = () => inQ() ? quran() : [...words('t1'), ...words('t2')], met = c => lastSeen(c) || !inQ() && E.knowsNews(c.ar);
-const common = n => {
-  const today = new Set(E.cardsToday(inQ() ? 'qwords' : 'cards')), all = stepWords().filter(c => !today.has(c.key));
+const inQ = () => !!S().settings.stepsQuran, stepWords = (q = inQ()) => q ? quran() : [...words('t1'), ...words('t2')], met = (c, q = inQ()) => lastSeen(c) || !q && E.knowsNews(c.ar);
+const common = (n, q = inQ()) => {
+  const today = new Set(E.cardsToday(q ? 'qwords' : 'cards')), all = stepWords(q).filter(c => !today.has(c.key));
   const seen = all.filter(lastSeen).sort((a, b) => lastSeen(a) - lastSeen(b)), learnt = seen.filter(known);
   const old = learnt.filter(c => E.isDue(idOf(c))).slice(0, Math.ceil(n / 5));
-  const back = [...seen.filter(c => !known(c)).slice(0, n), ...old], fresh = all.filter(c => !met(c));
+  const back = [...seen.filter(c => !known(c)).slice(0, n), ...old], fresh = all.filter(c => !met(c, q));
   const list = distinct([...back, ...fresh], back.length + n);
   return list.length ? list : distinct(learnt, n);
 };
@@ -65,6 +65,8 @@ X.commonQuran = () => ({ met: quran().filter(lastSeen).length, all: quran().leng
 X.quran = quran; X.known = known; X.voiced = voiced;
 const sayWords = n => { const t = new Set(E.cardsToday(inQ() ? 'qwords' : 'cards')); return E.pick(stepWords().filter(c => t.has(c.key)), n); };
 const startSteps = (list, more) => { if (list.length) go(Object.assign({ kind: 'cards', set: 'steps', steps: true, all: list, left: list.slice(), first: {}, open: false }, more)); };
+/* New words for the day's plan (coach.js), of either kind. */
+X.learn = (q, n) => startSteps(common(n, q));
 /* Are the cards on show Qur'an words? Then the page belongs to the Qur'an section. */
 X.ofQuran = () => !!run && (run.set === 'qur' || !!ofSurah(run.set));
 X.leave = () => { if (run && run.steps) run = null; };

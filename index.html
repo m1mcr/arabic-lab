@@ -586,6 +586,12 @@ input[type=color]{width:52px;height:40px;padding:3px;border:1.5px solid var(--li
 .daycard+.band{margin-top:20px}.dayat input{padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}.daycard{padding:24px 26px;background:linear-gradient(135deg,var(--card) 45%,var(--sage));display:flex;flex-direction:column}.daycard h3{margin:0 0 6px;font-size:22px}.daycard>p{margin:0 0 14px}.daycard .over{margin:0 0 6px}.daycard .bar{margin:0 0 16px}.daycard .dayfoot{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:auto 0 0;padding-top:16px}
 .dayend{margin-top:12px}.dayend p{margin:0}.dayend p+p{margin-top:4px}
 .daycues{gap:10px;margin:16px 0}.daycues .askopt{min-height:56px}.dayown,.dayat{display:block;margin:0 0 14px}.dayown[hidden],.dayat[hidden]{display:none}.dayown input{width:100%}.dayremind p{margin:10px 0 0;font-size:14px}.sheet .onoff [aria-checked=true] i{background:var(--lapis);opacity:1}
+/* The learning engine (js/coach.js) */
+.plancard,.checkin{margin:0 0 20px;padding:24px 26px}.plancard h2,.checkin h2{margin:0 0 6px}.checkin p{margin:0 0 10px}.checkin .row{margin-top:14px}.plancard .over,.checkin .over{margin:0 0 4px}.checkin.yel{background:var(--yel);border-color:transparent}.band+.checkin,.band+.plancard{margin-top:20px}
+.planl{margin:14px 0 0;padding:0;list-style:none}.planl li{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.planl .pn{flex:none;display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--line);border-radius:50%}.planl .next .pn{border-color:var(--orange)}.planl .done .pn{border-color:transparent;background:var(--sage)}.planl .pn .ic{width:16px;height:16px}
+.planl .pt{flex:1;min-width:0}.planl .pt b,.planl .pt small{display:block}.planl .pt small{color:var(--mut);font-size:14px}.planl .pm{flex:none;color:var(--mut);font-size:14px}.planl .btn{flex:none;min-width:96px}.planl .done .pt{color:var(--mut)}
+.tidy .card>.segnote,.segnote{margin:12px 0 0}.card.pace:has(.styles) .pace-w{padding:0;border:0;margin:0}.ctiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.future+p,.scroll:has(.future)+p{margin:14px 0 0}.styles{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}.ctiles .num{display:block;font-size:24px;line-height:1.4}.future{width:100%;border-collapse:collapse}.future th,.future td{padding:10px 12px 10px 0;border-top:1px solid var(--line);text-align:left}.future thead th{border-top:0;padding-top:0;font-size:14px;color:var(--mut)}#coachtext{width:100%;margin:8px 0 12px}
+@media(max-width:600px){.planl li{gap:10px;flex-wrap:wrap}.planl .pt{flex:1 1 calc(100% - 50px)}.planl .pm{margin-left:38px;flex:1}.plancard,.checkin{padding:20px 18px}}
 </style>
 </head>
 <body>
@@ -638,6 +644,7 @@ input[type=color]{width:52px;height:40px;padding:3px;border:1.5px solid var(--li
 <script src="js/retell.js"></script>
 <script src="js/ears.js"></script>
 <script src="js/write.js"></script>
+<script src="js/coach.js"></script>
 <script src="js/habit.js"></script>
 <script src="js/app.js"></script>
 <script src="js/meaning.js"></script>

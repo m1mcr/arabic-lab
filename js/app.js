@@ -25,7 +25,7 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
 const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = E.measures().learned.toLocaleString(); };
 document.addEventListener('al-points', () => hud());
 
-const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'quranhome', 'mywords', 'practice', 'stories', 'retell', 'own', 'many', 'translate', 'letters', 'write', 'build', 'sounds', 'ears', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'byheart', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'appearance', 'settings'];
+const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'quranhome', 'mywords', 'practice', 'stories', 'retell', 'own', 'many', 'translate', 'letters', 'write', 'build', 'sounds', 'ears', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'byheart', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'appearance', 'settings', 'engine'];
 const route = () => { const h = location.hash.slice(1).split('/')[0]; return ROUTES.includes(h) ? h : 'path'; };
 AL.render = () => {
   if (L.active()) return;
@@ -33,7 +33,7 @@ AL.render = () => {
   const top = AL.steps.links(r) ? 'steps' : r === 'teacher' ? 'review' : r === 'course' ? 'path' : ME.some(x => x[0] === r) ? 'me' : QUR.includes(r) || (r === 'practice' && AL.practice.ofQuran()) ? 'quranhome' : LIB.includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud(); AL.surahWords.need();
-  const v = { path, course, steps: AL.steps.page, review, library, quranhome, mywords, practice: AL.practice.page, stories, retell: AL.retell.page, write: AL.write.page, ears: AL.ears.page, own: AL.own.page, many: AL.senses.page, translate: AL.translate.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, byheart: AL.quran.heart, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings }[r];
+  const v = { path, course, steps: AL.steps.page, review, library, quranhome, mywords, practice: AL.practice.page, stories, retell: AL.retell.page, write: AL.write.page, ears: AL.ears.page, own: AL.own.page, many: AL.senses.page, translate: AL.translate.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, byheart: AL.quran.heart, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings, engine: AL.coach.page }[r];
   main().className = r === 'path' ? '' : 'tidy';
   main().innerHTML = v();
   if (r === 'letters') setupPad(); if (r === 'write') AL.write.setup();
@@ -88,6 +88,7 @@ function path() {
   const pr = nu ? E.unitProgress(nu.id) : null;
   const cta = !nu ? '' : E.allLearned(nu.id) ? `<button class="btn p" data-a="go" data-k="check" data-u="${nu.id}">Take the checkpoint</button><button class="btn ghost" data-a="go" data-k="practice" data-u="${nu.id}">Practise first</button>` : `<button class="btn p" data-a="go" data-k="lesson" data-u="${nu.id}">${pr.seen ? 'Continue' : 'Start'} lesson</button>`;
   const now = TRACKS.find(t => nu && t[2].includes(nu)) || TRACKS[2];
+  const daily = AL.coach.home();
   return `${AL.habit.back() ? AL.habit.card() : ''}<section class="band"><div class="deco" aria-hidden="true">ع</div><div class="band-in"><div>
       <p class="kick">${learned ? `Day ${E.streak() || 1} · ${learned} words met, ${m.learned} learned` : 'Welcome. Your first word is ten minutes away.'}</p>
       <h1>${nu ? `Unit ${esc(nu.n)}: ${esc(nu.title)}` : 'Every unit passed'}</h1>
@@ -96,6 +97,7 @@ function path() {
       <div class="stats"><div class="stat"><b>${m.asked ? m.kept : '–'}${m.asked ? `<small style="font-size:14px;font-weight:600;color:var(--band-t,#c9d7ee)"> of ${m.asked}</small>` : ''}</b><span>${m.asked ? 'remembered after 30 days' : m.from > E.today() ? `remembered after 30 days: from ${shortDay(m.from)}` : 'remembered after 30 days'}</span></div><div class="stat"><b>${E.streak()}</b><span>day streak</span></div><div class="stat"><b>${due}</b><span>reviews due</span></div></div>
       <div class="lvl">${m.met ? `${m.learned} of ${m.met} words learned: right on three separate days` : 'A word counts as learned once you get it right on three separate days'}<div class="bar"><i style="width:${m.met ? Math.round(100 * m.learned / m.met) : 0}%"></i></div></div>
     </div><div class="big-ar" aria-hidden="true">${esc(hero)}<small>${nu ? esc(nu.title) : 'Well done'}</small></div></div></section>
+    ${daily}
     <div class="today">${AL.habit.back() ? '' : AL.habit.card()}${E.retainDue() ? `<div class="card nudge retain"><div><p class="over">Weekly retention check</p><h3 style="margin:2px 0">Is it still there?</h3><p class="mut" style="margin:0">14 questions from units you passed a week or more ago. No hints. Anything that has faded gets marked for a refresh.</p></div><button class="btn p" data-a="retain">Start the check</button></div>` : ''}${wordOfDay(nu)}${storyNudge()}</div>
     <div class="paths"><div class="paths-h"><div><h2>Your path</h2><p class="mut">The part of the course you’re on now.</p></div><a class="btn" href="#course">See the whole course</a></div>
       ${track(...now)}
@@ -735,8 +737,9 @@ const appCard = () => {
 };
 
 /* ---------- Me: five pages, each about one thing ---------- */
-const ME = [['me', 'Overview'], ['skills', 'Skills'], ['badges', 'Badges and points'], ['appearance', 'Appearance'], ['settings', 'Settings']];
+const ME = [['me', 'Overview'], ['engine', 'Learning engine'], ['skills', 'Skills'], ['badges', 'Badges and points'], ['appearance', 'Appearance'], ['settings', 'Settings']];
 const meHead = (r, title, lead) => pageHead('', ME, r, title, lead);
+AL.parts.meHead = meHead;
 function me() {
   const s = S(), r = E.rank(), st = s.settings, m = E.measures();
   const passed = D.UNITS.filter(u => E.passed(u.id)).length;
