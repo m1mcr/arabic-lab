@@ -11,11 +11,11 @@ const X = AL.steps = { on: false };
    and the day of the last weekly look back. Plans made before why and look existed don't have them. */
 const MINUTES = [10, 15, 20, 30, 45, 60], TARGETS = [100, 250], MONTHS = [1, 3, 6, 12], MOST = 40;
 /* What they are learning for: the branches of the course that serve it. */
-const WHY = { both: ['Both', 'The Qur’an and everyday conversation', 'AB'], quran: ['The Qur’an and prayer', 'Read the Qur’an with a translation in step 2', 'A'], talk: ['Talking to people', 'Everyday conversation, with Egyptian after Unit 6', 'B'] };
+const WHY = { both: ['Both', 'The Qur’an and everyday conversation', 'AB'], quran: ['The Qur’an and prayer', 'Read the Qur’an with a translation in step 2', 'A'], talk: ['Talking to people', 'Everyday conversation, mostly in Egyptian', 'B'] };
 const LIKES = { even: ['A bit of everything', 'Time shared across the three steps'], words: ['Learning words', 'More time on step 1'], read: ['Reading and listening', 'More time on step 2'], say: ['Speaking', 'More time on step 3'] };
 const SHARE = { even: [.4, .3, .3], words: [.6, .2, .2], read: [.25, .5, .25], say: [.25, .25, .5] };
 /* An estimate: a new word takes about a minute, counting the times it comes back. A phrase said aloud takes about 25 seconds. */
-const WORD_MIN = 1, PHRASE_MIN = .4, TEXT_MIN = 5;
+const MANY_DUE = 40, WORD_MIN = 1, PHRASE_MIN = .4, TEXT_MIN = 5;
 const EASY = { why: 'both', min: 20, like: 'even', target: 0, by: '', words: 0 };   /* target 0 is every word in the list */
 /* The Qur'an version keeps its own goal, deadline and words a day in plan.q; everything else is shared. The switch is settings.stepsQuran. */
 const saved = () => E.S().settings.plan || null, OWN = ['target', 'by', 'words'], inQ = () => !!E.S().settings.stepsQuran;
@@ -37,10 +37,11 @@ const newToday = () => Object.values((inQ() ? E.S().qwords : E.S().cards) || {})
 const pace = (p = plan() || EASY) => {
   const { met, all } = pool(), fresh = newToday(), target = Math.min(p.target || all, all), left = Math.max(0, target - (met - fresh));
   const days = p.by ? daysTo(p.by) : 0, fit = fits(p), need = p.by && days > 0 ? Math.ceil(left / days) : 0;
-  const goal = p.words || Math.max(1, need ? Math.min(need, fit) : fit);
+  /* When reviews pile up, new words wait: each one adds more reviews later. A number the learner set themselves, or needs for a deadline, stands. */
+  const heavy = !p.words && !need && E.dueItems().length > MANY_DUE, goal = p.words || Math.max(1, need ? Math.min(need, fit) : heavy ? Math.ceil(fit / 2) : fit);
   const [, r, s] = SHARE[p.like], rest = Math.max(4, p.min - goal * WORD_MIN), read = Math.max(2, Math.round(rest * r / (r + s))), say = Math.max(2, Math.round(rest) - read);
   const ends = left ? E.addDays(E.today(), Math.ceil(left / goal) - 1) : E.today();
-  return { met, all, fresh, target, left, days, fit, need, goal, ends, reached: met >= target, late: p.by && days <= 0, short: need > goal, mins: { words: Math.max(1, Math.round(goal * WORD_MIN)), read, say } };
+  return { met, all, fresh, target, left, days, heavy, fit, need, goal, ends, reached: met >= target, late: p.by && days <= 0, short: need > goal, mins: { words: Math.max(1, Math.round(goal * WORD_MIN)), read, say } };
 };
 X.pace = pace;
 /* After a flashcard anywhere: enough new words for today marks step 1. */
@@ -49,17 +50,16 @@ const NAMES = { words: 'Common words', read: 'Easy Arabic', say: 'Say it aloud' 
 
 /* "on" is true while an activity opened from this page is showing, so that activity can lead back here. */
 X.back = cls => X.on ? `<a class="btn ${cls || ''}" href="#steps">Back to your three steps</a>` : '';
-X.links = r => X.on && ['practice', 'stories', 'surah'].includes(r);
+X.links = r => X.on && ['practice', 'stories', 'retell', 'surah'].includes(r);
 
 /* ---------- what each step offers today ---------- */
 const story = (st, mode, again) => {
-  const n = AL.parts.newWords(st);
-  return { t: st.t, ar: st.ar, tag: st.tag, about: `${st.lines.length} lines · ${n} new word${n === 1 ? '' : 's'}`, go: `data-a="story" data-s="${st.id}" data-m="${mode}"`, l: mode === 'listen' ? 'Listen to it' : again ? 'Read it again' : 'Read it' };
+  return { t: st.t, ar: st.ar, tag: st.tag, about: `${st.lines.length} lines · you know ${AL.reads.pct(st)}% of the words`, go: `data-a="story" data-s="${st.id}" data-m="${mode}"`, l: mode === 'listen' ? 'Listen to it' : again ? 'Read it again' : 'Read it' };
 };
-/* The easiest story not read yet (the common-word stories only in their order), then gap passages, then stories by ear, then an old story, a different one each day. */
+/* The story not read yet with the most words you know (the common-word stories only in their order), then gap passages, then stories by ear, then an old story, a different one each day. */
 const reading = () => {
   const s = E.S(), open = D.STORIES.filter(E.storyOpen), rec = st => (s.stories || {})[st.id] || {};
-  const left = open.filter(st => !rec(st).read), unread = left.filter(st => !st.set || st === left.find(x => x.set === st.set)).sort((a, b) => AL.parts.newWords(a) - AL.parts.newWords(b))[0];
+  const left = open.filter(st => !rec(st).read), unread = left.filter(st => st.set !== 'common' || st === left.find(x => x.set === st.set)).sort((a, b) => AL.reads.pct(b) - AL.reads.pct(a) || a.lines.length - b.lines.length)[0];
   if (unread) return story(unread, 'read');
   const p = D.GAPS.find(x => E.passed(x.req) && ((s.gaps || {})[x.id] || {})[2] == null);
   if (p) return { t: p.t, ar: p.ar, tag: p.tag, about: `Read the Arabic and fill ${p.gaps.length} gaps in English`, go: `data-px="gaps" data-id="${p.id}" data-v="2"`, l: 'Read it' };
@@ -106,7 +106,7 @@ function cards() {
   const say = card(3, 'sage', done.say, next === 'say', mins.say, 'Say it aloud', 'Speaking makes the words you know come faster. It feels clumsy at first, and that is normal.',
     aloud ? `<b>${count(phrases, 'phrase')} you have met</b><small class="mut">The ones you find hardest come first.</small>`
       : `<b>Today’s words, from memory</b><small class="mut">See the English, say the Arabic, then turn the card to check.</small>`,
-    aloud ? `${btn(`data-a="speaking" data-n="${ask}"`, 'Start speaking', next === 'say')}${E.canAI() ? '<a class="btn" href="#talk">Talk with Claude</a>' : ''}`
+    aloud ? `${btn(`data-a="speaking" data-n="${ask}"`, 'Start speaking', next === 'say')}${E.canAI() ? '<a class="btn" href="#talk">Talk with Claude</a>' : ''}<a class="btn" href="#retell">Tell a story back</a>`
       : btn(`data-px="stepsay" data-n="${ask}" ${cardsNow ? '' : 'disabled'}`, cardsNow ? 'Say today’s words' : 'Do step 1 first', next === 'say'));
   return { html: `<div class="grid g3 stepcs">${words}${read}${q ? recite(done.say, next === 'say', mins.say) : say}</div>`, all: !next };
 }
@@ -145,7 +145,7 @@ function goal() {
   const [name, , brs] = WHY[(plan() || EASY).why || 'both'];
   const next = [...brs].map(b => D.UNITS.find(u => u.branch === b && !E.passed(u.id))).filter(Boolean);
   return `<div class="card opt-card"><h3>What you’re learning for</h3><p class="mut"><b>${name}.</b> ${next.length ? 'The main path comes first. These units take you to it:' : 'You have passed every unit for this.'}</p>
-    ${next.map(u => `<div class="goalu"><span><b>${esc(u.title)}</b><small class="mut">${E.unlocked(u.id) ? esc(u.goal) : `Opens after “${esc(E.unit(u.req).title)}”`}</small></span><button class="btn sm" data-a="unit" data-u="${u.id}" aria-label="See ${esc(u.title)}">See it</button></div>`).join('')}<a class="btn" href="#books">Courses that go with it</a></div>`;
+    ${next.map(u => `<div class="goalu"><span><b>${esc(u.title)}</b><small class="mut">${E.unlocked(u.id) ? esc(u.goal) : esc(E.heldBy(u.id)) || `Opens after “${esc(E.unit(u.req).title)}”`}</small></span><button class="btn sm" data-a="unit" data-u="${u.id}" aria-label="See ${esc(u.title)}">See it</button></div>`).join('')}<a class="btn" href="#books">Courses that go with it</a></div>`;
 }
 
 /* ---------- your pace ---------- */
@@ -163,9 +163,9 @@ function paceCard() {
     else if (longer) fix.push(act(`Give it ${longer} minutes a day`, { min: longer, words: 0 }));
     fix.push(act(`Move the deadline to ${nice(x.ends)}`, { by: x.ends }));
     if (fewer > x.met && fewer < x.target) fix.push(act(`Aim for ${fewer} words`, { target: fewer }));
-  } else say = `At ${count(x.goal, 'new word')} a day you would reach ${x.target} words around <b>${nice(x.ends)}</b>${p.by ? `, in time for ${nice(p.by)}` : ''}.${!p.words && x.need && x.fit > x.goal ? ` You have time for up to ${x.fit} a day if you want to finish sooner.` : ''}`;
+  } else say = `At ${count(x.goal, 'new word')} a day you would reach ${x.target} words around <b>${nice(x.ends)}</b>${p.by ? `, in time for ${nice(p.by)}` : ''}.${!p.words && x.need && x.fit > x.goal ? ` You have time for up to ${x.fit} a day if you want to finish sooner.` : ''}${x.heavy ? ` That is half the usual number, because ${E.dueItems().length} words are waiting in <a href="#review">Review</a>. It goes back up as you clear them.` : ''}`;
   return `<div class="sec"><div class="chead"><h2>Your pace</h2><button class="btn sm" data-a="stepask">Change my plan</button></div><div class="card pace">
-    <dl class="pace-f"><div><dt>Learning for</dt><dd>${WHY[p.why || 'both'][0]}</dd></div><div><dt>Time a day</dt><dd>${p.min} minutes</dd></div><div><dt>Most of</dt><dd>${LIKES[p.like][0]}</dd></div><div><dt>Goal</dt><dd>${x.target} words</dd></div><div><dt>Deadline</dt><dd>${p.by ? nice(p.by) : 'None'}</dd></div></dl>
+    <dl class="pace-f"><div><dt>Learning for</dt><dd>${WHY[p.why || 'both'][0]}</dd></div><div><dt>Time a day</dt><dd>${p.min} minutes</dd></div><div><dt>Study time</dt><dd>${AL.habit.cue() || 'Not chosen'}<br><button class="lnk" data-habit="time">${AL.habit.cue() ? 'Change' : 'Choose'}</button></dd></div><div><dt>Most of</dt><dd>${LIKES[p.like][0]}</dd></div><div><dt>Goal</dt><dd>${x.target} words</dd></div><div><dt>Deadline</dt><dd>${p.by ? nice(p.by) : 'None'}</dd></div></dl>
     <div class="pace-w"><div><b>New words a day</b><small class="mut">${p.words ? 'Your own number' : 'Worked out from your plan'}${total > p.min ? `. Today comes to about ${total} minutes.` : ''}</small></div>
       <div class="row"><div class="stepper" role="group" aria-label="New words a day"><button data-a="stepplan" data-set='{"words":${x.goal - 1}}' aria-label="Fewer words" ${x.goal > 1 ? '' : 'disabled'}>−</button><b aria-live="polite">${x.goal}</b><button data-a="stepplan" data-set='{"words":${x.goal + 1}}' aria-label="More words" ${x.goal < MOST ? '' : 'disabled'}>+</button></div>${p.words ? act('Use the suggested pace', { words: 0 }) : ''}</div></div>
     <div class="bar" role="img" aria-label="${x.met} of ${x.target} words met"><i style="width:${Math.min(100, Math.round(100 * x.met / x.target))}%"></i></div><p class="mut pace-m">${Math.min(x.met, x.target)} of ${x.target} common words met, in lessons or here</p>
@@ -209,7 +209,7 @@ X.page = () => {
   const g = D.GRAMMAR.find(x => x.units.some(u => E.unit(u) && !E.passed(u)));
   const watch = D.IMMERSE.filter(x => x.easy), canWatch = E.passed(watch[0].req);
   return `${AL.parts.pageHead('', null, 'steps', 'Three steps', 'A short round to repeat every day: learn a few common words, meet Arabic you can follow, then say it aloud.')}
-  ${c.all ? '<p class="note stepall"><b>That’s today’s round finished.</b> Come back tomorrow and do it again. Repeating it is what makes it work.</p>' : ''}
+  ${c.all ? '<p class="note stepall"><b>That’s today’s round finished.</b> This is a good place to stop: more today adds little, and coming back tomorrow is what makes it work.</p>' : ''}
   ${TOGGLE()}
   ${lookBack()}
   ${c.html}

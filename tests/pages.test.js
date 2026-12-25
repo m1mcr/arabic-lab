@@ -1204,3 +1204,237 @@ test('Translate with Claude: clicking a word offers others, and picking one chan
   assert.match(await page.innerText('.trswap'), /كِتَابٌ/, 'the translation stays when Claude can’t be reached');
   assert.deepEqual(errors(), []);
 });
+
+/* Puts words at a level on the schedule, due today. */
+const due = (page, ids, lvl) => page.evaluate(([ids, lvl]) => { const { E } = window.AL, t = Date.now() - 10 * 864e5; ids.forEach(id => { E.S().items[id] = { lvl, reps: 3, lapses: 0, first: t, last: t, ok: 1, due: E.today() }; }); E.save(); window.AL.render(); }, [ids, lvl]);
+
+test('review brings back every kind of word, and every question about them has one right answer', async t => {
+  const { page, errors } = await openApp(t);
+  await passEverything(page);
+  const { ids, problems } = await page.evaluate(broken => {
+    const { D, E, L } = window.AL, problems = [], ids = [];
+    const all = [...Object.keys(D.TOP).map(r => 'news:' + window.AL_FREQ[r - 1][0]), ...window.AL_QURAN.words.list.map(w => 'quran:' + w[0]), ...D.CONJS.flatMap(c => ['past', 'now', 'egy'].flatMap(k => c.rows.map((_, i) => `verb:${c.en.replace('to ', '')}:${k}:${i}`))),
+      ...window.AL.endings.all.map(q => 'ending:' + q.key), ...window.AL.senses.all.map(x => 'many:' + x.key)];
+    for (const id of all) {
+      const it = E.item(id); if (!it) { problems.push(`${id} is not found`); continue; } ids.push(id);
+      for (const stage of [0, 1, 2]) {
+        const type = L.typeAt(it, stage, 'review'); if (!type) { problems.push(`${id} has no question`); continue; }
+        L.start({ title: 'Check', mode: 'review', steps: [L.question(it, type, 'review')] });
+        const run = document.querySelector('.run'), st = L.peek(), right = st.opts && st.opts.filter(o => o.id === id).length, shown = [...run.querySelectorAll('.opt')].map(o => o.innerText.trim());
+        if (new RegExp(broken).test(run.innerText)) problems.push(`${id} ${type}: shows a missing value`);
+        if (st.opts && (right !== 1 || shown.length < 2 || new Set(shown).size !== shown.length)) problems.push(`${id} ${type}: ${right} right of ${shown.join(' | ')}`);
+      }
+    }
+    return { ids, problems };
+  }, BROKEN.source);
+  assert.deepEqual([...problems.slice(0, 20), ...errors()], []);
+  assert.ok(ids.length > 1000, `only ${ids.length} words`);
+});
+
+test('the review page counts all kinds together, and one kind can be reviewed alone', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'qwords'; });
+  await page.click('[data-qw=know][data-i="0"]');
+  await page.evaluate(() => { const { E } = window.AL; E.cardDone('في', false); E.cardDone('study:past:0', false, 'conj'); E.cardDone('prep:0', false, 'endings'); E.save(); location.hash = 'review'; });
+  await page.waitForSelector('.duecard');
+  assert.match(await page.innerText('.duecard'), /3\s*items due today[^]*News words · 1[^]*Verb forms · 1[^]*Case endings · 1/);
+  await page.click('[data-a=kindrev][data-k=ending]');
+  assert.match(await page.innerText('.run'), /Which ending/);
+  await page.waitForTimeout(750);
+  await page.evaluate(() => { const st = window.AL.L.peek(); document.querySelectorAll('.run .opt')[st.opts.findIndex(o => o.id === st.it.id)].click(); });
+  await page.waitForSelector('.runf.ok'); assert.match(await page.innerText('.runf'), /noun straight after a preposition/);
+  await page.click('.run [data-a=next]');
+  assert.match(await page.innerText('.veil'), /Session complete/);
+  await page.click('.veil .btn.p');
+  assert.match(await page.innerText('.duecard'), /2\s*items due/);
+  await page.evaluate(() => { location.hash = 'mywords'; }); await page.waitForSelector('.fold');
+  assert.match(await page.innerText('#main'), /Qur’an words[^]*Verb forms|News words[^]*Qur’an words/);
+  assert.deepEqual(errors(), []);
+});
+
+test('a word that is ready is typed, a slip gets a second try, and choices keep it at its level', async t => {
+  const { page, errors } = await openApp(t);
+  await passEverything(page);
+  const pick = await page.evaluate(() => { const { E, L, D } = window.AL; return D.VOCAB.u13.map(x => E.ITEMS[x.id]).filter(it => L.canDict(it) && E.letters(it.ar).length >= 4 && !/\s/.test(it.ar)).slice(0, 2).map(it => [it.id, E.bare(it.ar)]); });
+  const start = i => page.evaluate(id => { const { L, E } = window.AL; L.start({ title: 'x', mode: 'review', steps: [L.question(E.item(id), 'type', 'review')] }); }, pick[i][0]);
+  await due(page, pick.map(x => x[0]), 3);
+  await start(0);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'dictin');
+  await page.keyboard.type(pick[0][1].slice(0, -1)); await page.waitForTimeout(750); await page.keyboard.press('Enter');
+  assert.match(await page.innerText('#dtip'), /Nearly/);
+  await page.fill('#dictin', pick[0][1]); await page.keyboard.press('Enter');
+  await page.waitForSelector('.runf.ok');
+  assert.match(await page.innerText('.runf'), /Back in 16 days/);
+  await page.click('.run [data-a=next]'); await page.click('.veil .btn.p');
+  await start(1); await page.click('[data-a=choices]');
+  await page.waitForTimeout(750);
+  await page.evaluate(() => { const st = window.AL.L.peek(); document.querySelectorAll('.run .opt')[st.opts.findIndex(o => o.id === st.it.id)].click(); });
+  await page.waitForSelector('.runf.ok');
+  assert.deepEqual(await page.evaluate(ids => ids.map(id => window.AL.E.rec(id).lvl), pick.map(x => x[0])), [4, 3]);
+  assert.deepEqual(await page.evaluate(() => window.AL.E.S().answers.map(a => a[5])), ['type', 'pick']);
+  assert.deepEqual(errors(), []);
+});
+
+test('a session gets easier after misses and harder after a good run, and the learner’s own choice is kept', async t => {
+  const { page, errors } = await openApp(t);
+  await passEverything(page);
+  const ids = await page.evaluate(() => { const { E, L, D } = window.AL; return ['u8', 'u10', 'u11', 'u13'].flatMap(u => D.VOCAB[u] || []).map(x => E.ITEMS[x.id]).filter(it => it && L.canDict(it) && E.letters(it.ar).length <= 7 && !/\s/.test(it.ar)).slice(0, 20).map(it => it.id); });
+  const run = () => page.evaluate(ids => { const { L, E } = window.AL; L.start({ title: 'x', mode: 'review', steps: ids.map(id => ({ kind: 'q', it: E.item(id), type: null, mode: 'review' })) }); }, ids);
+  const stage = () => page.evaluate(() => window.AL.L.peek().stage);
+  const answer = ok => page.evaluate(ok => { const L = window.AL.L, st = L.peek(); st.shownAt = 1; const hit = q => document.querySelector('.run ' + q).click();
+    if (st.type === 'type' || st.type === 'dict') { if (ok) { document.getElementById('dictin').value = window.AL.E.bare(st.it.ar); hit('[data-a=check]'); } else hit('[data-a=dictskip]'); }
+    else if (st.type === 'speak') hit('[data-a=selfok]');
+    else if (st.type === 'spell') { for (const c of ok ? window.AL.E.letters(st.it.ar) : ['']) { const i = st.tiles.findIndex(t => !t.used && (!c || t.c === c)); hit(`[data-a=tile][data-i="${i}"]`); } hit('[data-a=check]'); }
+    else { const i = st.opts.findIndex(o => (o.id === st.it.id) === ok); hit(`.opt[data-i="${i}"]`); } }, ok).then(() => page.waitForSelector('.run [data-a=next]')).then(() => page.click('.run [data-a=next]'));
+  await due(page, ids, 2); await run();
+  assert.equal(await stage(), 1);
+  await answer(false); await answer(false);
+  assert.equal(await stage(), 0, 'two misses should make it easier');
+  for (let i = 0; i < 5; i++) await answer(true);
+  assert.ok(await stage() === 2 || await page.evaluate(() => window.AL.L.peek().again), 'five in a row should make it harder');
+  await page.evaluate(() => { document.querySelector('.run [data-a=quit]').click(); document.querySelector('.veil .btn.b').click(); });
+  await due(page, ids, 2); await run();
+  await page.click('[data-a=lift][data-v="-1"]');
+  assert.equal(await stage(), 0); assert.ok(await page.isDisabled('[data-a=lift][data-v="-1"]'));
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('arabic-lab-v1')).settings.lift), -1);
+  assert.deepEqual(errors(), []);
+});
+
+test('one kind of Arabic first: chosen in Settings, shown on the course, and off to begin with', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { const { E, D } = window.AL; E.applyPlacement(D.UNITS.filter(u => !u.branch).slice(0, 6).map(u => u.id)); E.save(); location.hash = 'settings'; });
+  await page.waitForSelector('#oneArabic'); assert.equal(await page.inputValue('#oneArabic'), '');
+  await page.selectOption('#oneArabic', 'fusha');
+  await page.evaluate(() => { location.hash = 'course'; }); await page.waitForSelector('.track');
+  assert.match(await page.innerText('.track >> nth=4'), /Waits for the Arabic you chose first/);
+  await page.click('.node[data-u=b1]'); assert.match(await page.innerText('.veil'), /Locked: Waits while you learn Standard Arabic first/);
+  assert.deepEqual(errors(), []);
+});
+
+test('ear training plays a real recording, hides the word until it is answered, and remembers the answer', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { window.played = []; window.AL.E.playClip = async mp3 => { window.played.push(mp3); return true; }; location.hash = 'ears'; });
+  assert.equal(await page.locator('.earcard').count(), 8);
+  for (const id of ['h', 'a', 's', 't', 'd', 'q', 'hk', 'kg']) {
+    await page.click(`[data-ear=start][data-c=${id}]`); await page.waitForSelector('.earopts');
+    const c = await page.evaluate(id => { const c = window.AL.ears.list.find(c => c.id === id); return [c.wa.length, c.wb.length]; }, id);
+    assert.ok(Math.min(...c) >= 6, `${id} has too few recordings: ${c}`);
+    await page.click('[data-ear=stop]');
+  }
+  await page.click('[data-ear=start][data-c=h]'); await page.waitForSelector('.earopts');
+  assert.equal(await page.locator('.earword .ar').count(), 0, 'the word would give the answer away');
+  for (let i = 0; i < 12; i++) { await page.click('[data-ear=pick] >> nth=0'); assert.equal(await page.locator('.earword .hit').count() > 0, true); await page.click('[data-ear=next]'); }
+  assert.match(await page.innerText('.pxend'), /\d+ of 12/);
+  const r = await page.evaluate(() => window.AL.E.S().ears.h);
+  assert.equal(r.n, 12); assert.equal(r.h.length, 12);
+  assert.ok(await page.evaluate(() => window.played.length >= 20 && window.played.every(Boolean)));
+  assert.deepEqual(errors(), []);
+});
+
+test('writing from memory shows the answer only on Compare, and moves the word in the review schedule', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'write'; }); await page.waitForSelector('[data-wr=start]');
+  assert.equal(await page.locator('[data-wr=start]:not([disabled])').count(), 0, 'nothing to write before the first letters');
+  await passEverything(page); await page.evaluate(() => { window.AL.E.S().answers = []; });
+  await page.click('[data-wr=start][data-k=words]'); await page.waitForSelector('#wpad');
+  const ink = () => page.evaluate(() => { const c = document.getElementById('wpad'); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v); });
+  assert.equal(await ink(), false); assert.equal(await page.locator('.wans').count(), 0);
+  const b = await page.locator('#wpad').boundingBox();
+  await page.mouse.move(b.x + 200, b.y + 60); await page.mouse.down(); await page.mouse.move(b.x + 80, b.y + 90, { steps: 5 }); await page.mouse.up();
+  assert.equal(await ink(), true); await page.click('[data-wr=clear]'); assert.equal(await ink(), false);
+  await page.click('[data-wr=show]'); assert.equal(await ink(), true); assert.equal(await page.locator('.wans .ar').count(), 2);
+  await page.click('[data-wr=no]');
+  for (let i = 0; i < 8; i++) { await page.click('[data-wr=show]'); await page.click('[data-wr=yes]'); }
+  assert.match(await page.innerText('.pxend'), /7 of 8/, 'the missed word comes back once and does not count twice');
+  assert.equal(await page.evaluate(() => Object.values(window.AL.E.S().items).filter(r => r.last > Date.now() - 6e4).length), 8);
+  assert.deepEqual(errors(), []);
+});
+
+test('a story is told back three times with less help each time, and the offer can be turned off', async t => {
+  const { page, errors } = await openApp(t);
+  await passEverything(page);
+  await page.evaluate(() => { const E = window.AL.E; E.canRecord = () => false; E.storyDone('r-cats', 'read', 100); location.hash = 'retell'; });
+  await page.click('[data-rt=open]');
+  await page.click('[data-rt=go]'); assert.equal(await page.locator('.rhelp li').count(), 5); assert.match(await page.innerText('.rhelp'), /[a-z]/); await page.click('[data-rt=end]');
+  await page.click('[data-rt=fix] >> nth=2');
+  await page.click('[data-rt=go]'); assert.doesNotMatch(await page.innerText('.rhelp'), /[a-z]/); await page.click('[data-rt=end]');
+  await page.click('[data-rt=go]'); assert.equal(await page.locator('.rhelp li').count(), 1, 'only the line that was marked'); await page.click('[data-rt=end]');
+  assert.match(await page.innerText('.pxend'), /3 times/);
+  assert.equal(await page.evaluate(() => window.AL.E.S().retold['r-cats'].n), 1);
+  const offer = () => page.evaluate(() => window.AL.retell.offer(window.AL.D.STORIES[0]) !== '');
+  assert.equal(await offer(), true); await page.evaluate(() => { window.AL.E.S().settings.retell = 'off'; }); assert.equal(await offer(), false);
+  assert.deepEqual(errors(), []);
+});
+
+test('vowel marks fade word by word, never in the Qur’an, and the fading can be turned off', async t => {
+  const { page, errors } = await openApp(t);
+  await passEverything(page);
+  const r = await page.evaluate(() => {
+    const { E } = window.AL, marks = s => (s.match(/[ً-ْ]/g) || []).length, its = Object.values(E.ITEMS).filter(x => x.ar === 'مَدْرَسَة'), at = lvl => { its.forEach(x => { E.S().items[x.id] = { lvl }; }); return marks(E.vow('مَدْرَسَة', { tag: 'fusha' })); };
+    const out = { full: marks('مَدْرَسَة'), new: at(0), mid: at(3), old: at(6), quran: E.vow('ٱلْحَمْدُ', { tag: 'quran' }) };
+    at(0); E.S().settings.fade = 'off'; out.off = marks(E.vow('مَدْرَسَة', { tag: 'fusha' }));
+    return out;
+  });
+  assert.equal(r.new, r.full); assert.ok(r.mid < r.full); assert.equal(r.old, 0); assert.equal(r.quran, 'ٱلْحَمْدُ'); assert.ok(r.off < r.full);
+  assert.deepEqual(errors(), []);
+});
+
+test('words tapped in a story come back in review', async t => {
+  const { page, errors } = await openApp(t);
+  await passEverything(page);
+  await page.evaluate(() => { location.hash = 'stories'; }); await page.click('[data-a=story][data-s=r-cats][data-m=read]'); await page.waitForSelector('.story');
+  await page.click('.story .tok[data-l="1"][data-p="0"]');
+  for (const q of [0, 1]) await page.click(`[data-a=sq][data-q="${q}"][data-o="0"]`);
+  await page.click('[data-a=ssubmit]');
+  assert.match(await page.innerText('.note.gold'), /The word you looked up comes back in your reviews/);
+  assert.equal(await page.evaluate(() => Object.keys(window.AL.E.S().items).filter(id => id.startsWith('story:')).length), 1);
+  await page.evaluate(() => { location.hash = 'mywords'; }); await page.waitForSelector('#main .phead');
+  assert.match(await page.innerText('#main'), /Words from stories/);
+  /* It moves up to typing like any other word, and ear training counts as study. */
+  const joined = await page.evaluate(() => {
+    const { E, L, D, reads } = window.AL, ids = D.STORIES.flatMap(st => E.pieces(st).flat().map(p => reads.wordId(p, st))).filter(id => id && id.startsWith('story:') && L.canDict(E.item(id)));
+    const types = new Set(Array.from({ length: 60 }, () => L.typeAt(E.item(ids[0]), 2, 'review'))), n = () => ((E.S().study || {})[E.today()] || {}).n || 0, before = n();
+    E.earDone('h-H', true, 1000); return { typed: types.has('type'), more: n() - before };
+  });
+  assert.deepEqual(joined, { typed: true, more: 1 });
+  assert.deepEqual(errors(), []);
+});
+
+test('the day card welcomes people back, sets a study time and says when to stop', async t => {
+  const { page, errors } = await openApp(t);
+  const setUp = (due, ...ago) => page.evaluate(([due, ago]) => { const { E } = window.AL; E.reset(); const S = E.S(); [...E.unitItems.u1, ...E.unitItems.u2].slice(0, due).forEach(x => { S.items[x.id] = { lvl: 2, reps: 3, lapses: 0, first: 1, last: 1, due: E.today() }; }); ago.forEach(k => { S.days[E.addDays(E.today(), -k)] = 50; }); E.save(); location.hash = 'path'; window.AL.render(); }, [due, ago]);
+  const card = () => page.innerText('.daycard');
+  await setUp(14, 8, 9, 10);
+  assert.match(await card(), /Welcome back[\s\S]*about two minutes[\s\S]*3 days studied in all/); assert.doesNotMatch(await card(), /lost|broke|0 of 2/i);
+  assert.ok(await page.evaluate(() => document.querySelector('.daycard').compareDocumentPosition(document.querySelector('.band')) & 4), 'it comes first on the page');
+  await page.click('[data-habit=round]'); assert.equal(await page.evaluate(() => window.AL.L.active()), true);
+  await page.click('.runh [data-a=quit]'); await page.click('.sheet .btn.b');
+  await page.evaluate(() => { const { E } = window.AL; E.waiting().slice(0, 10).forEach(id => E.grade(id, true)); E.save(); window.AL.render(); });
+  assert.match(await card(), /Today counts\s[\s\S]*4 words can wait/);
+  await page.evaluate(() => { const { E } = window.AL; E.waiting().forEach(id => E.grade(id, true)); E.save(); window.AL.render(); });
+  assert.match(await card(), /You’re done for today[\s\S]*good place to stop/);
+  assert.match(await page.evaluate(() => window.AL.habit.end({ kept: [{ id: 'a' }, { id: 'a' }, { id: 'b' }] })), /2 words<\/b> you hadn’t seen for a week[\s\S]*Nothing is left/);
+  /* A day off */
+  await setUp(5, 1); const left = await page.evaluate(() => window.AL.E.skipsLeft()); assert.equal(left, 2);
+  await page.click('[data-habit=off]'); assert.match(await card(), /A day off/);
+  /* A browser has no reminders, so it offers the calendar. */
+  await page.click('.daycard [data-habit=time]'); await page.click('[data-habit=cue][data-k=own]'); await page.fill('.dayown input', 'After <b>school</b>'); await page.fill('.dayat input', '15:40');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('[data-habit=calendar]')]); assert.equal(file.suggestedFilename(), 'Arabic study time.ics');
+  await page.click('.sheet .btn.p'); assert.match(await card(), /Study time: After <b>school<\/b>, 15:40/);
+  await page.evaluate(() => { location.hash = 'settings'; }); assert.match(await page.innerText('.daytime'), /After <b>school<\/b>, 15:40/);
+  assert.deepEqual(errors(), []);
+});
+
+test('a reminder is set through the app, and is only on once the device allows it', async t => {
+  const { page, errors } = await openApp(t);
+  await page.addInitScript(() => { window.sent = []; window.claude = { native: true, platform: 'mac', use: async k => k === 'reminders' ? { ask: async () => window.allow, set: async l => { window.sent.push(l); return true; } } : null }; });
+  await page.reload(); await page.evaluate(() => { window.AL.E.learn('Lا'); window.AL.E.save(); window.AL.render(); });
+  await page.click('.daycard [data-habit=time]'); await page.click('[data-k=fajr]'); await page.click('[data-habit=remind]');
+  await page.waitForSelector('#toast:not([hidden])'); assert.match(await page.innerText('#toast'), /System Settings/);
+  assert.equal(await page.getAttribute('[data-habit=remind]', 'aria-checked'), 'false');
+  await page.evaluate(() => { window.allow = true; }); await page.click('[data-habit=remind]');
+  await page.waitForSelector('[data-habit=remind][aria-checked=true]'); await page.waitForFunction(() => window.sent.length);
+  assert.equal(await page.evaluate(() => window.sent.pop().length), 5);
+  await page.click('[data-habit=remind]'); await page.waitForFunction(() => window.sent.length && !window.sent[window.sent.length - 1].length);
+  assert.deepEqual(errors(), []);
+});

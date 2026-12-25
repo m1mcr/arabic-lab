@@ -39,16 +39,18 @@ const full = () => ({
     u2: { passed: NOW - 9 * DAY, best: 80, placed: true },
     u3: { best: 50, tries: 2, failAt: NOW - MIN, practisedAt: NOW - 2 * MIN },
   },
-  days: { '2026-12-19': 40 }, usedFreezes: ['2026-12-18'], badges: { 'first-word': NOW - 9 * DAY },
+  study: { '2026-12-20': { n: 14, r: 10, s: 130, d: 1 }, '2026-12-21': { off: 1 } }, days: { '2026-12-19': 40 }, usedFreezes: ['2026-12-18'], badges: { 'first-word': NOW - 9 * DAY },
   log: [[NOW - DAY, 10, 'Read'], [NOW - MIN, -2, 'Missed']],
   pairStats: { n: 12, ok: 9 }, skills: { vocab: { n: 5, ok: 4, h: '11101', last: NOW } }, stories: { s1: { read: 80, listen: 60 } },
   cards: { 'في': { k: 1, t: NOW, f: '2026-12-19' } }, gaps: { 'g-uni': { 1: 83, 2: 50 } }, steps: { '2026-12-19': { words: 1, read: 1 } },
+  ears: { h: { n: 30, ok: 21, h: '1101', ms: 90000, t: NOW } }, retold: { 's-hello': { n: 2, t: NOW - DAY } },
   retention: [{ at: NOW - DAY, pct: 64, n: 14, flagged: ['u1'] }],
   review: { '2026-12-24': { rows: { E1: { v: 'change', n: 'x', t: NOW } }, who: { name: { v: 'A', t: NOW } } } },
-  quran: { s: 2, a: 255, at: NOW - MIN }, qwords: { 'مِن': { k: 1, t: NOW, f: '2026-12-19' } }, many: { 'عَيْن:1': { k: 1, t: NOW, f: '2026-12-21' } }, endings: { 'prep:0': { k: 1, t: NOW, f: '2026-12-21' } }, conj: { 'study:past:0': { k: 0, t: NOW, f: '2026-12-20' } },
+  quran: { s: 2, a: 255, at: NOW - MIN }, qwords: { 'مِن': { k: 1, t: NOW, f: '2026-12-19' } }, swords: { 'fusha:قطه': { k: 1, t: NOW, f: '2026-12-21' } }, many: { 'عَيْن:1': { k: 1, t: NOW, f: '2026-12-21' } }, endings: { 'prep:0': { k: 1, t: NOW, f: '2026-12-21' } }, conj: { 'study:past:0': { k: 0, t: NOW, f: '2026-12-20' } },
   qread: { s: { 1: '29t029t2', 112: '000029t0' }, from: 4, ends: ['2026-12-01'] }, hifz: { 112: { on: 1, t: NOW - DAY }, 114: { on: 0, t: NOW } },
+  answers: [[NOW - DAY, 'La', 1, 3, 2, 'type', 1], [NOW - MIN, 'news:في', 0, 7, 3, 'pick', 0]],
   placement: { at: NOW - 9 * DAY, level: 'u2', units: ['u1', 'u2'], score: '8/10' },
-  settings: { translit: 'never', voice: 'auto', rate: 0.7, goal: 90, ai: false, vowels: 'light', hoverTr: false, plan: { why: 'quran', look: '2026-12-19', min: 30, like: 'say', target: 250, by: '2027-03-24', words: 0 }, formsHide: ['look'], look: { theme: 'sea', mode: 'dark', own: { sea: { accent: '#c43d62', paper: { 1: '#101010' } } }, ar: 'amiri' }, nameAr: 'سَارَة' },
+  settings: { translit: 'never', voice: 'auto', rate: 0.7, goal: 90, ai: false, vowels: 'light', hoverTr: false, plan: { why: 'quran', look: '2026-12-19', min: 30, like: 'say', target: 250, by: '2027-03-24', words: 0 }, formsHide: ['look'], study: { after: 'own', own: 'After the school run', at: '09:15' }, look: { theme: 'sea', mode: 'dark', own: { sea: { accent: '#c43d62', paper: { 1: '#101010' } } }, ar: 'amiri' }, nameAr: 'سَارَة' },
 });
 
 test('a new device receives every field', () => {
@@ -170,4 +172,66 @@ test('a new reading of the Qur’an starts from nothing on both devices, and kee
   const A = device(); A.E.qreadSet(1, [1, 2, 3], true); const B = device(A.state()); B.E.qreadAgain(); B.E.qreadSet(1, [2], true);
   const S = sync(A.state(), B.state()).E.qreadStats();
   assert.equal(S.n, 1); assert.equal(S.ends.length, 1);
+});
+
+/* ---------- one schedule for every kind of word ---------- */
+const day = n => { const d = new Date(NOW - n * DAY); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const later = (r, today = day(0)) => Math.round((new Date(r.due) - new Date(today)) / DAY);
+
+test('words practised before they were on the schedule get a place on it, spread out, and keep what they had', () => {
+  const cards = Object.fromEntries(Array.from({ length: 50 }, (_, i) => ['w' + i, { k: i % 5 ? 1 : 0, t: NOW - (20 + i) * DAY, f: day(60) }]));
+  const old = { cards, qwords: { q: { k: 1, t: NOW - DAY, f: day(1) } }, conj: { 'study:past:0': { k: 0, t: NOW - 9 * DAY, f: day(9) } }, items: { La: { lvl: 4, reps: 6, lapses: 0, due: day(-3), first: NOW - 40 * DAY, last: NOW - DAY } } };
+  const A = device(old), s = A.state();
+  assert.deepEqual(s.cards, cards); assert.deepEqual(s.items.La, old.items.La);
+  assert.equal(Object.keys(s.items).length, 53);
+  assert.equal(later(s.items['quran:q']), 2); assert.equal(s.items['quran:q'].lvl, 2); assert.equal(s.items['verb:study:past:0'].lvl, 0);
+  const perDay = {}; Object.values(s.items).forEach(r => { perDay[r.due] = (perDay[r.due] || 0) + 1; });
+  assert.ok(Math.max(...Object.values(perDay)) <= 13, 'they would all come at once');
+  /* Opening it again, or merging with a device that did the same, changes nothing. */
+  assert.deepEqual(device(s).state().items, s.items); assert.deepEqual(sync(old, old).state().items, s.items);
+});
+
+test('an answer given on a device with the older app counts on the schedule', () => {
+  const A = device({ cards: { a: { k: 1, t: NOW - 5 * DAY, f: day(5) } } });
+  A.merge({ app: 'arabic-lab', v: 1, t: 1, cards: { a: { k: 0, t: NOW - DAY, f: day(5) } } });
+  const r = A.state().items['news:a']; assert.deepEqual([r.lvl, r.ok, r.due], [0, 0, day(1)]);
+});
+
+test('a level needs a new day and half the gap, a miss drops two, and help keeps it where it is', () => {
+  const at = (lvl, last, due) => device({ items: { x: { lvl, reps: 5, lapses: 0, first: NOW - 90 * DAY, last: NOW - last * DAY, due: day(-due), upDay: day(last) } } });
+  const after = (d, ...a) => { d.E.grade('x', ...a); return d.state().items.x; };
+  assert.equal(after(at(3, 7, 0), true).lvl, 4);
+  assert.equal(after(at(4, 2, 14), true).lvl, 4, 'practising every day is not remembering for two weeks');
+  assert.equal(after(at(4, 10, 6), true).lvl, 5);
+  assert.equal(after(at(3, 7, 0), true, { how: 'pick', helped: true }).lvl, 3);
+  const d = at(4, 16, 0); assert.equal(after(d, false).lvl, 2); assert.equal(after(d, true).lvl, 2, 'a second try on the same day is not another day');
+  assert.equal(later(d.state().items.x), 3);
+  assert.deepEqual(d.state().answers.map(x => x.slice(1)), [['x', 0, 16, 4, 'pick', 0]]);
+});
+
+test('the gaps follow the learner’s own memory, only after enough answers, and within limits', () => {
+  const list = (n, right, how = 'type') => Array.from({ length: n }, (_, i) => [NOW - i * MIN, 'w' + i, (i * 7919) % 100 < right ? 1 : 0, 7, 3, how, 0]);
+  const gap = answers => device({ answers }).E.gap(3);
+  assert.equal(gap(list(299, 50)), 7, 'too few answers to go by');
+  assert.equal(gap(list(400, 90)), 7);
+  assert.ok(gap(list(400, 78)) < 5); assert.ok(gap(list(400, 98)) > 9);
+  assert.equal(gap(list(2000, 10)), 4); assert.equal(gap(list(2000, 100)), 14);
+  assert.ok(gap(list(400, 90, 'pick')) < 7, 'some choices are right by luck');
+  assert.equal(device({ answers: list(400, 98) }).E.gap(5), 35, 'long gaps wait for answers of their own');
+});
+
+test('remembered after 30 days counts words asked again a month after they were met', () => {
+  const r = (first, last, ok) => ({ lvl: 3, reps: 4, lapses: 0, due: day(-3), first: NOW - first * DAY, last: NOW - last * DAY, ok });
+  const A = device({ items: { 'news:a': r(40, 2, 1), 'news:b': r(40, 2, 0), 'news:c': r(40, 20, 1), 'news:d': r(3, 1, 1) } });
+  A.E.source('news', { get: k => ({ kind: 'news', ar: k, en: k }) });
+  const m = A.E.measures(); assert.deepEqual([m.met, m.asked, m.kept], [4, 2, 1]);
+});
+
+test('one kind of Arabic first closes the others, but never a unit already begun', () => {
+  const units = Object.fromEntries(['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'b1'].map(k => [k, { passed: 1 }]));
+  const open = (one, more) => { const { E } = device({ units: { ...units, ...more }, settings: { oneArabic: one } }); E.S(); return ['u7', 'b2', 'c1'].map(E.unlocked).concat(E.nextUnit().id); };
+  assert.deepEqual(open(undefined), [true, true, true, 'u7']);
+  assert.deepEqual(open('fusha'), [true, false, false, 'u7']);
+  assert.deepEqual(open('egy'), [false, true, false, 'b2']);
+  assert.deepEqual(open('egy', { b2: { passed: 1 }, b3: { passed: 1 }, b4: { passed: 1 }, b5: { passed: 1 } }), [true, true, true, 'u7']);
 });

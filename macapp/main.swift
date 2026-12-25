@@ -182,6 +182,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     let bridge = AIBridge()
     let sync = SyncBridge()
     let speech = SpeechBridge()
+    let remind = ReminderBridge()
 
     func applicationDidFinishLaunching(_ n: Notification) {
         buildMenu()
@@ -191,6 +192,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         cfg.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "ai")
         cfg.userContentController.addScriptMessageHandler(sync, contentWorld: .page, name: "sync")
         cfg.userContentController.addScriptMessageHandler(speech, contentWorld: .page, name: "speech")
+        cfg.userContentController.addScriptMessageHandler(remind, contentWorld: .page, name: "remind")
         cfg.userContentController.addUserScript(WKUserScript(source: shim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         cfg.preferences.setValue(true, forKey: "developerExtrasEnabled")
         web = WKWebView(frame: .zero, configuration: cfg)

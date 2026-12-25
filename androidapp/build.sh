@@ -15,8 +15,8 @@ cp ../shared/shim.js $OUT/assets/
 
 "$TOOLS/aapt2" compile --dir res -o $OUT/res.zip
 "$TOOLS/aapt2" link -o $OUT/raw.apk -I "$JAR" --manifest AndroidManifest.xml -A $OUT/assets --min-sdk-version 26 --target-sdk-version $API \
-  --version-code "$N" --version-name "1.$N" ${DEBUG:+--debug-mode} $OUT/res.zip
-javac -nowarn --release 17 -cp "$JAR" -d $OUT/classes src/*.java
+  --version-code "$N" --version-name "1.$N" --java $OUT/gen ${DEBUG:+--debug-mode} $OUT/res.zip
+javac -nowarn --release 17 -cp "$JAR" -d $OUT/classes src/*.java $(find $OUT/gen -name R.java)
 "$TOOLS/d8" --release --min-api 26 --lib "$JAR" --output $OUT/dex $(find $OUT/classes -name '*.class')
 (cd $OUT/dex && zip -q ../raw.apk classes.dex)
 "$TOOLS/zipalign" -f 4 $OUT/raw.apk $OUT/aligned.apk
