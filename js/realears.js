@@ -39,11 +39,11 @@ X.joins = (line, tag) => {
 };
 
 /* ---------- what there is to listen to ---------- */
-/* Lines of stories already read and phrases already met, of a few words each. */
+/* Lines of stories already read and phrases already met, of a few words each. Never the prayer or the Qur'an: they aren't for speeding up or talking over. */
 const lines = (least, most) => {
   const out = [], used = new Set(), add = (ar, tr, en, tag) => { const k = E.norm(ar), n = ar.trim().split(/\s+/).length; if (n < least || n > most || used.has(k) || /…|\.\.\.|___/.test(ar + en)) return; used.add(k); out.push({ ar: ar.trim(), tr, en, tag }); };
   D.STORIES.forEach(st => { const r = (E.S().stories || {})[st.id]; if (E.storyOpen(st) && r && (r.read || r.listen)) st.lines.forEach(l => add(l[1], l[2], l[3], st.tag)); });
-  E.knownWords().forEach(it => { if (it.kind === 'word' && it.tag !== 'quran') add(it.ar, it.tr, it.en, it.tag || 'fusha'); });
+  E.knownWords().forEach(it => { if (it.kind === 'word' && it.tag !== 'quran' && (E.unit(it.unit) || {}).branch !== 'A') add(it.ar, it.tr, it.en, it.tag || 'fusha'); });
   return out;
 };
 /* Recorded words the learner has met; all of the recorded words if that is too few. */
@@ -96,7 +96,7 @@ const home = () => {
     card = `<h2>Hear how words run together</h2><p>Listen to a line at full speed and put its words in order. Then see where they joined, and hear them one at a time.</p><div class="lset">${pick('Speed', SPEEDS, s.speed, 'speed')}</div>${go('Start listening', n >= 4, 'Read a story first')}`;
     note = 'These are lines from stories you’ve read and phrases you’ve met, said by the computer voice. Real people blend words even more.';
   } else if (s.tab === 'numbers') {
-    card = `<h2>Catch the number</h2><p>Hear it once and type it in figures. The numbers get longer as you get them right.</p><div class="lset">${pick('Listen for', TYPES, s.type, 'type')}${pick('Arabic', KINDS, s.kind, 'kind')}</div>${go('Start a sprint', true)}`;
+    card = `<h2>Catch the number</h2><p>Listen, then type it in figures. The numbers get longer as you get them right.</p><div class="lset">${pick('Listen for', TYPES, s.type, 'type')}${pick('Arabic', KINDS, s.kind, 'kind')}</div>${go('Start a sprint', true)}`;
     note = `You’re on level ${lvlOf(k) + 1} of 3 here: ${N.LEVELS[s.type][lvlOf(k)].toLowerCase()}. <b>Not checked yet:</b> a teacher still needs to look over the number words.`;
   } else {
     const n = s.with === 'lines' ? lines(2, 7).length : 99;

@@ -31,7 +31,7 @@ const wake = () => { if (run && run.wake) { const w = run.wake; run.wake = null;
 /* What to ask next: a word whose turn has come back, or else a new one, or else whichever comes back first. */
 const pick = r => {
   const back = r.back.sort((a, b) => a.at - b.at), left = r.pool.length > r.next;
-  if (back.length && (back[0].at <= r.n || !left)) return back.shift().w;
+  if (back.length && (back[0].at <= r.n + 1 || !left)) return back.shift().w;
   if (!left) return null;
   const w = { it: r.pool[r.next++], asked: 0, miss: false }; r.list.push(w); return w;
 };
@@ -57,7 +57,7 @@ const loop = async () => {
     if (!await E.sayDone(it.say || it.ar) && live()) return stopped('There’s no Arabic voice on this device to say the answers.');
     if (!live()) return; await sleep(X.gap(it) * .6);
     if (!live()) return; if (!await E.sayDone(it.say || it.ar) && !live()) return;
-    if (!live()) return; again(r, w); r.now = null; r.part = 'rest'; await sleep(900);
+    if (!live()) return; again(r, w); r.now = null; r.part = 'rest'; await sleep(Math.min(900, X.gap(it)));
   }
 };
 const stay = async on => {

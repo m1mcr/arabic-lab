@@ -5,7 +5,7 @@
 const E = AL.E, X = AL.noise = {};
 /* How much louder the speech is than the noise, in decibels, from easy to hard. */
 X.LEVELS = [18, 12, 7, 3, 0, -3];
-const LOUD = .09, SECS = 9, TALKERS = 9;
+const LOUD = .065, SECS = 9, TALKERS = 9;
 let ctx = null, bed = null, voice = null; const beds = {}, clips = new Map();
 const context = () => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume().catch(() => { }); return ctx; };
 X.ok = () => !!(window.AudioContext || window.webkitAudioContext);
