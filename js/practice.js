@@ -57,6 +57,8 @@ X.commonQuran = () => ({ met: quran().filter(lastSeen).length, all: quran().leng
 X.quran = quran; X.known = known; X.voiced = voiced;
 const sayWords = n => { const t = new Set(E.cardsToday(inQ() ? 'qwords' : 'cards')); return E.pick(stepWords().filter(c => t.has(c.key)), n); };
 const startSteps = (list, more) => { if (list.length) go(Object.assign({ kind: 'cards', set: 'steps', steps: true, all: list, left: list.slice(), first: {}, open: false }, more)); };
+/* Are the cards on show Qur'an words? Then the page belongs to the Qur'an section. */
+X.ofQuran = () => !!run && (run.set === 'qur' || !!ofSurah(run.set));
 X.leave = () => { if (run && run.steps) run = null; };
 const face = () => run.front || front;
 

@@ -1,4 +1,4 @@
-/* Arabic lab: the screens. Path, Review, Library, Talk, Me. */
+/* Arabic lab: the screens. Path, Review, Library, Qur’an, Talk, Me. */
 (function (AL) {
 const D = AL.D, E = AL.E, L = AL.L, esc = E.esc, I = L.I;
 const $ = s => document.querySelector(s);
@@ -25,15 +25,15 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
 const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = S().points.toLocaleString(); const r = E.rank(); $('#h-rank').innerHTML = `<span class="ar" style="font-size:17px;line-height:1">${esc(r.ar)}</span>&nbsp;${esc(r.en)}`; };
 document.addEventListener('al-points', e => { hud(); const n = e.detail.n; if (!n) return; const p = document.createElement('div'); p.className = 'pop' + (n < 0 ? ' neg' : ''); p.textContent = (n > 0 ? '+' : '') + n; document.body.appendChild(p); setTimeout(() => p.remove(), 1100); });
 
-const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'mywords', 'practice', 'stories', 'own', 'many', 'translate', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'appearance', 'settings'];
+const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'quranhome', 'mywords', 'practice', 'stories', 'own', 'many', 'translate', 'letters', 'build', 'sounds', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'byheart', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'appearance', 'settings'];
 const route = () => { const h = location.hash.slice(1).split('/')[0]; return ROUTES.includes(h) ? h : 'path'; };
 AL.render = () => {
   if (L.active()) return;
   const r = route(); if (r !== 'steps' && !AL.steps.links(r)) AL.steps.on = false;
-  const top = AL.steps.links(r) ? 'steps' : r === 'teacher' ? 'review' : r === 'course' ? 'path' : ME.some(x => x[0] === r) ? 'me' : LIB.includes(r) || r === 'surahwords' ? 'library' : r;
+  const top = AL.steps.links(r) ? 'steps' : r === 'teacher' ? 'review' : r === 'course' ? 'path' : ME.some(x => x[0] === r) ? 'me' : QUR.includes(r) || (r === 'practice' && AL.practice.ofQuran()) ? 'quranhome' : LIB.includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud();
-  const v = { path, course, steps: AL.steps.page, review, library, mywords, practice: AL.practice.page, stories, own: AL.own.page, many: AL.senses.page, translate: AL.translate.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings }[r];
+  const v = { path, course, steps: AL.steps.page, review, library, quranhome, mywords, practice: AL.practice.page, stories, own: AL.own.page, many: AL.senses.page, translate: AL.translate.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, byheart: AL.quran.heart, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings }[r];
   main().className = r === 'path' ? '' : 'tidy';
   main().innerHTML = v();
   if (r === 'letters') setupPad();
@@ -141,7 +141,7 @@ const seg = (label, items, cur, act, key) => `<div class="seg" role="group" aria
 /* One word or phrase: English on the left, Arabic on the right, then its play button. lead, note, side and arHtml are HTML. */
 const wrow = x => `<li class="wr">${x.lead ? `<span class="w-lead">${x.lead}</span>` : ''}<div class="w-en"><b>${esc(x.en)}</b>${x.note ? `<small>${x.note}</small>` : ''}</div>${x.side ? `<div class="w-side">${x.side}</div>` : ''}<div class="w-ar"><span class="ar">${x.arHtml || esc(x.ar)}</span>${x.tr ? `<span class="tr">${esc(x.tr)}</span>` : ''}</div>${say(x.say || x.ar)}</li>`;
 const wlist = (rows, cls = '') => `<ul class="wlist ${cls}">${rows.join('')}</ul>`;
-/* The top of every Review and Library page: where you are, its neighbours, a title and one or two lines about it. */
+/* The top of every Review, Library and Qur’an page: where you are, its neighbours, a title and one or two lines about it. */
 const pageHead = (back, links, r, title, lead) => `<header class="phead">${back || links ? `<div class="ptop">${back}${links ? `<nav class="sub" aria-label="Pages like this">${links.map(([k, l]) => `<a href="#${k}"${r === k ? ' aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</nav>` : ''}</div>` : ''}<h1>${esc(title)}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</header>`;
 
 /* ---------- Review ---------- */
@@ -170,17 +170,32 @@ const LIBG = [
   ['Practise', [['mywords', 'My words', 'كلمة', 'Everything you have met, and how well you know it'], ['practice', 'Practice', 'تمرين', 'Flashcards, matching pairs and paragraphs with gaps'], ['stories', 'Stories', 'قصة', 'Short stories to read or follow by ear'], ['own', 'Read your own', 'نص', 'Paste any Arabic and point at a word to see what it means'], ['translate', 'Translate', 'ترجمة', 'Arabic to English or English to Arabic, as you type'], ['many', 'Several meanings', 'عين', 'Words whose meaning depends on the sentence']]],
   ['Script and sounds', [['letters', 'Letters', 'أ ب', 'Shapes, sounds and a pad to trace them'], ['build', 'Word builder', 'بـيـت', 'Join letters and see them change shape'], ['sounds', 'Sounds', 'ع', 'How to make the sounds English doesn’t have']]],
   ['Grammar', [['roots', 'Roots', 'ك ت ب', 'Three letters and the words they make'], ['grammar', 'Grammar', 'نحو', 'Every grammar point, with a quick check'], ['endings', 'Case endings', 'ـُ ـَ ـِ', 'Why the last vowel changes, and practice at spotting it'], ['verbs', 'Verb table', 'كتب', 'Past and present for every person, with a quiz'], ['forms', 'Verb forms I–X', 'فعل', 'Ten patterns that shift a verb’s meaning']]],
-  ['Words and texts', [['phrases', 'Phrasebook', 'مرحبا', 'Everyday phrases in three kinds of Arabic'], ['top', 'Top 10,000', '١٠٠٠', 'The commonest words in the news'], ['qwords', 'Qur’an words', '٪', 'The commonest words in the Qur’an, and how much of it you recognise'], ['quran', 'Prayer and Qur’an', 'سورة', 'The words of the prayer, one by one'], ['surah', 'Read the Qur’an', 'قرآن', 'Every surah, with translation, word meanings and tafsir'], ['topics', 'Qur’an by topic', 'موضوع', 'Marriage, divorce, prayer and more, with the verses about each'], ['books', 'Books and courses', 'كتاب', 'Textbooks, free courses and videos to go with the app']]],
+  ['Words and texts', [['phrases', 'Phrasebook', 'مرحبا', 'Everyday phrases in three kinds of Arabic'], ['top', 'Top 10,000', '١٠٠٠', 'The commonest words in the news'], ['books', 'Books and courses', 'كتاب', 'Textbooks, free courses and videos to go with the app']]],
 ];
-const LIB = LIBG.flatMap(([, items]) => items.map(x => x[0]));
-const libHead = (r, lead) => { const [, items] = LIBG.find(([, xs]) => xs.some(x => x[0] === r)); return pageHead('<a class="crumb" href="#library">Library</a>', items, r, items.find(x => x[0] === r)[1], lead); };
+/* The Qur’an section, in the same form. #quran is the prayer page, from before the section had a page of its own (#quranhome). */
+const QURG = [
+  ['Read', [['surah', 'Read the Qur’an', 'قرآن', 'Every surah, with translation, word meanings and tafsir'], ['topics', 'Qur’an by topic', 'موضوع', 'Marriage, divorce, prayer and more, with the verses about each'], ['quran', 'Prayer', 'صلاة', 'Al-Fātiḥa and the words of the prayer, one by one']]],
+  ['Learn', [['qwords', 'Qur’an words', '٪', 'The commonest words in the Qur’an, and how much of it you recognise'], ['surahwords', 'Words of a surah', 'كلمات', 'The words that stand out in each surah, to learn before you read it'], ['byheart', 'Learn by heart', 'حفظ', 'Short surahs: listen, read along, then hide the words']]],
+];
+const LIB = LIBG.flatMap(([, items]) => items.map(x => x[0])), QUR = QURG.flatMap(([, items]) => items.map(x => x[0]));
+const libHead = (r, lead) => {
+  if (QUR.includes(r)) { const all = QURG.flatMap(([, xs]) => xs); return pageHead('<a class="crumb" href="#quranhome">Qur’an</a>', all, r, all.find(x => x[0] === r)[1], lead); }
+  const [, items] = LIBG.find(([, xs]) => xs.some(x => x[0] === r)); return pageHead('<a class="crumb" href="#library">Library</a>', items, r, items.find(x => x[0] === r)[1], lead);
+};
+/* A section’s pages as cards, group by group. tints: a colour for each group. now: a line about where you are on a page. */
+const cards = (groups, tints, now) => groups.map(([g, items], i) => `<section class="sec g-${tints[i]}"><h2>${g}</h2><div class="lib" style="--n:${items.length > 5 ? 3 : items.length}">${items.map(([k, l, ar, about]) => `<a class="card libcard" href="#${k}"><span class="ar" aria-hidden="true">${ar}</span><b>${esc(l)}</b><span class="mut">${esc(about)}</span>${now[k] ? `<small>${now[k]}</small>` : ''}</a>`).join('')}</div></section>`).join('');
 /* Lent to practice.js, steps.js and quran.js. */
 AL.parts = { pageHead, libHead, newWords: st => newCount(st), seg, wrow, wlist, say, mix, tags: t => `<span class="tag-${t}">${esc(TAGN[t])}</span>` };
 function library() {
   const met = Object.keys(S().items).length, open = D.STORIES.filter(E.storyOpen).length;
   const now = { mywords: `${met} met`, stories: `${open} of ${D.STORIES.length} open`, letters: `${Object.keys(D.LETTERS).filter(c => E.seen('L' + c)).length} of 28 learned` };
-  return `${pageHead('', null, 'library', 'Library', 'Everything in the course to look up, read and practise in your own time.')}
-  ${LIBG.map(([g, items], i) => `<section class="sec g-${['practise', 'script', 'grammar', 'texts'][i]}"><h2>${g}</h2><div class="lib" style="--n:${items.length > 5 ? 3 : items.length}">${items.map(([k, l, ar, about]) => `<a class="card libcard" href="#${k}"><span class="ar" aria-hidden="true">${ar}</span><b>${esc(l)}</b><span class="mut">${esc(about)}</span>${now[k] ? `<small>${now[k]}</small>` : ''}</a>`).join('')}</div></section>`).join('')}`;
+  return `${pageHead('', null, 'library', 'Library', 'Everything in the course to look up, read and practise in your own time. The Qur’an has <a href="#quranhome">its own section</a>.')}
+  ${cards(LIBG, ['practise', 'script', 'grammar', 'texts'], now)}`;
+}
+/* ---------- Qur’an ---------- */
+function quranhome() {
+  return `${pageHead('', null, 'quranhome', 'Qur’an', 'Read it, understand it and learn it, all in one place.')}
+  ${AL.quran.now()}${cards(QURG, ['texts', 'script'], AL.quran.done())}`;
 }
 let curLetter = 'ب';
 function letters() {

@@ -121,7 +121,7 @@ const home = () => {
   return `${AL.parts.libHead('surah', 'All 114 surahs, with a translation, the meaning of each word, and tafsir to explain each verse.')}
   ${x ? `<a class="card yel goon" href="${url(at.s, at.a)}"><span><small>Carry on reading</small><b>${esc(x.tr)}, verse ${at.a}</b></span><span class="ar" lang="ar" aria-hidden="true">${esc(x.ar)}</span></a>` : ''}
   ${progress(st)}<div class="ctls"><input type="search" id="qfind" placeholder="Surah name or number, or a verse such as 2:255" value="${esc(find)}" aria-label="Find a surah or verse"></div>
-  ${AL.topics.teaser()}${downloads()}${heart()}<div class="surahs" id="qlist">${list()}</div>${credits()}`;
+  ${AL.topics.teaser()}${downloads()}<div class="surahs" id="qlist">${list()}</div>${credits()}`;
 };
 
 /* ---------- how much has been read ---------- */
@@ -151,11 +151,19 @@ const stale = s => { const r = E.hifz(s); return r && Date.now() - r.t >= REVISE
 const byHeart = () => { const known = SHORT.filter(E.hifz), old = known.filter(stale).sort((a, b) => E.hifz(a).t - E.hifz(b).t)[0]; return { known, old, go: old || SHORT.find(s => !E.hifz(s)) }; };
 const heart = () => {
   const { known, old, go } = byHeart(), x = go && Q.surahs[go - 1];
-  return `<details class="card fold hifz"><summary><b>Learn short surahs by heart</b> <span class="mut">${known.length} of ${SHORT.length}</span></summary><div class="hifz-in">
-    <p>Listen to a reciter, read along, then hide the words and say them from memory. One short surah at a time is plenty.</p>
+  return `${AL.parts.libHead('byheart', 'Listen to a reciter, read along, then hide the words and say them from memory. One short surah at a time is plenty.')}
+  <div class="card hifz"><div class="chead"><h2>Short surahs</h2><span class="mut">${known.length} of ${SHORT.length} known by heart</span></div>
     ${x ? `<p><a class="btn b" href="${url(go)}" data-hifz>${old ? `Go back over ${esc(x.tr)}` : `Learn ${esc(x.tr)}`}</a>${old ? ` <span class="mut">Last recited ${since(E.hifz(old).t)}</span>` : ''}</p>` : '<p><b>You know all of these.</b> Keep reciting them so they stay with you.</p>'}
-    <div class="chips">${SHORT.map(s => { const y = Q.surahs[s - 1], r = E.hifz(s); return `<a class="pill${r ? ' s' : ''}" href="${url(s)}" data-hifz>${r ? '✓ ' : ''}${esc(y.tr)}${r ? `<span class="sr">, known by heart, last recited ${since(r.t)}</span>` : ''}</a>`; }).join('')}</div></div></details>`;
+    <div class="chips">${SHORT.map(s => { const y = Q.surahs[s - 1], r = E.hifz(s); return `<a class="pill${r ? ' s' : ''}" href="${url(s)}" data-hifz>${r ? '✓ ' : ''}${esc(y.tr)}${r ? `<span class="sr">, known by heart, last recited ${since(r.t)}</span>` : ''}</a>`; }).join('')}</div></div>`;
 };
+
+/* ---------- the front page of the Qur'an section ---------- */
+const now = () => {
+  const at = S().quran, x = Q.surahs[at ? at.s - 1 : 0], st = E.qreadStats(), g = goal();
+  return `<div class="grid g2 qnow"><a class="card yel goon" href="${at ? url(at.s, at.a) : url(1)}"><span><small>${at ? 'Carry on reading' : 'Start reading'}</small><b>${esc(x.tr)}${at ? `, verse ${at.a}` : ''}</b></span><span class="ar" lang="ar" aria-hidden="true">${esc(x.ar)}</span></a>
+    <a class="card goon" href="#surah"><span><small>Verses read today</small><b>${st.n === ALL ? 'You have read the whole Qur’an' : `${st.today} of ${g}`}</b></span><span class="mut">${st.n.toLocaleString()} of ${ALL.toLocaleString()} in all</span></a></div>`;
+};
+const doneSoFar = () => { const n = AL.practice.quran().filter(AL.practice.known).length, h = SHORT.filter(E.hifz).length; return { qwords: n ? `${n} known` : '', byheart: h ? `${h} of ${SHORT.length} known` : '' }; };
 /* Hiding only changes how the words look; the text on the page stays exactly as published. */
 let learn = false, hide = 'none';
 const learnPanel = s => { const r = E.hifz(s); return `<div class="card qpanel">
@@ -403,5 +411,5 @@ const example = (s, a, i) => {
   box.innerHTML = verse(T.ar[a - 1], T.wen[a - 1], T.wtr[a - 1], T.pairs[a]); box.querySelectorAll('.w')[i].classList.add('hit');
   return `<div class="ayah" lang="ar">${box.innerHTML}</div><p>${marks(T[t][a - 1].replace(/\[\d+\]/g, ''))}</p><small class="mut"><a href="${url(s, a)}">${esc(x.tr)} ${s}:${a}</a> · ${esc(Q.sources[t].title)}</small>`;
 };
-AL.quran = { example, texts, tafsir, size, url, byHeart, listen: s => { if (going1() && run.s === s) return stop(); const p = document.querySelector('#qverse'); return where() && single() ? listen(s, p ? +p.value : 1, true) : listen(s, s === 1 ? 1 : 0); }, view: () => { const w = where(); return w ? surah(w) : home(); }, file, load };
+AL.quran = { now, done: doneSoFar, heart, example, texts, tafsir, size, url, byHeart, listen: s => { if (going1() && run.s === s) return stop(); const p = document.querySelector('#qverse'); return where() && single() ? listen(s, p ? +p.value : 1, true) : listen(s, s === 1 ? 1 : 0); }, view: () => { const w = where(); return w ? surah(w) : home(); }, file, load };
 })(window.AL = window.AL || {});

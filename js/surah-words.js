@@ -19,7 +19,7 @@ const row = c => { const [s, a] = c.eg, ok = AL.practice.known(c);
 
 X.page = () => {
   const s = at(), x = Q.surahs[s - 1], near = (n, l) => Q.surahs[n - 1] ? `<a href="#surahwords/${n}">${l === 'prev' ? '‹ ' : ''}${esc(Q.surahs[n - 1].tr)}${l === 'next' ? ' ›' : ''}</a>` : '<span></span>';
-  const head = `<header class="phead"><div class="ptop"><a class="crumb" href="#surah/${s}">Read ${esc(x.tr)}</a><nav class="sub qnear" aria-label="Next to this surah">${near(s - 1, 'prev')}${near(s + 1, 'next')}</nav></div>
+  const head = `<header class="phead"><div class="ptop"><div class="qback">${/\//.test(location.hash) ? '' : '<a class="crumb" href="#quranhome">Qur’an</a>'}<a class="crumb" href="#surah/${s}">Read ${esc(x.tr)}</a></div><nav class="sub qnear" aria-label="Next to this surah">${near(s - 1, 'prev')}${near(s + 1, 'next')}</nav></div>
     <div class="qhead"><div><h1>Words of ${esc(x.tr)}</h1><p class="lead">Learn these first, and you will catch them as you read or listen.</p></div><span class="ar" lang="ar" aria-hidden="true">${esc(x.ar)}</span></div></header>
     <div class="ctls"><label class="qwpick">Surah <select id="swpick">${Q.surahs.map(y => `<option value="${y.id}"${y.id === s ? ' selected' : ''}>${y.id}. ${esc(y.tr)}</option>`).join('')}</select></label></div>`;
   if (!Q.surahWords) { if (failed) return `${head}<div class="card"><p>The words didn’t load. Check your connection and try again.</p><button class="btn b" data-sw="retry">Try again</button></div>`; load(); return `${head}<div class="card"><p class="mut">Opening the words…</p></div>`; }
