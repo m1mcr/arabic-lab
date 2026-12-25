@@ -95,13 +95,20 @@ X.now = () => {
 
 /* ---------- the pace and the weekly check-in ----------
    checks[day] is { t, n: new words a day from then, was, by: auto, ask, me or start, rs and fs: seconds a review and a new word were thought to take, q: share expected
-   right, seen: 1 once the note about it was closed }. settings.coach is { style, mix, why }. Between check-ins the pace stands still. */
+   right, seen: 1 once the note about it was closed }. settings.coach is { style, mix, why, start }. Between check-ins the pace stands still. */
 const STYLES = { auto: ['Set it for me', 'Your pace changes by itself once a week.'], ask: ['Ask me first', 'It suggests a change once a week, and you decide.'], own: ['I’ll set it myself', 'It never changes your number. It still shows what fits.'] };
 X.style = () => { const s = (S().settings.coach || {}).style; return STYLES[s] ? s : 'auto'; };
 const last = () => { const all = S().checks || {}, d = Object.keys(all).sort().pop(); return d ? Object.assign({ day: d }, all[d]) : null; };
 const expect = m => logistic(logit(.9) + m.memory.off);
 const note = (n, by, was) => { const m = X.now().model; (S().checks = S().checks || {})[E.today()] = { t: Date.now(), n, by, ...(was ? { was } : {}), rs: +m.review.value.toFixed(2), fs: +m.fresh.value.toFixed(2), q: +expect(m).toFixed(3) }; const days = Object.keys(S().checks).sort(); days.slice(0, -60).forEach(d => delete S().checks[d]); };
-X.pace = () => { const c = last(); return c ? c.n : Math.max(1, Math.round(X.now().n)); };
+/* Where to set off, as a share of what fits. A quick start has room at first, while few words are coming back for review; the check-ins ease it down as they do. */
+const STARTS = X.STARTS = { easy: ['Gently', .6, 'Room to find your feet. It builds up as you settle in.'], steady: ['Steadily', 1, 'What fits your time, going by typical learners.'], quick: ['Quickly', 1.4, 'More while there is little to review. Expect it to ease off after a few weeks.'] };
+X.start = () => { const s = (S().settings.coach || {}).start; return STARTS[s] ? s : 'steady'; };
+const setsOff = (n, k = X.start()) => clamp(Math.round(n * STARTS[k][1]), 1, MOST);
+/* The new words a day each start would mean for these minutes and likes. */
+X.starts = p => { const { n } = fits(planned(p), X.model()), at = clamp(n, 1, MOST); return Object.fromEntries(Object.keys(STARTS).map(k => [k, setsOff(at, k)])); };
+X.setOff = k => { S().settings.coach = Object.assign({}, S().settings.coach, { start: k }); note(setsOff(X.now().n), 'start'); E.save(); };
+X.pace = () => { const c = last(); return c ? c.n : setsOff(X.now().n); };
 /* Part of the way towards what fits: a passing change moves it a little, a lasting one all the way over a few weeks. */
 const towards = n => { const to = X.now().n, d = to - n, most = Math.max(2, .3 * n), step = clamp(.6 * d, -most, most); return Math.abs(d) < 1 ? n : clamp(Math.round(n + (Math.abs(step) < 1 ? Math.sign(d) : step)), 1, MOST); };
 /* What was done since a check-in, and how close its guesses were. The time is compared for the answers really given, so doing more or less than planned isn't an error. */
@@ -117,11 +124,11 @@ X.due = () => { const c = last(); if (!c || dayNo(E.today()) - dayNo(c.day) < 7)
 /* Runs when a page with the plan opens. It changes the progress without saving it, so that a copy left open can't pass for the newest; the next answer saves it. */
 X.tick = () => {
   if (!plan()) return;
-  if (!last()) note(Math.max(1, Math.round(X.now().n)), 'start');
+  if (!last()) note(setsOff(X.now().n), 'start');
   else if (X.style() === 'auto') { const d = X.due(); if (d) note(d.to, 'auto', d.from.n); }
 };
 /* A new amount of time is a new plan, so it doesn't wait for the next check-in. A number they set themselves stays. */
-X.replan = () => { if (last() && X.style() !== 'own') note(Math.max(1, Math.round(X.now().n)), 'start'); };
+X.replan = () => { const c = last(); if (c && X.style() !== 'own') note(setsOff(X.now().n, c.by === 'start' ? X.start() : 'steady'), 'start'); };
 X.set = (n, by = 'me') => { const c = last(); note(clamp(n, 1, MOST), by, c && c.day === E.today() ? c.was : c && c.n); S().checks[E.today()].seen = 1; E.save(); };
 
 /* ---------- everyday and Qur'anic Arabic together ----------
@@ -166,7 +173,7 @@ X.today = () => {
   /* Reading and speaking take turns between the two kinds, as often as each kind's share. */
   const quranDay = !letters() && today(q / 100) === 1, story = letters() ? null : AL.steps.text(), read = quranDay || (!story && q && !letters()) ? AL.steps.verse() : story;
   const tale = !quranDay && !letters() && AL.mystery ? AL.mystery.next() : null, r = tale && dayNo(E.today()) % 2 ? tale : read;
-  if (r) out.push({ k: 'read', t: r.t, about: `${r.about}${r !== tale && !quranDay && Math.round(rd / 5) > 1 ? `. Time for about ${Math.round(rd / 5)} texts` : ''}`, mins: Math.max(2, Math.round(rd)), done: !!steps.read, go: `${r.go} data-steps`, l: r === tale ? r.begun ? 'Carry on' : 'Open' : r.l && r.l.length < 12 ? r.l : 'Read' });
+  if (r) out.push({ k: 'read', t: r.t, about: `${r.about}${r !== tale && !quranDay && Math.round(rd / 5) > 1 ? `. Time for about ${Math.round(rd / 5)} texts` : ''}`, mins: Math.max(2, Math.round(rd)), done: !!steps.read, go: `${r.go} data-steps`, l: r === tale ? r.begun ? 'Carry on' : 'Choose' : r.l && r.l.length < 12 ? r.l : 'Read' });
   const weak = weakest(), phrases = Object.values(E.ITEMS).filter(x => x.speak && E.seen(x.id)).length;
   const heart = quranDay && AL.quran && AL.quran.byHeart().go;
   if (heart) { const x = window.AL_QURAN.surahs[heart - 1]; out.push({ k: 'say', t: `Recite ${x.tr}`, about: 'Listen, repeat, then say it from memory', mins: Math.max(2, Math.round(sy)), done: !!steps.say, go: `data-coach="go" data-h="surah/${heart}"`, l: 'Recite' }); }
@@ -183,10 +190,10 @@ const I = n => AL.L.I(n), pct = x => `${Math.round(100 * x)}%`, btn = (act, l, c
 const nice = key => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }); };
 const planCard = full => {
   const x = X.today(), n = x.list.filter(i => !i.done && !i.extra).length;
-  return `<section class="card plancard"><div class="chead"><div><p class="over">Today’s plan</p><h2>${n ? `About ${x.mins} minutes` : 'All done for today'}</h2></div>${full ? '' : '<a class="btn sm" href="#engine">How it’s worked out</a>'}</div>
-    ${x.heavy ? `<p class="mut">${count(E.waiting().length, 'word')} are waiting, so there are fewer new ones until the pile is smaller.</p>` : ''}
-    <ol class="planl">${x.list.map(i => `<li class="${i.done ? 'done' : i === x.next ? 'next' : ''}"><span class="pn" aria-hidden="true">${i.done ? I('ok') : ''}</span><span class="pt"><b>${esc(i.t)}</b><small>${i.done ? 'Done today' : esc(i.about)}</small></span><span class="pm">${i.done ? '' : `${i.mins} min`}</span>${btn(i.go, i.done ? 'More' : esc(i.l), `sm${i === x.next ? ' p' : ''}`).replace('<button', `<button aria-label="${esc(i.done ? 'More' : i.l)}: ${esc(i.t)}"`)}</li>`).join('')}</ol>
-    ${n ? '' : '<p class="mut">This is a good place to stop. Coming back tomorrow does more than carrying on now.</p>'}</section>`;
+  return `<section class="card plancard"><div class="chead"><h2>Today’s plan</h2><span class="mut">${n ? `About ${x.mins} minutes` : 'All done'}</span></div>
+    ${x.heavy ? `<p class="mut">${count(E.waiting().length, 'word')} are waiting, so there are fewer new ones for now.</p>` : ''}
+    <ol class="planl">${x.list.map(i => `<li class="${i.done ? 'done' : i === x.next ? 'next' : ''}"><span class="pn" aria-hidden="true">${i.done ? I('ok') : ''}</span><span class="pt"><b>${esc(i.t)}</b>${i.done ? '' : `<small>${esc(i.about)}</small>`}</span><span class="pm">${i.done ? 'Done' : `${i.mins} min`}</span>${btn(i.go, i.done ? 'More' : esc(i.l), `sm${i === x.next ? ' p' : ''}`).replace('<button', `<button aria-label="${esc(i.done ? 'More' : i.l)}: ${esc(i.t)}"`)}</li>`).join('')}</ol>
+    ${full ? '' : AL.habit.line()}</section>`;
 };
 /* The check-in: what happened, what changes and why. After an automatic change it stays for a few days, until it is closed. */
 const why = (a, b, s) => {
@@ -209,8 +216,9 @@ X.checkin = () => {
     <p>${why(a, b, s)}</p><p class="mut">Since the last one: ${count(s.days, 'study day')}, ${count(s.w, 'new word')} and ${count(s.r, 'review')}${s.right !== null ? `, with ${pct(s.right)} of words remembered` : ''}.</p>
     <div class="row">${asking ? `${btn(`data-coach="pace" data-n="${b}"`, b === a ? 'Carry on' : `Change to ${b}`, 'p')}${b === a ? '' : btn(`data-coach="pace" data-n="${a}"`, `Keep ${a}`)}` : `${btn('data-coach="seen"', 'OK', 'p')}${b === a ? '' : btn(`data-coach="pace" data-n="${a}"`, `Go back to ${a}`)}`}${more ? btn(`data-a="stepplan" data-set='${JSON.stringify({ min: up })}'`, `You study about ${all} minutes: plan for ${up}`) : ''}</div></section>`;
 };
-/* On Path: the check-in, if there is one, and today's plan. */
-X.home = () => { if (!plan()) return `<section class="card nudge plancard"><div><h2>Get a plan for each day</h2><p class="mut">Answer five quick questions about your time and goals. The app then works out how much to learn each day, and adjusts it as you go.</p></div><a class="btn p" href="#steps">Make my plan</a></section>`; X.tick(); return X.checkin() + planCard(); };
+/* For Path: the weekly check-in, if there is one, and today's plan, or a way to make one. */
+X.news = () => { if (!plan()) return ''; X.tick(); return X.checkin(); };
+X.card = () => plan() ? planCard() : `<section class="card nudge plancard"><div><h2>Get a plan for each day</h2><p class="mut">Four quick questions about your goals, your time and the pace you want. The app then works out how much to learn each day.</p></div><a class="btn p" href="#start">Make my plan</a></section>`;
 
 const seg = (label, items, cur, act) => `<div class="seg" role="group" aria-label="${label}">${items.map(([k, l]) => `<button data-coach="${act}" data-v="${k}" aria-pressed="${k === cur}">${l}</button>`).join('')}</div>`;
 function knows(m) {
@@ -255,23 +263,24 @@ const claude = () => !E.canAI() ? '' : `<div class="sec"><h2>Say it in your own 
   <div class="row">${btn(`data-coach="ask"${talk.busy ? ' disabled' : ''}`, talk.busy ? 'Thinking…' : 'Suggest a plan', 'p')}<span class="mut hint">Sends what you type and your plan’s numbers to Claude.</span></div>${talk.err ? `<p class="note" role="status">${talk.err}</p>` : ''}
   ${talk.got ? `<div class="note gold" role="status"><p>${esc(talk.got.say)}</p><p><b>${talk.got.min} minutes a day · ${MIX.find(m => m[0] === talk.got.mix)[1]} · ${LIKE[talk.got.like]} · ${talk.got.by ? `by ${nice(talk.got.by)}` : 'no deadline'}</b></p><div class="row">${btn('data-coach="take"', 'Use this plan', 'p')}${btn('data-coach="drop"', 'No, thanks')}</div></div>` : ''}</div></div>`;
 
+X.words = claude;
 const WHY_FOR = q => q === 0 ? 'talk' : q === 100 ? 'quran' : 'both';
 const setMix = v => { const why = WHY_FOR(v); AL.steps.setPlan({ why }); S().settings.coach = Object.assign({}, S().settings.coach, { mix: v, why }); };
 X.page = () => {
-  const head = AL.parts.meHead('engine', 'Learning engine', 'It works out how much to learn each day from your own answers, plans everyday and Qur’anic Arabic together, and checks itself once a week.');
-  if (!plan()) return head + X.home();
+  const head = AL.parts.meHead('engine', 'Learning engine', 'It works out how much to learn each day from your own answers, and checks itself once a week.');
+  if (!plan()) return head + X.card();
   X.tick();
   const x = X.now(), p = plan(), n = X.pace(), lo = Math.round(x.low), hi = Math.round(x.high), wide = lo === hi ? count(lo, 'new word') : `${lo} to ${hi} new words`, own = p.words || (p.q || {}).words;
   return `${head}${X.checkin()}${planCard(true)}
   <div class="sec"><h2>What you’re learning</h2><div class="card">${seg('What you’re learning', MIX, X.mix(), 'mix')}<p class="mut segnote">${letters() ? 'Both kinds start with the letters, so for now every new item comes from the course. Your choice takes over after Unit 5.' : X.mix() % 100 ? 'New words, reading and speaking are shared out in this proportion. Both kinds use one review schedule, so doing both doesn’t double your reviews.' : 'You can change this at any time. Words you have learned of the other kind still come back in review.'}</p></div></div>
-  <div class="sec"><h2>Your pace</h2><div class="card pace"><div class="pace-w"><div><b>New words a day</b><small class="mut">In ${p.min} minutes a day, ${wide} fit. <a href="#steps">Change my time</a></small></div>
+  <div class="sec"><h2>Your pace</h2><div class="card pace"><div class="pace-w"><div><b>New words a day</b><small class="mut">In ${p.min} minutes a day, ${wide} fit. <a href="#start">Change my plan and pace</a></small></div>
     <div class="stepper" role="group" aria-label="New words a day"><button data-coach="pace" data-n="${n - 1}" aria-label="Fewer words" ${n > 1 ? '' : 'disabled'}>−</button><b aria-live="polite">${n}</b><button data-coach="pace" data-n="${n + 1}" aria-label="More words" ${n < MOST ? '' : 'disabled'}>+</button></div></div>
-    ${n > hi + 1 ? `<div class="note gold"><p>More than fits. Expect about ${Math.round((load(X.ahead(n, SPAN, x.model.memory.off).reviews) * x.model.review.value + n * x.model.fresh.value) / 60)} minutes a day on words alone in the coming weeks, where your plan leaves ${Math.round(planned(p) / 60)}.</p><div class="row">${btn(`data-coach="pace" data-n="${Math.max(1, Math.round(x.n))}"`, `Use ${Math.max(1, Math.round(x.n))}`, 'sm')}</div></div>` : ''}
-    ${own ? `<div class="note"><p>You set your own number of flashcards on Three steps, and that stands there.</p><div class="row">${btn('data-coach="follow"', 'Use this pace there too', 'sm')}</div></div>` : ''}
+    ${n > hi + 1 ? `<div class="note gold"><p>${last().by === 'start' ? 'You chose a quick start, so this is more than fits in the long run.' : 'More than fits.'} Expect about ${Math.round((load(X.ahead(n, SPAN, x.model.memory.off).reviews) * x.model.review.value + n * x.model.fresh.value) / 60)} minutes a day on words alone in the coming weeks, where your plan leaves ${Math.round(planned(p) / 60)}.</p><div class="row">${btn(`data-coach="pace" data-n="${Math.max(1, Math.round(x.n))}"`, `Use ${Math.max(1, Math.round(x.n))}`, 'sm')}</div></div>` : ''}
+    ${own ? `<div class="note"><p>You set your own number of flashcards on Your plan, under Three steps, and that stands there.</p><div class="row">${btn('data-coach="follow"', 'Use this pace there too', 'sm')}</div></div>` : ''}
     <div class="styles">${seg('Who sets the pace', Object.entries(STYLES).map(([k, [l]]) => [k, l]), X.style(), 'style')}<p class="mut segnote">${STYLES[X.style()][1]}${X.style() === 'own' ? '' : ' A quiet week changes nothing, and missed days are never added on.'}</p></div></div></div>
-  <div class="sec"><h2>What it has learned about you</h2>${knows(x.model)}</div>
-  <div class="sec"><h2>Where this pace leads</h2><div class="card">${future(x)}<p class="mut">If you carry on as you are. With made-up learners, the three-month range held about eight times in ten. Real life is less tidy, so take it as a rough guide.</p></div></div>
-  <div class="sec"><h2>How good are its guesses?</h2><div class="card">${record()}</div></div>
+  <div class="sec shelves"><details class="card fold shelf" open><summary><b>Where this pace leads</b></summary><div class="shelf-in">${future(x)}<p class="mut">If you carry on as you are. With made-up learners, the three-month range held about eight times in ten. Real life is less tidy, so take it as a rough guide.</p></div></details>
+  <details class="card fold shelf"><summary><b>What it has learned about you</b></summary><div class="shelf-in">${knows(x.model)}</div></details>
+  <details class="card fold shelf"><summary><b>How good are its guesses?</b></summary><div class="shelf-in">${record()}</div></details></div>
   ${claude()}
   <details class="card fold about"><summary><b>How it works, and how far to trust it</b></summary>
     <p>It keeps a few numbers about you: how long a review and a new word take, how often words come back right, and how many days a week you study. Each starts from a typical value and moves towards your own as you answer. It then plays your review schedule forward eight weeks and finds the number of new words that fills your time without running over.</p>

@@ -12,7 +12,7 @@ const S = AL.saving = {};
 S.status = () => E.sync.mode === 'folder' ? `<p><b>Saved ${here()} and in ${esc(E.sync.place || 'your cloud folder')}.</b> Your other devices pick it up when they open Arabic lab, once you choose the same place there.${err()}</p>`
   : E.sync.mode === 'account' ? `<p><b>Saved to your Claude account.</b> Open this page anywhere you’re signed in and your progress is there.${err()}</p>`
   : `<p><b>Saved only ${here()}.</b> You’re using Arabic lab as a guest, with no account.${E.app() === 'android' ? ' You can also keep a copy in Google Drive.' : native() ? ' You can also keep a copy in iCloud Drive or Google Drive.' : ''}</p>`;
-S.welcome = () => `<p class="mut" style="margin:18px 0 0">You can start as a guest, with no account. <button class="btn sm" data-save="open">Choose where to save</button></p>`;
+S.welcome = () => `<p class="mut" style="margin:18px 0 0">You can start as a guest, with no account. Used Arabic lab on another device? Choose where it saves first, and your plan and progress come with you. <button class="btn sm" data-save="open">Choose where to save</button></p>`;
 
 /* Every choice: [id for E.saveTo, title, explanation]. */
 const choices = async () => {

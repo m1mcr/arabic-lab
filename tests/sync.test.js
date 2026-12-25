@@ -44,11 +44,13 @@ const full = () => ({
   pairStats: { n: 12, ok: 9 }, skills: { vocab: { n: 5, ok: 4, h: '11101', last: NOW } }, stories: { s1: { read: 80, listen: 60 } },
   cards: { 'في': { k: 1, t: NOW, f: '2026-12-19' } }, gaps: { 'g-uni': { 1: 83, 2: 50 } }, steps: { '2026-12-19': { words: 1, read: 1 } },
   ears: { h: { n: 30, ok: 21, h: '1101', ms: 90000, t: NOW } }, retold: { 's-hello': { n: 2, t: NOW - DAY } },
-  mystery: { c: { 1: { w: ['bab', 'miftah'], s: ['0'], p: [0], z: 1, r: [0], g: 1, d: NOW - DAY } }, x: { lp1: NOW - DAY }, h: { kufi: 7 }, l: { 0: 6 } },
+  mystery: { c: { 1: { w: ['bab', 'miftah'], s: ['0'], p: [0], z: 1, r: [0], g: 1, d: NOW - DAY }, 'bag.1': { w: ['haqiba'], s: ['0'] } }, x: { lp1: NOW - DAY }, h: { kufi: 7 }, l: { 0: 6 } },
   retention: [{ at: NOW - DAY, pct: 64, n: 14, flagged: ['u1'] }],
   review: { '2026-12-24': { rows: { E1: { v: 'change', n: 'x', t: NOW } }, who: { name: { v: 'A', t: NOW } } } },
   quran: { s: 2, a: 255, at: NOW - MIN }, qwords: { 'مِن': { k: 1, t: NOW, f: '2026-12-19' } }, swords: { 'fusha:قطه': { k: 1, t: NOW, f: '2026-12-21' } }, many: { 'عَيْن:1': { k: 1, t: NOW, f: '2026-12-21' } }, endings: { 'prep:0': { k: 1, t: NOW, f: '2026-12-21' } }, conj: { 'study:past:0': { k: 0, t: NOW, f: '2026-12-20' } },
+  trans: { E1: { k: 1, t: NOW }, P74: { k: 0, t: NOW - DAY } },
   qread: { s: { 1: '29t029t2', 112: '000029t0' }, from: 4, ends: ['2026-12-01'] }, hifz: { 112: { on: 1, t: NOW - DAY }, 114: { on: 0, t: NOW } },
+  time: { mac1: { d: { '2026-12-20': 1500 }, p: { learn: 900, quran: 600 } }, phone1: { d: { '2026-12-20': 300 }, p: { learn: 300 } } },
   checks: { '2026-12-12': { t: NOW - 9 * DAY, n: 8, by: 'start', rs: 9, fs: 45, q: .9 }, '2026-12-20': { t: NOW - DAY, n: 9, was: 8, by: 'auto', rs: 9.4, fs: 41, q: .91, seen: 1 } },
   answers: [[NOW - DAY, 'La', 1, 3, 2, 'type', 1], [NOW - MIN, 'news:في', 0, 7, 3, 'pick', 0]],
   placement: { at: NOW - 9 * DAY, level: 'u2', units: ['u1', 'u2'], score: '8/10' },
@@ -84,6 +86,15 @@ test('the mystery keeps what was done on either device', () => {
   const at = (c, x) => ({ mystery: { c, x, h: { kufi: 5 }, l: {} } });
   const m = sync(at({ 1: { w: ['bab'], d: NOW }, 2: { w: ['qahwa'] } }, {}), at({ 1: { w: ['bab', 'miftah'], d: NOW - DAY } }, { lp1: NOW })).state().mystery;
   assert.deepEqual(m, { c: { 1: { w: ['bab', 'miftah'], d: NOW - DAY }, 2: { w: ['qahwa'] } }, x: { lp1: NOW }, h: { kufi: 5 }, l: {} });
+});
+
+test('hours from two devices add up, and are never counted twice', () => {
+  const at = (id, secs) => ({ app: 'arabic-lab', time: { [id]: { d: { '2026-12-20': secs }, p: { learn: secs } } } });
+  const A = sync(at('mac', 600), at('phone', 300));
+  assert.deepEqual(A.state().time, { ...at('mac', 600).time, ...at('phone', 300).time });
+  A.merge(at('phone', 200)); A.merge(at('phone', 420));
+  assert.equal(A.state().time.phone.d['2026-12-20'], 420, 'the later count of the same device wins');
+  A.E.reset(); assert.ok(A.state().time.mac, 'starting again keeps the hours');
 });
 
 test('the checkpoint lock follows you, and practice or a pass on another device lifts it', () => {

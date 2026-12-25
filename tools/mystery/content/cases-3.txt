@@ -1,0 +1,495 @@
+== oud | 5 | The silent oud | الْعُودُ الصَّامِت | wave | One hour before the concert, in a theatre in Tunis, the most famous oud in the country is not in its case.
+# 1 | An hour to go | قَبْلَ السَّاعَة | clock | The musician’s account, a note about the keys, and what three people say they were doing.
+@doc oud1 | letter | From Farid, the musician | Written for the police that night.
+كَانَ الْعُودُ فِي غُرْفَتِي قَبْلَ الْعَشَاء || The oud was in my room before dinner || i=clock
+عِنْدَمَا رَجَعْتُ كَانَتِ الْعُلْبَةُ فَارِغَة || When I came back the case was empty
+لَمْ يَكُنِ الْقُفْلُ مَكْسُورًا || The lock was not broken || i=lock
+هٰذَا الْعُودُ صَنَعَهُ جَدِّي، وَلَنْ أَجِدَ مِثْلَهُ || My grandfather made this oud, and I will not find one like it || i=heart
+@doc oud2 | ledger | The keys | From the theatre’s front desk.
+لِلْعُلْبَةِ مِفْتَاحَان || The case has two keys || n=٢; i=key
+مِفْتَاحٌ مَعَ فَرِيد || One key is with Farid
+وَمِفْتَاحٌ مَعَ مُدِيرِ أَعْمَالِهِ رَائِد || And one key is with his manager Raed
+@doc oud3 | tape | Where were you? | An inspector with a cold.
+كُنْتُ أَتَكَلَّمُ مَعَ الْجُمْهُور || I was talking with the audience || s=Pupil
+كُنْتُ فِي الْفُنْدُقِ لِأَنَّنِي كُنْتُ مَرِيضًا || I was in the hotel because I was ill || s=Raed
+كُنْتُ أُصْلِحُ الضَّوْءَ مَعَ زَمِيلِي || I was repairing the light with my colleague || s=Technician
+@unknown ud | The title, the case and the grandfather are all about it. You play it.
+@unknown indama | It joins two moments: he came back, and the case was empty.
+@unknown ulba | The oud lives in it. It has a lock.
+@unknown qufl | It was not broken, so somebody had a key.
+@unknown lan | It turns “I find” into something that is never going to happen.
+@unknown jumhur | They had bought tickets, and they were waiting.
+@unknown funduq | Raed says he was there, in bed.
+@unknown zamil | The technician was not alone. He works with this person.
+@decoy audience member; enemy; to steal; station
+@observe What was going on | كُنْتُ أَتَكَلَّمُ joins كُنْتُ to a present verb. What does the pair mean? | I was talking | I will talk | I talked once | kāna with a present verb shows something going on, or a habit, in the past: kuntu uṣliḥu, I was repairing.
+@ex oud3.1 oud3.3
+@drill كَانَ يَنَامُ | He was sleeping | He is sleeping | He will sleep
+@drill I was reading | كُنْتُ أَقْرَأ | قَرَأْتُ غَدًا | سَأَقْرَأ
+@drill لَنْ أَرْجِع | I will not come back | I did not come back | I do not come back
+@finding Why was it probably somebody with a key? | The lock was not broken | The door was open | The oud was small | oud1.3
+@finding Who had the second key? | Raed | The pupil | The technician | oud2.3
+@finding Where does Raed say he was? | In the hotel, ill | With the audience | Repairing the light | oud3.2
+@reply Write the first line of your report: “The case was empty.” | كَانَتِ الْعُلْبَةُ فَارِغَة | مِفْتَاحَان لَنْ | Short, and true. The next lines are harder.
+@reply Reassure Farid: “We will find the oud.” | سَنَجِدُ الْعُود | لَمْ كَانَ | He says that is what they always say.
+@log The oud vanished from a locked case, and the lock is whole. There are two keys: Farid’s and his manager’s. Raed says he was ill at the hotel.
+@beat Three people answered. Only one gave a reason that nobody had asked for.
+@beat The hotel is ten minutes away. The concert was in sixty.
+@hunch Who took the oud? | Raed | The pupil | Farid himself | Raed sold it to a collector to pay what he owed.
+@next Three pieces of paper turn up in a taxi, a wastepaper basket and a bank.
+# 2 | Three pieces of paper | ثَلَاثُ أَوْرَاق | envelope | A taxi receipt, a message that was thrown away, and a letter from the bank. Someone in this file is lying.
+@doc oud4 | receipt | Taxi | The driver remembers him well.
+مِنَ الْمَسْرَحِ إِلَى الْمَطَار || From the theatre to the airport
+السَّاعَةُ السَّابِعَةُ وَالنِّصْف || Half past seven || n=٧:٣٠; i=clock
+كَانَ الرَّجُلُ يَحْمِلُ شَيْئًا كَبِيرًا تَحْتَ مِعْطَفِهِ || The man was carrying something big under his coat
+@doc oud5 | note | A message, torn in four | In the wastepaper basket of the hotel.
+سَأَدْفَعُ الْمَبْلَغَ إِذَا رَأَيْتُ الْعُودَ بِنَفْسِي || I will pay the sum if I see the oud myself || i=eye
+سَأَنْتَظِرُكَ فِي الْمَطَارِ لِأَنَّنِي سَأُسَافِرُ اللَّيْلَة || I will wait for you at the airport because I am travelling tonight
+لَا تُخْبِرْ فَرِيدًا || Don’t tell Farid
+@doc oud6 | letter | From the bank | Addressed to Raed. The third this year.
+السَّيِّدُ رَائِد الَّذِي نَكْتُبُ إِلَيْهِ كَثِيرًا || Mr Raed, to whom we write often
+يَجِبُ أَنْ تَدْفَعَ الدَّيْنَ قَبْلَ نِهَايَةِ الشَّهْر || You must pay the debt before the end of the month || i=calendar
+@unknown masrah | The taxi started there, and the concert was there.
+@unknown matar2 | The taxi ended there, and somebody is travelling tonight.
+@unknown nisf | Seven o’clock, and then some. The margin has the time.
+@unknown mablagh | The buyer will pay it once he has seen the oud.
+@unknown safara | He is doing it tonight, from an airport.
+@unknown akhbara | Don’t do this to Farid: he isn’t to know.
+@unknown yajibu | The bank isn’t asking. It says he has no choice.
+@unknown dayn | The bank wants it paid. Raed has had three letters.
+@unknown nihaya | Of the month: the last day he can pay.
+@decoy beginning; to buy; half a year; station
+@observe If… and because… | سَأَدْفَعُ إِذَا رَأَيْتُ joins two ideas. What does إِذَا do? | It sets a condition | It gives a reason | It gives a place | idhā means “if” or “when”, and the verb after it is usually in the past form even though it is about the future. li-anna gives the reason, and takes an ending: li-annanī, because I.
+@ex oud5.1 oud5.2 oud3.2
+@drill سَأَنَامُ لِأَنَّنِي مَرِيض | I will sleep because I am ill | I will sleep if I am ill | I slept and I was ill
+@drill إِذَا وَجَدْتُهُ… | If I find it… | Because I found it… | Before I found it…
+@drill يَجِبُ أَنْ أَكْتُب | I must write | I want to write | I was writing
+@finding Why did he need money? | He was in debt | His wife was ill | He wanted a new oud | oud6.2
+@finding Who was he meeting? | A buyer at the airport | Farid at the hotel | The police | oud5.2
+@finding Raed said he was in bed. What breaks his story? | A man left the theatre with something under his coat | The lock was broken | The pupil saw him | oud4.3
+@finding Look back at both parts. What shows that nobody else could have opened the case? | Only he and Farid had keys | The hotel has no lock | The taxi was late | oud2.3
+@reply Ask Raed: “Why were you in the airport?” | لِمَاذَا كُنْتَ فِي الْمَطَار؟ | إِذَا الدَّيْنَ | He asks for a glass of water, and then for a lawyer.
+@reply Write to Farid: “The oud is with us.” | الْعُودُ مَعَنَا | لِأَنَّ الْمَبْلَغَ | The concert begins two hours late. Nobody goes home.
+@puzzle order | From debt to airport | Put the story in order, from its cause to its end. | It started with a letter from the bank. It ended in a taxi. | oud6.2, oud5.1, oud2.3, oud4.1, oud4.3
+@log Case closed. Raed owed money. He opened the case with his own key, and took the oud to a buyer at the airport. The police were faster than the plane.
+@beat He tore the message in four, and threw all four pieces in the same basket.
+@beat “Ill in bed” is easy to say and easy to check.
+@beat The buyer wanted to see it with his own eyes. He knew exactly what he was buying.
+
+== wel | 5 | The well that sings | الْبِئْرُ الَّتِي تُغَنِّي | drop | A village in the Atlas mountains. On some nights, the old well sings. Half the village is frightened, and the other half sells tea to visitors.
+# 1 | What people say | كَلَامُ النَّاس | bubble | Two villagers with two theories, an engineer’s first notes, and a warning on the well.
+@doc wel1 | tape | Two villagers | They have had this argument before.
+سَمِعْتُ الْبِئْرَ وَهِيَ تُغَنِّي! || I heard the well singing! || s=Hajja Fatima
+هٰذَا صَوْتُ الرِّيحِ فَقَط || That is only the sound of the wind || s=Brahim
+الرِّيحُ لَا تَعْرِفُ الْكَلِمَات! || The wind does not know the words! || s=Hajja Fatima
+@doc wel2 | sign | On the well | Painted by someone in a hurry.
+لَا تَقْتَرِبْ مِنَ الْبِئْرِ لَيْلًا || Don’t come near the well at night || i=moon
+الْبِئْرُ الَّتِي كَانَتْ جَافَّةً مُنْذُ سِنِينَ خَطِيرَة || The well that has been dry for years is dangerous || i=exclamationmark
+@doc wel3 | note | The engineer’s notes | Nadia came to look for water, not for ghosts.
+نَزَلْتُ إِلَى الْبِئْرِ بِحَبْلٍ طَوِيل || I went down into the well with a long rope || i=arrow.down
+لَمْ يَكُنْ فِيهَا مَاء || There was no water in it || i=drop
+وَلٰكِنَّ الْهَوَاءَ كَانَ بَارِدًا، كَأَنَّ هُنَاكَ بَابًا || But the air was cold, as if there were a door there || i=door.left.hand.open
+وَجَدْتُ فِي الْحَائِطِ نَفَقًا لَا أَعْرِفُ أَيْنَ يَنْتَهِي || I found in the wall a tunnel, and I do not know where it ends || i=questionmark
+@unknown bir | It is old, it is deep, and there used to be water in it.
+@unknown ghanna | Hajja Fatima says the well does it. She recognised the words.
+@unknown rih | Brahim’s theory. It blows, and it makes a sound.
+@unknown kalima | Fatima heard these, so it can’t be the wind.
+@unknown iqtaraba | The sign says don’t do this. It has q-r-b in it, as in qarīb.
+@unknown jaff | The well has been this for years. Nadia found no water.
+@unknown khatir | Why the sign is there.
+@unknown hawa | It was cold on Nadia’s face.
+@unknown nafaq | It is in the wall of the well, long and dark, and it leads somewhere.
+@unknown intaha | Nadia doesn’t know where the tunnel does this.
+@decoy to begin; rain; wet; bridge
+@observe The one that… | الْبِئْرُ الَّتِي كَانَتْ جَافَّة is “the well that was dry”. When do you say الَّتِي? | After a definite feminine noun | After any noun | Before a question | alladhī (masculine) and allatī (feminine) join a noun with al- to more about it. After a noun without al- Arabic uses nothing: nafaqan lā aʿrifu, a tunnel (that) I don’t know.
+@ex wel2.2 wel3.4 oud6.1
+@drill الرَّجُلُ ___ كَتَبَ الرِّسَالَة | الَّذِي | الَّتِي | أَنَّ
+@drill الْبِنْتُ الَّتِي تُغَنِّي | the girl who sings | the girl sings | a girl is singing
+@drill بَيْتٌ لَا أَعْرِفُهُ | a house I don’t know | I don’t know the house | the house knows me
+@finding What is Hajja Fatima’s best argument? | The voice sings words | The well is dangerous | She saw someone | wel1.3
+@finding What suggested an opening to Nadia? | Cold air | A light | Footprints | wel3.3
+@finding What did she find in the wall? | A tunnel | Water | A bell | wel3.4
+@reply Write it for the village: “There is no water in the well.” | لَيْسَ فِي الْبِئْرِ مَاء | الَّتِي الْكَلِمَات | They knew. They ask whether there is a singer in it.
+@reply Ask Nadia’s question: “Where does the tunnel end?” | أَيْنَ يَنْتَهِي النَّفَق؟ | كَأَنَّ جَافَّة | There is only one way to find out, and it needs a torch.
+@log The well sings with words, so it isn’t the wind. It is dry, and in its wall Nadia found a tunnel with cold air blowing through it.
+@beat Nobody in the village has asked what the song is about.
+@beat Cold air has to come in from somewhere.
+@beat The sign says what to do. It doesn’t say who wrote it.
+@hunch Who is singing? | A real person at the other end | A recording for the visitors | Only the wind | Itto, a shepherd girl, singing in a cave at the other end of the tunnel.
+@next Nadia comes back with a torch, chalk and Brahim, who is only there to prove that it is the wind.
+# 2 | The other end | نِهَايَةُ النَّفَق | figure.walk | Notes made underground, the song itself, and a conversation in a cave.
+@doc wel4 | diary | Underground | Nadia’s handwriting, by torchlight.
+مَشَيْنَا فِي النَّفَقِ حَوَالَيْ سَاعَة || We walked in the tunnel for about an hour || i=clock
+كُلَّمَا مَشَيْنَا كَانَ الصَّوْتُ أَوْضَح || The more we walked, the clearer the voice was
+فِي النِّهَايَةِ رَأَيْنَا كَهْفًا وَنَارًا || At the end we saw a cave and a fire || i=flame
+وَكَانَ هُنَاكَ مَاءٌ كَثِير! || And there was a lot of water! || i=drop.fill
+@doc wel5 | sketch | The song | Brahim wrote it down. He won’t say why his hand shook.
+يَا قَمَر، أَيْنَ أُخْتِي؟ || O moon, where is my sister? || i=moon
+ذَهَبَتْ إِلَى الْمَدِينَةِ وَلَمْ تَرْجِع || She went to the city and did not come back || i=building.2
+سَأُغَنِّي حَتَّى تَسْمَعَ صَوْتِي || I will sing until she hears my voice
+@doc wel6 | tape | In the cave | Goats, and a fire cracking.
+مَنْ أَنْتِ، وَمَاذَا تَفْعَلِينَ هُنَا؟ || Who are you, and what are you doing here? || s=Nadia
+اِسْمِي إِيتُو. أَنَا رَاعِيَة || My name is Itto. I am a shepherd || s=Itto
+آتِي إِلَى هُنَا عِنْدَمَا تَعْطَشُ الْغَنَم || I come here when the flock is thirsty || s=Itto
+هَلْ تَعْرِفِينَ أَنَّ الْقَرْيَةَ تَسْمَعُكِ؟ || Do you know that the village hears you? || s=Nadia
+الْقَرْيَة؟ وَلِمَاذَا لَمْ يُجِبْنِي أَحَد؟ || The village? And why did nobody answer me? || s=Itto
+@unknown hawalay | An hour, more or less.
+@unknown awdah | The voice became more like this with every step.
+@unknown kahf | The tunnel ends in it, and there is a fire inside.
+@unknown nar | Look at the picture. It was burning in the cave.
+@unknown raiya | It is Itto’s job. There are goats on the tape.
+@unknown atisha | The flock does this, and then she takes it to the water.
+@unknown ghanam | She looks after them. You can hear them.
+@unknown qarya | Everyone in it has heard her, and it is smaller than a city.
+@unknown ajaba | It is what you do after a question. Nobody did it for her.
+@decoy to sleep; teacher; mountain; sheepdog
+@observe Until | سَأُغَنِّي حَتَّى تَسْمَع. How does the song say when she will stop? | حَتَّى and a present verb | لَمْ and a present verb | A past verb | ḥattā before a present verb means “until” or “so that”, and the verb then ends in -a: ḥattā tasmaʿa. ʿindamā means “when”, and lets the verb be.
+@ex wel5.3 wel6.3
+@drill سَأَنْتَظِرُ حَتَّى تَصِل | I will wait until you arrive | I waited when you arrived | I will not wait for you
+@drill عِنْدَمَا أَنَام | when I sleep | until I sleep | because I slept
+@drill أَعْرِفُ أَنَّهَا هُنَا | I know that she is here | I know where she is | She knows I am here
+@finding Whom is the song for? | Her sister in the city | The moon | The village | wel5.2
+@finding Why does she come to the cave? | For water for her flock | To hide | To sell tea | wel6.3
+@finding Which discovery matters most to the village? | There is water at the other end | There is a fire | Goats can sing | wel4.4
+@finding Look back at both parts. Who was wrong from the start? | Brahim, who said it was the wind | Hajja Fatima | Nadia | wel1.2
+@reply Answer Itto, for the village: “We heard your voice at night.” | سَمِعْنَا صَوْتَكِ لَيْلًا | حَتَّى يُغَنِّي | She covers her face with both hands. Then she laughs.
+@reply Write Nadia’s report: “I found water at the end of the tunnel.” | وَجَدْتُ مَاءً فِي نِهَايَةِ النَّفَق | عِنْدَمَا نَار | A pump arrives in the spring.
+@puzzle sort | Rumour or fact? | Weigh each line against what Nadia found underground. | The well never sang. But everything Hajja Fatima heard was really there. | A fact: wel1.3, wel3.2, wel4.4, wel6.3 | Wrong: wel1.2
+@log Case closed. Itto, a shepherd, sang in a cave where her flock drinks, and the tunnel carried her voice into the well. The village has water now, and somebody wrote to her sister.
+@beat Brahim stopped saying “only the wind” after about ten minutes.
+@beat It is a sad song. Half the village had been selling tea to it.
+@beat She has been singing a question for years, and she thought nobody was listening.
+
+== sea | 5 | Seat nine | الْمَقْعَدُ التَّاسِع | tram | The night bus from Amman to Aqaba. Forty passengers got on. The bus did not stop, and thirty-nine got off.
+# 1 | Thirty-nine | تِسْعَةٌ وَثَلَاثُون | person.2.crop.square.stack | The driver’s report, the ticket for seat nine, and the woman who sat beside it.
+@doc sea1 | form | The driver’s report | Filled in twice. The first copy was wet.
+غَادَرَتِ الْحَافِلَةُ عَمَّانَ فِي مُنْتَصَفِ اللَّيْل || The bus left Amman at midnight || i=moon
+كَانَ عَدَدُ الرُّكَّابِ أَرْبَعِين || The number of passengers was forty || n=٤٠
+لَمْ نَتَوَقَّفْ فِي الطَّرِيق || We did not stop on the way || i=road
+عِنْدَمَا وَصَلْنَا كَانَ الْمَقْعَدُ التَّاسِعُ فَارِغًا || When we arrived the ninth seat was empty || n=٩; i=chair
+@doc sea2 | ticket | Seat nine | Bought an hour before, in cash.
+الِاسْم: سَلْمَى مُرَاد || Name: Salma Murad
+الْمِهْنَة: صَحَفِيَّة || Occupation: journalist || i=newspaper
+بِلَا حَقَائِب || No bags || n=٠; i=bag
+@doc sea3 | tape | Seat ten | She hadn’t slept, she says, not really.
+كَانَتْ تَنْظُرُ خَلْفَهَا كَثِيرًا || She was looking behind her a lot || s=Seat ten
+كَانَ هُنَاكَ رَجُلَانِ لَمْ يَتَكَلَّمَا مَعَ أَحَد || There were two men who did not talk to anyone || s=Seat ten
+ثُمَّ نِمْتُ، وَعِنْدَمَا اسْتَيْقَظْتُ لَمْ أَجِدْهَا || Then I slept, and when I woke up I did not find her || s=Seat ten
+تَرَكَتْ مِعْطَفَهَا الْأَحْمَرَ عَلَى الْمَقْعَد || She left her red coat on the seat || s=Seat ten
+@unknown hafila | It left Amman with forty people in it.
+@unknown adad | Forty. That is a…
+@unknown rakib | There were forty of them, each with a ticket.
+@unknown tawaqqafa | The driver swears the bus did not do this.
+@unknown maqad | The ninth one was empty.
+@unknown sahafi | Her job. Look at the picture.
+@unknown istayqaza | She slept, and then she did this, and the seat was empty.
+@unknown ahmar | The coat’s colour. You couldn’t miss it, and perhaps that was the idea.
+@decoy driver; to run; blue; window seat
+@observe There was, there were | كَانَ هُنَاكَ رَجُلَان. What does كَانَ هُنَاكَ mean? | there were | they were here | there will be | hunāka is “there is” or “there are”. Put kāna before it for the past. The verb often stays “he” even for two people, because it comes first.
+@ex sea3.2 wel4.4
+@drill كَانَ هُنَاكَ مَاء | There was water | There is water | The water was here
+@drill There was a bus | كَانَتْ هُنَاكَ حَافِلَة | هُنَاكَ حَافِلَة | سَتَكُونُ هُنَاكَ حَافِلَة
+@drill رَجُلَان | two men | my man | many men
+@finding Where could she have got off? | Nowhere: the bus did not stop | At a café | At the airport | sea1.3
+@finding Whom was she watching? | Two silent men | The driver | Seat ten | sea3.2
+@finding What did she leave behind? | A red coat | A bag | Her ticket | sea3.4
+@reply Write the central problem in one line: “The bus did not stop.” | لَمْ تَتَوَقَّفِ الْحَافِلَة | كَانَ رُكَّاب | Then she arrived with everybody else. You just haven’t seen how.
+@reply Ask the driver: “Who was in the ninth seat?” | مَنْ كَانَ فِي الْمَقْعَدِ التَّاسِع؟ | عِنْدَمَا فَارِغًا | He looks at his shoes.
+@log Salma, a journalist, vanished from a bus that never stopped. She was watching two men, and she left a bright red coat on her seat.
+@beat Everybody remembers the coat. Nobody remembers her face.
+@beat The driver counted passengers. He didn’t count anybody else.
+@hunch How did she get off the bus? | In different clothes, with everyone watching | She hid under a seat until morning | She was never on it | She walked past the two men in the uniform of the driver’s assistant.
+@next There were forty passengers. But how many people were on the bus?
+# 2 | The uniform | الزِّيّ | person.crop.square | The company’s list, something from a newspaper, and the driver, who has remembered a detail.
+@doc sea4 | ledger | Bus company, staff on duty | One line has been corrected by hand.
+السَّائِق: مَحْمُود || Driver: Mahmud
+الْمُسَاعِد: غَائِبٌ لِأَنَّهُ مَرِيض || Assistant: absent because he is ill
+فِي الْحَافِلَةِ دَائِمًا زِيٌّ لِلْمُسَاعِد || On the bus there is always a uniform for the assistant || i=shirt
+@doc sea5 | clipping | Newspaper, four days later | Front page. The name under it is Salma Murad.
+الشَّرِكَةُ الَّتِي تُلَوِّثُ بَحْرَنَا || The company that is polluting our sea || h=1; i=water.waves
+وَجَدَتِ الصَّحَفِيَّةُ أَوْرَاقًا سِرِّيَّة || The journalist found secret papers || i=envelope
+حَاوَلَ رَجُلَانِ أَنْ يَأْخُذَا الْأَوْرَاقَ مِنْهَا || Two men tried to take the papers from her
+@doc sea6 | tape | The driver remembers | He speaks very quietly.
+قَالَتْ لِي: إِذَا وَجَدُونِي سَيَأْخُذُونَ الْأَوْرَاق || She said to me: if they find me, they will take the papers || s=Mahmud
+أَعْطَيْتُهَا الزِّيَّ عِنْدَمَا كَانَ الْجَمِيعُ نَائِمِين || I gave her the uniform when everyone was asleep || s=Mahmud
+فَتَحَتِ الْبَابَ لِلرُّكَّابِ بِنَفْسِهَا! || She opened the door for the passengers herself! || s=Mahmud; i=door.left.hand.open
+وَقَالَ لَهَا أَحَدُ الرَّجُلَيْن: شُكْرًا || And one of the two men said to her: thank you || s=Mahmud
+@unknown saiq | Mahmud’s job. He never left the wheel.
+@unknown musaid | He helps the driver, and that night he was ill.
+@unknown ghaib | He wasn’t there. But his clothes were.
+@unknown ziyy | The assistant wears it, and there is always one on the bus.
+@unknown sharika | It has an office, a name and something to hide about the sea.
+@unknown lawwatha | It is doing this to our sea, and it is on the front page.
+@unknown hawala | Two men did this, and did not manage it.
+@unknown ata | Mahmud did it with the uniform, in the dark.
+@unknown jami | Every one of them was asleep.
+@decoy to clean; ticket; present; nobody
+@observe Trying, wanting, having to | حَاوَلَ أَنْ يَأْخُذ is “he tried to take”. What does أَنْ do? | It is the “to” before a verb | It means “that he is” | It makes the verb past | After want, try, can and must comes an and a present verb ending in -a: urīdu an adhhaba, I want to go. Mind the difference from anna, “that”, which comes before a noun.
+@ex sea5.3 oud6.2
+@drill أُرِيدُ أَنْ أَنَام | I want to sleep | I know that I sleep | I wanted sleep
+@drill She tried to write | حَاوَلَتْ أَنْ تَكْتُب | حَاوَلَتْ أَنَّهَا كَتَبَتْ | تُحَاوِلُ الْكِتَابَة
+@drill يَجِبُ أَنْ يَتَوَقَّف | He must stop | He stopped | He wants to stop
+@finding Why were the two men after her? | She had secret papers | She owed them money | She had no ticket | sea5.2
+@finding Whose uniform did she wear? | The assistant’s | The driver’s | A policeman’s | sea4.3
+@finding How do you know the men didn’t recognise her? | One of them thanked her | They were asleep | They got off first | sea6.4
+@finding Look back at both parts. Which line did the driver write knowing it wasn’t the whole truth? | That seat nine was empty | That it was midnight | That the bus did not stop | sea1.4
+@reply Write to her: “I read what you wrote.” | قَرَأْتُ مَا كَتَبْتِ | حَاوَلَ السَّائِقُ | She answers with a postcard of the sea. It looks cleaner.
+@reply Tell the inspector: “The journalist opened the door.” | فَتَحَتِ الصَّحَفِيَّةُ الْبَاب | الزِّيَّ غَائِب | He writes it down, and then he crosses it out. He reads newspapers too.
+@puzzle order | Midnight to morning | Put the night in order. | She was never missing. She was holding the door. | sea1.1, sea3.1, sea6.1, sea6.2, sea6.3, sea5.1
+@log Case closed. Salma put on the uniform of the driver’s assistant, opened the door for the men who were following her, and published the papers four days later.
+@beat The red coat was there to be looked at.
+@beat Two men looked for her for six hours, and one of them said thank you to her.
+@beat The driver filled in the form twice. The second time, he left something out.
+
+== mss | 6 | The manuscript | الْمَخْطُوطَة | closed | An auction house in Doha is about to sell a manuscript from the year 1120. It is beautiful, it is famous, and somebody has written in to say it is impossible.
+# 1 | Too beautiful | أَجْمَلُ مِمَّا يَنْبَغِي | newspaper | A newspaper announces the sale, an expert signs his report, and one reader disagrees.
+@doc mss1 | clipping | The newspaper | Culture pages, with a large photograph.
+مَخْطُوطَةٌ نَادِرَةٌ لِلْبَيْع || A rare manuscript for sale || h=1
+يَعُودُ تَارِيخُهَا إِلَى الْقَرْنِ الثَّانِي عَشَر || Its date goes back to the twelfth century || i=clock
+يُتَوَقَّعُ أَنْ يَصِلَ ثَمَنُهَا إِلَى مِلْيُون || Its price is expected to reach a million
+أَكَّدَ الْخَبِيرُ شَاكِرٌ أَنَّهَا أَصْلِيَّة || The expert Shakir confirmed that it is genuine
+@doc mss2 | form | The expert’s report | Two pages, a stamp and a signature.
+فَحَصْتُ الْوَرَقَ وَالْحِبْرَ وَالْخَطّ || I examined the paper, the ink and the handwriting || i=eye
+كَاتِبُهَا تَاجِرٌ سَافَرَ مِنْ بَغْدَادَ إِلَى الْيَمَن || Its writer is a merchant who travelled from Baghdad to Yemen || i=map
+لَا شَكَّ فِي أَنَّ الْمَخْطُوطَةَ أَصْلِيَّة || There is no doubt that the manuscript is genuine
+@doc mss3 | letter | From a reader | Dr Amal teaches the history of food.
+قَرَأْتُ الصَّفْحَةَ الْمَنْشُورَةَ فِي الْجَرِيدَةِ بِاهْتِمَام || I read the page published in the newspaper with interest || i=newspaper
+يَقُولُ الْكَاتِبُ إِنَّهُ شَرِبَ الْقَهْوَةَ مَعَ أَصْدِقَائِهِ || The writer says that he drank coffee with his friends || i=cup.and.saucer
+لَمْ يَشْرَبِ النَّاسُ الْقَهْوَةَ قَبْلَ الْقَرْنِ الْخَامِسَ عَشَر || People did not drink coffee before the fifteenth century
+فَكَيْفَ كَتَبَ عَنْهَا؟ || So how did he write about it? || i=questionmark
+@unknown makhtuta | It is written by hand, it is old, and it is for sale.
+@unknown nadir | The headline’s word for it. There aren’t many like it.
+@unknown tarikh | It goes back to the twelfth century.
+@unknown qarn | The twelfth, the fifteenth. A hundred years each.
+@unknown akkada | An expert does this when he signs: he says he is sure.
+@unknown khabir | It is Shakir’s title. People believe him because of it.
+@unknown asli | Not a copy and not a fake. The whole sale depends on this word.
+@unknown fahasa | He did this to the paper and the ink, he says.
+@unknown hibr | It comes out of a pen.
+@unknown shakk | He says there is none. That is a strong thing for an expert to say.
+@decoy to deny; common; paint; copy
+@observe Verbs that don’t name anyone | يُتَوَقَّعُ is “it is expected”. How does a present verb hide its doer? | u at the front, a near the end | a at the front, u at the end | It adds لَا | In the past the hidden doer sounds u–i: kutiba, it was written. In the present it sounds u–a: yuktabu, it is written. Newspapers use it when they would rather not say who.
+@ex mss1.3
+@drill يُكْتَبُ | it is written | he writes | he wrote
+@drill تُبَاعُ الْمَخْطُوطَة | The manuscript is being sold | He sells the manuscript | The manuscript was old
+@drill it was found | وُجِدَ | وَجَدَ | يَجِدُ
+@finding How old is it said to be? | From the twelfth century | From the fifteenth century | A thousand years old | mss1.2
+@finding What does everybody’s certainty rest on? | One expert’s word | Three tests in a laboratory | The seller’s receipt | mss1.4
+@finding What is wrong with the text? | It mentions coffee too early | It names the wrong city | It is badly written | mss3.3
+@reply Write to the auction house: “We must examine the ink.” | يَجِبُ أَنْ نَفْحَصَ الْحِبْر | لَا شَكَّ نَادِرَة | They answer that an expert has already examined it.
+@reply Check it with Dr Amal: “People drank coffee in the fifteenth century.” | شَرِبَ النَّاسُ الْقَهْوَةَ فِي الْقَرْنِ الْخَامِسَ عَشَر | يُتَوَقَّعُ نَادِرَة | In the fifteenth, she says, and not in the twelfth. She sends you a list of eleven other mistakes.
+@log A manuscript “from the twelfth century” mentions coffee three hundred years too early. One expert, Shakir, swears that it is genuine.
+@beat The article gives the price before it gives the content.
+@beat “There is no doubt” is not how careful people write.
+@beat She noticed one word. He had two pages.
+@hunch Who made the forgery? | The expert who approved it | The seller | A student, as a joke | Shakir wrote it himself, and then certified it.
+@next The auction house agrees to one test, in a laboratory it has never used before. They ask Shakir to stay away. He doesn’t.
+# 2 | The ink | الْحِبْر | drop.fill | A laboratory’s results, a bill from a stationer, and a recording of an auction that stopped halfway.
+@doc mss4 | form | The laboratory | No adjectives at all.
+الْوَرَقُ قَدِيمٌ بِالْفِعْل || The paper is indeed old || i=checkmark
+أَمَّا الْحِبْرُ فَصُنِعَ قَبْلَ أَقَلَّ مِنْ عَشْرِ سَنَوَات || As for the ink, it was made less than ten years ago || i=drop.fill
+كُتِبَ النَّصُّ عَلَى صَفَحَاتٍ فَارِغَةٍ مِنْ كِتَابٍ قَدِيم || The text was written on empty pages from an old book || i=book
+@doc mss5 | receipt | A stationer’s bill | From Istanbul, two years ago.
+كِتَابٌ قَدِيمٌ بِصَفَحَاتٍ فَارِغَة || An old book with empty pages || n=١; i=book
+حِبْرٌ أَسْوَدُ مَصْنُوعٌ بِالطَّرِيقَةِ الْقَدِيمَة || Black ink made in the old way || n=٣; i=drop.fill
+الْمُشْتَرِي: الدُّكْتُور شَاكِر || Buyer: Dr Shakir
+@doc mss6 | tape | The auction | A hammer, and then a chair falling over.
+نُوقِفُ الْبَيْعَ بِسَبَبِ نَتَائِجِ الْفَحْص || We are stopping the sale because of the results of the test || s=Auctioneer
+هٰذَا مُسْتَحِيل! لَقَدْ عَمِلْتُ عَلَيْهَا سَنَتَيْن! || This is impossible! I worked on it for two years! || s=Shakir
+عَمِلْتَ عَلَيْهَا؟ أَمْ فَحَصْتَهَا؟ || You worked on it? Or you examined it? || s=Dr Amal
+لَنْ أُجِيبَ عَنْ أَسْئِلَتِكُمْ دُونَ مُحَامٍ || I will not answer your questions without a lawyer || s=Shakir
+@unknown fil | The laboratory agrees about one thing: the paper really is old.
+@unknown aqall | Ten years, or not even that.
+@unknown nass | It is what is written on the pages.
+@unknown mushtari | The bill has a name for the person who paid.
+@unknown bisabab | They stop the sale, and this gives the reason.
+@unknown natija | The laboratory sent them, and they stopped a sale.
+@unknown mustahil | Shakir shouts it. It cannot be.
+@unknown muhami | He won’t say another word without one.
+@unknown awqafa | They did it to the sale, halfway through.
+@decoy question; to begin; more; seller
+@observe As for… | أَمَّا الْحِبْرُ فَصُنِعَ. Which two words work as a pair here? | أَمَّا and فَـ | الـ and مِنْ | قَبْلَ and أَقَلَّ | ammā … fa- turns to a new subject, usually against the one before: the paper is old; as for the ink, it is new. You will see it in every report and every serious newspaper.
+@ex mss4.1 mss4.2
+@drill أَمَّا أَنَا فَلَا أَعْرِف | As for me, I don’t know | Perhaps I know | I know nothing about me
+@drill أَمَّا الثَّمَنُ ___ كَبِير | فَـ | وَ | لِـ
+@drill صُنِعَ الْحِبْر | The ink was made | He made the ink | The ink is making
+@finding What is genuinely old? | The paper | The ink | The text | mss4.1
+@finding Who bought old empty pages and ink? | Shakir | Dr Amal | The auction house | mss5.3
+@finding Which word gave him away in the room? | He said he had “worked on it” | He said it was cheap | He said nothing | mss6.2
+@finding Look back at both parts. Which of his own sentences proves false? | That there is no doubt | That its writer was a merchant | That it is for sale | mss2.3
+@reply Write the laboratory’s conclusion: “The manuscript is not genuine.” | الْمَخْطُوطَةُ لَيْسَتْ أَصْلِيَّة | لَا الْحِبْرُ | Four words. The report had taken two pages.
+@reply Correct the newspaper: “The text was written two years ago.” | كُتِبَ النَّصُّ قَبْلَ سَنَتَيْن | بِسَبَبِ الْمُشْتَرِي | It runs under a much smaller photograph.
+@puzzle sort | Genuine or forged? | Sort the evidence. | Good paper, good ink, a good story, and one cup of coffee too many. | It seems genuine: mss1.4, mss2.3, mss4.1 | It is forged: mss3.3, mss4.2, mss5.1
+@log Case closed. Shakir bought old paper and new ink, wrote the manuscript himself, and then certified it. He was undone by a cup of coffee.
+@beat Half of the best lie is always true. Here, it was the paper.
+@beat He made the ink the old way. He couldn’t make it old.
+@beat He was proud of the work. You can hear it.
+
+== brg | 6 | The bridge that was never built | الْجِسْر | building.columns | A town in the hills has a bridge. It has a budget, a photograph and an opening ceremony. It doesn’t have a bridge.
+# 1 | The opening | الِافْتِتَاح | newspaper | The official story, the town’s accounts, and a complaint from a farmer with wet feet.
+@doc brg1 | clipping | The newspaper | Page three, supplied by the council.
+اِفْتِتَاحُ الْجِسْرِ الْجَدِيد || Opening of the new bridge || h=1
+أَعْلَنَ رَئِيسُ الْبَلَدِيَّةِ أَنَّ الْجِسْرَ اكْتَمَل || The mayor announced that the bridge is complete || i=checkmark
+وَشَكَرَ الشَّرِكَةَ الَّتِي نَفَّذَتِ الْمَشْرُوع || And he thanked the company that carried out the project
+@doc brg2 | ledger | The town’s accounts | Public, if you know which office to ask in.
+مِيزَانِيَّةُ الْجِسْر: مِلْيُونَان || The bridge’s budget: two million || n=٢
+دُفِعَ الْمَبْلَغُ كَامِلًا فِي يَوْمٍ وَاحِد || The sum was paid in full in one day || i=calendar
+لَمْ تُقَدِّمِ الشَّرِكَةُ أَيَّ فَاتُورَة || The company did not present any invoice
+@doc brg3 | letter | From a farmer | To the mayor, with a muddy thumbprint.
+أَكْتُبُ إِلَيْكُمْ بِخُصُوصِ الْجِسْر || I am writing to you about the bridge
+مَا زِلْتُ أَعْبُرُ النَّهْرَ عَلَى حِمَارِي || I still cross the river on my donkey || i=water.waves
+إِمَّا أَنْ يَكُونَ الْجِسْرُ غَيْرَ مَوْجُود، وَإِمَّا أَنْ أَكُونَ أَعْمَى || Either the bridge does not exist, or I am blind || i=eye
+@unknown jisr | It should cross the river. The title calls it new.
+@unknown alana | The mayor did this in front of the newspaper.
+@unknown baladiyya | He is the president of it, so he is a mayor.
+@unknown iktamala | He says the bridge has done this. Nothing is left to do.
+@unknown mashru | The company carried it out, he says: a bridge, a budget, a plan.
+@unknown mizaniyya | Two million, set aside before the work begins.
+@unknown fatura | A company sends one when it wants to be paid. This one didn’t.
+@unknown abara | The farmer still does it on a donkey, through the water.
+@unknown mawjud | The farmer thinks the bridge isn’t. w-j-d, to find.
+@unknown ama | Or else there is something wrong with his eyes.
+@decoy deaf; to destroy; road; receipt book
+@observe Either… or… | إِمَّا … وَإِمَّا sets two choices side by side. What is the farmer really saying? | The bridge isn’t there | He can’t see | He likes both | immā … wa-immā gives exactly two possibilities. When one of them is absurd, the sentence is an argument.
+@ex brg3.3
+@drill إِمَّا الْيَوْمَ وَإِمَّا غَدًا | either today or tomorrow | both today and tomorrow | neither today nor tomorrow
+@drill غَيْرُ مَوْجُود | not there | not new | very present
+@drill مَا زِلْتُ أَعْمَل | I am still working | I don’t work | I stopped working
+@finding Who says the bridge is finished? | The mayor | The farmer | The bank | brg1.2
+@finding What is strange about the payment? | It was all paid in one day | It was never paid | It was too small | brg2.2
+@finding What did the company never send? | An invoice | A photograph | A letter of thanks | brg2.3
+@reply Write to the council: “Where is the bridge?” | أَيْنَ الْجِسْر؟ | إِمَّا الْمِيزَانِيَّةُ | They send you the photograph.
+@reply Answer the farmer: “The bridge does not exist.” | الْجِسْرُ غَيْرُ مَوْجُود | مَا زِلْتُ أَعْمَى | He says he is relieved about his eyes.
+@log The council says that the bridge is finished. The money was paid in one day with no invoice, and a farmer still crosses the river on a donkey.
+@beat The newspaper thanks “the company” and doesn’t name it.
+@beat No invoice. Either they are very trusting, or nobody expected any work.
+@beat The farmer’s letter is the only paper here written near the river.
+@hunch Where did the money go? | To the mayor’s family | Into another bridge | It is still in the bank | The company belonged to the mayor’s brother, and it had never built anything.
+@next You look at the photograph for a long time. Then you look at the trees in it.
+# 2 | The photograph | صُورَةُ الْجِسْر | photo | The picture from page three, the company’s registration, and a meeting that somebody recorded.
+@doc brg4 | photo | The photograph, enlarged | Notes in the margin by a schoolteacher.
+هٰذِهِ الْأَشْجَارُ لَا تَنْمُو فِي مِنْطَقَتِنَا || These trees do not grow in our region || i=tree
+وَعَلَى الْجِسْرِ لَوْحَةٌ بِلُغَةٍ أُخْرَى || And on the bridge is a sign in another language
+الْتُقِطَتِ الصُّورَةُ فِي بَلَدٍ آخَر || The picture was taken in another country || i=photo; tr=iltuqiṭati ṣ-ṣūratu fī baladin ākhar
+@doc brg5 | form | Registration of the company | Stamped a week before the payment.
+اِسْمُ الشَّرِكَة: جُسُورُ الْمُسْتَقْبَل || Name of the company: Bridges of the Future
+صَاحِبُهَا أَخُو رَئِيسِ الْبَلَدِيَّة || Its owner is the mayor’s brother || i=person.2.crop.square.stack
+تَأَسَّسَتْ قَبْلَ أُسْبُوعٍ مِنَ الدَّفْع || It was founded a week before the payment || i=calendar
+عَدَدُ الْمُوَظَّفِين: وَاحِد || Number of employees: one || n=١
+@doc brg6 | tape | The council meeting | Somebody left a telephone recording on the table.
+نُطَالِبُ بِالتَّحْقِيقِ فِي هٰذَا الْمَشْرُوع || We demand an investigation into this project || s=Teacher
+لَيْسَ لَدَيْكُمْ أَيُّ دَلِيل || You do not have any evidence || s=Mayor
+بَلْ لَدَيْنَا صُورَة، وَحِسَاب، وَنَهْرٌ بِلَا جِسْر! || On the contrary, we have a picture, an account and a river without a bridge! || s=Teacher
+سَيَتِمُّ بِنَاءُ الْجِسْرِ قَرِيبًا || The bridge will be built soon || s=Mayor
+قُلْتَ أَمْسِ إِنَّهُ اكْتَمَل! || Yesterday you said that it was complete! || s=Farmer
+@unknown nama | Trees do it, but not these trees, and not here.
+@unknown mintaqa | The part of the country around the town.
+@unknown lugha | The sign on the bridge is in another one.
+@unknown mustaqbal | It is in the company’s name, and it hasn’t happened yet.
+@unknown taassasa | The company did this one week before it was paid.
+@unknown muwazzaf | The company has one, and you can guess who.
+@unknown tahqiq | The teacher demands one. It has ḥ-q-q in it, as in ḥaqīqa, truth.
+@unknown dalil | The mayor says there isn’t any. The teacher has three pieces.
+@unknown hisab | One of her three things. It is about money.
+@unknown bina | The mayor says it is coming soon, for the bridge.
+@decoy past; to close; manager; to sell
+@observe Saying it without a doer | سَيَتِمُّ بِنَاءُ الْجِسْر means “the bridge will be built”. How does it avoid saying who? | “the building of it will be completed” | “he will build it” | “it built itself” | Officials love tamma or yatimmu with the noun of an action: tamma d-dafʿ, payment was made. Read bināʾ (building), dafʿ (paying) and taḥqīq (investigating) as verbs in disguise.
+@ex brg6.4 brg5.3
+@drill تَمَّ الدَّفْع | Payment was made | He pays | Pay!
+@drill تَمَّ ___ الشَّرِكَة | تَأْسِيسُ | أَسَّسَ | مُؤَسِّس
+@drill بِنَاء is the noun for… | building | a builder | he built
+@finding Where was the photograph taken? | In another country | In the town | In a studio | brg4.3
+@finding Who owned the company? | The mayor’s brother | The teacher | The farmer | brg5.2
+@finding Who caught the mayor contradicting himself? | The farmer | The teacher | The newspaper | brg6.5
+@finding Look back at both parts. Which announcement does the last line of the tape quote? | That the bridge is complete | That the budget is two million | That the company was thanked | brg1.2
+@reply Put it to the council: “We demand an investigation.” | نُطَالِبُ بِالتَّحْقِيق | لَدَيْكُمُ الْمُسْتَقْبَلُ | It is carried by one vote. The mayor’s brother is absent.
+@reply Answer the mayor, who says there is no evidence: “We have a picture and an account.” | لَدَيْنَا صُورَةٌ وَحِسَاب | سَيَتِمُّ بِنَاءُ | They are printed side by side, on page one this time.
+@puzzle order | How to build nothing | Put the scheme in order. | A company, a payment, a photograph, a speech. The one thing missing is the bridge. | brg5.3, brg2.2, brg4.3, brg1.2, brg6.1
+@log Case closed. The mayor paid two million to his brother’s week-old company and published a photograph from abroad. A farmer, a teacher and a tree gave him away.
+@beat A company one week old, with one employee, was given two million.
+@beat Trees can’t be bribed.
+@beat “Soon”, he says now. On page three it was “complete”.
+
+== rad | 6 | The last broadcast | الْبَثُّ الْأَخِير | wave | A radio presenter in Khartoum reads the evening news, says four odd sentences, and is never seen at the station again.
+# 1 | Four odd sentences | أَرْبَعُ جُمَل | wave | The end of the programme, a colleague’s worry, and a statement from the station’s owner.
+@doc rad1 | tape | The last minute | Her voice is quite steady. None of this was in her script.
+مَسَاءَ الْخَيْرِ لِمَنْ يَسْمَعُنِي جَيِّدًا || Good evening to whoever hears me well || s=Hanan
+صَوْتِي قَدْ يَغِيبُ عَنْكُمْ قَلِيلًا || My voice may be away from you for a little || s=Hanan
+نَلْتَقِي حَيْثُ لَا يَنَامُ الضَّوْء || We meet where the light does not sleep || s=Hanan
+عِنْدَ السَّاعَةِ الْعَاشِرَة، كَالْعَادَة || At ten o’clock, as usual || s=Hanan; i=clock
+@doc rad2 | note | From her producer | Slipped under your door.
+لَمْ تَكُنْ هٰذِهِ الْجُمَلُ مَكْتُوبَةً فِي النَّصّ || These sentences were not written in the text
+حَنَانُ لَا تَقُولُ شَيْئًا بِلَا سَبَب || Hanan says nothing without a reason
+اُنْظُرْ إِلَى الْحَرْفِ الْأَوَّلِ مِنْ كُلِّ جُمْلَة || Look at the first letter of each sentence || i=eye
+@doc rad3 | clipping | Statement by the station | On the owner’s own website.
+صَرَّحَ صَاحِبُ الْإِذَاعَةِ بِأَنَّ حَنَانَ اسْتَقَالَت || The owner of the radio station stated that Hanan resigned
+وَأَضَافَ أَنَّهَا سَافَرَتْ إِلَى الْخَارِج || And he added that she travelled abroad
+وَرَفَضَ الْإِجَابَةَ عَنْ أَسْئِلَةِ الصَّحَفِيِّين || And he refused to answer the journalists’ questions
+@unknown ghaba | Her voice may do this for a while. She will not be there.
+@unknown iltaqa | It takes two people and a place, and she gives the time as well.
+@unknown ada | Ten o’clock, as always.
+@unknown jumla | There are four of them, and they aren’t in the script.
+@unknown harf | Look at the first one in each sentence. Alif is one.
+@unknown sarraha | The owner did this on his website. It is a newspaper’s word for “said”.
+@unknown idhaa | He owns it, and Hanan worked there.
+@unknown istaqala | He says that she left her job by choice.
+@unknown kharij | He says she went there. It isn’t here.
+@unknown rafada | The journalists asked. He would not.
+@decoy to accept; newspaper; to be born; word
+@observe Perhaps | يَغِيبُ is “is away”. What does قَدْ add before a present verb? | may, might | has already | must | qad before a present verb means “may”: qad yaghību, it may be away. Before a past verb it means “has already”: qad ghāba. The same small word, two different jobs.
+@ex rad1.2
+@drill قَدْ تَرْجِعُ غَدًا | She may come back tomorrow | She came back yesterday | She must come back
+@drill قَدْ رَجَعَتْ | She has come back | She may come back | She will not come back
+@drill أَضَافَ أَنَّهُ… | He added that he… | He asked if he… | He denied that he…
+@finding What makes the sentences suspicious? | They weren’t in the script | They were too loud | They were in another language | rad2.1
+@finding Where are you told to look? | At the first letters | At the last word | At the date | rad2.3
+@finding What does the owner refuse to do? | Answer questions | Pay Hanan | Open the station | rad3.3
+@reply Answer the producer: “I am looking at the first letter.” | أَنْظُرُ إِلَى الْحَرْفِ الْأَوَّل | صَرَّحَ بِلَا | Take the four letters, in order. Write them side by side, and join them.
+@reply Ask the owner: “Where is Hanan?” | أَيْنَ حَنَان؟ | قَدْ صَوْتِي | He refuses to answer, as you would expect.
+@log Hanan ended her last programme with four sentences of her own. The first letters are م ص ن ع. The owner says that she resigned and went abroad.
+@beat “To whoever hears me well.” Not everyone was meant to.
+@beat م and ص and ن and ع. Join them, and say it aloud.
+@beat If she had resigned, somebody would have a letter. Nobody has shown one.
+@hunch What do the four letters spell? | A factory | A harbour | A school | مَصْنَع, a factory: the old one beside the river, where the light is on all night.
+@next There are two factories in the city. Only one of them works at night, although it closed three years ago.
+# 2 | Ten o’clock | السَّاعَةُ الْعَاشِرَة | clock | A map with one building circled, a page that was never broadcast, and the person who opened the door.
+@doc rad4 | map | The industrial quarter | Hanan’s producer has drawn on it.
+الْحُرُوفُ الْأَرْبَعَة: مَصْنَع! || The four letters: a factory!
+الْمَصْنَعُ مُغْلَقٌ رَسْمِيًّا مُنْذُ ثَلَاثِ سَنَوَات || The factory has been officially closed for three years || n=٣; i=lock
+وَمَعَ ذٰلِكَ لَا يَنْطَفِئُ ضَوْؤُهُ لَيْلًا || Nevertheless its light does not go out at night || i=lamp.desk
+@doc rad5 | letter | The report that was never read | In Hanan’s handwriting. It was in her desk.
+يُنْتَجُ فِي هٰذَا الْمَصْنَعِ دَوَاءٌ مُزَوَّر || Counterfeit medicine is produced in this factory || i=pill
+يَمْلِكُهُ الرَّجُلُ نَفْسُهُ الَّذِي يَمْلِكُ الْإِذَاعَة || It is owned by the same man who owns the radio station || i=person.crop.square
+هَدَّدَنِي عِنْدَمَا طَلَبْتُ مِنْهُ تَوْضِيحًا || He threatened me when I asked him for an explanation || i=exclamationmark
+@doc rad6 | tape | At the factory door | Ten o’clock exactly. Someone inside is whispering.
+أَخِيرًا! كُنْتُ أَخْشَى أَلَّا يَفْهَمَ أَحَد || At last! I was afraid that nobody would understand || s=Hanan
+هَلْ أَنْتِ بِخَيْر؟ قَالُوا إِنَّكِ اسْتَقَلْتِ || Are you all right? They said that you resigned || s=You
+لَمْ أَسْتَقِل. اِخْتَبَأْتُ حَتَّى أَجْمَعَ الْأَدِلَّة || I did not resign. I hid until I could gather the evidence || s=Hanan
+الصُّوَرُ مَعِي، وَالشُّرْطَةُ فِي الطَّرِيق || The pictures are with me, and the police are on their way || s=Hanan; i=photo
+@unknown masna | The four letters spell it. Ma- often makes a place, and ṣ-n-ʿ is to make.
+@unknown rasmiyyan | On paper, the factory is closed.
+@unknown intafaa | A light does this when you leave. This one doesn’t.
+@unknown yuntaj | A factory does this. Here it does it with medicine.
+@unknown muzawwar | The medicine isn’t real. The word belongs to money and passports too.
+@unknown malaka | One man does this to the factory and to the station.
+@unknown haddada | He did it when she asked questions. It was not a pleasant conversation.
+@unknown tawdih | She asked for one. It is from wāḍiḥ, clear.
+@unknown ikhtabaa | She didn’t resign and she didn’t travel. She did this.
+@unknown jamaa | She needed time to do this with the evidence.
+@decoy to throw away; to light; real; to rent
+@observe And yet | وَمَعَ ذٰلِكَ comes between two facts. How do they fit together? | They pull against each other | The second causes the first | They happen in order | wa-maʿa dhālika means “nevertheless”: the factory is closed, and yet its light is on. Words like this tell you how a writer is thinking, so notice them first.
+@ex rad4.2 rad4.3
+@drill هُوَ مَرِيض، وَمَعَ ذٰلِكَ يَعْمَل | He is ill, and yet he works | He is ill, so he doesn’t work | He works because he is ill
+@drill الدَّوَاءُ ___ يُنْتَج | الَّذِي | الَّتِي | الَّذِينَ
+@drill يُنْتَجُ هُنَا | It is produced here | He produces it here | Produce it here!
+@finding What shows that the factory is really working? | Its light never goes out | It is on the map | It has a new door | rad4.3
+@finding Why did the owner want her silent? | He owns the factory as well | She was often late | She had asked for more money | rad5.2
+@finding Did Hanan resign? | No, she hid to gather evidence | Yes, and went abroad | Yes, and then came back | rad6.3
+@finding Look back at both parts. Which line in the owner’s statement was the first lie? | That she resigned | That she asked questions | That he owns the station | rad3.1
+@reply Write tonight’s first line of news: “Hanan did not resign.” | لَمْ تَسْتَقِلْ حَنَان | رَسْمِيًّا الْمَصْنَع | The producer reads it at nine. The telephones don’t stop until morning.
+@reply Say it to her as her listeners would: “We hear you well.” | نَحْنُ نَسْمَعُكِ جَيِّدًا | مُزَوَّرٌ الْأَدِلَّة | On Monday she is back. Good evening, she says, to whoever hears me well.
+@puzzle order | What really happened | Put it in order, from the first question to the last hour. | She asked, she was threatened, she spoke in code and she waited. You were the one who heard. | rad5.3, rad1.1, rad3.1, rad2.3, rad6.1
+@log Case closed. The owner of the station was making counterfeit medicine in a closed factory. Hanan hid, gathered the evidence, and told her listeners where to find her in four first letters.
+@beat The light doesn’t sleep. She had told everybody, on the evening news.
+@beat He owns the station and the factory. He only forgot that he didn’t own the letters.
+@beat She could have run. She stayed ten minutes from the station.

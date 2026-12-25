@@ -8,7 +8,7 @@ OUT lists references left out because the verse isn't about the topic (mostly sl
 import gzip, json, os, re, sys
 
 GROUPS = {
-'Family and home': '''
+'Marriage and family': '''
 Marriage | wedding spouse nikah mahr dowry | 264-265-1672 2105 2097 2107 2446 4629
 Husbands and wives | spouse family rights love | 2024-3615-3848-5067 1245 1246 2020 2133 2138 2326 1050 2033 5615
 Divorce | separation talaq iddah waiting period | 1240 1243 1254 1306 1223 4927 4931 1249
@@ -81,7 +81,7 @@ The heavens and the earth | sky world universe | 88-0 905 2987 3808 4404
 Sun, moon and stars | sky night | 1425-3706-4157-4800-5741-1426 2831 2990
 Water and rain | clouds sea | 129-3863-5290-5747
 Winds | weather | 899''',
-'Prophets and people': '''
+'Prophets': '''
 Adam | prophet first man | 226
 Noah (Nūḥ) | nuh ark flood prophet | 1664
 Abraham (Ibrāhīm) | ibrahim prophet | 696
@@ -91,9 +91,10 @@ David (Dāwūd) | dawud goliath prophet | 1370
 Solomon (Sulaymān) | sulayman sheba ant prophet | 2394
 Job (Ayyūb) | ayyub prophet | 2391
 Jonah (Yūnus) | yunus whale fish prophet | 2396
-Mary (Maryam) | maryam mother jesus | 1668
 Jesus (ʿĪsā) | isa messiah christ prophet | 548
-Muhammad | prophet messenger seerah | 165-0 584 596 615 797 848 1658 1939 2223 2435 3164 3387 3438 4059 4368 4995 5301 5320 5324 5412 5692 5840
+Muhammad | prophet messenger seerah | 165-0 584 596 615 797 848 1658 1939 2223 2435 3164 3387 3438 4059 4368 4995 5301 5320 5324 5412 5692 5840''',
+'Other people and stories': '''
+Mary (Maryam) | maryam mother jesus | 1668
 Luqman | advice son wisdom | 4901
 The People of the Cave | sleepers kahf | 4148
 Dhul-Qarnayn | gog magog | 4234''',

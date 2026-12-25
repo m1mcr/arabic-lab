@@ -151,19 +151,23 @@ const lexicon = src => {
 };
 
 /* ---------- the small meaning under a word: “her age”, “the maps”, “I wrote”, “was lost” ---------- */
-const PAST = { 'go out': ['went out', 'taken out'], go: ['went', 'gone'], write: ['wrote', 'written'], drink: ['drank', 'drunk'], draw: ['drew', 'drawn'], know: ['knew', 'known'], read: ['read', 'read'], say: ['said', 'said'], 'come down': ['came down', 'come down'], come: ['came', 'come'], 'come back': ['came back', 'come back'], break: ['broke', 'broken'], find: ['found', 'found'], take: ['took', 'taken'], make: ['made', 'made'], pay: ['paid', 'paid'], see: ['saw', 'seen'], hear: ['heard', 'heard'], buy: ['bought', 'bought'], sell: ['sold', 'sold'], steal: ['stole', 'stolen'], put: ['put', 'put'], forget: ['forgot', 'forgotten'], think: ['thought', 'thought'], lose: ['lost', 'lost'], teach: ['taught', 'taught'], hide: ['hid', 'hidden'], leave: ['left', 'left'], study: ['studied', 'studied'], stop: ['stopped', 'stopped'], chop: ['chopped', 'chopped'], lie: ['lied', 'lied'] };
-const pastOf = v => PAST[v] || [v.replace(/e?$/, 'ed'), v.replace(/e?$/, 'ed')];
-const third = v => { const [w, ...rest] = v.split(' '); return [w === 'go' || /(s|sh|ch|x)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's', ...rest].join(' '); };
-const ODD = { man: 'men', child: 'children', person: 'people', thief: 'thieves', fish: 'fish', money: 'money', Mr: 'gentlemen', onions: 'onions', clock: 'hours' };
+const PAST = { 'go out': ['went out', 'taken out'], go: ['went', 'gone'], write: ['wrote', 'written'], drink: ['drank', 'drunk'], draw: ['drew', 'drawn'], know: ['knew', 'known'], read: ['read', 'read'], say: ['said', 'said'], 'come down': ['came down', 'come down'], come: ['came', 'come'], 'come back': ['came back', 'come back'], break: ['broke', 'broken'], find: ['found', 'found'], take: ['took', 'taken'], make: ['made', 'made'], pay: ['paid', 'paid'], see: ['saw', 'seen'], hear: ['heard', 'heard'], buy: ['bought', 'bought'], sell: ['sold', 'sold'], steal: ['stole', 'stolen'], put: ['put', 'put'], forget: ['forgot', 'forgotten'], think: ['thought', 'thought'], lose: ['lost', 'lost'], teach: ['taught', 'taught'], hide: ['hid', 'hidden'], leave: ['left', 'left'], study: ['studied', 'studied'], stop: ['stopped', 'stopped'], chop: ['chopped', 'chopped'], lie: ['lied', 'lied'],
+  eat: ['ate', 'eaten'], sleep: ['slept', 'slept'], grow: ['grew', 'grown'], cry: ['cried', 'cried'], sit: ['sat', 'sat'], win: ['won', 'won'], tell: ['told', 'told'], meet: ['met', 'met'], give: ['gave', 'given'], wake: ['woke', 'woken'], get: ['got', 'got'], do: ['did', 'done'], carry: ['carried', 'carried'], try: ['tried', 'tried'], build: ['built', 'built'], sing: ['sang', 'sung'], travel: ['travelled', 'travelled'], understand: ['understood', 'understood'] };
+const pastOf = v => PAST[v] || (v.includes(' ') && [0, 1].map(i => [pastOf(v.split(' ')[0])[i], ...v.split(' ').slice(1)].join(' '))) || [v.replace(/e?$/, 'ed'), v.replace(/e?$/, 'ed')];
+const third = v => { const [w, ...rest] = v.split(' '); return [['go', 'do'].includes(w) || /(s|sh|ch|x)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's', ...rest].join(' '); };
+const ODD = { man: 'men', child: 'children', person: 'people', thief: 'thieves', fish: 'fish', money: 'money', Mr: 'gentlemen', onions: 'onions', clock: 'hours', oranges: 'oranges', million: 'million', shelf: 'shelves', evidence: 'evidence' };
 const plural = n => ODD[n] || (/[^aeiou]y$/.test(n) ? n.slice(0, -1) + 'ies' : /(s|sh|ch|x)$/.test(n) ? n + 'es' : n + 's');
 const short = g => g.replace(/\([^)]*\)/g, '').split(/[,;]/).map(s => s.trim()).find(Boolean) || g.replace(/^[() ]+|[() ]+$/g, '');
-const OWN = { الْيَوْم: 'today', لَيْلَة: 'night', جَارَة: 'neighbour', زَوْجَة: 'wife', أُسْبُوعَيْن: 'two weeks', بَصَلَة: 'onion', مُدِيرَة: 'director', أَخِي: 'brother', أَخُو: 'brother', أَبِي: 'father', أَبُو: 'father', أُمِّي: 'mother', الِاسْم: 'name', شَايٌ: 'tea', شَيْئ: 'thing', عِنْدِي: 'I have', لِي: 'for me', لَكَ: 'for you', لَك: 'for you', لَهُ: 'for him', لَهَا: 'for her', لَنَا: 'for us', عَلَيَّ: 'on me', إِلَيْكِ: 'to you', إِلَيْكَ: 'to you', بِهِ: 'with it', بِهَا: 'with it' };
+const OWN = { الْيَوْم: 'today', لَيْلَة: 'night', جَارَة: 'neighbour', زَوْجَة: 'wife', أُسْبُوعَيْن: 'two weeks', بَصَلَة: 'onion', مُدِيرَة: 'director', أَخِي: 'brother', أَخُو: 'brother', أَبِي: 'father', أَبُو: 'father', أُمِّي: 'mother', الِاسْم: 'name', شَايٌ: 'tea', شَيْئ: 'thing', عِنْدِي: 'I have', لِي: 'for me', لَكَ: 'for you', لَك: 'for you', لَهُ: 'for him', لَهَا: 'for her', لَنَا: 'for us', عَلَيَّ: 'on me', إِلَيْكِ: 'to you', إِلَيْكَ: 'to you', بِهِ: 'with it', بِهَا: 'with it',
+  مِنِّي: 'than me', بِي: 'me', إِلَيْهِ: 'to him', إِلَيْكُمْ: 'to you', عَلَيْهَا: 'on it', سَنَتَيْن: 'two years', رَجُلَيْن: 'two men', أُذُنَيْنِ: 'two ears', ضَوْؤُ: 'light', حَسَائ: 'soup', الِاتِّصَال: 'call', مُحَامٍ: 'lawyer', أَعْمَال: 'business', بُرْتُقَالَة: 'orange' };
 const OBJ = { me: 'me', my: 'me', 'her, its': 'her', 'them, their': 'them', 'you all, your': 'you', 'us, our': 'us', 'him, his, its': 'him', 'you, your': 'you' };
 const POSS = { my: 'my', 'her, its': 'her', 'them, their': 'their', 'you all, your': 'your', 'us, our': 'our', 'him, his, its': 'his', 'you, your': 'your' };
 const SUBJ = { me: 'I', my: 'I', 'her, its': 'she', 'them, their': 'they', 'you all, your': 'you', 'us, our': 'we', 'him, his, its': 'he', 'you, your': 'you' };
 const verbMeaning = (e, grammar, will, you) => {
   if (e.id === 'zala') return 'ceased';
   const [who, tense = 'past'] = grammar.split(' · '), base = short(e.gloss).replace(/^to /, ''), was = e.id === 'kana';
+  if (base.startsWith('be ') && !was) { const rest = base.slice(3), s = who.startsWith('she, or you') ? (you ? 'you' : 'she') : who.startsWith('you') ? 'you' : who, one = ['he', 'she'].includes(s);
+    return tense === 'command' || !grammar ? base : tense === 'past' ? `${s} ${one || s === 'I' ? 'was' : 'were'} ${rest}` : `${s} ${will ? 'will be' : one ? 'is' : s === 'I' ? 'am' : 'are'} ${rest}`; }
   if (grammar.includes('no doer')) return 'was ' + pastOf(base)[1];
   if (tense === 'command' || !grammar) return base;
   const s = who.startsWith('she, or you') ? (you ? 'you' : 'she') : who.startsWith('you') ? 'you' : who, single = ['he', 'she', 'it'].includes(s);
@@ -188,9 +192,9 @@ const meaning = (lex, r, line) => {
     if (OWN[r.form]) core = OWN[r.form]; else if (noun && (e.others.includes(r.form) || ends.includes('plural'))) core = plural(core); else if (noun && ends.includes('two')) core = 'two ' + plural(core);
     if (['أَخِي', 'أَبِي', 'أُمِّي'].includes(r.form)) { core = 'my ' + core; the = false; }
     if (owner) { the = false;
-      core = e.id === 'kull' ? 'all of ' + (suit(OBJ[owner]) || '') : e.id === 'wahda' ? 'alone' : ['inna', 'anna', 'lakinna'].includes(e.id) ? core + ' ' + (suit(SUBJ[owner]) || '') : e.id === 'inda' ? (SUBJ[owner] || '') + ' have'
+      core = e.id === 'kull' ? 'all of ' + (suit(OBJ[owner]) || '') : e.id === 'wahda' ? 'alone' : ['inna', 'anna', 'lakinna', 'lianna'].includes(e.id) ? core + ' ' + (suit(SUBJ[owner]) || '') : e.id === 'inda' ? (SUBJ[owner] || '') + ' have'
         : noun || e.kind === 'adj' ? (POSS[owner] || '') + ' ' + core : core + ' ' + (suit(OBJ[owner]) || ''); }
-    if (/^\p{Lu}/u.test(core) || core === 'today') the = false;
+    if (/^\p{Lu}/u.test(core) || ['today', 'abroad', 'everyone'].includes(core)) the = false;
   }
   const front = [];
   for (const { meaning: m } of r.front) {

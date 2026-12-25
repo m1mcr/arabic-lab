@@ -542,7 +542,7 @@ function finish() {
     if (pct >= 80) { delete st.refresh; delete st.failAt;
       const first = !st.passed; st.passed = Date.now();
       if (first) { E.award(50, 'Passed checkpoint: ' + u.title); r.pts += 50; if (pct === 100) { E.award(25, 'Perfect checkpoint'); r.pts += 25; } }
-      const opened = D.UNITS.filter(x => x.req === r.unit).map(x => x.title);
+      const opened = D.UNITS.filter(x => x.req === r.unit).map(x => x.title), cases = first && AL.mystery ? AL.mystery.opens(r.unit) : 0; if (cases) opened.push(`${cases} new mysteries`);
       extra = `<div class="note gold" style="margin-top:12px"><b>Passed at ${pct}%.</b> ${first ? '' : 'You had already passed this one.'} ${opened.length ? 'Unlocked: ' + opened.map(esc).join(', ') + '.' : ''}</div>`;
     } else { st.failAt = Date.now(); extra = `<div class="note" style="margin-top:12px"><b>${pct}%: you need 80% to pass.</b> The items you missed are now due for review. The checkpoint opens again after a practice round on this unit, or in 15 minutes. The questions are drawn fresh each time.</div>`; }
   } else if (r.mode === 'lesson' && total) { E.award(5, 'Finished a lesson'); r.pts += 5; }

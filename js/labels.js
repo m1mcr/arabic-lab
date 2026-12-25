@@ -19,7 +19,7 @@ X.page = () => {
     const next = D.LABELS[run.i + 1];
     return `${head}<div class="px"><div class="card pxend peach"><b class="num">${run.right} of ${s.words.length}</b><p>right first time.</p></div>
       <div class="card labfound"><p>${esc(s.story)}</p><span class="ar">${esc(s.found)}</span><button class="play sm" data-a="say" data-t="${esc(s.found)}" aria-label="Play">${I('play')}</button></div>
-      <div class="row pxbtns">${next ? `<button class="btn p" data-lb="open" data-i="${run.i + 1}">Next: ${esc(next.t)}</button>` : '<a class="btn p" href="#mystery">Open the box</a>'}<button class="btn" data-lb="stop">All five sets</button></div></div>`;
+      <div class="row pxbtns">${next ? `<button class="btn p" data-lb="open" data-i="${run.i + 1}">Next: ${esc(next.t)}</button>` : '<a class="btn p" href="#mystery">Mysteries</a>'}<button class="btn" data-lb="stop">All five sets</button></div></div>`;
   }
   const others = order(s.words.filter(x => x !== w).map(x => x[1]), run.at).slice(0, 3), opts = order([w[1], ...others], run.at + run.i);
   return `${head}<div class="px run-off"><div class="bar pxbar" role="img" aria-label="Word ${run.at + 1} of ${s.words.length}"><i style="width:${Math.round(100 * run.at / s.words.length)}%"></i></div>

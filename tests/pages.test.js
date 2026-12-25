@@ -63,7 +63,7 @@ const visitAll = async (page, errors) => {
   await page.evaluate(() => { location.hash = 'library'; });
   await page.waitForSelector('.libcard'); const inLibrary = await linksIn('.libcard');
   await page.evaluate(() => { location.hash = 'quranhome'; }); await page.waitForSelector('.qnow');
-  const pages = [...new Set([...tabs, ...inLibrary, ...await linksIn('.libcard'), '#teacher', '#course', '#skills', '#badges', '#appearance', '#settings'])];
+  const pages = [...new Set([...tabs, ...inLibrary, ...await linksIn('.libcard'), '#teacher', '#teacher/translate', '#course', '#skills', '#badges', '#appearance', '#settings', '#plan', '#alongside', '#topics/prophets'])];
   assert.ok(pages.length >= 32, `only found ${pages.length} pages: ${pages.join(' ')}`);
   const problems = [];
   for (const hash of pages) {
@@ -100,7 +100,8 @@ test('every story opens, to read and to listen', async t => {
   const { page, errors } = await openApp(t);
   await passEverything(page);
   await page.evaluate(() => { location.hash = 'stories'; });
-  await page.waitForSelector('.story-card');
+  await page.waitForSelector('.shelf');
+  const openAll = () => page.evaluate(() => document.querySelectorAll('.shelf').forEach(d => { d.open = true; })); await openAll();
   const ids = await page.evaluate(() => window.AL.D.STORIES.map(s => s.id));
   const problems = [];
   for (const id of ids) for (const mode of ['read', 'listen']) {
@@ -160,19 +161,92 @@ test('the teacher review sheet shows every part', async t => {
   const { page, errors } = await openApp(t);
   await page.evaluate(() => { location.hash = 'teacher'; });
   await page.waitForSelector('[data-a=revsave]');
-  const parts = await page.evaluate(() => window.AL_REVIEW.tabs.map(x => [x.id, x.rows.length]));
-  for (const [id, rows] of parts) {
+  const parts = await page.evaluate(() => window.AL.teacher.spaces().map(s => [s.id, s.stages.map(x => x.sets.map(y => y.rows.length))]));
+  for (const [id, stages] of parts) {
     await page.click(`[data-a=revtab][data-t=${id}]`);
-    assert.equal(await page.locator('table.rev tbody tr').count(), rows);
-    assert.doesNotMatch(await page.innerText('#main'), BROKEN);
+    for (const [i, sets] of stages.entries()) {
+      const card = page.locator(`[data-rv=stage][data-i="${i}"]`);
+      if (!sets.length) { assert.ok(await card.isDisabled()); continue; }
+      await card.click(); assert.equal(await page.locator('.tset').count(), sets.length);
+      assert.equal(await page.locator('table.rev tbody tr').count(), sets[0], 'the first set is open');
+      if (sets.length > 1) { await page.click('.tset[data-set="1"] summary'); assert.equal(await page.locator('table.rev tbody tr').count(), sets[1]); }
+      assert.doesNotMatch(await page.innerText('#main'), BROKEN);
+    }
   }
   assert.deepEqual(errors(), []);
 });
 
+test('one stage as a PDF and one kind of Arabic as Excel hold the answers so far, and load back', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { window.AL.E.reviewSet('L1', { v: 'change', n: 'أهلين <b>' }); window.AL.E.reviewSet('E1', { v: 'correct' }); window.AL.E.reviewWho('name', 'منى'); location.hash = 'teacher'; });
+  await page.click('[data-a=revtab][data-t=lev]');
+  for (const [button, name] of [['pdf', 'Arabic Lab, Levantine, stage 1.pdf'], ['xlsx', 'Arabic Lab, Levantine.xlsx']]) {
+    const [d] = await Promise.all([page.waitForEvent('download'), page.click(`[data-rv=${button}]`)]);
+    assert.equal(d.suggestedFilename(), name);
+    const data = [...fs.readFileSync(await d.path())];
+    const got = await page.evaluate(async data => {
+      const F = window.AL.reviewFiles, file = new Uint8Array(data), f = await F.read(new Blob([file]));
+      /* Writing back keeps to the rows the file has, and says how many answers it has no place for. */
+      const u = await F.update(file, { rows: { L1: { v: 'correct' }, L2: { v: 'unsure' }, E1: { v: 'correct' } }, who: { name: 'B' } }), g = await F.read(new Blob([u.out]));
+      return { rows: f.rows, who: f.who, left: u.left, after: g.rows, name: g.who.name };
+    }, data);
+    assert.deepEqual(got, { rows: { L1: { v: 'change', n: 'أهلين <b>' } }, who: { name: 'منى' }, left: 1, after: { L1: { v: 'correct' }, L2: { v: 'unsure' } }, name: 'B' });
+  }
+  await page.click('[data-a=trmode][data-m=translate]');
+  const [sheet] = await Promise.all([page.waitForEvent('download'), page.click('[data-rv=sheet]')]);
+  assert.match(sheet.suggestedFilename(), /worksheet\.pdf$/);
+  assert.deepEqual(errors(), []);
+});
+
+test('translating into English: a match is right, another wording is for the learner to judge, and misses come first next time', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { window.AL.E.reviewSet('L1', { v: 'change', n: 'Say marḥaba' }); location.hash = 'teacher/translate'; });
+  await page.click('[data-a=revtab][data-t=lev]'); await page.click('[data-rv=start]');
+  const qs = await page.evaluate(() => window.AL.teacher.tasks(window.AL.teacher.spaces().find(s => s.id === 'lev'), 0).slice(0, 10));
+  assert.equal(qs[0].ref, 'L1');
+  assert.ok(!(await page.innerText('#main')).includes(qs[0].en + '\n'), 'the English is hidden until asked for');
+  await page.fill('#trin', 'something else'); await page.press('#trin', 'Enter');
+  assert.match(await page.innerText('.tans'), /Compare the two[\s\S]*something else[\s\S]*Say marḥaba/);
+  await page.click('[data-rv=next][data-ok="0"]');
+  for (const [i, q] of qs.slice(1).entries()) {
+    if (i === 0) { await page.click('[data-rv=show]'); await page.click('[data-rv=next]'); continue; }
+    await page.fill('#trin', q.en.toUpperCase()); await page.click('#trform .btn.p');
+    assert.match(await page.innerText('.tans'), /^Right\./); await page.click('[data-rv=next]');
+  }
+  /* The two missed ones are asked again before the round ends. */
+  for (let i = 0; i < 2; i++) { await page.fill('#trin', qs[i].en); await page.press('#trin', 'Enter'); await page.click('[data-rv=next]'); }
+  assert.match(await page.innerText('.pxend'), /8 of 10/);
+  const { trans, study } = await page.evaluate(() => ({ trans: window.AL.E.S().trans, study: window.AL.E.S().study[window.AL.E.today()] }));
+  assert.equal(Object.values(trans).filter(x => x.k).length, 8); assert.equal(study.n, 10); assert.equal(study.d, 1);
+  await page.click('.pxend [data-rv=start]');
+  assert.ok([qs[0].ar, qs[1].ar].includes(await page.innerText('.tq .big')));
+  assert.deepEqual(errors(), []);
+});
+
+test('before a tutor call, rows from the teacher review can be checked, whatever has been learned', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'talk'; });
+  assert.match(await page.innerText('.tcall'), /appear here by themselves/);
+  assert.equal(await page.locator('.tasks>li').count(), 5);
+  await page.click('[data-a=trtutor][data-v=lev]');
+  const ref = await page.getAttribute('.tasks [data-ref]', 'data-ref'); assert.match(ref, /^L/);
+  await page.click(`.tasks [data-ref=${ref}][data-v=correct]`);
+  assert.equal(await page.locator(`.tasks [data-ref=${ref}]`).count(), 3, 'an answered row stays until the next ones are asked for');
+  await page.click('[data-rv=more]'); assert.equal(await page.locator(`.tasks [data-ref=${ref}]`).count(), 0);
+  await page.click('.tcall a[href="#teacher"]'); await page.waitForSelector('.tstages');
+  assert.match(await page.innerText('[data-a=revtab][data-t=lev]'), /1 of 103/);
+  /* A learned word is first on the list, and shows what the teacher said about it. */
+  await page.evaluate(() => { const { E } = window.AL; E.applyPlacement(['c1']); E.save(); location.hash = 'talk'; });
+  await page.click('[data-a=trtutor][data-v=lev]');
+  assert.ok(await page.locator('.tcall .wlist .wr').count() > 5);
+  assert.deepEqual(errors(), []);
+});
+
+const egyptian = async page => { await page.click('[data-a=revtab][data-t=egy]'); await page.waitForSelector('[data-ref=E1]'); };
 test('review answers are saved in the app, go into both downloads, and load back from them', async t => {
   const open = async () => {
     const o = await openApp(t);
-    await o.page.evaluate(() => { location.hash = 'teacher'; }); await o.page.waitForSelector('[data-ref=E1]');
+    await o.page.evaluate(() => { location.hash = 'teacher'; }); await egyptian(o.page);
     return o;
   };
   const answers = page => page.evaluate(() => { const A = window.AL.E.review(); return { rows: Object.fromEntries(Object.entries(A.rows).filter(([, x]) => x.v || x.n).map(([k, x]) => [k, [x.v, x.n]])), who: Object.fromEntries(Object.entries(A.who).map(([k, x]) => [k, x.v])) }; });
@@ -186,7 +260,7 @@ test('review answers are saved in the app, go into both downloads, and load back
   await page.fill('[data-rev=E2]', 'كُوَيِّس\nkwayyis <b> & "ok"');
   await page.fill('[data-revwho=name]', 'منى');
   assert.match(await page.innerText('[data-revn=egy]'), /^2 of /);
-  await page.reload(); await page.waitForSelector('[data-ref=E1]');
+  await page.reload(); await egyptian(page);
   const want = { rows: { E1: ['correct', ''], E2: ['change', 'كُوَيِّس\nkwayyis <b> & "ok"'] }, who: { name: 'منى' } };
   assert.deepEqual(await answers(page), want);
 
@@ -237,7 +311,7 @@ test('the Mac app writes its answers back into the loaded file, and asks if the 
     window.claude = { native: true, use: async cap => cap === 'files' ? files : null };
   });
   for (const kind of ['pdf', 'xlsx']) {
-    await page.evaluate(() => { localStorage.clear(); location.hash = 'teacher'; }); await page.reload(); await page.waitForSelector('[data-ref=E1]');
+    await page.evaluate(() => { localStorage.clear(); location.hash = 'teacher'; }); await page.reload(); await egyptian(page);
     const onDisk = () => page.evaluate(async () => { const f = await window.AL.reviewFiles.read(new Blob([window.disk])); return { rows: f.rows, who: f.who }; });
     const put = a => page.evaluate(async ([kind, a]) => { window.disk = (await window.AL.reviewFiles[kind](a)).data; }, [kind, a]);
     const update = async () => { await page.click('[data-a=revupdate]'); };
@@ -579,9 +653,9 @@ test('the three steps lead a new learner through a full day', async t => {
 test('the common-word stories stand together, lead to the next one, and show their words with examples', async t => {
   const { page, errors } = await openApp(t);
   await passEverything(page);
-  await page.evaluate(() => { location.hash = 'stories'; }); await page.waitForSelector('.story-card');
-  assert.match(await page.innerText('#main .sec >> nth=0'), /Common words, story by story/i);
-  assert.equal(await page.locator('#main .sec >> nth=0 >> .story-card').count(), 10);
+  await page.evaluate(() => { location.hash = 'stories'; }); await page.waitForSelector('.shelf'); await page.click('[data-shelf=common] summary');
+  assert.match(await page.innerText('[data-shelf=common]'), /Common words, story by story/i);
+  assert.equal(await page.locator('[data-shelf=common] .story-card').count(), 10);
   await page.click('[data-a=story][data-s=s-shade][data-m=listen]'); await page.waitForSelector('.story');
   assert.equal(await page.locator('.cw').count(), 0, 'the words would give the answers away before listening');
   await page.click('[data-a=smode][data-m=read]');
@@ -614,7 +688,7 @@ test('the plan works out the words a day, says when the deadline is out of reach
   const { page, errors } = await openApp(t);
   const plan = () => page.evaluate(() => window.AL.E.S().settings.plan), pace = () => page.evaluate(() => window.AL.steps.pace());
   const note = () => page.innerText('.pace .note'), day = n => page.evaluate(n => window.AL.E.addDays(window.AL.E.today(), n), n);
-  await page.evaluate(() => { location.hash = 'steps'; });
+  await page.evaluate(() => { location.hash = 'plan'; });
   await page.click('[data-a=stepans][data-v=quran]');
   await page.click('[data-a=stepans][data-v="20"]'); await page.click('[data-a=stepback]'); await page.click('[data-a=stepans][data-v="15"]');
   await page.click('[data-v=words]'); await page.click('[data-v="250"]');
@@ -698,7 +772,12 @@ test('a surah’s introduction opens before it is begun, leads to its passages a
 
 test('a Qur’an topic shows its verses with the ones around them, opens them in the surah and leads back', async t => {
   const { page, errors } = await openApp(t); const go = h => page.evaluate(x => { location.hash = x; }, h);
-  await go('surah'); await page.click('.teaser a[href="#topics"]'); await page.waitForSelector('.topicg');
+  await go('surah'); await page.click('a.teaser[href="#topics"]'); await page.waitForSelector('.themel');
+  /* Themes first; a theme opens its own list, and every topic is in exactly one of them. */
+  const groups = await page.$$eval('.themel a', as => as.map(a => a.getAttribute('href'))), seen = []; assert.equal(groups.length, 9); assert.ok(await page.evaluate(() => [...document.querySelectorAll('.themel .ar')].every(x => x.textContent)));
+  for (const g of groups) { await go(g.slice(1)); await page.waitForFunction(() => document.querySelector('.crumb[href="#topics"]') && document.querySelector('.topicl')); await page.waitForTimeout(20); seen.push(...await page.$$eval('.topicl a', as => as.map(a => a.getAttribute('href')))); }
+  assert.deepEqual([...seen].sort(), await page.evaluate(() => window.AL_QURAN.topics.list.map(x => `#topics/${x.id}`).sort()));
+  await go('topics/prophets'); assert.match(await page.innerText('.topicl'), /Adam[^]*Muhammad/); await page.click('.crumb[href="#topics"]'); await page.waitForSelector('.themel');
   await page.fill('#tfind', 'talaq'); assert.deepEqual(await page.locator('.topicl b').allInnerTexts(), ['Divorce']);
   await page.fill('#tfind', 'zzz'); assert.match(await page.innerText('#tlist'), /No topic matches/);
   await page.fill('#tfind', 'divorce'); await page.click('.topicl a'); await page.waitForSelector('.tpass .vs');
@@ -722,14 +801,15 @@ test('the Qur’an has its own section: a tab, a page of its own, and every Qur�
   const cards = () => page.$$eval('.libcard', as => as.map(a => a.getAttribute('href')));
   await page.click('#tabs a[data-r=quranhome]'); await page.waitForSelector('.qnow');
   assert.match(await page.innerText('.qnow'), /Start reading[^]*Al-Faatiha[^]*0 of 10/);
-  const inside = await cards(); assert.deepEqual(inside, ['#surah', '#topics', '#quran', '#qwords', '#surahwords', '#byheart']);
+  const inside = await cards(); assert.deepEqual(inside, ['#surah', '#topics', '#quran', '#quransteps', '#qwords', '#surahwords', '#byheart']);
   /* Every one of them, a surah, a topic and the Qur'an flashcards keep the Qur'an tab lit, and lead back. */
+  await go('quransteps'); await page.click('[data-a=stepskip]'); await page.waitForSelector('.stepc');
   for (const h of [...inside.map(x => x.slice(1)), 'surah/112', 'topics/12', 'surahwords/12']) { await go(h); await page.waitForTimeout(30); assert.equal(await tab(), 'quranhome', h); }
   for (const h of inside) { await go(h.slice(1)); await page.click('#main .crumb[href="#quranhome"]'); await page.waitForSelector('.qnow'); }
   await go('qwords'); await page.click('[data-px=cards]'); await page.waitForSelector('.flash'); assert.equal(await tab(), 'quranhome');
   await page.click('.crumb[href="#qwords"]'); await page.waitForSelector('#qshare');
   await go('surah/2/255'); await page.waitForFunction(() => { const q = window.AL.E.S().quran; return q && q.s === 2 && q.a === 255; }); await go('quranhome'); await page.waitForSelector('.qnow'); assert.match(await page.innerText('.qnow'), /Carry on reading[^]*Al-Baqara, verse 255/);
-  await go('library'); await page.waitForSelector('.lead a[href="#quranhome"]'); assert.deepEqual((await cards()).filter(x => inside.includes(x)), []);
+  await go('library'); await page.waitForFunction(() => document.querySelector('.libcard[href="#stories"]')); assert.deepEqual((await cards()).filter(x => inside.includes(x)), []);
   /* The menu fits on every width, with nothing cut off or on top of its neighbour, even in a wide font and with a long streak and many points. */
   await page.evaluate(() => { document.documentElement.style.setProperty('--uif', "'DejaVu Sans',Verdana,sans-serif"); document.querySelector('#h-streak').textContent = '365'; document.querySelector('#h-pts').textContent = '98,765'; });
   for (const width of [320, 360, 390, 768, 861, 960, 1099, 1100, 1440]) {
@@ -1007,18 +1087,19 @@ test('a theme, light or dark, a colour and fonts can be chosen, are kept, and ca
   const { page, errors } = await openApp(t);
   const css = (sel, p) => page.evaluate(([s, p]) => getComputedStyle(document.querySelector(s))[p], [sel, p]);
   const style = () => page.evaluate(() => document.documentElement.getAttribute('style') || '');
-  const open = async () => { await page.evaluate(() => { location.hash = 'appearance'; }); await page.waitForSelector('.theme'); };
-  await open();
+  const open = async () => { await page.evaluate(() => { location.hash = 'appearance'; }); await page.waitForSelector('.looks'); };
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await open();   /* no fading, so each colour can be read at once */
   assert.equal(await style(), '', 'the original look sets nothing');
   await page.click('[data-look=theme][data-v=sea]');
   assert.equal(await css('body', 'backgroundColor'), 'rgb(240, 247, 249)');
   await page.click('[data-look=mode][data-v=dark]');
   assert.equal(await css('body', 'backgroundColor'), 'rgb(13, 23, 28)');
 
+  await page.click('[data-look=back]'); assert.equal(await css('body', 'backgroundColor'), 'rgb(240, 247, 249)'); await page.click('[data-look=fwd]'); assert.equal(await css('body', 'backgroundColor'), 'rgb(13, 23, 28)');
+  await page.click('[data-look=tab][data-v=colours]');
   /* A colour typed as a code, and one from the chooser, with the box left in place. */
   await page.fill('input[type=text][data-col=accent]', '#ff8800'); await page.press('input[type=text][data-col=accent]', 'Enter');
   assert.equal(await css('.logo .ar', 'backgroundColor'), 'rgb(255, 136, 0)');
-  assert.match(await page.innerText('[data-look=theme][data-v=sea]'), /Changed by you/);
   await page.locator('input[type=color][data-col=second]').evaluate(x => { x.id = 'same'; x.focus(); x.value = '#74324f'; x.dispatchEvent(new Event('input', { bubbles: true })); });
   assert.equal(await page.locator('#same').count(), 1, 'the chooser was drawn again while in use');
   assert.equal(await page.inputValue('input[type=text][data-col=second]'), '#74324f');
@@ -1034,6 +1115,8 @@ test('a theme, light or dark, a colour and fonts can be chosen, are kept, and ca
   await drag('#ffeedd');
   assert.deepEqual([(await saved()).mode, (await saved()).own.sea.paper], ['light', { 0: '#ffeedd', 1: '#101030' }]);
 
+  await page.click('[data-look=back]'); assert.deepEqual([(await saved()).mode, (await saved()).own.sea.paper], ['dark', { 1: '#101030' }], 'a whole drag is one step back'); await page.click('[data-look=fwd]');
+  await page.click('[data-look=tab][data-v=theme]'); assert.match(await page.innerText('[data-look=theme][data-v=sea]'), /Changed by you/); await page.click('[data-look=tab][data-v=fonts]');
   await page.click('[data-look=font][data-k=ar][data-v=amiri]'); await page.click('[data-look=font][data-k=ui][data-v=andika]');
   await page.reload();
   assert.equal(await css('body', 'backgroundColor'), 'rgb(255, 238, 221)');
@@ -1159,24 +1242,25 @@ test('a word in the reader shows its other meanings, and everyday words are quiz
   assert.deepEqual(errors(), []);
 });
 
-test('the Qur’an version of the three steps switches on and off, with its own words and goal', async t => {
-  const { page, errors } = await openApp(t);
+test('the Qur’an round is in the Qur’an section, with its own words, goal and marks', async t => {
+  const { page, errors } = await openApp(t), go = async h => { await page.evaluate(h => { location.hash = h; }, h); await page.waitForTimeout(50); };
   await page.evaluate(() => { window.AL.E.S().skipPlace = true; location.hash = 'steps'; }); await page.click('[data-a=stepskip]'); await page.waitForSelector('.stepc');
-  const pace = () => page.evaluate(() => window.AL.steps.pace()), was = await pace();
-  await page.click('[data-a=stepmode]'); assert.match(await page.innerText('.stepcs'), /Qur’an’s common words[^]*Read the Qur’an[^]*Recite a short surah/);
+  const pace = () => page.evaluate(() => window.AL.steps.pace()), was = await pace(), dots = () => page.locator('.wk [aria-current] .on').count(), tab = () => page.getAttribute('#tabs a[aria-current]', 'data-r');
+  await go('quransteps'); assert.match(await page.innerText('.stepcs'), /Qur’an’s common words[^]*Read the Qur’an[^]*Recite a short surah/); assert.equal(await tab(), 'quranhome');
   await page.click('[aria-label="Fewer words"]'); const q = await pace(); assert.equal(q.goal, was.goal - 1); assert.equal(q.all, 500);
-  await page.click('[data-px=stepwords]');
+  await page.click('[data-px=stepwords]'); assert.equal(await tab(), 'quranhome');
   for (let i = 0; i < q.goal; i++) { await page.click('[data-px=turn]'); await page.click('[data-px=yes]'); }
-  await page.click('#main .pxend a[href="#steps"]'); await page.waitForSelector('.stepc');
-  assert.equal((await pace()).fresh, q.goal); assert.equal(await page.locator('.wk .now .words.on').count(), 1);
+  await page.click('#main .pxend a[href="#quransteps"]'); await page.waitForSelector('.stepc');
+  assert.equal((await pace()).fresh, q.goal); assert.equal(await dots(), 1);
   assert.equal(await page.evaluate(() => Object.keys(window.AL.E.S().cards || {}).length), 0, 'news words are left alone');
   await page.locator('.stepc').nth(2).locator('a').click(); await page.waitForSelector('#v7'); await page.click('.stepread [data-a=steprecite]');
   assert.match(await page.innerText('.stepread'), /Step 3 is done/);
-  await page.click('.stepread a[href="#steps"]'); await page.click('[data-a=stepmode]');
-  const back = await pace(); assert.deepEqual([back.goal, back.met], [was.goal, was.met]); assert.doesNotMatch(await page.innerText('.stepcs'), /Recite a short surah/);
+  await page.click('.stepread a[href="#quransteps"]'); await page.waitForSelector('.stepc'); assert.equal(await dots(), 2);
+  await go('steps'); const back = await pace(); assert.deepEqual([back.goal, back.met], [was.goal, was.met]); assert.doesNotMatch(await page.innerText('.stepcs'), /Recite a short surah/); assert.equal(await tab(), 'steps');
+  /* An everyday step leaves the Qur'an round as it was. */
+  await page.evaluate(() => { window.AL.E.stepDone('read'); window.AL.E.save(); window.AL.render(); }); assert.equal(await dots(), 3); await go('quransteps'); assert.equal(await dots(), 2);
   assert.deepEqual(errors(), []);
 });
-
 test('Translate with Claude: clicking a word offers others, and picking one changes only its sentence', async t => {
   const { page, errors } = await openApp(t);
   await page.addInitScript(() => {
@@ -1381,7 +1465,7 @@ test('vowel marks fade word by word, never in the Qur’an, and the fading can b
 test('words tapped in a story come back in review', async t => {
   const { page, errors } = await openApp(t);
   await passEverything(page);
-  await page.evaluate(() => { location.hash = 'stories'; }); await page.click('[data-a=story][data-s=r-cats][data-m=read]'); await page.waitForSelector('.story');
+  await page.evaluate(() => { location.hash = 'stories'; }); await page.click('[data-shelf=short] summary'); await page.click('[data-a=story][data-s=r-cats][data-m=read] >> visible=true'); await page.waitForSelector('.story');
   await page.click('.story .tok[data-l="1"][data-p="0"]');
   for (const q of [0, 1]) await page.click(`[data-a=sq][data-q="${q}"][data-o="0"]`);
   await page.click('[data-a=ssubmit]');
@@ -1467,9 +1551,9 @@ test('a plan in your own words goes through Claude, and only a sensible answer i
 test('the mystery opens after the letters, and its first chapter can be read to the end', async t => {
   const { page, errors } = await openApp(t);
   await page.evaluate(() => { location.hash = 'mystery'; }); await page.waitForSelector('#main h1');
-  assert.equal(await page.locator('button.mchap:not([disabled])').count(), 0, 'closed for a new learner');
+  assert.equal(await page.locator('button.mcase, button.mchap').count(), 0, 'closed for a new learner');
   await page.evaluate(() => { const { D, E } = window.AL; E.applyPlacement(D.UNITS.slice(0, 5).map(u => u.id)); E.save(); window.AL.render(); });
-  await page.click('[data-ms=open]');
+  assert.equal(await page.locator('button.mcase').count(), 3, 'three to choose from'); await page.click('.mcase[data-c=map]'); await page.click('[data-ms=open]');
   const c = await page.evaluate(() => window.AL.D.MYSTERY.chapters[0]);
   /* A wrong guess is never marked right, and the right one stays written under the word. */
   for (const [id] of c.find) {
@@ -1485,9 +1569,58 @@ test('the mystery opens after the letters, and its first chapter can be read to 
   for (const q of c.prove) { await opt(q[1]); await page.click(`.prove[data-l="${q[4]}"]`); await on(); }
   for (const r of c.reply) { for (let i = 0; i < r.ar.split(' ').length; i++) await page.click(`[data-ms=tile][data-i="${i}"]`); await page.click('[data-ms=check]'); await on(); }
   await page.waitForSelector('.mend'); assert.doesNotMatch(await page.innerText('#main'), BROKEN);
-  await page.click('[data-ms=home]'); assert.equal(await page.locator('button.mchap:not([disabled])').count(), 2, 'chapter 2 is open');
+  await page.click('[data-ms=case]'); assert.equal(await page.locator('button.mchap:not([disabled])').count(), 2, 'chapter 2 is open');
   assert.equal(await page.evaluate(() => { const { E } = window.AL, S = E.S(); return Object.keys(S.items).filter(id => !E.item(id)).length; }), 0, 'every word it schedules can be looked up');
   assert.deepEqual(errors(), []);
+});
+
+test('each stage of mysteries opens only when its unit is passed', async t => {
+  const { page, errors } = await openApp(t); const order = ['u5', 'u11', 'u9', 'u17', 'u22', 'u26'];
+  const count = () => page.evaluate(() => document.querySelectorAll('.mcase').length);
+  /* Everything but the units: points, words, a finished case, and a made-up button. */
+  await page.evaluate(() => { const { E } = window.AL, S = E.S(); E.award(5000, 'Check'); Object.values(E.ITEMS).forEach(i => { S.items[i.id] = { lvl: 6, due: E.today(), first: Date.now(), n: 9, ok: 9 }; }); E.save(); location.hash = 'mystery'; });
+  await page.waitForSelector('#main h1'); assert.equal(await count(), 0);
+  const force = n => page.evaluate(n => { const b = document.createElement('button'); b.dataset.ms = 'open'; b.dataset.n = n; document.body.append(b); b.click(); b.remove(); return !!document.querySelector('.mpapers'); }, n);
+  assert.equal(await force('bag.1'), false);
+  const units = await page.evaluate(() => window.AL.D.UNITS.filter(u => !u.branch).map(u => u.id)); let want = 0;
+  for (const u of units) {
+    await page.evaluate(u => { const { E } = window.AL; E.S().units[u] = { passed: Date.now(), best: 90, tries: 1 }; E.save(); window.AL.render(); }, u);
+    if (order.includes(u)) want += 3; assert.equal(await count(), want, `after ${u}`); assert.equal(await page.evaluate(u => window.AL.mystery.opens(u), u), order.includes(u) ? 3 : 0);
+  }
+  assert.equal(want, 18); assert.equal(await force('bag.2'), false, 'part 2 waits for part 1'); assert.deepEqual(errors(), []);
+});
+
+test('every case can be solved from its papers, from the first word to the last', async t => {
+  const { page, errors } = await openApp(t); await passEverything(page); await page.evaluate(() => { location.hash = 'mystery'; }); await page.waitForSelector('.mcase');
+  const stuck = await page.evaluate(() => {
+    const { D: { MYSTERY: M }, E } = window.AL, bad = [], $ = q => document.querySelector(q), all = q => [...document.querySelectorAll(q)];
+    const press = (el, what) => { if (!el || el.disabled) throw new Error(what); el.click(); if (/undefined|NaN|\[object/.test($('#main').innerText)) throw new Error('broken text: ' + what); };
+    const opt = v => press(all('.mtask .opt').find(o => o.dataset.o === v), 'choice ' + v), on = () => press($('[data-ms=next]'), 'next');
+    for (const k of M.cases) for (const c of k.parts) try {
+      if (c.n.endsWith('.1')) press($(`.mcase[data-n="${c.n}"]`), 'card');
+      for (const [id] of c.find) {
+        const tok = all('.tok.q[data-ms]').find(x => { const [p, l] = x.dataset.l.split('.'); return c.papers.find(q => q.id === p)?.lines[l - 1].w[x.dataset.i][1] === id; });
+        if (!tok) { press(all('[data-ms=tape]')[0], 'tape for ' + id); }
+        press(tok || all('.tok.q[data-ms]').find(x => { const [p, l] = x.dataset.l.split('.'); return c.papers.find(q => q.id === p).lines[l - 1].w[x.dataset.i][1] === id; }), 'word ' + id);
+        press(all('[data-ms=guess]').find(b => b.dataset.g === M.words[id][1].replace(/^\((.*)\)$/, '$1')), 'guess ' + id);
+      }
+      if ($('[data-ms=next]')) on();
+      for (const s of c.spot) for (const q of [s.q, ...s.drills]) { opt(q[1]); on(); }
+      for (const q of c.prove) { opt(q[1]); press($(`.prove[data-l="${q[4]}"]`), 'proof ' + q[4]); on(); }
+      if (c.puzzle) {
+        const line = id => { const [p, n] = id.split('.'); return k.parts.flatMap(x => x.papers).find(x => x.id === p).lines[n - 1]; };
+        if (c.puzzle.order) c.puzzle.order.forEach((x, i) => { if (!line(x)) throw new Error('strip ' + x); press($(`[data-ms=put][data-i="${i}"]`), 'strip ' + i); });
+        else c.puzzle.sort.flatMap(([, xs], g) => xs.map(() => g)).forEach((g, i) => press($(`[data-ms=sort][data-i="${i}"][data-g="${g}"]`), 'sort ' + i));
+        press($('[data-ms=check]'), 'check the puzzle'); on();
+      }
+      for (const r of c.reply) { r.ar.split(' ').forEach((_, i) => press($(`[data-ms=tile][data-i="${i}"]`), 'tile ' + i)); press($('[data-ms=check]'), 'check the reply'); on(); }
+      if (!$('.mend')) throw new Error('no ending');
+      if (c.n.endsWith('.1')) { press($('[data-ms=hunch]'), 'hunch'); press($('.mend [data-ms=open]'), 'part 2'); } else press($('.mend [data-ms=home]'), 'back to the list');
+    } catch (e) { bad.push(`${c.n}: ${e.message}`); break; }
+    const S = E.S(); Object.keys(S.items).filter(id => !E.item(id)).forEach(id => bad.push('cannot look up ' + id)); if (Object.keys(S.mystery.c).length !== 34) bad.push('not every part was saved');
+    return bad;
+  });
+  assert.deepEqual(stuck, []); assert.match(await page.innerText('#main'), /17 of 18 cases solved/); assert.deepEqual(errors(), []);
 });
 
 test('the plan for the day and the card on Path never offer the mystery twice', async t => {
@@ -1513,5 +1646,49 @@ test('lettering, words you already know and the extra verbs work', async t => {
   /* A question made from a line already read has one right answer among four. */
   const gap = await page.evaluate(() => { const { E, lines } = window.AL; Object.values(E.unitItems).flat().forEach(x => E.learn && !E.S().items[x.id] && E.learn(x.id)); window.AL.D.STORIES.forEach(s => { E.S().stories[s.id] = { read: 100 }; }); return Object.keys(E.S().items).map(id => E.item(id)).filter(x => x && x.kind === 'word' && lines.hasGap(x)).map(x => { const g = lines.gap(x); return [x.id, g.opts.length, g.opts.filter(o => o.ar === g.form).length, new Set(g.opts.map(o => o.ar)).size]; }); });
   assert.ok(gap.length > 40, `${gap.length} words with a line`); assert.deepEqual(gap.filter(g => g[1] !== 4 || g[2] !== 1 || g[3] !== 4), []);
+  assert.deepEqual(errors(), []);
+});
+
+test('the first opening asks four questions, makes a plan at the chosen pace, and then finds the level', async t => {
+  const { page, errors } = await openApp(t);
+  const main = () => page.innerText('#main'), plan = () => page.evaluate(() => { const { E, coach } = window.AL; return { ...E.S().settings.plan, start: coach.start(), pace: coach.pace() }; });
+  assert.match(await main(), /Question 1 of 4/); assert.equal(await page.locator('.askopt.sel').count(), 0, 'nothing looks chosen yet');
+  await page.click('[data-setup=pick][data-v=talk]'); await page.click('[data-setup=back]'); assert.equal(await page.getAttribute('[data-v=talk]', 'aria-pressed'), 'true');
+  await page.click('[data-v=talk]'); await page.click('[data-setup=pick][data-v="30"]'); await page.click('[data-setup=pick][data-v=say]');
+  const n = (await page.locator('.askopt b').allInnerTexts()).map(x => +x.match(/\d+/)[0]); assert.ok(n[0] < n[1] && n[1] < n[2], `the three starts differ: ${n}`);
+  await page.click('[data-setup=pick][data-v=easy]');
+  const p = await plan(); assert.deepEqual([p.why, p.min, p.like, p.start, p.pace], ['talk', 30, 'say', 'easy', n[0]]);
+  assert.match(await main(), /Find my level/);
+  await page.reload(); assert.match(await main(), /Your plan[\s\S]*Find my level/i, 'the plan is kept if the app closes here');
+  await page.click('[data-a=zero]'); await page.waitForSelector('.plancard');
+  await page.evaluate(() => { location.hash = 'steps'; }); await page.waitForSelector('.stepc'); assert.equal(await page.locator('.ask').count(), 0, 'Three steps does not ask again');
+  /* Later: another start, from the learning engine. */
+  await page.evaluate(() => { location.hash = 'start'; }); await page.waitForSelector('[data-v=talk].sel');
+  for (const v of ['talk', '30', 'say', 'quick']) await page.click(`[data-setup=pick][data-v="${v}"]`);
+  assert.equal((await plan()).pace, n[2]); assert.match(await main(), /See today’s plan/);
+  await page.click('.planready a[href="#path"]'); await page.waitForSelector('.plancard');
+  await page.evaluate(() => { location.hash = 'start'; }); await page.waitForSelector('.ask'); await page.click('[data-setup=skip]'); await page.waitForFunction(() => location.hash === '#engine'); assert.equal((await plan()).pace, n[2], 'cancelling changes nothing');
+  assert.doesNotMatch(await main(), BROKEN); assert.deepEqual(errors(), []);
+});
+
+test('skipping the first questions still gives a plan', async t => {
+  const { page, errors } = await openApp(t);
+  await page.click('[data-setup=skip]'); assert.match(await page.innerText('.planready'), /20 minutes/); assert.deepEqual(errors(), []);
+});
+
+test('hours count while the app is used or playing, and stop when it is left alone', async t => {
+  const { page, errors } = await openApp(t);
+  await page.clock.install(); await page.evaluate(() => { window.AL.E.S().skipPlace = true; }); await page.reload();
+  const total = () => page.evaluate(() => { window.AL.hours.count(); return window.AL.hours.sums().total; });
+  const saved = await page.evaluate(() => localStorage.getItem('arabic-lab-v1'));
+  await page.clock.runFor(60e3); let n = await total(); assert.ok(n >= 59 && n <= 62, `a minute: ${n}`);
+  assert.equal(await page.evaluate(() => localStorage.getItem('arabic-lab-v1')), saved, 'counting never saves the progress');
+  await page.clock.runFor(20 * 60e3); n = await total(); assert.ok(n >= 165 && n <= 200, `stops after three minutes: ${n}`);
+  await page.evaluate(() => { window.AL.E.audible = () => true; location.hash = 'surah/112'; }); await page.clock.runFor(10 * 60e3); const m = await total(); assert.ok(Math.abs(m - n - 600) < 20, `counts while playing: ${m - n}`);
+  assert.ok(await page.evaluate(() => window.AL.hours.sums().parts.quran) > 580);
+  await page.evaluate(() => { window.AL.E.audible = () => false; }); await page.reload(); assert.ok(await total() >= m, 'kept without a save');
+  await page.evaluate(() => { const { E } = window.AL; E.S().time.phone = { d: { '2026-01-05': 7200 }, p: { read: 7200 } }; E.S().study = { '2026-01-06': { s: 600, d: 1 } }; location.hash = 'me'; });
+  await page.waitForSelector('.hours'); const text = await page.innerText('.hours'); assert.match(text, /2 h 2\d min[\s\S]*5 January 2026/); assert.match(text, /Stories and listening/); assert.doesNotMatch(text, BROKEN);
+  assert.deepEqual(await page.evaluate(() => [0, 40, 1500, 3600, 11100, 475200].map(window.AL.hours.say)), ['0 min', 'Under a minute', '25 min', '1 h', '3 h 5 min', '132 hours']);
   assert.deepEqual(errors(), []);
 });

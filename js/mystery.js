@@ -1,22 +1,36 @@
-/* Arabic lab: the missing mapmaker (#mystery). A story in twelve chapters, told only through papers in Arabic: labels, letters, tickets, recordings.
+/* Arabic lab: mysteries (#mystery). Stories told only through papers in Arabic: labels, letters, tickets, recordings.
+   They come in six stages, three storylines to choose from in each, harder from stage to stage. A stage opens when its unit in STAGES is passed, and nothing
+   else opens one: no points, no setting, no other page. The missing mapmaker is one of the first three and has twelve chapters; the others have two parts each.
    In each chapter the learner works out the new words from the papers, spots a grammar pattern in lines just read, proves what happened with a line
-   from the papers, puts a puzzle together, and writes back. The words then join the ordinary reviews. Words: js/mystery-data.js (generated).
+   from the papers, puts a puzzle together, and writes back. The words then join the ordinary reviews. Words: js/mystery-data.js and js/cases-data.js (generated).
    Progress is S.mystery: c[chapter] = { w: words confirmed, s: patterns and drills, p: proofs, z: puzzle, r: replies, g: the guess at the end, d: when finished },
-   x[extra paper] = when read, h = best round for each lettering style (js/hands.js), l = best score for each set of labels (js/labels.js). */
+   where a chapter is 1 to 12 for the mapmaker and case.part for the rest (bag.1), x[extra paper] = when read, h = best round for each lettering style (js/hands.js),
+   l = best score for each set of labels (js/labels.js). */
 (function (AL) {
 const D = AL.D, E = AL.E, esc = E.esc, I = AL.L.I, X = AL.mystery = {}, M = D.MYSTERY, S = () => E.S();
 const KIND = { tag: 'Label', sign: 'Shop sign', sketch: 'Drawing', card: 'Card', receipt: 'Receipt', menu: 'Menu', note: 'Note', tape: 'Recording', photo: 'Photographs', form: 'Form', letter: 'Letter', ledger: 'List', plan: 'Plan', ticket: 'Ticket', timetable: 'Timetable', postcard: 'Postcard', telegram: 'Telegram', diary: 'Diary', recipe: 'Recipe', clipping: 'Newspaper', map: 'Map' };
 const STEPS = ['Work out the words', 'Spot the pattern', 'Find the proof', 'Solve the puzzle', 'Write back'];
 const NAME = 'The missing mapmaker', EGY = 11;
-const chapter = n => M.chapters[n - 1], got = n => ((S().mystery || {}).c || {})[n] || {}, extra = id => ((S().mystery || {}).x || {})[id];
+const STAGES = [
+  ['u5', 'First papers', 'Labels, lists and very short sentences.'],
+  ['u11', 'Look closely', 'Descriptions, positions and questions. The clues are in the details.'],
+  ['u9', 'What happened?', 'The past: who went where, and whose story doesn’t fit.'],
+  ['u17', 'Orders and habits', 'What people do, will do and must not do.'],
+  ['u22', 'Because, if, when', 'Longer sentences, and less help with the words. The last proof can be in either part.'],
+  ['u26', 'On the record', 'Newspapers, reports and officials who would rather not say who did it.']];
+const CASES = [{ id: 'map', stage: 1, t: NAME, ar: 'رَسَّامُ الْخَرَائِط', i: 'map', about: 'Alexandria, 1961. The mapmaker Yusuf Haddad locks his shop and is never seen in the city again. All that is left is a box of papers.', parts: M.chapters, extras: M.extras }, ...M.cases];
+const byN = {}, story = {}; CASES.forEach(k => k.parts.forEach((c, i) => { byN[c.n] = c; story[c.n] = { k, i }; }));
+const caseOf = c => story[c.n].k, pos = c => story[c.n].i, long = k => k.parts.length > 2, stageOpen = s => E.passed(STAGES[s - 1][0]), unitN = s => E.unit(STAGES[s - 1][0]).n, partOf = c => `${long(caseOf(c)) ? 'Chapter' : 'Part'} ${pos(c) + 1}`;
+const chapter = n => byN[n], got = n => ((S().mystery || {}).c || {})[n] || {}, extra = id => ((S().mystery || {}).x || {})[id];
 const store = () => { const m = S().mystery = S().mystery || {}; for (const k of ['c', 'x', 'h', 'l']) m[k] = m[k] || {}; return m; };
 const rec = n => { const c = store().c; return c[n] = c[n] || {}; };
 const mark = (n, k, v) => { const r = rec(n); r[k] = [...new Set([...(r[k] || []), v])]; };
 X.store = store;
-const open = n => E.passed('u5') && (n === 1 || !!got(n - 1).d), pic = i => i ? `<svg class="ic mpic" viewBox="0 0 24 24" aria-hidden="true">${M.pics[i]}</svg>` : '';
-const line = id => { const [p, n] = id.split('.'); for (const c of M.chapters) { const x = c.papers.find(y => y.id === p); if (x) return x.lines[n - 1]; } return null; };
-const paperOf = id => M.chapters.flatMap(c => c.papers).find(p => p.id === id.split('.')[0]);
+const open = n => { const { k, i } = story[n]; return stageOpen(k.stage) && (!i || !!got(k.parts[i - 1].n).d); }, solved = k => k.parts.every(c => got(c.n).d), begun = k => k.parts.some(c => got(c.n).w), current = k => k.parts.find(c => !got(c.n).d), pic = i => i ? `<svg class="ic mpic" viewBox="0 0 24 24" aria-hidden="true">${M.pics[i]}</svg>` : '';
+const line = id => { const [p, n] = id.split('.'); for (const c of Object.values(byN)) { const x = c.papers.find(y => y.id === p); if (x) return x.lines[n - 1]; } return null; };
+const paperOf = id => Object.values(byN).flatMap(c => c.papers).find(p => p.id === id.split('.')[0]);
 const drills = c => c.spot.flatMap((s, i) => [String(i), ...s.drills.map((_, j) => `${i}.${j}`)]);
+const stepsOf = c => STEPS.map((_, i) => i).filter(i => i !== 3 || c.puzzle);   /* some parts have no puzzle */
 const stage = c => { const r = got(c.n); return (r.w || []).length < c.find.length ? 0 : (r.s || []).length < drills(c).length ? 1 : (r.p || []).length < c.prove.length ? 2 : c.puzzle && !r.z ? 3 : (r.r || []).length < c.reply.length ? 4 : 5; };
 
 /* ---------- its words in the review schedule ----------
@@ -36,17 +50,23 @@ X.storyWords = () => Object.values(M.words).filter(w => w[3] !== 'name').map(([a
 const tag = c => c.n === EGY ? 'egy' : 'fusha', shown = (ar, t) => t === 'egy' ? ar : E.vow(ar, { tag: 'fusha' });
 
 /* For js/lines.js: the papers whose words are all worked out. */
-const readable = () => M.chapters.filter(c => stage(c) > 0);
+const readable = () => CASES.flatMap(k => k.parts).filter(c => stage(c) > 0);
 X.readKey = () => readable().length + ',' + M.extras.filter(x => extra(x.id)).length;
 X.readLines = () => readable().flatMap(c => c.papers.map(p => [p, tag(c)])).concat(M.extras.filter(x => extra(x.id)).map(x => [x, 'fusha'])).flatMap(([p, t]) => p.lines.filter(l => !l.ar.includes('←')).map(l => ({ title: p.t, ar: l.ar, tr: l.tr, en: l.en, tag: t, toks: l.w.map(w => [w[0], w[1] ? wordId(w[1]) : null, w[2]]) })));
 X.metWords = () => { const s = new Set(readable().flatMap(c => c.papers).flatMap(p => p.lines).flatMap(l => l.w.map(w => w[1]))); return [...s].filter(Boolean).map(k => M.words[k]); };
 
-/* What to do next, for Path and Three steps: { t, about, go }, or null. */
+/* What to do next, for Path and Three steps: { t, about, go }, or null. A case already begun comes first, then the cases of the newest stage with one not begun. */
 X.next = () => {
-  if (!E.passed('u5')) return null;
-  const c = M.chapters.find(c => !got(c.n).d); if (!c) return null; const r = got(c.n), k = stage(c);
-  return { t: `${NAME}: ${c.t}`, about: r.w ? `Chapter ${c.n}. Next: ${(k === 3 ? c.puzzle.t : STEPS[k]).toLowerCase()}.` : `Chapter ${c.n} of ${M.chapters.length}. ${c.about}`, begun: c.n > 1 || !!r.w, ar: c.ar, go: `data-ms="open" data-n="${c.n}"` };
+  const on = CASES.filter(k => stageOpen(k.stage)), last = k => Math.max(0, ...k.parts.map(c => got(c.n).d || 0)), k = on.filter(k => begun(k) && !solved(k)).sort((a, b) => last(b) - last(a))[0];
+  if (k) {
+    const c = current(k), r = got(c.n), st = stage(c), n = `${partOf(c)} of ${k.parts.length}`;
+    return { t: `${k.t}${long(k) ? `: ${c.t}` : ''}`, about: r.w ? `${n}. Next: ${(st === 3 ? c.puzzle.t : STEPS[st]).toLowerCase()}.` : `${n}. ${c.about}`, begun: true, ar: c.ar, go: `data-ms="open" data-n="${c.n}"` };
+  }
+  const fresh = on.filter(k => !begun(k)), s = Math.max(0, ...fresh.map(k => k.stage)), xs = fresh.filter(k => k.stage === s); if (!xs.length) return null;
+  return { t: xs.length > 1 ? `${xs.length} cases to choose from` : xs[0].t, about: xs.length > 1 ? `Stage ${s}: ${xs.map(k => k.t).join(', ')}.` : xs[0].about, begun: false, ar: xs[0].ar, go: 'data-ms="cases"' };
 };
+/* For the end of a checkpoint: how many cases this unit opens. */
+X.opens = unit => { const s = STAGES.findIndex(x => x[0] === unit) + 1; return s ? CASES.filter(k => k.stage === s).length : 0; };
 
 /* ---------- one chapter ---------- */
 let run = null;
@@ -83,10 +103,10 @@ const panel = c => {
     const f = c.find.find(x => x[0] === w[1]), help = run.nudge[w[1]] || 0, right = gloss(w[1]), all = left(c).map(x => gloss(x[0])).concat(c.decoys);
     const opts = help > 1 ? [right, mixed(all.filter(x => x !== right), w[1])[0]] : all;
     return `<div class="glossbar card mpanel run-off" role="region" aria-label="What does it mean?">${head}<p class="mask">What could it mean here?</p><div class="chips">${mixed(opts, c.t).map(g => `<button class="btn sm${run.g[w[1]] === g ? ' b' : ''}" data-ms="guess" data-w="${w[1]}" data-g="${esc(g)}" aria-pressed="${run.g[w[1]] === g}">${esc(g)}</button>`).join('')}</div>
-      ${help ? `<p class="note">${esc(f[1])}</p>` : ''}<div class="row">${help < 2 ? `<button class="btn sm" data-ms="nudge" data-w="${w[1]}">${help ? 'Narrow it to two' : 'Where should I look?'}</button>` : ''}${run.g[w[1]] ? `<button class="btn sm" data-ms="unguess" data-w="${w[1]}">Rub it out</button>` : ''}</div></div>`;
+      ${help ? `<p class="note">${esc(f[1])}</p>` : ''}<div class="row">${help < (caseOf(c).stage > 4 ? 1 : 2) ? `<button class="btn sm" data-ms="nudge" data-w="${w[1]}">${help ? 'Narrow it to two' : 'Where should I look?'}</button>` : ''}${run.g[w[1]] ? `<button class="btn sm" data-ms="unguess" data-w="${w[1]}">Rub it out</button>` : ''}</div></div>`;
   }
   const parts = w[4] ? [...w[4][0], [null], ...w[4][1]].map(p => p[0] ? `<li><span class="ar">${esc(p[0])}</span> ${esc(p[1])}</li>` : `<li><span class="ar">${esc(e[0])}</span> ${esc(e[1])}</li>`).join('') : '';
-  const kinds = { v: 'verb', n: 'noun', adj: 'adjective', prep: 'preposition', pron: 'pronoun', q: 'question word', name: 'name', num: 'number', eg: 'Egyptian' };
+  const kinds = { v: 'verb', vp: 'verb', n: 'noun', adj: 'adjective', prep: 'preposition', pron: 'pronoun', q: 'question word', name: 'name', num: 'number', eg: 'Egyptian' };
   return `<div class="glossbar card mpanel" role="status">${head}<p class="mmean"><b>${esc(w[2])}</b> <span class="mut">${[kinds[e[3]] || 'small word', w[5] && w[5].replace(' · ', ', ')].filter(Boolean).join(' · ')}</span></p>
     ${parts ? `<ul class="mparts">${parts}</ul>` : E.norm(e[0]) !== E.norm(word) ? `<p>From <span class="ar">${esc(e[0])}</span>, ${esc(e[1])}</p>` : ''}${e[6] ? `<p class="mut">${esc(e[6])}</p>` : ''}${AL.lines.about(wordId(w[1]), l.ar)}</div>`;
 };
@@ -124,47 +144,64 @@ const task = c => {
     return `<h2>${esc(z.t)}</h2><p>${esc(z.q)}</p><ul class="mstrips">${list.map(x => `<li class="${run.sort[x.i] === undefined ? '' : 'in'}"><span class="ar" lang="ar">${esc(x.ar)}</span>${en(x)}<div class="row">${z.sort.map(([g], n) => `<button class="btn sm${run.sort[x.i] === n ? ' b' : ''}" data-ms="sort" data-i="${x.i}" data-g="${n}" aria-pressed="${run.sort[x.i] === n}">${esc(g)}</button>`).join('')}${hide(x)}</div></li>`).join('')}</ul>${run.note ? `<p class="note" role="status">${esc(run.note)}</p>` : ''}<div class="row mgo"><button class="btn p" data-ms="check" ${Object.keys(run.sort).length === all.length ? '' : 'disabled'}>Check</button></div>`;
   }
   const q = c.reply[run.at1], tiles = mixed(q.ar.split(' ').concat(q.extra).map((t, i) => ({ t, i })), c.t + run.at1, x => x.t + x.i);
-  if (run.said) return `<h2>${STEPS[4]}</h2><p>${esc(q.q)}</p><div class="slot ar mslot">${esc(q.ar)}</div><p class="tr mcount">${esc(q.tr)}</p><div class="row mgo"><button class="play sm" data-a="say" data-t="${esc(q.ar)}" aria-label="Play">${I('play')}</button>${AL.lines.aloud(q.ar)}</div><p class="note gold" role="status">${esc(q.then)}</p>${go(run.at1 + 1 < c.reply.length ? 'Next' : 'Close the chapter')}`;
+  if (run.said) return `<h2>${STEPS[4]}</h2><p>${esc(q.q)}</p><div class="slot ar mslot">${esc(q.ar)}</div><p class="tr mcount">${esc(q.tr)}</p><div class="row mgo"><button class="play sm" data-a="say" data-t="${esc(q.ar)}" aria-label="Play">${I('play')}</button>${AL.lines.aloud(q.ar)}</div><p class="note gold" role="status">${esc(q.then)}</p>${go(run.at1 + 1 < c.reply.length ? 'Next' : long(caseOf(c)) ? 'Close the chapter' : pos(c) ? 'Close the case' : 'Close the file')}`;
   return `<h2>${STEPS[4]}</h2><p>${esc(q.q)}</p><div class="slot ar mslot">${esc(run.built.map(i => tiles.find(x => x.i === i).t).join(' '))}</div><div class="tiles">${tiles.map(x => `<button class="tile wtile" data-ms="tile" data-i="${x.i}" ${run.built.includes(x.i) ? 'disabled' : ''}>${esc(shown(x.t, tag(c)))}</button>`).join('')}</div>
     ${run.note ? `<p class="note" role="status">${esc(run.note)}</p>` : ''}<div class="row mgo"><button class="btn" data-ms="untile" ${run.built.length ? '' : 'disabled'}>${I('back')} Undo</button>${run.tries > 1 ? '<button class="btn" data-ms="first">Place the first word</button>' : ''}<button class="btn p" data-ms="check" ${run.built.length ? '' : 'disabled'}>Check</button></div>`;
 };
 const guessed = c => c.hunch && c.hunch.q[got(c.n).g + 1];
 /* The end of a chapter: what is known now, what earlier questions came to, and the one it leaves open. */
 const ending = c => {
-  const settled = M.chapters.filter(x => x.hunch && x.hunch.by === c.n && x.n < c.n), h = c.hunch, g = got(c.n).g, next = chapter(c.n + 1);
-  return `<div class="card peach"><p class="over">${run.fresh ? 'Chapter closed' : 'What you know so far'}</p><p class="mlog">${esc(c.log)}</p></div>
+  const k = caseOf(c), settled = k.parts.filter(x => x.hunch && x.hunch.by === c.n && pos(x) < pos(c)), h = c.hunch, g = got(c.n).g, next = k.parts[pos(c) + 1], others = next ? [] : CASES.filter(x => stageOpen(x.stage) && !solved(x));
+  return `<div class="card peach"><p class="over">${!next ? 'Case solved' : run.fresh ? `${long(k) ? 'Chapter' : 'File'} closed` : 'What you know so far'}</p><p class="mlog">${esc(c.log)}</p></div>
     ${settled.length ? `<div class="card"><h2>${settled.length === 1 ? 'A question settled' : 'Questions settled'}</h2><ul class="mset">${settled.map(x => `<li><b>${esc(x.hunch.q[0])}</b> ${guessed(x) ? `<span class="mut">${got(x.n).g === 0 ? 'You guessed it' : 'You guessed'}: ${esc(guessed(x))}.</span> ` : ''}${esc(x.hunch.truth)}</li>`).join('')}</ul></div>` : ''}
-    ${h ? `<div class="card yel"><h2>${esc(h.q[0])}</h2><p>${g === undefined ? 'Nobody knows yet, so there is no wrong answer. What do you think?' : `You think: <b>${esc(guessed(c))}</b>. ${got(h.by).d ? esc(h.truth) : 'A later chapter will tell.'}`}</p>${g === undefined ? `<div class="chips">${mixed([0, 1, 2], c.t).map(i => `<button class="btn" data-ms="hunch" data-i="${i}">${esc(h.q[i + 1])}</button>`).join('')}</div>` : ''}</div>` : ''}
-    <div class="card learnbar"><div>${c.next ? `<b>Next: ${esc(next.t)}</b><span class="mut">${esc(c.next)}</span>` : '<b>That was the last paper.</b><span class="mut">Its words keep coming back in your reviews.</span>'}</div><div class="row">${next ? `<button class="btn p" data-ms="open" data-n="${next.n}">Next chapter</button>` : ''}${AL.steps.back()}</div></div>`;
+    ${h ? `<div class="card yel"><h2>${esc(h.q[0])}</h2><p>${g === undefined ? 'Nobody knows yet, so there is no wrong answer. What do you think?' : `You think: <b>${esc(guessed(c))}</b>. ${got(h.by).d ? esc(h.truth) : long(k) ? 'A later chapter will tell.' : 'Part 2 will tell.'}`}</p>${g === undefined ? `<div class="chips">${mixed([0, 1, 2], c.t).map(i => `<button class="btn" data-ms="hunch" data-i="${i}">${esc(h.q[i + 1])}</button>`).join('')}</div>` : ''}</div>` : ''}
+    <div class="card learnbar"><div>${next ? `<b>Next: ${esc(next.t)}</b><span class="mut">${esc(c.next)}</span>` : `<b>That was the last paper.</b><span class="mut">Its words keep coming back in your reviews.${others.length ? ` ${others.length} more ${others.length === 1 ? 'case is' : 'cases are'} open.` : ''}</span>`}</div><div class="row">${next ? `<button class="btn p" data-ms="open" data-n="${next.n}">${long(k) ? 'Next chapter' : 'Part 2'}</button>` : `<button class="btn p" data-ms="home">${others.length ? 'Choose another case' : 'All cases'}</button>`}${AL.steps.back()}</div></div>`;
 };
 const chapterPage = () => {
-  const c = chapter(run.n), k = run.k = run.said ? run.k : stage(c), done = k === 5; if (!run.said) run.at1 = now(c);
-  return `<header class="phead"><div class="ptop"><button class="crumb" data-ms="home">${NAME}</button></div><div class="chead"><div><p class="over">Chapter ${c.n} of ${M.chapters.length}${c.n === EGY ? ' <span class="tag-egy">Egyptian</span>' : ''}</p><h1>${esc(c.t)}</h1></div><span class="ar">${esc(c.ar)}</span></div><p class="lead">${esc(c.about)}</p></header>
-  ${done ? `<div class="mend">${ending(c)}</div>` : `<div class="msteps" role="img" aria-label="Step ${k + 1} of 5: ${STEPS[k]}">${STEPS.map((_, i) => `<i class="${i < k ? 'did' : i === k ? 'on' : ''}"></i>`).join('')}</div><section class="card mtask${run.proof ? ' stick' : ''} run-off">${task(c)}</section>`}
-  <div class="sec"><div class="chead"><h2>The papers</h2>${run.proof ? '' : `<div class="row">${AL.lines.underBtn()}</div>`}</div>${run.proof || c.n === EGY ? '' : `<div class="ctls">${AL.parts.vowBar()}</div>`}<div class="mpapers">${c.papers.map(p => paper(c, p)).join('')}</div></div>${run.proof ? '' : panel(c)}`;
+  const c = chapter(run.n), kase = caseOf(c), k = run.k = run.said ? run.k : stage(c), done = k === 5, steps = stepsOf(c), step = steps.indexOf(k); if (!run.said) run.at1 = now(c);
+  /* From stage 5 the proof can be in the first part too, so its papers are there to search. */
+  const papers = run.proof && kase.stage > 4 ? kase.parts.slice(0, pos(c) + 1).flatMap(x => x.papers) : c.papers;
+  return `<header class="phead"><div class="ptop"><button class="crumb" data-ms="${long(kase) ? 'case' : 'home'}" data-c="${kase.id}">${long(kase) ? NAME : 'Mysteries'}</button></div><div class="chead"><div><p class="over">${long(kase) ? '' : `${esc(kase.t)} · `}${partOf(c)} of ${kase.parts.length}${c.n === EGY ? ' <span class="tag-egy">Egyptian</span>' : ''}</p><h1>${esc(c.t)}</h1></div><span class="ar">${esc(c.ar)}</span></div><p class="lead">${esc(c.about)}</p></header>
+  ${done ? `<div class="mend">${ending(c)}</div>` : `<div class="msteps" style="grid-template-columns:repeat(${steps.length},1fr)" role="img" aria-label="Step ${step + 1} of ${steps.length}: ${STEPS[k]}">${steps.map((_, i) => `<i class="${i < step ? 'did' : i === step ? 'on' : ''}"></i>`).join('')}</div><section class="card mtask${run.proof ? ' stick' : ''} run-off">${task(c)}</section>`}
+  <div class="sec"><div class="chead"><h2>The papers</h2>${run.proof ? '' : `<div class="row">${AL.lines.underBtn()}</div>`}</div>${run.proof || c.n === EGY ? '' : `<div class="ctls">${AL.parts.vowBar()}</div>`}<div class="mpapers">${papers.map(p => paper(c, p)).join('')}</div></div>${run.proof ? '' : panel(c)}`;
 };
 const extraPage = () => {
   const x = M.extras.find(y => y.id === run.x), q = x.q;
-  return `<header class="phead"><div class="ptop"><button class="crumb" data-ms="home">${NAME}</button></div><h1>${esc(x.t)}</h1><p class="lead">An extra paper, using words you have already worked out.</p></header>
+  return `<header class="phead"><div class="ptop"><button class="crumb" data-ms="case" data-c="map">${NAME}</button></div><h1>${esc(x.t)}</h1><p class="lead">An extra paper, using words you have already worked out.</p></header>
   <div class="ctls">${AL.lines.underBtn()}</div><div class="mpapers one">${paper(null, x)}</div>
-  <section class="card mtask run-off">${quiz(q, x.id, `<p class="note gold" role="status">${mix(q[1])}. That’s the one.</p><div class="row mgo"><button class="btn p" data-ms="home">Back to the mystery</button>${AL.steps.back()}</div>`)}</section>${panel(null)}`;
+  <section class="card mtask run-off">${quiz(q, x.id, `<p class="note gold" role="status">${mix(q[1])}. That’s the one.</p><div class="row mgo"><button class="btn p" data-ms="case" data-c="map">Back to the mystery</button>${AL.steps.back()}</div>`)}</section>${panel(null)}`;
 };
 
-/* ---------- the front page ---------- */
-const home = () => {
-  const { libHead, wlist } = AL.parts, ready = E.passed('u5'), done = M.chapters.filter(c => got(c.n).d), nx = X.next(), papers = M.chapters.reduce((n, c) => n + c.papers.length, 0);
-  const lead = `Alexandria, 1961. The mapmaker Yusuf Haddad locks his shop and is never seen in the city again. All that is left is a box of papers, every one of them in Arabic. Work out what they say, and what happened.`;
-  const chap = c => { const r = got(c.n), can = open(c.n), k = stage(c); return `<li><button class="card mchap${r.d ? ' did' : nx && can ? ' cur' : ''}" data-ms="open" data-n="${c.n}" ${can ? '' : 'disabled'}>${pic(c.i)}<span><small>Chapter ${c.n}${c.n === EGY ? ' · Egyptian' : ''}</small><b>${can ? esc(c.t) : 'Not found yet'}</b><small class="mut">${r.d ? 'Closed. Read it again' : !can ? '' : r.w ? `Step ${k + 1} of 5` : `${c.find.length} words to work out`}</small></span>${can ? `<span class="ar">${esc(c.ar)}</span>` : ''}</button></li>`; };
-  const more = M.extras.filter(x => got(x.after).d);
-  return `${libHead('mystery', lead)}
-  ${!ready ? `<div class="card yel"><h3>Opens after Unit 5</h3><p>By then you can read every letter and vowel mark, which is all the first chapter needs. Until then, warm up on words you already know.</p><a class="btn p" href="#labels">Words you already know</a></div>`
-    : nx ? `<div class="card peach learnbar"><div><b>${esc(nx.t.replace(NAME + ': ', ''))}</b><span class="mut">${esc(nx.about)}</span></div><button class="btn p" ${nx.go}>${nx.begun ? 'Carry on' : 'Open the box'}</button></div>` : `<div class="card sage"><h3>You have read the whole box</h3><p>Every chapter is still here to read again, and its words keep coming back in your reviews.</p></div>`}
+/* ---------- one case ---------- */
+const casePage = () => {
+  const k = CASES.find(x => x.id === run.c), done = k.parts.filter(c => got(c.n).d), cur = current(k), papers = k.parts.reduce((n, c) => n + c.papers.length, 0), more = (k.extras || []).filter(x => got(x.after).d);
+  const chap = c => { const r = got(c.n), can = open(c.n), s = stepsOf(c); return `<li><button class="card mchap${r.d ? ' did' : can ? ' cur' : ''}" data-ms="open" data-n="${c.n}" ${can ? '' : 'disabled'}>${pic(c.i)}<span><small>${partOf(c)}${c.n === EGY ? ' · Egyptian' : ''}</small><b>${can ? esc(c.t) : 'Not found yet'}</b><small class="mut">${r.d ? 'Closed. Read it again' : !can ? '' : r.w ? `Step ${s.indexOf(stage(c)) + 1} of ${s.length}` : `${c.find.length} words to work out`}</small></span>${can ? `<span class="ar">${esc(c.ar)}</span>` : ''}</button></li>`; };
+  return `<header class="phead"><div class="ptop"><button class="crumb" data-ms="home">Mysteries</button></div><div class="chead"><div><p class="over">Stage ${k.stage}</p><h1>${esc(k.t)}</h1></div><span class="ar">${esc(k.ar)}</span></div><p class="lead">${esc(k.about)}</p></header>
+  ${cur ? `<div class="card peach learnbar"><div><b>${esc(cur.t)}</b><span class="mut">${esc(cur.about)}</span></div><button class="btn p" data-ms="open" data-n="${cur.n}">${begun(k) ? 'Carry on' : 'Open the box'}</button></div>` : `<div class="card sage"><h3>Case solved</h3><p>Every paper is still here to read again, and its words keep coming back in your reviews.</p></div>`}
   ${done.length ? `<div class="sec"><h2>The story so far</h2><div class="card"><ol class="mstory">${done.map(c => `<li>${esc(c.log)}${guessed(c) && !got(c.hunch.by).d ? `<small class="mut">Still open: ${esc(c.hunch.q[0])} You think: ${esc(guessed(c).toLowerCase())}.</small>` : ''}</li>`).join('')}</ol></div></div>` : ''}
-  <div class="sec"><h2>Chapters</h2><ol class="mchaps">${M.chapters.map(chap).join('')}</ol></div>
-  ${more.length ? `<div class="sec"><h2>Extra papers</h2><p class="lead">Short ones that turned up along the way. No new words to work out.</p><div class="card">${wlist(more.map(x => `<li class="wr"><div class="w-en"><b>${esc(x.t)}</b><small>${KIND[x.kind]}, ${x.lines.length} lines${extra(x.id) ? ' · read' : ''}</small></div><button class="btn sm${extra(x.id) ? '' : ' p'}" data-ms="extra" data-x="${x.id}">${extra(x.id) ? 'Read again' : 'Read'}</button></li>`))}</div></div>` : ''}
-  <details class="card fold about"><summary><b>About this story</b></summary><p>Everyone and everything in it is made up. There are ${papers} papers and ${M.chapters.reduce((n, c) => n + c.find.length, 0)} words to work out, and each one then comes back in your ordinary reviews. Chapter 11 is in Egyptian; the rest is Standard Arabic.</p><p><b>The Arabic has not been checked by a teacher yet.</b></p><p class="mut">The story comes from Athar, Mohid’s own app. Pictures: Lucide (ISC licence).</p></details>`;
+  <div class="sec"><h2>${long(k) ? 'Chapters' : 'Parts'}</h2><ol class="mchaps">${k.parts.map(chap).join('')}</ol></div>
+  ${more.length ? `<div class="sec"><h2>Extra papers</h2><p class="lead">Short ones that turned up along the way. No new words to work out.</p><div class="card">${AL.parts.wlist(more.map(x => `<li class="wr"><div class="w-en"><b>${esc(x.t)}</b><small>${KIND[x.kind]}, ${x.lines.length} lines${extra(x.id) ? ' · read' : ''}</small></div><button class="btn sm${extra(x.id) ? '' : ' p'}" data-ms="extra" data-x="${x.id}">${extra(x.id) ? 'Read again' : 'Read'}</button></li>`))}</div></div>` : ''}
+  <p class="mut">${papers} papers, ${k.parts.reduce((n, c) => n + c.find.length, 0)} words to work out.${long(k) ? ' Chapter 11 is in Egyptian; the rest is Standard Arabic.' : ''}</p>`;
 };
-X.page = () => !run ? home() : run.x ? extraPage() : chapterPage();
+
+/* ---------- the front page: every stage, the newest open one first ---------- */
+const caseCard = k => {
+  const c = current(k), on = begun(k);
+  return `<li><button class="card mcase${!c ? ' did' : on ? ' cur' : ''}" data-ms="${!c || long(k) ? 'case' : 'open'}" data-c="${k.id}"${c ? ` data-n="${c.n}"` : ''}><span class="mcasetop">${pic(k.i)}<span class="ar">${esc(k.ar)}</span></span><b>${esc(k.t)}</b><span class="mut">${esc(k.about)}</span><small>${!c ? '✓ Solved. Read it again' : on ? `Carry on: ${partOf(c).toLowerCase()} of ${k.parts.length}` : long(k) ? `${k.parts.length} chapters, the long one` : `${k.parts.length} parts`}</small></button></li>`;
+};
+const home = () => {
+  const all = STAGES.map((_, i) => i + 1), on = all.filter(stageOpen), shut = all.filter(s => !stageOpen(s)), of = s => CASES.filter(k => k.stage === s), newest = Math.max(0, ...on);
+  const block = s => {
+    const xs = of(s), left = xs.filter(k => !solved(k)).length, [, t, about] = STAGES[s - 1], body = `<ol class="mcases">${xs.map(caseCard).join('')}</ol>`;
+    return s === newest || xs.some(k => begun(k) && !solved(k)) ? `<section class="sec mstage"><p class="over">Stage ${s}</p><h2>${esc(t)}</h2><p class="lead">${esc(about)}</p>${body}</section>`
+      : `<details class="card fold mstage"><summary><b>Stage ${s}: ${esc(t)}</b><span class="mut">${left ? `${left} of ${xs.length} to solve` : 'All solved'}</span></summary>${body}</details>`;
+  };
+  return `${AL.parts.libHead('mystery', 'Every case is a bundle of papers in Arabic. Work out what they say, then prove what happened. Each stage has three, and you can take them in any order.')}
+  ${on.length ? `<p class="mut">${CASES.filter(solved).length} of ${CASES.length} cases solved</p>${on.slice().reverse().map(block).join('')}` : `<div class="card yel"><h3>The first three open after Unit 5</h3><p>By then you can read every letter and vowel mark, which is all they need. Until then, warm up on words you already know.</p><a class="btn p" href="#labels">Words you already know</a></div>`}
+  ${shut.length ? `<div class="sec"><h2>Sealed for now</h2><p class="lead">Each stage is harder than the last. Only passing its unit opens it.</p><div class="card"><ul class="wlist sided">${shut.map(s => `<li class="wr"><div class="w-en"><b>Stage ${s}: ${esc(STAGES[s - 1][1])}</b><small>${of(s).length} cases</small></div><span class="tag-unit">Unit ${esc(unitN(s))}</span></li>`).join('')}</ul></div></div>` : ''}
+  <details class="card fold about"><summary><b>About these stories</b></summary><p>Everyone and everything in them is made up. The words you work out come back in your ordinary reviews.</p><p><b>The Arabic has not been checked by a teacher yet.</b></p><p class="mut">The missing mapmaker comes from Athar, Mohid’s own app. The others were written for Arabic lab. Pictures: Lucide (ISC licence).</p></details>`;
+};
+X.page = () => !run ? home() : run.x ? extraPage() : run.c ? casePage() : chapterPage();
 
 /* ---------- what happens on a tap ---------- */
 const confirm = c => {
@@ -174,22 +211,23 @@ const confirm = c => {
     const id = wordId(k), lvl = (E.rec(id) || {}).lvl || 0; mark(c.n, 'w', k); delete run.g[k];
     if (id && E.item(id)) E.grade(id, true, { how: 'pick', helped: (run.nudge[k] || 0) > 1 || lvl >= 2 }); E.skill('vocab', true);
   });
-  run.tok = null; E.award(3 * right.length, `${NAME}: ${right.length} words worked out`);
+  run.tok = null; E.award(3 * right.length, `${caseOf(c).t}: ${right.length} words worked out`);
   run.note = left(c).length ? `${right.length === 3 ? 'Those three fit' : 'Those fit'}: ${right.map(k => `${M.words[k][0]} ${gloss(k)}`).join(', ')}.` : '';
   if (!left(c).length) { E.stepDone('read'); window.scrollTo(0, 0); }
 };
 const right = c => {   /* a question of this step answered: record it and wait for Next */
   const k = run.k; run.said = true; run.note = '';
-  if (k === 1) mark(c.n, 's', run.at1); else if (k === 2) mark(c.n, 'p', run.at1); else if (k === 3) { rec(c.n).z = 1; E.award(10, `${NAME}: ${c.puzzle.t}`); } else if (k === 4) mark(c.n, 'r', run.at1);
-  if (stage(c) === 5 && !got(c.n).d) { rec(c.n).d = Date.now(); run.fresh = true; E.stepDone('read'); E.award(20, `${NAME}: chapter ${c.n}`); E.checkBadges(); }
+  if (k === 1) mark(c.n, 's', run.at1); else if (k === 2) mark(c.n, 'p', run.at1); else if (k === 3) { rec(c.n).z = 1; E.award(10, `${caseOf(c).t}: ${c.puzzle.t}`); } else if (k === 4) mark(c.n, 'r', run.at1);
+  if (stage(c) === 5 && !got(c.n).d) { rec(c.n).d = Date.now(); run.fresh = true; E.stepDone('read'); E.award(20, `${caseOf(c).t}: ${partOf(c).toLowerCase()}`); E.checkBadges(); }
 };
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-ms]'); if (!b || b.disabled) return; const a = b.dataset.ms, c = run && run.n && chapter(run.n); let to = null;
   if (a === 'open' || a === 'extra') {
-    if (a === 'open') { if (!open(+b.dataset.n)) return; start(+b.dataset.n); } else { start(0); run.x = b.dataset.x; }
+    if (a === 'open') { if (!chapter(b.dataset.n) || !open(b.dataset.n)) return; start(b.dataset.n); } else { start(0); run.x = b.dataset.x; }
     window.scrollTo(0, 0); if (location.hash !== '#mystery') { X.coming = true; location.hash = 'mystery'; return; } to = 'h1';
   }
-  else if (a === 'home') { run = null; window.scrollTo(0, 0); }
+  else if (a === 'case') { start(0); run.c = b.dataset.c; window.scrollTo(0, 0); to = 'h1'; }
+  else if (a === 'home' || a === 'cases') { run = null; window.scrollTo(0, 0); if (location.hash !== '#mystery') { location.hash = 'mystery'; return; } to = 'h1'; }
   else if (a === 'tok') { run.tok = [b.dataset.l, +b.dataset.i]; to = `[data-ms=tok][data-l="${b.dataset.l}"][data-i="${b.dataset.i}"]`; E.say(lineAt(run.tok[0]).w[run.tok[1]][0].replace(/[؟،.!:]/g, '')); }
   else if (a === 'close') { to = run.tok && `[data-ms=tok][data-l="${run.tok[0]}"][data-i="${run.tok[1]}"]`; run.tok = null; }
   else if (a === 'guess') {
@@ -206,7 +244,7 @@ document.addEventListener('click', async e => {
     if (!run.bad.length || !ok) E.skill('reading', ok && !run.bad.length);
     if (!ok) run.bad.push(b.dataset.o);
     else if (run.x) { run.said = true; if (!extra(run.x)) { store().x[run.x] = Date.now(); E.award(10, `${NAME}: extra paper`); } E.stepDone('read'); }
-    else if (run.k === 2) { run.proof = true; run.bad = []; run.tok = null; run.tape = Object.fromEntries(c.papers.map(p => [p.id, true])); }
+    else if (run.k === 2) { run.proof = true; run.bad = []; run.tok = null; run.tape = Object.fromEntries(caseOf(c).parts.flatMap(x => x.papers).map(p => [p.id, true])); }
     else right(c);
     to = ok ? '[data-ms=next],.mtask [data-ms=home],[data-ms=line]' : '.opt:not(:disabled)';
   }

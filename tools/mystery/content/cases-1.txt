@@ -1,0 +1,555 @@
+== bag | 1 | The bag nobody claimed | الْحَقِيبَة | briefcase | Lost property, Tunis station. One old bag, one name on the label, and nothing inside that fits the name.
+# 1 | The label | الْبِطَاقَة | tag | A bag has been waiting on the shelf for three days. The clerk, Samir, has opened it and written down what he found.
+@doc bag1 | tag | Label on the handle | Blue ink, neat letters.
+حَقِيبَةُ لَيْلَى || Layla’s bag || i=bag
+مِنْ تُونِسَ إِلَى سُوسَة || From Tunis to Sousse || i=tram
+@doc bag2 | ledger | What was inside | Samir’s list, one line for each thing.
+كِتَابٌ كَبِير || A big book || i=book
+قَلَمٌ قَدِيم || An old pen || i=pencil
+قَمِيصُ رَجُل || A man’s shirt || i=shirt
+صُورَةُ بِنْت || A picture of a girl || i=photo
+@doc bag3 | note | Samir’s note | Stuck to the shelf.
+هٰذِهِ حَقِيبَةٌ قَدِيمَة || This is an old bag
+الِاسْمُ عَلَى الْحَقِيبَة: لَيْلَى || The name on the bag: Layla
+هٰذَا قَمِيصُ رَجُلٍ كَبِير || This is a big man’s shirt
+مَنْ هُوَ؟ || Who is he? || i=questionmark
+@unknown haqiba | The label is tied to it.
+@unknown kitab | It has a picture beside it on the list, and it is big.
+@unknown qalam | The list calls it old. You write with it.
+@unknown qamis | Samir says it is a man’s. Look at the picture.
+@unknown sura | The thing on the list that shows a girl.
+@unknown rajul | The shirt is his, and Samir asks who “he” is.
+@decoy shoe; mother; ticket
+@observe Two words for “this” | Samir writes هٰذَا قَمِيص but هٰذِهِ حَقِيبَة. Why does “this” change? | A bag is feminine | A bag is big | A bag is far away | Every Arabic noun is masculine or feminine, and “this” follows it. Most words that end in ة are feminine, so they take hādhihi.
+@ex bag3.1 bag3.3
+@drill ___ صُورَة | هٰذِهِ | هٰذَا | هُوَ
+@drill ___ كِتَابٌ كَبِير | هٰذَا | هٰذِهِ | هِيَ
+@finding Whose name is on the bag? | Layla’s | Samir’s | Nobody’s | bag1.1
+@finding What doesn’t fit the name? | The shirt is a man’s | The pen is old | The book is big | bag3.3
+@reply Write a line for Samir’s list: “This is an old picture.” | هٰذِهِ صُورَةٌ قَدِيمَة | هٰذَا قَدِيم | Samir adds it, and looks at the girl’s face again.
+@log A bag with Layla’s name on it holds a man’s shirt, a book, an old pen and a picture of a girl.
+@beat The label is new. The bag is not.
+@beat He packed a big book and only one shirt. He wasn’t staying long.
+@hunch Why is a man’s shirt in Layla’s bag? | It is her father’s bag | Two bags were swapped | Someone hid it there | The bag was her father’s. He wrote her name on it because he was on his way to her.
+@next Samir turns the picture over. There is writing on the back.
+# 2 | The picture | الصُّورَة | photo | The back of the picture, a letter that was inside the book, and one telephone call.
+@doc bag4 | photo | Back of the picture | The same blue ink as the label.
+هٰذِهِ بِنْتِي لَيْلَى || This is my daughter Layla || i=person.crop.square
+هِيَ طَبِيبَةٌ فِي سُوسَة || She is a doctor in Sousse || i=stethoscope
+@doc bag5 | letter | A letter inside the book | Folded at page one.
+بِنْتِي الْعَزِيزَة || My dear daughter
+هٰذَا الْكِتَابُ لَكِ || This book is for you || i=book
+الْقَلَمُ الْقَدِيمُ مِنْ جَدِّك || The old pen is from your grandfather || i=pencil
+أَنَا فِي الطَّرِيقِ إِلَيْك || I am on the road to you || i=road
+أَبُوكِ || Your father
+@doc bag6 | tape | The telephone call | Samir rings a hospital in Sousse.
+هَلْ أَنْتِ لَيْلَى؟ || Are you Layla? || s=Samir
+نَعَم، أَنَا لَيْلَى || Yes, I am Layla || s=Layla
+حَقِيبَتُكِ هُنَا || Your bag is here || s=Samir
+لَيْسَ عِنْدِي حَقِيبَة || I don’t have a bag || s=Layla
+هِيَ قَدِيمَةٌ وَكَبِيرَة || It is old and big || s=Samir
+هٰذِهِ حَقِيبَةُ أَبِي! || This is my father’s bag! || s=Layla
+@unknown bint | Someone wrote it on the back of a picture of a girl, and the letter opens with it.
+@unknown tabib | Her job. Samir finds her at a hospital.
+@unknown jadd | The pen is old, and it comes from someone in the family who is older still.
+@unknown tariq | The writer is on it now, between Tunis and Sousse.
+@unknown ab | He signs the letter with it.
+@decoy sister; teacher; sea
+@observe “Your”, to a woman | He writes جَدِّك to his daughter, and Samir says حَقِيبَتُكِ. What does ـكِ add? | your | my | her | The ending -ki means “your” when you speak to a woman, and -ka when you speak to a man. At the end of a sentence people often say just -k.
+@ex bag5.3 bag6.3
+@drill كِتَابُكِ | your book | my book | her book
+@drill أَبِي | my father | your father | her father
+@finding Who is the girl in the picture? | The writer’s daughter | Samir’s sister | The writer’s mother | bag4.1
+@finding Whose bag is it really? | Layla’s father’s | Layla’s | Her grandfather’s | bag6.6
+@reply Write a new label for Samir: “This is my father’s bag.” | هٰذِهِ حَقِيبَةُ أَبِي | هٰذَا لَيْلَى | Layla ties it on herself, that same evening.
+@log Case closed. The bag was her father’s. The name on it was not the owner’s: it was where he was going.
+@beat The same hand wrote the label, the picture and the letter.
+
+== cup | 1 | The second cup | الْكُوبُ الثَّانِي | cup.and.saucer | Omar’s grandmother lives alone in Amman. So why does she put out two cups every Friday?
+# 1 | A table for two | الطَّاوِلَة | table.furniture | Omar is seven, and he notices things. He has drawn his grandmother’s table and kept some papers from her kitchen.
+@doc cup1 | sketch | Omar’s drawing | Coloured pencil, with a line for each thing.
+هٰذَا كُوبٌ كَبِير || This is a big cup || i=cup.and.saucer
+هٰذَا كُوبٌ صَغِير || This is a small cup || i=mug
+هٰذَا كُرْسِيُّ جَدَّتِي || This is my grandmother’s chair || i=chair
+وَهٰذَا كُرْسِيُّ مَنْ؟ || And whose chair is this? || i=questionmark
+@doc cup2 | note | Shopping list | Under a magnet on the fridge. She has underlined the last line.
+شَايٌ وَسُكَّر || Tea and sugar || i=mug
+خُبْز || Bread || i=oven
+حَلِيب || Milk || i=drop
+سَمَكَةٌ صَغِيرَة || A small fish || i=fish
+@doc cup3 | note | From the neighbour | Pushed through the letter box.
+الْيَوْمَ يَوْمُ الْجُمُعَة || Today is Friday || i=calendar
+جَدَّتُكَ وَحْدَهَا فِي الْبَيْت || Your grandmother is alone in the house || i=house
+وَالْبَابُ مَفْتُوح || And the door is open || i=door.left.hand.open
+لِمَاذَا؟ || Why?
+@unknown kub | Omar drew two of them, one big and one small.
+@unknown jadda | It is her chair, and this whole case is about her.
+@unknown kursi | You sit on it. Omar has counted one too many.
+@unknown halib | It is on the list, and it is something to drink.
+@unknown samak | It is small, and she underlined it. Look at the picture.
+@unknown maftuh | The neighbour says it of the door, and it surprises her.
+@decoy window; grandfather; locked
+@observe No word for “is” | الْبَابُ مَفْتُوح means “The door is open”. Which word means “is”? | None of them | الْبَابُ | مَفْتُوح | Arabic doesn’t say “is” in the present. When the first word has al- and the second hasn’t, you have a whole sentence.
+@ex cup3.3 cup3.2
+@drill الْكُوبُ كَبِير | The cup is big | The big cup | A big cup
+@drill الْكُوبُ الْكَبِير | the big cup | The cup is big | a big cup
+@finding How many people live in the house? | One: she is alone | Two | Four | cup3.2
+@finding What is odd about the door? | It is open | It is small | It is new | cup3.3
+@reply Add a line to Omar’s drawing: “This is a small chair.” | هٰذَا كُرْسِيٌّ صَغِير | كَبِير بَاب | He draws it straight away, and leaves it empty.
+@log Every Friday his grandmother puts out two cups and two chairs and leaves the door open. She lives alone.
+@beat One cup is big and one is small. The two guests are not the same size.
+@beat Look at what is on the list. Not all of it goes with tea.
+@hunch Who is the second cup for? | An animal | A child | Someone she misses | For Qamar, a small white cat from the house near the mosque.
+@next Omar decides to ask her. He takes the recorder with him.
+# 2 | The guest | الضَّيْف | door.left.hand.open | One conversation, one poster from the street, and something very small on a ribbon.
+@doc cup4 | tape | Omar asks | A spoon goes round in a cup.
+جَدَّتِي، لِمَنْ هٰذَا الْكُوب؟ || Grandmother, who is this cup for? || s=Omar
+لِصَدِيقَتِي قَمَر || For my friend Qamar || s=Grandmother
+هَلْ هِيَ بِنْت؟ || Is she a girl? || s=Omar
+لَا يَا عُمَر! || No, Omar! || s=Grandmother
+هِيَ صَغِيرَةٌ وَجَمِيلَة || She is small and beautiful || s=Grandmother
+@doc cup5 | sign | A poster in the street | Handwritten, taped to a tree.
+أَيْنَ قَمَر؟ || Where is Qamar? || i=questionmark
+قِطَّةٌ بَيْضَاءُ صَغِيرَة || A small white cat || i=cat
+@doc cup6 | tag | Tag on a ribbon | No bigger than a coin.
+اِسْمِي قَمَر || My name is Qamar
+بَيْتِي بِجَانِبِ الْمَسْجِد || My house is beside the mosque || i=house
+@unknown sadiq | She calls Qamar this. What is a guest who comes every Friday?
+@unknown jamil | She says it of Qamar, fondly, after “small”.
+@unknown qitta | Look at the picture on the poster.
+@unknown ism | It comes right before “Qamar” on the tag.
+@unknown masjid | The house stands beside it. People go there on Fridays.
+@decoy brother; bird; school
+@observe The ending that means “my” | اِسْم is a name and بَيْت is a house. What does the ـِي add in اِسْمِي and بَيْتِي? | my | your | his | The ending -ī means “my”: ismī, my name; baytī, my house. The word then has no al-.
+@ex cup6.1 cup6.2 cup4.1
+@drill كُوبِي | my cup | your cup | a cup
+@drill my friend (a woman) | صَدِيقَتِي | صَدِيقَة | الصَّدِيقَة
+@finding Who is Qamar? | A white cat | Omar’s sister | A girl from school | cup5.2
+@finding Where does the guest live? | Beside the mosque | In Omar’s house | Beside the school | cup6.2
+@reply Write a caption for Omar’s next drawing: “My friend is beautiful.” | صَدِيقَتِي جَمِيلَة | بَيْتِي مَسْجِد | By evening there are three people at the table, and one cat under it.
+@log Case closed. The milk, the fish and the open door were for Qamar, a small white cat who already had a home, and preferred two.
+@beat A name isn’t always a person’s.
+
+== pnt | 2 | The painting that changed | اللَّوْحَة | image | A small museum in Damascus. A painting hangs where it always hung. A visitor says it is not the same one.
+# 1 | Two pictures | الصُّورَتَان | image | The museum’s own card, a visitor’s old photograph, and the night guard’s notebook.
+@doc pnt1 | card | The museum’s card | Beside the painting since the museum opened.
+لَوْحَةٌ قَدِيمَةٌ جِدًّا || A very old painting || i=image
+هٰذَا بَيْتٌ قَدِيمٌ أَمَامَ الْبَحْر || This is an old house in front of the sea || i=house
+فِي الْبَحْرِ ثَلَاثُ سُفُن || In the sea are three ships || n=٣; i=ship
+وَالشَّجَرَةُ طَوِيلَة || And the tree is tall || i=tree
+@doc pnt2 | photo | A visitor’s photograph | She took it last week, and wrote on the back.
+هٰذِهِ لَيْسَتِ اللَّوْحَةَ الْقَدِيمَة! || This is not the old painting!
+الشَّجَرَةُ قَصِيرَة || The tree is short || i=tree
+أَيْنَ السَّفِينَةُ الصَّغِيرَة؟ || Where is the small ship? || i=ship
+@doc pnt3 | note | The guard’s notebook | He writes down everything, even smells.
+الْبَابُ مُغْلَقٌ وَالنَّافِذَةُ مُغْلَقَة || The door is locked and the window is locked || i=lock
+اللَّوْحَةُ عَلَى الْحَائِط || The painting is on the wall
+لٰكِنَّ الْإِطَارَ جَدِيد || But the frame is new
+وَاللَّوْنُ الْأَزْرَقُ جَدِيد || And the blue colour is new || i=drop.fill
+@unknown lawha | The card is about it, and it hangs on the wall.
+@unknown safina | There are three on the sea. Look at the picture.
+@unknown shajara | Tall on the card and short in the photograph. Look at the picture.
+@unknown tawil | The card says it of the tree. The visitor says the opposite.
+@unknown qasir | The visitor says it of the tree. It is the opposite of the word on the card.
+@unknown nafidha | The guard checks it after the door.
+@unknown itar | It goes around a painting, and this one is new.
+@unknown lawn | “Blue” describes it.
+@decoy bird; heavy; key
+@observe An adjective copies its noun | The card says لَوْحَةٌ قَدِيمَة, and the visitor writes اللَّوْحَةَ الْقَدِيمَة. What did the adjective copy? | al- and the ة | only the ة | nothing | An adjective comes after its noun and copies two things from it: ة if the noun is feminine, and al- if the noun has it.
+@ex pnt1.1 pnt2.1 pnt2.3
+@drill the tall tree | الشَّجَرَةُ الطَّوِيلَة | الشَّجَرَةُ طَوِيلَة | شَجَرَةٌ طَوِيلَة
+@drill السَّفِينَةُ صَغِيرَة | The ship is small | the small ship | a small ship
+@finding What is missing from the painting now? | A ship | The house | The sea | pnt2.3
+@finding How did the thief get in? | Nothing shows it: everything was locked | Through the window | Through the roof | pnt3.1
+@finding What did the guard notice? | The frame is new | The painting is gone | The tree is tall | pnt3.3
+@reply Write it for the file: “The frame is new and the painting is old.” | الْإِطَارُ جَدِيدٌ وَاللَّوْحَةُ قَدِيمَة | قَصِيرَةٌ السَّفِينَة | That is what the museum hopes. You are not so sure.
+@log The painting on the wall has a short tree, one ship too few and fresh blue paint. Somebody hung a copy, and no lock was broken.
+@beat The card has not changed in years. The painting has.
+@beat Nothing was forced. Whoever did it was let in, or already had a key.
+@hunch Who changed the painting? | The man who makes the frames | The guard | The visitor | Nabil, who makes the frames. The old painting was in the back of his shop.
+@next A new frame has to come from somewhere. There is one frame shop in the street.
+# 2 | The frame shop | دُكَّانُ الْإِطَارَات | house | A bill, the shop’s own list, and two short conversations.
+@doc pnt4 | receipt | Bill to the museum | Dated the day before the photograph.
+إِطَارٌ جَدِيدٌ لِلْمُتْحَف || A new frame for the museum || n=١
+الدُّكَّانُ أَمَامَ الْمُتْحَف || The shop is in front of the museum || i=house
+نَبِيل || Nabil
+@doc pnt5 | ledger | What is in the shop | The page was torn out, and then put back.
+إِطَارَاتٌ كَثِيرَة || Many frames
+لَوْنٌ أَزْرَقُ وَلَوْنٌ أَبْيَض || Blue paint and white paint || i=drop.fill
+لَوْحَة: بَيْتٌ وَبَحْرٌ وَثَلَاثُ سُفُن || A painting: a house, a sea and three ships || n=١; i=ship
+@doc pnt6 | tape | The guard and Nabil | A shop bell. Someone is sanding wood.
+هَلْ هٰذَا دُكَّانُكَ؟ || Is this your shop? || s=Guard
+نَعَم، هٰذَا دُكَّانِي || Yes, this is my shop || s=Nabil
+مَا هٰذِهِ اللَّوْحَةُ الْكَبِيرَة؟ || What is this big painting? || s=Guard
+هٰذِهِ لَوْحَةٌ جَدِيدَة || This is a new painting || s=Nabil
+لَا، هٰذِهِ شَجَرَةٌ طَوِيلَة! || No, this is a tall tree! || s=Guard
+@unknown muthaf | The frame is for it, and it is where the painting hangs.
+@unknown dukkan | The bill and the guard both ask about it. Nabil sells frames there.
+@unknown kathir | The list says it of the frames. This is all he makes.
+@unknown azraq | A colour. The guard said it was new, and it is the colour of the sea.
+@unknown abyad | The other colour on the list.
+@decoy library; black; expensive
+@observe Asking a question | The guard says هَلْ هٰذَا دُكَّانُكَ؟ and مَا هٰذِهِ؟ Which word asks for a yes or a no? | هَلْ | مَا | هٰذَا | hal turns any sentence into a yes-or-no question and changes nothing else. mā asks “what”, when there is no verb.
+@ex pnt6.1 pnt6.3
+@drill ___ اللَّوْحَةُ جَدِيدَة؟ | هَلْ | مَا | أَيْنَ
+@drill مَا هٰذَا؟ | What is this? | Is this it? | Where is this?
+@finding Where is the old painting? | In the frame shop | On the museum wall | In the sea | pnt5.3
+@finding What gave Nabil away? | The tree in “his” painting is tall | The frame was too small | The window was open | pnt6.5
+@reply Tell the museum: “The old painting is in the shop.” | اللَّوْحَةُ الْقَدِيمَةُ فِي الدُّكَّان | جَدِيدَةٌ السُّفُن | It goes home across the street, under a blanket.
+@log Case closed. Nabil copied the painting when it came in for a new frame, and sent back the copy. He forgot one ship and cut the tree short.
+@beat He put the page back in his own list. He couldn’t bear a list that was wrong.
+
+== bak | 2 | Bread at the door | الْخُبْزُ عِنْدَ الْبَاب | oven | A street in Fez. Every morning, before anyone is awake, there is warm bread at four doors. Nobody knows who leaves it.
+# 1 | Four doors | أَرْبَعَةُ أَبْوَاب | door.left.hand.closed | The neighbours have been comparing notes. One of them has drawn the bread.
+@doc bak1 | plan | The street | One neighbour drew it from her window.
+هٰذَا شَارِعٌ قَصِير || This is a short street || i=road
+هٰذَا الْمَخْبَز. هُوَ كَبِير || This is the bakery. It is big || i=oven
+وَهٰذَا بَيْتُ الْخَبَّازِ حَسَن || And this is the house of Hassan the baker || i=house
+@doc bak2 | sketch | The bread | Drawn from life, and then eaten.
+خُبْزُ الْمَخْبَزِ كَبِير || The bakery’s bread is big || i=oven
+وَهٰذَا الْخُبْزُ صَغِير || And this bread is small || i=cookie
+هُوَ حَارٌّ وَلَذِيذ || It is hot and delicious || i=flame
+@doc bak3 | note | Notes from four doors | Four neighbours, one sheet of paper.
+الْخُبْزُ عِنْدَ بَابِي كُلَّ صَبَاح || The bread is at my door every morning || i=sunrise
+الْبَابُ الْأَوَّل: امْرَأَةٌ مَرِيضَة || The first door: a sick woman
+الْبَابُ الثَّانِي: رَجُلٌ فَقِير || The second door: a poor man
+شُكْرًا! مَنْ أَنْتَ؟ || Thank you! Who are you?
+@unknown shari | It is short, and the whole plan is a drawing of it.
+@unknown makhbaz | Hidden inside is kh-b-z, as in khubz. Look at the picture.
+@unknown khabbaz | It is Hassan’s job. The doubled letter in the middle marks a trade.
+@unknown harr | The bread was baked minutes ago.
+@unknown ladhidh | They ate it all.
+@unknown marid | The first door. Why might she not go out for bread?
+@unknown faqir | The second door. Why might he not buy bread?
+@decoy rich; cold; teacher
+@observe From one root | خُبْز is bread, مَخْبَز a bakery, خَبَّاز a baker. What stays the same? | The letters kh-b-z | The first letter | The number of letters | Most Arabic words grow from three letters. ma- often makes the place, and a doubled middle letter often makes the person whose job it is.
+@ex bak1.2 bak1.3 bak2.1
+@drill مَكْتَب, from k-t-b to write, is most likely… | an office | a writer | a letter
+@drill رَسَّام, from r-s-m to draw, is most likely… | an artist | a drawing | a studio
+@finding Why is it not the bakery’s own bread? | It is small | It is old | It is cold | bak2.2
+@finding What do the doors have in common? | People there need help | They belong to Hassan | They are new | bak3.3
+@reply Write under the drawing: “This bread is delicious.” | هٰذَا الْخُبْزُ لَذِيذ | هٰذِهِ فَقِير | All four neighbours sign it.
+@log Someone leaves small, hot loaves for people who are ill or poor. The bakery makes only big ones.
+@beat Whoever it is knows this street, and knows who is struggling.
+@beat The bread is still hot. The oven can’t be far away.
+@hunch Who leaves the bread? | The baker’s daughter | The baker | One of the four neighbours | Rim, the baker’s daughter, who is nine.
+@next It rained last night. For the first time, whoever it was left more than bread behind.
+# 2 | Small shoes | الْحِذَاءُ الصَّغِير | figure.walk | The street after the rain, the bakery early in the morning, and a page from a school notebook.
+@doc bak4 | note | After the rain | The woman with the window again.
+الشَّارِعُ أَبْيَض! || The street is white!
+هٰذَا دَقِيقٌ مِنَ الْمَخْبَز || This is flour from the bakery
+وَهٰذَا أَثَرُ حِذَاءٍ صَغِيرٍ جِدًّا || And this is the mark of a very small shoe || i=figure.walk
+حِذَاءُ حَسَنٍ كَبِير || Hassan’s shoe is big
+@doc bak5 | tape | In the bakery | An oven door shuts.
+صَبَاحَ الْخَيْرِ يَا حَسَن || Good morning, Hassan || s=Neighbour
+لِمَنْ هٰذَا الْفُرْنُ الصَّغِير؟ || Who is this little oven for? || s=Neighbour
+لِبِنْتِي رِيم || For my daughter Rim || s=Hassan
+وَأَيْنَ هِيَ الْآن؟ || And where is she now? || s=Neighbour
+فِي الْمَدْرَسَة. هِيَ تَعْبَانَةٌ دَائِمًا! || At school. She is always tired! || s=Hassan
+@doc bak6 | diary | A page from a school notebook | Flour on the corner.
+خُبْزِي صَغِير || My bread is small || i=cookie
+لٰكِنَّ الشَّارِعَ قَصِير || But the street is short || i=road
+أَنَا سَعِيدَةٌ جِدًّا || I am very happy || i=heart
+@unknown daqiq | It is white, and it comes from the bakery.
+@unknown hidha | It left a mark. Hassan’s is big, and this one is small.
+@unknown furn | You heard its door. This one is small too.
+@unknown taban | Hassan says she always is. She gets up before everybody.
+@unknown said | How she feels about it, with a heart beside it.
+@decoy sad; sugar; hat
+@observe But… | لٰكِنَّ joins two ideas. What does it tell you about the second one? | It goes against the first | It repeats the first | It comes earlier in time | lākinna means “but”. The noun after it ends in -a: lākinna sh-shāriʿa qaṣīr, but the street is short.
+@ex bak6.2 pnt3.3
+@drill الْخُبْزُ صَغِير، ___ لَذِيذ | لٰكِنَّهُ | هَلْ | مِنَ
+@drill الْبَيْتُ قَدِيمٌ لٰكِنَّهُ جَمِيل | The house is old but beautiful | The house is old and ugly | The old house is mine
+@finding Why can’t it be Hassan? | His shoes are big | He is at school | He is ill | bak4.4
+@finding Who has a small oven? | Rim | The poor man | The woman at the window | bak5.3
+@reply Leave a note at the bakery: “Your bread is delicious, Rim.” | خُبْزُكِ لَذِيذٌ يَا رِيم | خُبْزِي مَرِيض | She keeps it in the notebook, next to the flour.
+@log Case closed. Rim bakes small loaves before school and leaves them at four doors. Her father knows only that she is always tired.
+@beat Nobody asked the smallest person in the street.
+
+== rom | 2 | Room seven | الْغُرْفَةُ السَّابِعَة | key | A hotel by the sea in Muscat. Room seven is empty and locked. At night, its light is on.
+# 1 | An empty room | غُرْفَةٌ فَارِغَة | lamp.desk | The hotel’s book, a guest’s complaint, and the cleaner’s list.
+@doc rom1 | ledger | The hotel’s book | Written up each evening at the front desk.
+الْغُرْفَةُ الْخَامِسَة: السَّيِّدُ كَرِيم || The fifth room: Mr Karim || n=٥
+الْغُرْفَةُ السَّادِسَة: السَّيِّدَةُ هُدَى || The sixth room: Mrs Huda || n=٦
+الْغُرْفَةُ السَّابِعَة: فَارِغَة || The seventh room: empty || n=٧
+@doc rom2 | note | From a guest | Left at the desk, in some annoyance.
+أَنَا فِي الْغُرْفَةِ السَّادِسَة || I am in the sixth room
+مَنْ فِي الْغُرْفَةِ السَّابِعَة؟ || Who is in the seventh room? || i=questionmark
+الضَّوْءُ لَيْلًا، وَالصَّوْتُ لَيْلًا! || The light at night, and the noise at night! || i=moon
+@doc rom3 | form | The cleaner’s list, room seven | She ticks each thing off.
+السَّرِيرُ نَظِيف || The bed is clean || i=bed
+الْكُرْسِيُّ حَارّ! || The chair is hot!
+الْكُوبُ وَسِخ || The cup is dirty || i=cup.and.saucer
+وَالْخِزَانَةُ ثَقِيلَةٌ جِدًّا || And the wardrobe is very heavy
+@unknown ghurfa | The fifth, the sixth, the seventh. A hotel is full of them.
+@unknown farigh | What the book says instead of a name.
+@unknown daw | Mrs Huda sees it at night, under the door of an empty room. A lamp makes it.
+@unknown sawt | It keeps Mrs Huda awake.
+@unknown sarir | It stands in a bedroom, and nobody has slept in it.
+@unknown nazif | The bed is this, because nobody slept in it.
+@unknown wasikh | The cup is this. So somebody drank from it.
+@unknown khizana | It is big, it stands in a bedroom and it is heavy.
+@decoy garden; bag; bath
+@observe First, second, seventh | سَبْعَة is seven. What does the pattern in سَابِعَة make? | “seventh” | “seventy” | “seven times” | Order numbers follow one pattern, with a long ā after the first letter: khāmis fifth, sādis sixth, sābiʿ seventh. They agree with the noun like any adjective.
+@ex rom1.1 rom1.2 rom1.3
+@drill الْبَابُ الْخَامِس | the fifth door | five doors | the fiftieth door
+@drill the seventh street | الشَّارِعُ السَّابِع | سَبْعَةُ شَوَارِع | الشَّارِعُ السَّبْعَة
+@finding Who should be in room seven? | Nobody | Mr Karim | Mrs Huda | rom1.3
+@finding What shows that someone was drinking there? | The cup is dirty | The bed is clean | The wardrobe is heavy | rom3.3
+@finding Did that person sleep there? | No, the bed is clean | Yes, all night | Yes, on the floor | rom3.1
+@reply Answer Mrs Huda: “The seventh room is empty.” | الْغُرْفَةُ السَّابِعَةُ فَارِغَة | وَسِخَةٌ السَّرِير | She raises an eyebrow. So would you.
+@log Room seven has no guest. It has a warm chair, a dirty cup and a light at night. Nobody has slept in the bed.
+@beat A guest who sits up all night and never lies down.
+@beat Two rooms have names beside them. The third has a word.
+@hunch Who is in room seven? | Someone who works at night | A thief | A ghost | A writer, the owner’s brother, who was finishing a book.
+@next The cleaner tries to move the wardrobe. It moves more easily than it should.
+# 2 | Behind the wardrobe | خَلْفَ الْخِزَانَة | door.left.hand.open | What the cleaner found, what was on the desk behind it, and a word with the owner.
+@doc rom4 | plan | The cleaner’s drawing | Not to scale, she says.
+الْخِزَانَةُ أَمَامَ الْحَائِط || The wardrobe is in front of the wall || i=arrow.up
+خَلْفَ الْخِزَانَةِ بَابٌ صَغِير || Behind the wardrobe is a small door || i=door.left.hand.closed
+خَلْفَ الْبَابِ مَكْتَبٌ وَنَافِذَة || Behind the door are a desk and a window || i=table.furniture
+عَلَى الْمَكْتَبِ أَوْرَاقٌ كَثِيرَة || On the desk are many papers || i=envelope
+@doc rom5 | note | The top sheet | Crossed out, and written again.
+كِتَابِي الْجَدِيد || My new book || i=book
+الْبَابُ الْأَخِير || The last chapter
+اللَّيْلُ هَادِئٌ وَالْبَحْرُ قَرِيب || The night is quiet and the sea is near || i=moon
+@doc rom6 | tape | The owner | A long pause before the first answer.
+يَا سَيِّدِي، مَنْ هٰذَا الْكَاتِب؟ || Sir, who is this writer? || s=Cleaner
+هُوَ أَخِي سَالِم || He is my brother Salim || s=Owner
+لِمَاذَا هُوَ هُنَا؟ || Why is he here? || s=Cleaner
+بَيْتُهُ صَغِير، وَأَوْلَادُهُ كَثِيرُون || His house is small, and his children are many || s=Owner
+@unknown khalfa | The little door was hidden there. The wardrobe is in front.
+@unknown maktab | It has papers on it, and k-t-b inside it.
+@unknown akhir | He is almost finished. Which chapter is it?
+@unknown hadi | Why he works at night. His house is not like this.
+@unknown katib | The cleaner asks who he is, and she has seen the papers. k-t-b again.
+@decoy first; bed; loud
+@observe Where things are | الْخِزَانَةُ أَمَامَ الْحَائِط. What happens to the noun after أَمَامَ and خَلْفَ? | It ends in -i when you say it in full | It loses al- | It comes first | After a position word the next noun ends in -i: khalfa l-bābi, behind the door. At the very end of a sentence that small vowel is usually dropped.
+@ex rom4.1 rom4.2 rom4.3
+@drill خَلْفَ الْبَاب | behind the door | in front of the door | on the door
+@drill The chair is in front of the desk | الْكُرْسِيُّ أَمَامَ الْمَكْتَب | الْكُرْسِيُّ خَلْفَ الْمَكْتَب | الْمَكْتَبُ عَلَى الْكُرْسِيّ
+@finding What was behind the wardrobe? | A small door | A safe | A painting | rom4.2
+@finding What was the guest doing there? | Writing a book | Sleeping | Hiding money | rom5.1
+@finding Why did he come to the hotel to write? | His house is small and full of children | He is ill | He is a guest from abroad | rom6.4
+@reply Write it in the hotel’s book: “My brother is in the seventh room.” | أَخِي فِي الْغُرْفَةِ السَّابِعَة | خَلْفَ فَارِغَة | The owner signs it. Mrs Huda is given a room on the other side.
+@log Case closed. The owner’s brother was writing his last chapter behind the wardrobe, where nobody under ten could find him.
+@beat In Arabic the chapter of a book is also a door: bāb.
+
+== cml | 3 | The camel before the race | الْجَمَلُ الْأَبْيَض | sun.max | A camp outside Salalah, the night before the great race. In the morning the fastest camel is gone.
+# 1 | The empty rope | الْحَبْل | sun.max | Barq has won three years running. His owner, Mansur, has written down what everybody told him.
+@doc cml1 | note | Mansur’s notebook, dawn | The writing slopes.
+ذَهَبْتُ إِلَى الْجِمَالِ فِي الصَّبَاح || I went to the camels in the morning || i=sunrise
+وَجَدْتُ الْحَبْلَ عَلَى الْأَرْض || I found the rope on the ground
+الْحَبْلُ لَيْسَ مَقْطُوعًا || The rope is not cut
+لٰكِنَّ جَمَلِي بَرْقًا لَيْسَ هُنَا || But my camel Barq is not here || i=questionmark
+@doc cml2 | tape | Around the fire | Three men, all talking at once.
+أَيْنَ كُنْتَ لَيْلًا يَا رَاشِد؟ || Where were you at night, Rashid? || s=Mansur
+نِمْتُ فِي خَيْمَتِي || I slept in my tent || s=Rashid
+وَأَنَا شَرِبْتُ الْقَهْوَةَ مَعَ جَدِّي || And I drank coffee with my grandfather || s=Zayd
+هَلْ سَمِعْتَ صَوْتًا؟ || Did you hear a sound? || s=Mansur
+نَعَم، سَمِعْتُ صَوْتَ رَاشِدٍ عِنْدَ الْجِمَال || Yes, I heard Rashid’s voice near the camels || s=Zayd
+@doc cml3 | sketch | Tracks in the sand | Drawn by Mansur’s son before the wind rose.
+هُنَا مَشَى جَمَلٌ كَبِير || Here a big camel walked
+وَمَشَى مَعَهُ وَلَد || And a boy walked with him || i=figure.walk
+ذَهَبَ الْجَمَلُ وَالْوَلَدُ إِلَى الْجَبَل || The camel and the boy went to the mountain || i=mountain
+@unknown habl | It was on the ground, and it had held the camel.
+@unknown ard | The rope was lying on it.
+@unknown maqtu | The rope is not this. So nobody used a knife.
+@unknown jamal | Barq is one.
+@unknown khayma | Rashid says he slept in it. This is a camp.
+@unknown samia | Mansur asks about a sound. Zayd did this.
+@unknown masha | The tracks show it: someone did this in the sand, slowly.
+@unknown jabal | The tracks lead there. Look at the picture.
+@decoy horse; river; broken
+@observe The past: I, you, he | نِمْتُ is “I slept” and سَمِعْتَ is “you heard”. Where is the person? | In the ending | In the first letter | In a separate word | The past wears its person at the end: -tu I, -ta you (to a man), -ti you (to a woman). With no ending it is “he”: mashā, he walked.
+@ex cml1.1 cml2.2 cml2.4 cml3.1
+@drill شَرِبْتَ | you drank | I drank | he drank
+@drill I found | وَجَدْتُ | وَجَدَ | وَجَدْتَ
+@finding How was the camel freed? | The rope was untied, not cut | With a knife | It broke | cml1.3
+@finding Who walked beside the camel? | A boy | Rashid | Nobody | cml3.2
+@finding Whose story does not fit? | Rashid’s: he was heard near the camels | Zayd’s: he has no grandfather | Mansur’s: he has no camel | cml2.5
+@reply Write it in the notebook: “I heard a sound at night.” | سَمِعْتُ صَوْتًا لَيْلًا | نِمْتُ جَبَل | Mansur reads it twice, and looks across at the other tents.
+@log Barq was led away towards the mountain by a boy, and nobody cut the rope. Rashid says he was asleep. Zayd heard him near the camels.
+@beat A camel that strong doesn’t go quietly with a stranger.
+@beat Rashid owns the camel that came second. He hasn’t mentioned it.
+@hunch What happened to Barq? | A friend hid him to protect him | Rashid stole him | He ran away | Zayd hid him, because he had seen what Rashid put in the food.
+@next Behind the tents, somebody finds the bucket Barq eats from. It is still full.
+# 2 | The full bucket | الدَّلْو | mug | A vet’s note, a message carried down the mountain, and the result of the race.
+@doc cml4 | form | The vet’s note | Written on the bonnet of a car.
+نَظَرْتُ إِلَى طَعَامِ الْجَمَل || I looked at the camel’s food || i=eye
+وَجَدْتُ فِيهِ دَوَاءً لِلنَّوْم || I found in it a medicine for sleep || i=pill
+الْجَمَلُ لَمْ يَأْكُلْ مِنْهُ، الْحَمْدُ لِلّٰه || The camel did not eat from it, praise be to God
+@doc cml5 | letter | Carried down the mountain | From Zayd, who is eleven.
+يَا عَمِّي مَنْصُور، أَنَا آسِف || Uncle Mansur, I am sorry
+رَأَيْتُ رَاشِدًا عِنْدَ الطَّعَام || I saw Rashid at the food || i=eye
+وَضَعَ فِيهِ شَيْئًا ثُمَّ ذَهَب || He put something in it and then went || i=arrow.down
+أَخَذْتُ بَرْقًا إِلَى جَدِّي فِي الْجَبَل || I took Barq to my grandfather on the mountain || i=mountain
+هُوَ بِخَيْر، وَأَكَلَ كَثِيرًا || He is well, and he ate a lot
+@doc cml6 | clipping | The local paper | Two days later.
+فَازَ بَرْقٌ بِالسِّبَاق || Barq won the race || h=1
+خَرَجَ رَاشِدٌ مِنَ السِّبَاق || Rashid left the race
+وَجَلَسَ وَلَدٌ صَغِيرٌ عَلَى الْجَمَل || And a small boy sat on the camel || i=figure.child
+@unknown taam | The camel’s bucket was full of it.
+@unknown dawa | It was in the food, and it makes you sleep. Look at the picture.
+@unknown akala | The camel did not, that night. On the mountain he did, a lot.
+@unknown wadaa | Rashid did it to something, and then it was in the food.
+@unknown faza | The headline. Barq has done it four years running.
+@unknown sibaq | Everyone came to the camp for it.
+@decoy to sell; water; market
+@observe The object: what the verb happens to | Compare رَاشِدٌ and رَأَيْتُ رَاشِدًا. What does the -an ending show? | He is the one who was seen | He is the one who saw | He is a stranger | The one who does it ends in -u or -un. The one it happens to ends in -a or -an: raʾaytu rāshidan, I saw Rashid.
+@ex cml5.2 cml5.4 cml6.1
+@drill رَأَى زَيْدٌ جَمَلًا | Zayd saw a camel | A camel saw Zayd | Zayd was a camel
+@drill I took a rope | أَخَذْتُ حَبْلًا | أَخَذَ حَبْل | أَخَذْتُ حَبْلٌ
+@finding What was in the food? | Something to make him sleep | Salt | Nothing | cml4.2
+@finding Who put it there? | Rashid | Zayd | The vet | cml5.2
+@finding Where was Barq all night? | With Zayd’s grandfather | In Rashid’s tent | In the market | cml5.4
+@reply Answer Zayd as Mansur: “I found the medicine in the food.” | وَجَدْتُ الدَّوَاءَ فِي الطَّعَام | أَكَلْتُ الْجَمَل | He sends it up the mountain with an apology of his own.
+@puzzle order | That night | Put the night and the day after it in order. | He saw, he acted, and he told the truth as soon as Barq was safe. | cml5.2, cml5.3, cml5.4, cml4.2, cml6.1
+@log Case closed. Rashid drugged the food to win. Zayd saw him, untied Barq and walked him up the mountain. Barq won, with Zayd on his back.
+@beat The boy apologised first. He was the only one with nothing to be sorry for.
+@beat The vet writes “praise be to God” on an official form. He likes this camel.
+
+== ltr | 3 | A letter every year | رِسَالَةٌ كُلَّ سَنَة | envelope | When Salma died, her family in Beirut found thirty letters in a box. One came every spring, and not one of them is signed.
+# 1 | Thirty springs | الرَّسَائِل | envelope | Three of the letters, and what Salma’s children remember.
+@doc ltr1 | letter | The first letter | The stamp is from Marseille.
+عَزِيزَتِي سَلْمَى || Dear Salma
+وَصَلْتُ إِلَى مَدِينَةٍ كَبِيرَة || I arrived in a big city || i=building.2
+الْبَحْرُ هُنَا بَارِد || The sea here is cold || i=water.waves
+هَلْ كَبِرَتْ شَجَرَتُنَا؟ || Has our tree grown? || i=tree
+@doc ltr2 | letter | The tenth letter | A pressed leaf falls out of it.
+كَتَبْتُ لَكِ فِي الرَّبِيع || I wrote to you in the spring
+عَمِلْتُ عَلَى سَفِينَةٍ عَشْرَ سَنَوَات || I worked on a ship for ten years || n=١٠; i=ship
+لَمْ أَنْسَ بَيْتَنَا || I have not forgotten our house || i=house
+@doc ltr3 | tape | Salma’s children | A kitchen in Beirut, the box on the table.
+مَنْ كَتَبَ هٰذِهِ الرَّسَائِل؟ || Who wrote these letters? || s=Mona
+لَا أَعْرِف. قَرَأَتْهَا أُمِّي وَحْدَهَا || I don’t know. Mother read them alone || s=Fadi
+هَلْ كَانَ عِنْدَهَا صَدِيقٌ قَدِيم؟ || Did she have an old friend? || s=Mona
+سَأَلْتُهَا مَرَّة، وَبَكَت || I asked her once, and she cried || s=Fadi
+@unknown risala | The box was full of them.
+@unknown barid | The writer says it of the sea in the north.
+@unknown kabira2 | He asks whether the tree has done it, after all this time.
+@unknown rabi | The season they come in. It is in the introduction to this case.
+@unknown safina | He worked on one for ten years. Look at the picture.
+@unknown qaraa | She did it alone, with each letter.
+@unknown baka | She did it when Fadi asked her.
+@decoy to laugh; hot; winter
+@observe She did it | كَتَبَ is “he wrote”. What does ـَتْ at the end of بَكَتْ and كَبِرَتْ tell you? | “she” or “it” did it | “I” did it | “they” did it | Add -at to the “he” form and you have “she”: qaraʾa he read, qaraʾat she read. Things that are feminine in Arabic, like a tree, take it too.
+@ex ltr1.4 ltr3.2 ltr3.4
+@drill كَتَبَتْ | she wrote | I wrote | you wrote
+@drill she arrived | وَصَلَتْ | وَصَلَ | وَصَلْتُ
+@finding What work did the writer do? | He worked on a ship | He grew trees | He ran a hotel | ltr2.2
+@finding What do the writer and Salma share? | A tree and a house | A shop | A child | ltr1.4
+@finding Did Salma ever explain? | No, she only cried | Yes, to Mona | Yes, in a letter | ltr3.4
+@reply Write to him, for the children: “My mother read the letters.” | قَرَأَتْ أُمِّي الرَّسَائِل | قَرَأَ السَّفِينَة | There is a return address on none of them. You put it in the box for now.
+@log For thirty springs someone who went to sea wrote to Salma about “our tree” and “our house”. Her children never knew who he was.
+@beat He writes “our house”, not “your house”.
+@beat Thirty letters, and he never once says who he is. Perhaps she didn’t need telling.
+@hunch Who was he to Salma? | Her brother | A man she nearly married | A neighbour | Her younger brother Elias, who left on a ship after a quarrel with their father.
+@next There is an old tree behind the house. Mona goes out with a torch.
+# 2 | The tree | الشَّجَرَة | tree | What is cut into the tree, one more photograph, and the thirtieth letter.
+@doc ltr4 | sign | Cut into the tree | Children’s letters, stretched by the years.
+زَرَعْنَا هٰذِهِ الشَّجَرَةَ مَعًا || We planted this tree together || i=tree
+سَلْمَى وَإِلْيَاس || Salma and Elias
+@doc ltr5 | photo | Back of a photograph | In Salma’s mother’s hand.
+سَلْمَى وَأَخُوهَا إِلْيَاسُ أَمَامَ الْبَيْت || Salma and her brother Elias in front of the house || i=person.2.crop.square.stack
+غَضِبَ أَبُوهُ وَخَرَجَ إِلْيَاسُ مِنَ الْبَيْت || His father got angry and Elias left the house || i=door.left.hand.open
+وَلَمْ يَرْجِع || And he did not come back
+@doc ltr6 | letter | The thirtieth letter | Posted the spring before she died.
+أُخْتِي سَلْمَى || My sister Salma
+عُمْرِي الْآنَ سَبْعُونَ سَنَة || I am seventy years old now || n=٧٠
+وَجَدْتُ رِسَالَةَ أَبِي فِي كِتَابٍ قَدِيم || I found Father’s letter in an old book || i=book
+كَتَبَ: اِرْجِعْ يَا ابْنِي || He wrote: come back, my son
+لَمْ أَقْرَأْهَا قَبْلَ الْيَوْم || I had not read it before today
+@unknown zaraa | Two children and a tree. What did they do to it?
+@unknown maan | Both their names are under it.
+@unknown akh | The photograph says who Elias was to Salma.
+@unknown ghadiba | Their father did this, and Elias left the house.
+@unknown rajaa | He did not do it. His father’s letter asks him to.
+@unknown umr | A number of years: seventy, now.
+@decoy cousin; to sing; alone
+@observe Did not | لَمْ يَرْجِع is “he did not come back”. Which form of the verb follows لَمْ? | The present, cut short | The past | The command | lam puts the past into the negative, but the verb after it is in its present form with the ending cut: yarjiʿu becomes lam yarjiʿ.
+@ex ltr5.3 ltr6.5 ltr2.3
+@drill لَمْ يَكْتُبْ | he did not write | he does not write | he wrote
+@drill I did not arrive | لَمْ أَصِلْ | لَا وَصَلْتُ | لَيْسَ وَصَلْتُ
+@finding Who wrote the letters? | Salma’s brother | A friend | Her father | ltr5.1
+@finding Why did he leave? | His father was angry with him | He wanted to see Marseille | The house was sold | ltr5.2
+@finding Did his father forgive him? | Yes, he asked him to come back | No, never | Nobody knows | ltr6.4
+@reply Write what the family sends: “Come back, Elias.” | اِرْجِعْ يَا إِلْيَاس | غَضِبَ أَخُوهَا | This time there is an address. He is at the door before the next spring.
+@puzzle order | Seventy years | Put Elias’s life in order, from the first event to the last. | A tree, a quarrel, a ship and a letter in an old book. | ltr4.1, ltr5.2, ltr1.2, ltr2.2, ltr6.3
+@log Case closed. Elias, Salma’s brother, left after a quarrel and wrote every spring. His father had forgiven him in a letter he found forty years too late.
+@beat Two names on one tree, and only one of them stayed near it.
+@beat The last letter is the only one that says “my sister”.
+
+== org | 3 | Who took the oranges? | الْبُرْتُقَال | tree | A garden wall in Jaffa. Every night a few more oranges vanish, and three neighbours have stopped speaking to one another.
+# 1 | Three suspects | ثَلَاثَةُ جِيرَان | tree | Abu Khalil has made it an official inquiry. He has even drawn a map.
+@doc org1 | ledger | Abu Khalil counts | A line for each morning.
+يَوْمُ السَّبْت: عِشْرُونَ بُرْتُقَالَة || Saturday: twenty oranges || n=٢٠
+يَوْمُ الْأَحَد: خَمْسَ عَشْرَةَ بُرْتُقَالَة || Sunday: fifteen oranges || n=١٥
+يَوْمُ الثُّلَاثَاء: سَبْعُ بُرْتُقَالَات || Tuesday: seven oranges || n=٧
+سَرَقَ اللِّصُّ بُرْتُقَالِي! || The thief stole my oranges! || i=exclamationmark
+@doc org2 | tape | The three neighbours | He asks each of them over the wall.
+هَلْ أَخَذْتِ الْبُرْتُقَالَ يَا أُمَّ سَامِي؟ || Did you take the oranges, Umm Sami? || s=Abu Khalil
+لَا! صَنَعْتُ عَصِيرَ لَيْمُون || No! I made lemon juice || s=Umm Sami
+لَعِبْنَا فِي الشَّارِعِ وَلَمْ نَدْخُلِ الْحَدِيقَة || We played in the street and did not enter the garden || s=The children
+وَأَنَا نِمْتُ، وَحِمَارِي نَام || And I slept, and my donkey slept || s=Musa
+@doc org3 | plan | Map of the garden | Every tree has a number.
+الشَّجَرَةُ بِجَانِبِ الْحَائِط || The tree is beside the wall || i=tree
+خَلْفَ الْحَائِطِ بَيْتُ مُوسَى || Behind the wall is Musa’s house || i=house
+الْبُرْتُقَالُ الْعَالِي هُنَا || The high oranges are here || i=arrow.up
+وَالْبُرْتُقَالُ الْقَرِيبُ مِنَ الْأَرْضِ لَيْسَ هُنَا || And the oranges near the ground are not here || i=arrow.down
+@unknown burtuqal | He counts them every morning.
+@unknown saraqa | What a thief does. Abu Khalil has no doubt about it.
+@unknown asir | Umm Sami made it from lemons.
+@unknown laiba | The children did it in the street.
+@unknown dakhala | The children say they did not do it to the garden.
+@unknown hadiqa | The tree stands in it.
+@unknown himar | Musa has one. He says it slept too.
+@unknown ali | These oranges are still there. Look at the arrow.
+@decoy low; to sing; kitchen
+@observe We did it | لَعِبْنَا is “we played”. What marks “we” in the past? | -nā at the end | n- at the front | A separate word | The past ending for “we” is -nā: laʿibnā we played, katabnā we wrote. The present has n- at the front instead: nadkhulu, we enter.
+@ex org2.3 ltr4.1
+@drill شَرِبْنَا الْعَصِير | We drank the juice | They drank the juice | I drank the juice
+@drill we slept | نِمْنَا | نِمْتُ | نَامَ
+@finding How many went between Sunday and Tuesday? | Eight | Two | Twenty | org1.3
+@finding Which oranges are gone? | The ones near the ground | The high ones | All of them | org3.4
+@finding Who lives behind the wall? | Musa | Umm Sami | The children | org3.2
+@reply Take the children’s statement: “We did not enter the garden.” | لَمْ نَدْخُلِ الْحَدِيقَة | لَعِبْنَا الْعَصِير | They all sign it. One of them draws an orange.
+@log Oranges vanish at night, only the low ones. Umm Sami, the children and Musa all say no.
+@beat Musa speaks for his donkey as well. Nobody had asked about the donkey.
+@beat A person with a ladder would have started at the top, where the sun is.
+@hunch Who is the thief? | Someone who can’t climb | Umm Sami, for her juice | The children | Musa’s donkey, who can reach over the wall but not up the tree.
+@next Abu Khalil sits up all night in the garden with a torch and a flask of tea.
+# 2 | The night watch | فِي اللَّيْل | moon | His notes from that night, what was on the ground, and what Musa found in the morning.
+@doc org4 | diary | Abu Khalil’s night | The lines get shorter towards dawn.
+جَلَسْتُ خَلْفَ الشَّجَرَة || I sat behind the tree || i=tree
+شَرِبْتُ الشَّايَ وَلَمْ أَنَم || I drank tea and did not sleep || i=mug
+سَمِعْتُ خُطُوَاتٍ ثَقِيلَة || I heard heavy steps || i=figure.walk
+رَأَيْتُ أُذُنَيْنِ طَوِيلَتَيْن! || I saw two long ears!
+@doc org5 | note | On the ground | He put everything in an envelope.
+قِشْرُ بُرْتُقَال || Orange peel || i=circle.fill
+حَبْلٌ مَقْطُوع || A cut rope
+أَثَرُ أَرْبَعِ أَرْجُل || The mark of four legs || n=٤
+@doc org6 | letter | From Musa | With a basket of eggs.
+جَارِي الْعَزِيز، أَنَا آسِفٌ جِدًّا || My dear neighbour, I am very sorry
+أَكَلَ حِمَارِي حَبْلَهُ وَخَرَجَ فِي اللَّيْل || My donkey ate his rope and went out at night || i=moon
+وَجَدْتُ بُرْتُقَالَةً فِي فَمِهِ || I found an orange in his mouth
+غَسَلْتُ وَجْهَهُ، وَلٰكِنَّهُ لَيْسَ آسِفًا || I washed his face, but he is not sorry
+@unknown jalasa | He did it behind the tree all night.
+@unknown khutwa | He heard them, and they were heavy.
+@unknown thaqil | He says it of the steps. It was no child.
+@unknown udhun | He saw two, and they were long.
+@unknown rijl | Four of them left marks.
+@unknown fam | Musa found the last orange in it.
+@decoy hand; to run; slow
+@observe Two of something | أُذُن is an ear. What does أُذُنَيْنِ mean? | two ears | many ears | my ears | Arabic has a form for exactly two: -āni, or -ayni after a verb or a preposition. The adjective copies it: udhunayni ṭawīlatayn, two long ears.
+@ex org4.4
+@drill كِتَابَانِ | two books | my book | many books
+@drill رَأَيْتُ جَمَلَيْن | I saw two camels | I saw my camel | I saw camels
+@finding What did Abu Khalil hear? | Heavy steps | A child laughing | A cart | org4.3
+@finding What rules out a person? | The marks of four legs | The orange peel | The tea | org5.3
+@finding How did the donkey get out? | He ate his rope | Musa opened the door | The wall fell | org6.2
+@reply Close the inquiry: “The donkey ate the oranges.” | أَكَلَ الْحِمَارُ الْبُرْتُقَال | سَرَقْتُ حَبْل | The three neighbours read it together, over lemon juice.
+@puzzle sort | What points to the thief? | Some of these lines are evidence. Others only tell you what the neighbours did. | Low branches, heavy steps, four legs. The people had been telling the truth all along. | It points to the thief: org3.4, org4.3, org5.3, org4.4 | It clears somebody: org2.2, org2.3
+@log Case closed. Musa’s donkey chewed through his rope each night and ate every orange he could reach. He is not sorry.
+@beat The thief ate on the spot and left the peel. Not much of a thief.
+@beat Musa told the truth: he did sleep. He was wrong only about the donkey.

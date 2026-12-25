@@ -25,21 +25,22 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
 const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = E.measures().learned.toLocaleString(); };
 document.addEventListener('al-points', () => hud());
 
-const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'quranhome', 'mywords', 'practice', 'stories', 'mystery', 'retell', 'own', 'many', 'translate', 'letters', 'write', 'build', 'sounds', 'ears', 'labels', 'hands', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'byheart', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'appearance', 'settings', 'engine'];
+const ROUTES = ['path', 'course', 'steps', 'plan', 'alongside', 'review', 'library', 'quranhome', 'quransteps', 'mywords', 'practice', 'stories', 'mystery', 'retell', 'own', 'many', 'translate', 'letters', 'write', 'build', 'sounds', 'ears', 'labels', 'hands', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'byheart', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'appearance', 'settings', 'engine', 'start'];
 const route = () => { const h = location.hash.slice(1).split('/')[0]; return ROUTES.includes(h) ? h : 'path'; };
 AL.render = () => {
   if (L.active()) return;
-  const r = route(); if (r !== 'steps' && !AL.steps.links(r)) AL.steps.on = false;
-  const top = AL.steps.links(r) ? 'steps' : r === 'teacher' ? 'review' : r === 'course' ? 'path' : ME.some(x => x[0] === r) ? 'me' : QUR.includes(r) || (r === 'practice' && AL.practice.ofQuran()) ? 'quranhome' : LIB.includes(r) ? 'library' : r;
+  const r = route(); if (r !== 'steps' && r !== 'quransteps' && !AL.steps.links(r)) AL.steps.on = false;
+  if (!AL.steps.links(r)) AL.steps.q = r === 'quransteps';
+  const top = AL.steps.links(r) ? AL.steps.q ? 'quranhome' : 'steps' : ['plan', 'alongside'].includes(r) ? 'steps' : r === 'teacher' ? 'review' : r === 'course' ? 'path' : r === 'start' || ME.some(x => x[0] === r) ? 'me' : QUR.includes(r) || (r === 'practice' && AL.practice.ofQuran()) ? 'quranhome' : LIB.includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud(); AL.surahWords.need();
-  const v = { path, course, steps: AL.steps.page, review, library, quranhome, mywords, practice: AL.practice.page, stories, mystery: AL.mystery.page, labels: AL.labels.page, hands: AL.hands.page, retell: AL.retell.page, write: AL.write.page, ears: AL.ears.page, own: AL.own.page, many: AL.senses.page, translate: AL.translate.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, byheart: AL.quran.heart, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings, engine: AL.coach.page }[r];
+  const v = { path, course, steps: AL.steps.page, plan: AL.steps.planPage, alongside: AL.steps.alongside, quransteps: AL.steps.quranPage, review, library, quranhome, mywords, practice: AL.practice.page, stories, mystery: AL.mystery.page, labels: AL.labels.page, hands: AL.hands.page, retell: AL.retell.page, write: AL.write.page, ears: AL.ears.page, own: AL.own.page, many: AL.senses.page, translate: AL.translate.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, byheart: AL.quran.heart, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings, engine: AL.coach.page, start: AL.setup.page }[r];
   main().className = r === 'path' ? '' : 'tidy';
   main().innerHTML = v();
   if (r === 'letters') setupPad(); if (r === 'write') AL.write.setup();
   /* On a narrow screen a row of choices scrolls sideways: bring the chosen one into view. */
   document.querySelectorAll('nav.sub,.seg').forEach(x => { const on = x.querySelector('[aria-current],[aria-pressed=true]'); if (on && x.scrollWidth > x.clientWidth) x.scrollLeft = on.offsetLeft - x.offsetLeft - (x.clientWidth - on.offsetWidth) / 2; });
-  if (r === 'me') drawHist();
+  if (r === 'me') drawHist(); if (r === 'appearance') AL.look.opened();
   if (top === 'path') document.querySelectorAll('.rail').forEach(rl => { const n = rl.querySelector('.node.cur') || [...rl.querySelectorAll('.node.done')].pop(); if (n) rl.scrollLeft = Math.max(0, n.parentElement.offsetLeft - 24); });
 };
 window.addEventListener('hashchange', () => { AL.render(); window.scrollTo(0, 0); });
@@ -75,33 +76,26 @@ function course() {
   <div class="sec"><h2>Branches</h2><p class="mut">These open as you go. Take them in any order.</p>${tracks(TRACKS.slice(3))}</div>
   <div class="card how"><h3>How this works</h3><p class="mut">Each unit: meet the items, hear them, read and spell them, say them aloud, then pass a checkpoint at 80% to unlock the next. A miss costs nothing and comes back a few questions later. Answers given too fast to have read the question don’t count.</p><div class="row"><button class="btn sm" data-a="place">Retake the level test</button><a href="${RESEARCH}" target="_blank" rel="noopener">The research behind the design</a></div></div>`;
 }
-function welcome() {
-  return `<section class="hero" style="text-align:center"><div class="ar" style="font-size:clamp(54px,9vw,88px);line-height:1.4">أَهْلًا وَسَهْلًا</div><p class="over" style="margin-top:6px">Your daily journey</p><h1 style="margin:0 0 8px">Make Arabic part of your <em>everyday.</em></h1>
-    <p class="lead" style="max-width:56ch;margin:0 auto 20px">Some people start with no Arabic at all; others can already read, or know the prayer, or did a year at school. Take a five-minute test and start at the right unit, or begin from the alphabet.</p>
-    <div class="row" style="justify-content:center"><button class="btn p" data-a="place">Find my level (5 min)</button><button class="btn" data-a="zero">I’m new: start from zero</button></div>${AL.saving.welcome()}</section>`;
-}
 const shortDay = key => { const [y, mo, d] = key.split('-').map(Number); return new Date(y, mo - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }); };
 function path() {
-  if (!E.met().length && !S().placement && !S().skipPlace) return welcome();
-  const nu = E.nextUnit(); const due = E.dueItems().length; const m = E.measures(), learned = m.met;
+  if (AL.setup.fresh()) return AL.setup.page();
+  const nu = E.nextUnit(), learned = E.measures().met;
   const hero = nu ? (nu.letters ? D.VOCAB[nu.words][0].ar : nu.id === 'u5' ? 'بَ بِ بُ' : nu.id === 'u7' ? 'ك ت ب' : nu.id === 'u6' ? 'مَرْحَبًا' : nu.id === 'a1' ? 'اللّٰهُ أَكْبَر' : nu.id === 'a2' ? 'ٱلْحَمْدُ' : nu.id === 'u8' ? 'أَنَا' : nu.id === 'u9' ? 'كَتَبَ' : nu.id === 'u10' ? 'مَا هٰذَا؟' : nu.id === 'u11' ? 'كَبِيرٌ' : nu.id === 'u12' ? 'أَيْنَ؟' : nu.id === 'u13' ? 'عَائِلَةٌ' : nu.id === 'u14' ? '١ ٢ ٣' : nu.id === 'u15' ? 'كُتُبٌ' : nu.id === 'u16' ? 'عِنْدِي' : nu.id === 'u17' ? 'أَذْهَبُ' : nu.id === 'u18' ? 'أَكْبَرُ' : nu.branch === 'D' ? 'ظَهْرٌ' : nu.branch === 'B' ? 'إِزَّيَّك' : nu.branch === 'C' ? 'كِيفَك' : 'عَرَبِي') : 'أَحْسَنْتَ';
   const pr = nu ? E.unitProgress(nu.id) : null;
   const cta = !nu ? '' : E.allLearned(nu.id) ? `<button class="btn p" data-a="go" data-k="check" data-u="${nu.id}">Take the checkpoint</button><button class="btn ghost" data-a="go" data-k="practice" data-u="${nu.id}">Practise first</button>` : `<button class="btn p" data-a="go" data-k="lesson" data-u="${nu.id}">${pr.seen ? 'Continue' : 'Start'} lesson</button>`;
-  const now = TRACKS.find(t => nu && t[2].includes(nu)) || TRACKS[2];
-  const daily = AL.coach.home();
-  return `${AL.habit.back() ? AL.habit.card() : ''}<section class="band"><div class="deco" aria-hidden="true">ع</div><div class="band-in"><div>
-      <p class="kick">${learned ? `Day ${E.streak() || 1} · ${learned} words met, ${m.learned} learned` : 'Welcome. Your first word is ten minutes away.'}</p>
+  const now = TRACKS.find(t => nu && t[2].includes(nu)) || TRACKS[2], back = AL.habit.back(), planned = !!AL.steps.plan();
+  /* The plan and the next lesson side by side, then where you are, then a few small extras. The day card is part of the plan, unless there is no plan or they have been away. */
+  return `${back ? AL.habit.card() : ''}${AL.coach.news()}<div class="pnow">${planned ? AL.coach.card() : `<div class="pnow-l">${back ? '' : AL.habit.card()}${AL.coach.card()}</div>`}
+    <section class="band"><div class="deco" aria-hidden="true">ع</div><div class="big-ar" aria-hidden="true">${esc(hero)}</div><div>
+      <p class="kick">${learned ? nu ? 'Next lesson' : `${learned} words met` : 'Welcome. Your first word is ten minutes away.'}</p>
       <h1>${nu ? `Unit ${esc(nu.n)}: ${esc(nu.title)}` : 'Every unit passed'}</h1>
-      <p style="max-width:52ch;color:var(--band-t,#dce6f5)">${nu ? esc(nu.goal) + '. ' + (pr && pr.total ? `${pr.seen} of ${pr.total} items met.` : '') : 'Keep your reviews going and talk with Claude to stay sharp.'}</p>
-      <div class="row" style="margin-top:18px">${cta}</div>
-      <div class="stats"><div class="stat"><b>${m.asked ? m.kept : '–'}${m.asked ? `<small style="font-size:14px;font-weight:600;color:var(--band-t,#c9d7ee)"> of ${m.asked}</small>` : ''}</b><span>${m.asked ? 'remembered after 30 days' : m.from > E.today() ? `remembered after 30 days: from ${shortDay(m.from)}` : 'remembered after 30 days'}</span></div><div class="stat"><b>${E.streak()}</b><span>day streak</span></div><div class="stat"><b>${due}</b><span>reviews due</span></div></div>
-      <div class="lvl">${m.met ? `${m.learned} of ${m.met} words learned: right on three separate days` : 'A word counts as learned once you get it right on three separate days'}<div class="bar"><i style="width:${m.met ? Math.round(100 * m.learned / m.met) : 0}%"></i></div></div>
-    </div><div class="big-ar" aria-hidden="true">${esc(hero)}<small>${nu ? esc(nu.title) : 'Well done'}</small></div></div></section>
-    ${daily}
-    <div class="today">${AL.habit.back() ? '' : AL.habit.card()}${E.retainDue() ? `<div class="card nudge retain"><div><p class="over">Weekly retention check</p><h3 style="margin:2px 0">Is it still there?</h3><p class="mut" style="margin:0">14 questions from units you passed a week or more ago. No hints. Anything that has faded gets marked for a refresh.</p></div><button class="btn p" data-a="retain">Start the check</button></div>` : ''}${wordOfDay(nu)}${storyNudge()}</div>
-    <div class="paths"><div class="paths-h"><div><h2>Your path</h2><p class="mut">The part of the course you’re on now.</p></div><a class="btn" href="#course">See the whole course</a></div>
+      <p class="mut">${nu ? esc(nu.goal) : 'Keep your reviews going and talk with Claude to stay sharp'}.</p>
+      ${nu && pr.seen ? `<div class="bar" role="img" aria-label="${pr.seen} of ${pr.total} items met"><i style="width:${Math.round(100 * pr.seen / Math.max(1, pr.total))}%"></i></div>` : ''}
+      <div class="row">${cta}</div></div></section></div>
+    <div class="paths"><div class="paths-h"><h2>Your path</h2><a class="more-a" href="#course">See the whole course</a></div>
       ${track(...now)}
-    </div>`;
+    </div>
+    <div class="extras">${E.retainDue() ? `<div class="card nudge retain"><div><p class="over">Weekly check</p><h3>Is it still there?</h3><p class="mut">14 questions from units you passed a week or more ago.</p></div><button class="btn" data-a="retain">Start the check</button></div>` : ''}${wordOfDay(nu)}${storyNudge()}</div>`;
 }
 /* Word of the day: one item a day from what you have learned (or are about to), with how it's used and the reply. */
 function wordOfDay(nu) {
@@ -110,11 +104,9 @@ function wordOfDay(nu) {
   const key = E.today(); let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const it = pool.sort((a, b) => a.id < b.id ? -1 : 1)[h % pool.length];
   const reply = it.reply && E.ITEMS[it.reply];
-  return `<div class="card wod"><div><p class="over">Word of the day</p>
-    <span class="ar" style="font-size:clamp(34px,5vw,46px)">${esc(it.ar)}</span><div class="tr">${esc(it.tr)}</div><p style="margin:6px 0 0"><b>${esc(it.en)}</b></p>
-    ${it.when || it.note ? `<p class="mut" style="margin:6px 0 0">${esc(it.when || it.note)}</p>` : ''}
-    ${reply ? `<p style="margin:8px 0 0">Reply: <button class="btn sm" data-a="say" data-t="${esc(reply.ar)}"><span class="ar" style="font-size:20px">${esc(reply.ar)}</span> ${esc(reply.tr)}</button></p>` : ''}</div>
-    <div class="row" style="flex-direction:column;align-items:flex-end;gap:8px"><button class="play" data-a="say" data-t="${esc(it.ar)}" aria-label="Play">${L.I('play')}</button>${E.seen(it.id) ? '' : `<button class="btn sm" data-a="learnword" data-id="${esc(it.id)}">Add to review</button>`}</div></div>`;
+  return `<div class="card wod"><div class="wod-top"><p class="over">Word of the day</p><button class="play sm" data-a="say" data-t="${esc(it.ar)}" aria-label="Play">${L.I('play')}</button></div>
+    <span class="ar">${esc(it.ar)}</span><p><b>${esc(it.en)}</b> <span class="tr">${esc(it.tr)}</span></p>${it.when || it.note ? `<p class="mut">${esc(it.when || it.note)}</p>` : ''}
+    ${reply ? `<p class="mut">Reply: <button class="lnk" data-a="say" data-t="${esc(reply.ar)}"><span class="ar">${esc(reply.ar)}</span> ${esc(reply.tr)}</button></p>` : ''}${E.seen(it.id) ? '' : `<button class="btn sm" data-a="learnword" data-id="${esc(it.id)}">Add to review</button>`}</div>`;
 }
 function unitSheet(id) {
   const u = E.unit(id); const open = E.unlocked(id); const pr = E.unitProgress(id); const st = S().units[id] || {};
@@ -142,8 +134,15 @@ const seg = (label, items, cur, act, key) => `<div class="seg" role="group" aria
 /* One word or phrase: English on the left, Arabic on the right, then its play button. lead, note, side and arHtml are HTML. */
 const wrow = x => `<li class="wr">${x.lead ? `<span class="w-lead">${x.lead}</span>` : ''}<div class="w-en"><b>${esc(x.en)}</b>${x.note ? `<small>${x.note}</small>` : ''}</div>${x.side ? `<div class="w-side">${x.side}</div>` : ''}<div class="w-ar"><span class="ar">${x.arHtml || esc(x.ar)}</span>${x.tr ? `<span class="tr">${esc(x.tr)}</span>` : ''}</div>${say(x.say || x.ar)}</li>`;
 const wlist = (rows, cls = '') => `<ul class="wlist ${cls}">${rows.join('')}</ul>`;
-/* The top of every Review, Library and Qur’an page: where you are, its neighbours, a title and one or two lines about it. */
-const pageHead = (back, links, r, title, lead) => `<header class="phead">${back || links ? `<div class="ptop">${back}${links ? `<nav class="sub" aria-label="Pages like this">${links.map(([k, l]) => `<a href="#${k}"${r === k ? ' aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</nav>` : ''}</div>` : ''}<h1>${esc(title)}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</header>`;
+/* The top of a page: the way back, its title, its neighbours and a line about it. With menu, the neighbours are in a small menu of that name instead of a row. */
+const pageHead = (back, links, r, title, lead, menu) => {
+  const list = links ? links.map(([k, l]) => `<a href="#${k}"${r === k ? ' aria-current="page"' : ''}>${esc(l)}</a>`).join('') : '';
+  const near = !links ? '' : menu ? `<details class="nearby"><summary>${esc(menu)}</summary><nav aria-label="Pages like this">${list}</nav></details>` : `<nav class="sub" aria-label="Pages like this">${list}</nav>`;
+  return `<header class="phead ph">${back}${`<h1>${esc(title)}</h1>`}${near}${lead ? `<p class="lead">${lead}</p>` : ''}</header>`;
+};
+/* The menu of neighbouring pages shuts on Escape, or when something else is pressed. */
+const shutNear = e => document.querySelectorAll('.nearby[open]').forEach(d => { if (e.key === 'Escape' || (e.type === 'click' && !d.contains(e.target))) { d.open = false; if (e.key) d.querySelector('summary').focus(); } });
+document.addEventListener('click', shutNear); document.addEventListener('keydown', e => { if (e.key === 'Escape') shutNear(e); });
 
 /* ---------- Review ---------- */
 const reviewHead = (r, title, lead) => pageHead('', [['review', 'Your review'], ['teacher', 'Teacher review']], r, title, lead);
@@ -162,7 +161,7 @@ function review() {
   const lv = [0, 0, 0]; all.filter(id => !['letter', 'mark', 'pair'].includes(E.item(id).kind)).forEach(id => { lv[E.learned(id) ? 2 : (E.rec(id).lvl || 0) ? 1 : 0]++; });
   const weak = all.sort((a, b) => (S().items[b].lapses || 0) - (S().items[a].lapses || 0)).slice(0, 12).filter(id => S().items[id].lapses);
   const drill = (tint, title, text, act, open, go, later) => `<div class="card opt-card ${tint}"><h3>${title}</h3><p class="mut">${text}</p><button class="btn" data-a="${act}" ${open ? '' : 'disabled'}>${open ? go : later}</button></div>`;
-  return `${reviewHead('review', 'Review', 'Every word you meet comes back just before you would forget it, whether it is from the course, the news, the Qur’an or the verb table. Each time you get it right, the gap grows. New words come with choices, and ones you know better are typed or said.')}
+  return `${reviewHead('review', 'Review', 'Every word you meet comes back just before you would forget it.')}
   <div class="card duecard${due ? ' peach' : ''}"><div><b class="num">${due}</b><span>${due === 1 ? 'item' : 'items'} due today</span></div>
     ${due ? `<div class="row"><button class="btn p" data-a="daily">Daily 5</button>${due > 5 ? `<button class="btn b" data-a="fullrev">Review ${Math.min(15, due)}</button>` : ''}</div>` : `<p class="mut">${all.length ? 'You’re up to date. Come back tomorrow, or practise below.' : 'Nothing learned yet. Start Unit 1 on the Path.'}</p>`}
     ${kinds.length > 1 ? `<div class="row duekinds"><span class="mut">Or one kind:</span>${kinds.map(([k, n]) => `<button class="btn sm" data-a="kindrev" data-k="${k}">${KIND[k]} · ${n}</button>`).join('')}</div>` : ''}</div>
@@ -180,34 +179,34 @@ function review() {
 const vowBar = () => { const m = S().settings.vowels || 'auto'; return `<div class="ctl"><span class="mut">Vowel marks</span>${seg('Vowel marks', [['auto', 'Auto'], ['full', 'Full'], ['light', 'Light'], ['none', 'None']], m, 'vow', 'v')}<span class="mut hint">${m === 'auto' ? (E.fades() ? 'Fading word by word, as you learn each one' : E.vowMode() === 'full' ? 'Full until Unit 13, then fewer' : 'Light since Unit 13') : m === 'light' ? 'Only the marks a reader needs' : m === 'none' ? 'Like a newspaper' : 'Every mark shown'}</span></div>`; };
 /* Every Library page: address, name, sign on its card, and what it's for. */
 const LIBG = [
-  ['Practise', [['mywords', 'My words', 'كلمة', 'Everything you have met, and how well you know it'], ['practice', 'Practice', 'تمرين', 'Flashcards, matching pairs and paragraphs with gaps'], ['stories', 'Stories', 'قصة', 'Short texts and stories, each showing how many of its words you know'], ['mystery', 'The missing mapmaker', '؟', 'A mystery told only through papers in Arabic, in twelve chapters'], ['retell', 'Tell it back', 'اِحْكِ', 'Say a story you have read in your own words, three times'], ['own', 'Read your own', 'نص', 'Paste any Arabic and point at a word to see what it means'], ['translate', 'Translate', 'ترجمة', 'Arabic to English or English to Arabic, as you type'], ['many', 'Several meanings', 'عين', 'Words whose meaning depends on the sentence']]],
-  ['Script and sounds', [['letters', 'Letters', 'أ ب', 'Shapes, sounds and a pad to trace them'], ['write', 'Write from memory', 'ـحـ', 'Hear a letter or a short word and write it by hand'], ['build', 'Word builder', 'بـيـت', 'Join letters and see them change shape'], ['sounds', 'Sounds', 'ع', 'How to make the sounds English doesn’t have'], ['ears', 'Ear training', 'ح ه', 'Tell the hardest sounds apart, in recordings of real people'], ['labels', 'Words you already know', 'سينما', 'Names and borrowed words, to read from the letters alone'], ['hands', 'Lettering', 'خط', 'Words you know in six styles, from handwriting to posters']]],
-  ['Grammar', [['roots', 'Roots', 'ك ت ب', 'Three letters and the words they make'], ['grammar', 'Grammar', 'نحو', 'Every grammar point, with a quick check'], ['endings', 'Case endings', 'ـُ ـَ ـِ', 'Why the last vowel changes, and practice at spotting it'], ['verbs', 'Verb table', 'كتب', 'Past and present for every person, with a quiz'], ['forms', 'Verb forms I–X', 'فعل', 'Ten patterns that shift a verb’s meaning']]],
-  ['Words and texts', [['phrases', 'Phrasebook', 'مرحبا', 'Everyday phrases in three kinds of Arabic'], ['top', 'Top 10,000', '١٠٠٠', 'The commonest words in the news'], ['books', 'Books and courses', 'كتاب', 'Textbooks, free courses and videos to go with the app']]],
+  ['Practise', [['mywords', 'My words', 'كلمة', 'All you have met, and how well you know it'], ['practice', 'Practice', 'تمرين', 'Flashcards, pairs and gap fills'], ['stories', 'Stories', 'قصة', 'Short texts, easiest first'], ['mystery', 'Mysteries', '؟', 'Cases to solve from papers in Arabic'], ['retell', 'Tell it back', 'اِحْكِ', 'Retell a story in your own words'], ['own', 'Read your own', 'نص', 'Paste any Arabic and see what it means'], ['translate', 'Translate', 'ترجمة', 'Both ways, as you type'], ['many', 'Several meanings', 'عين', 'Words that depend on the sentence']]],
+  ['Script and sounds', [['letters', 'Letters', 'أ ب', 'Shapes, sounds and tracing'], ['write', 'Write from memory', 'ـحـ', 'Hear it, then write it by hand'], ['build', 'Word builder', 'بـيـت', 'Join letters and see them change'], ['sounds', 'Sounds', 'ع', 'The ones English doesn’t have'], ['ears', 'Ear training', 'ح ه', 'Tell the hardest sounds apart'], ['labels', 'Words you already know', 'سينما', 'Names and borrowed words to read'], ['hands', 'Lettering', 'خط', 'Handwriting, posters and more']]],
+  ['Grammar', [['roots', 'Roots', 'ك ت ب', 'Three letters, many words'], ['grammar', 'Grammar', 'نحو', 'Every point, with a quick check'], ['endings', 'Case endings', 'ـُ ـَ ـِ', 'Why the last vowel changes'], ['verbs', 'Verb table', 'كتب', 'Past and present, with a quiz'], ['forms', 'Verb forms I–X', 'فعل', 'Ten patterns that shift meaning']]],
+  ['Words and texts', [['phrases', 'Phrasebook', 'مرحبا', 'Everyday phrases, three kinds of Arabic'], ['top', 'Top 10,000', '١٠٠٠', 'The commonest words in the news'], ['books', 'Books and courses', 'كتاب', 'Textbooks, courses and videos']]],
 ];
 /* The Qur’an section, in the same form. #quran is the prayer page, from before the section had a page of its own (#quranhome). */
 const QURG = [
-  ['Read', [['surah', 'Read the Qur’an', 'قرآن', 'Every surah, with translation, word meanings and tafsir'], ['topics', 'Qur’an by topic', 'موضوع', 'Marriage, divorce, prayer and more, with the verses about each'], ['quran', 'Prayer', 'صلاة', 'Al-Fātiḥa and the words of the prayer, one by one']]],
-  ['Learn', [['qwords', 'Qur’an words', '٪', 'The commonest words in the Qur’an, and how much of it you recognise'], ['surahwords', 'Words of a surah', 'كلمات', 'The words that stand out in each surah, to learn before you read it'], ['byheart', 'Learn by heart', 'حفظ', 'Short surahs: listen, read along, then hide the words']]],
+  ['Read', [['surah', 'Read the Qur’an', 'قرآن', 'With translation, word meanings and tafsir'], ['topics', 'Qur’an by topic', 'موضوع', 'Themes such as prophets and marriage'], ['quran', 'Prayer', 'صلاة', 'The words of the prayer, one by one']]],
+  ['Learn', [['quransteps', 'Three steps', '٣', 'A short daily round: learn, read, recite'], ['qwords', 'Qur’an words', '٪', 'The commonest words, and how many you know'], ['surahwords', 'Words of a surah', 'كلمات', 'Learn them before you read it'], ['byheart', 'Learn by heart', 'حفظ', 'Listen, read along, then hide the words']]],
 ];
 const LIB = LIBG.flatMap(([, items]) => items.map(x => x[0])), QUR = QURG.flatMap(([, items]) => items.map(x => x[0]));
 const libHead = (r, lead) => {
-  if (QUR.includes(r)) { const all = QURG.flatMap(([, xs]) => xs); return pageHead('<a class="crumb" href="#quranhome">Qur’an</a>', all, r, all.find(x => x[0] === r)[1], lead); }
-  const [, items] = LIBG.find(([, xs]) => xs.some(x => x[0] === r)); return pageHead('<a class="crumb" href="#library">Library</a>', items, r, items.find(x => x[0] === r)[1], lead);
+  if (QUR.includes(r)) { const all = QURG.flatMap(([, xs]) => xs); return pageHead('<a class="crumb" href="#quranhome">Qur’an</a>', all, r, all.find(x => x[0] === r)[1], lead, 'More of the Qur’an'); }
+  const [g, items] = LIBG.find(([, xs]) => xs.some(x => x[0] === r)); return pageHead('<a class="crumb" href="#library">Library</a>', items, r, items.find(x => x[0] === r)[1], lead, `More in ${g}`);
 };
 /* A section’s pages as cards, group by group. tints: a colour for each group. now: a line about where you are on a page. */
-const cards = (groups, tints, now) => groups.map(([g, items], i) => `<section class="sec g-${tints[i]}"><h2>${g}</h2><div class="lib" style="--n:${items.length > 6 ? 4 : items.length > 5 ? 3 : items.length}">${items.map(([k, l, ar, about]) => `<a class="card libcard" href="#${k}"><span class="ar" aria-hidden="true">${ar}</span><b>${esc(l)}</b><span class="mut">${esc(about)}</span>${now[k] ? `<small>${now[k]}</small>` : ''}</a>`).join('')}</div></section>`).join('');
+const cards = (groups, tints, now) => groups.map(([g, items], i) => `<section class="sec g-${tints[i]}"><h2>${g}</h2><div class="lib" style="--n:${items.length > 5 ? 4 : items.length}">${items.map(([k, l, ar, about]) => `<a class="card libcard" href="#${k}"><b>${esc(l)}</b><span class="ar" aria-hidden="true">${ar}</span><span class="mut">${now[k] || esc(about)}</span></a>`).join('')}</div></section>`).join('');
 /* Lent to practice.js, steps.js and quran.js. */
 AL.parts = { pageHead, libHead, vowBar: () => vowBar(), newWords: st => newCount(st), seg, wrow, wlist, say, mix, tags: t => `<span class="tag-${t}">${esc(TAGN[t])}</span>` };
 function library() {
   const met = E.met().length, open = D.STORIES.filter(E.storyOpen).length;
   const now = { mywords: `${met} met`, stories: `${open} of ${D.STORIES.length} open`, letters: `${Object.keys(D.LETTERS).filter(c => E.seen('L' + c)).length} of 28 learned` };
-  return `${pageHead('', null, 'library', 'Library', 'Everything in the course to look up, read and practise in your own time. The Qur’an has <a href="#quranhome">its own section</a>.')}
+  return `${pageHead('', null, 'library', 'Library', 'Look things up, read and practise in your own time.')}
   ${cards(LIBG, ['practise', 'script', 'grammar', 'texts'], now)}`;
 }
 /* ---------- Qur’an ---------- */
 function quranhome() {
-  return `${pageHead('', null, 'quranhome', 'Qur’an', 'Read it, understand it and learn it, all in one place.')}
+  return `${pageHead('', null, 'quranhome', 'Qur’an', '')}
   ${AL.quran.now()}${cards(QURG, ['texts', 'script'], AL.quran.done())}`;
 }
 let curLetter = 'ب';
@@ -325,30 +324,9 @@ function books() {
   <div class="sec"><h2>Immersion</h2><p class="lead">Native-speed content is noise until you know a few hundred words, so each idea opens when you’re ready for it.</p><div class="grid g3">${D.IMMERSE.map(x => { const open = E.passed(x.req); return `<div class="card opt-card${open ? '' : ' locked'}"><h3>${esc(x.t)}</h3><p class="mut">${esc(x.why)}</p>${open ? `<a class="btn sm" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.q)}" target="_blank" rel="noopener" title="${esc(x.q)}">Search YouTube</a>` : `<p class="mut foot">Opens after “${esc(E.unit(x.req).title)}”</p>`}</div>`; }).join('')}</div></div>`;
 }
 /* The review sheet for a teacher or native speaker: filled in here, or in a downloaded PDF or Excel file that can be loaded back. */
-let revTab = 'egy', revShow = 'all', revT = null;
-const revDone = t => { const a = E.review().rows; return t.rows.filter(r => a[r[0]] && a[r[0]].v).length; };
-const revCount = t => `${revDone(t)} of ${t.rows.length}`;
-function teacher() {
-  const R = window.AL_REVIEW, F = AL.reviewFiles;
-  if (!R || !F) return `${reviewHead('teacher', 'Teacher review')}<p class="mut">The review sheet didn’t load.</p>`;
-  const t = R.tabs.find(x => x.id === revTab), A = E.review();
-  const made = new Date(R.made + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  const br = s => mix(s).replace(/\n/g, '<br>');
-  const rows = t.rows.filter(r => revShow === 'todo' ? !(A.rows[r[0]] || {}).v : revShow === 'ask' ? r[4] : true);
-  const row = ([ref, ar, tr, en, q, where, form]) => {
-    const a = A.rows[ref] || {};
-    return `<tr><td class="mut">${ref}</td><td>${br(en)}${q ? `<div class="ask"><b>Please check:</b> ${br(q)}</div>` : ''}<small class="mut">${esc(where)}</small></td><td class="w-ar">${form && form !== ar ? `<b class="ar">${esc(form)}</b>` : ''}<span class="ar">${esc(ar)}</span>${tr ? `<span class="tr">${esc(tr)}</span>` : ''}</td>
-    <td class="ans">${seg('Verdict for ' + ref, Object.entries(F.VERDICTS), a.v, 'revpick', 'v').replace(/data-a="revpick"/g, `$& data-ref="${ref}"`)}<textarea data-rev="${ref}" rows="1" dir="auto" aria-label="Better version or comment for ${ref}" placeholder="Better version or comment">${esc(a.n || '')}</textarea></td></tr>`;
-  };
-  return `${reviewHead('teacher', 'Teacher review', 'The Arabic in this app that a native speaker still needs to check. Fill it in here and it’s saved as you go, or download the sheet with the answers so far.')}
-  <div class="grid g2"><div class="card"><h3>The sheet as a file</h3><p class="mut">To send to a teacher, or fill in away from the app. Made on ${esc(made)}, so later changes to the course aren’t in it.</p><div class="row"><button class="btn p" data-a="revpdf">Download as PDF</button><button class="btn" data-a="revsave">Download as Excel</button></div></div>
-  <div class="card"><h3>Bring answers back</h3><p class="mut">${revLink ? `<b>${esc(revLink)}</b> is loaded. Updating it writes the app’s answers into that file; close it in other apps first.` : 'Save the filled-in PDF or Excel file, then load it here to add its answers to the app.'}</p><div class="row">${revLink ? '<button class="btn p" data-a="revupdate">Update the loaded file</button>' : ''}<button class="btn" data-a="revload">Load a filled-in file</button><input type="file" id="revfile" accept=".pdf,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div></div></div>
-  <div class="card grid g3 whocard">${Object.entries(F.WHO).map(([k, l]) => `<label>${l}<input type="text" data-revwho="${k}" value="${esc((A.who[k] || {}).v || '')}" dir="auto"></label>`).join('')}</div>
-  <div class="ctls">${seg('Part of the sheet', R.tabs.map(x => [x.id, `${esc(x.name)} <small data-revn="${x.id}">${revCount(x)}</small>`]), t.id, 'revtab', 't')}
-  ${seg('Rows to show', [['all', 'All rows'], ['todo', 'Not answered'], ['ask', 'With a question']], revShow, 'revshow', 'k')}</div>
-  <p class="mut">Best checked by: ${esc(t.who)}.</p>
-  ${rows.length ? `<div class="card scroll"><table class="stack rev"><thead><tr><th>Ref</th><th>Meaning</th><th class="end">Arabic</th><th>Your answer</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>` : `<div class="card"><p class="mut">${revShow === 'todo' ? 'Every row here is answered.' : 'No rows here have a question.'}</p></div>`}`;
-}
+/* The page itself is js/teacher.js. */
+let revT = null;
+const teacher = () => AL.teacher.page(reviewHead);
 /* Typing is stored at once and written to disk after a short pause, or straight away when the box or page is left. */
 const revLater = () => { clearTimeout(revT); revT = setTimeout(revNow, 500); };
 const revNow = () => { if (!revT) return; clearTimeout(revT); revT = null; E.save(); };
@@ -393,6 +371,7 @@ const revMerge = f => new Promise(done => {
 /* In the Mac, Windows and Android apps a loaded file stays linked, so the app's answers can be written back into it. A web page can't do that.
    REVSEEN holds the answers the file had when the app last read or wrote it, to notice changes made in it since. */
 const REVSEEN = 'arabic-lab-review-file'; let revLink = null;
+AL.teacher.linked = () => revLink;
 const revFiles = async () => window.claude && window.claude.native ? window.claude.use('files') : null;
 const revSaw = f => { try { localStorage.setItem(REVSEEN, AL.reviewFiles.key(f)); } catch (e) { } };
 async function revPick() {
@@ -408,11 +387,12 @@ async function revUpdate() {
     if (!data) { AL.toast('The app can’t open that file any more. Load it again from where it is now.'); return; }
     const f = await AL.reviewFiles.read(new Blob([data]));
     if (AL.reviewFiles.key(f) !== localStorage.getItem(REVSEEN)) { const ok = await revMerge(f); revSaw(f); if (!ok) return; }
-    const answers = revAnswers(), out = await AL.reviewFiles.update(data, answers);
+    const answers = revAnswers(), { out, put, left } = await AL.reviewFiles.update(data, answers);
     if (!await files.write(out)) throw new Error('write failed');
-    revSaw(answers); AL.toast(`Updated ${revLink}.`);
+    revSaw(put); AL.toast(`Updated ${revLink}.${left ? ` It has no place for ${left} of your answers, which stay in the app.` : ''}`);
   } catch (e) { AL.toast(e.forUser ? e.message : 'The file couldn’t be updated, so it wasn’t changed.'); }
 }
+AL.saveFile = (...a) => saveFile(...a);
 /* Saves a file: through the app or claude.ai when the page runs there, otherwise as a normal browser download. */
 async function saveFile(filename, bytes, type) {
   const data = new Blob([bytes], { type });
@@ -560,11 +540,15 @@ const qOrder = (st, qi) => st.qs[qi][1].map((o, i) => i).sort((a, b) => hash(st.
 const storyRec = id => (S().stories || {})[id] || {};
 const newCount = st => new Set([].concat(...E.pieces(st)).filter(p => p.src === 'new').map(p => E.norm(p.text))).size;
 function storyNudge() {
-  const m = AL.coach.offers('data-ms') ? null : AL.mystery.next(), box = m ? `<div class="card nudge"><div><p class="over">Mystery</p><h3 style="margin:2px 0">${esc(m.t)}</h3><p class="mut" style="margin:0">${esc(m.about)}</p></div><button class="btn p" ${m.go}>${m.begun ? 'Carry on' : 'Open the box'}</button></div>` : ''; if (m && m.begun) return box;
+  const m = AL.coach.offers('data-ms') ? null : AL.mystery.next(), box = m ? `<div class="card nudge"><div><p class="over">Mystery</p><h3>${esc(m.t)}</h3><p class="mut">${esc(m.about)}</p></div><button class="btn" ${m.go}>${m.begun ? 'Carry on' : 'Choose a case'}</button></div>` : ''; if (m && m.begun) return box;
   const st = D.STORIES.find(x => E.storyOpen(x) && !storyRec(x.id).read);
   if (!st) return box;
-  return `<div class="card nudge"><div><p class="over">New story · ${esc(TAGN[st.tag])}</p><h3 style="margin:2px 0">${esc(st.t)}</h3><span class="ar" style="font-size:24px">${esc(st.ar)}</span></div><div class="row"><button class="btn p" data-a="story" data-s="${st.id}" data-m="read">Read it</button><button class="btn" data-a="story" data-s="${st.id}" data-m="listen">Listen first</button></div></div>`;
+  return `<div class="card nudge"><div><p class="over">New story · ${esc(TAGN[st.tag])}</p><h3>${esc(st.t)}</h3><span class="ar">${esc(st.ar)}</span></div><div class="row"><button class="btn" data-a="story" data-s="${st.id}" data-m="read">Read it</button><button class="btn" data-a="story" data-s="${st.id}" data-m="listen">Listen first</button></div></div>`;
 }
+/* The shelves of stories: shut to begin with, and each stays as it was left while the app is open. */
+const shelves = new Set();
+const shelf = (k, name, n, html) => `<details class="card fold shelf" data-shelf="${k}"${shelves.has(k) ? ' open' : ''}><summary><b>${name}</b><span class="mut">${n}</span></summary><div class="shelf-in">${html}</div></details>`;
+document.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.shelf; if (k) shelves[e.target.open ? 'add' : 'delete'](k); }, true);
 function stories() {
   if (storySel) return storyReader(D.STORIES.find(x => x.id === storySel));
   const open = D.STORIES.filter(E.storyOpen), shut = D.STORIES.filter(st => !E.storyOpen(st));
@@ -575,12 +559,12 @@ function stories() {
   const set = open.filter(st => st.set === 'common'), short = open.filter(st => st.set === 'short'), rest = open.filter(st => !st.set), ofSet = D.STORIES.filter(st => st.set === 'common').length;
   const easy = AL.reads.easiest(3), done = st => { const r = storyRec(st.id); return [r.read && `read ${r.read}%`, r.listen && `by ear ${r.listen}%`].filter(Boolean).join(' · '); };
   const btns = (st, main) => `<div class="row"><button class="btn sm${main ? ' p' : ''}" data-a="story" data-s="${st.id}" data-m="read">${storyRec(st.id).read ? 'Again' : 'Read'}</button><button class="btn sm" data-a="story" data-s="${st.id}" data-m="listen">Listen first</button></div>`;
-  return `${libHead('stories', 'Written with the words you have learned, plus a few new ones. Tap any word to see what it means, or listen first and read along afterwards. The easier the text, the more you pick up, so start with ones you know nearly all of.')}
+  return `${libHead('stories', 'Tap any word to see what it means. Start with the texts you know nearly all of: you pick up more from those.')}
   ${easy.length ? `<section class="easiest"><h2>Easiest for you now</h2><div class="easyrow">${easy.map(st => `<div class="card">${AL.reads.badge(st)}<h3>${esc(st.t)}</h3><span class="ar">${esc(st.ar)}</span><p class="mut" style="margin:0">${st.lines.length} lines · ${esc(TAGN[st.tag])}</p>${btns(st, true)}</div>`).join('')}</div></section>` : ''}
-  ${set.length ? `<div class="sec"><h2>Common words, story by story</h2><p class="lead">${ofSet} easy stories to read in order. Each one brings in four or five of the commonest Arabic words, and later ones use most of them again. The Arabic has not been checked by a teacher yet.</p><div class="grid g2">${set.map(card).join('')}</div></div>` : ''}
-  ${short.length ? `<div class="sec"><h2>Short reads</h2><p class="lead">${short.length} texts of five lines, made of words from your units. ${short.length < D.STORIES.filter(st => st.set === 'short').length ? 'More open as you pass units. ' : ''}The Arabic has not been checked by a teacher yet.</p><div class="card">${wlist(AL.reads.byEase(short).map(st => `<li class="wr"><div class="w-en"><b>${esc(st.t)}</b><small>${done(st)}</small></div><div class="w-side">${AL.reads.badge(st)}</div><div class="w-ar"><span class="ar">${esc(st.ar)}</span></div>${btns(st)}</li>`), 'sided shorts')}</div></div>` : ''}
-  ${rest.length ? `${set.length || short.length ? '<div class="sec"><h2>More stories</h2>' : ''}<div class="grid g2">${rest.map(card).join('')}</div>${set.length || short.length ? '</div>' : ''}` : ''}
-  ${shut.length ? `<div class="sec"><h2>Opening later</h2><p class="lead">Each story opens when you pass the unit it builds on.</p><div class="card"><ul class="wlist sided">${shut.map(st => { const u = E.unit(st.req); return `<li class="wr"><div class="w-en"><b>${esc(st.t)}</b><small>${facts(st)}</small></div><div class="w-side"><span class="tag-${st.tag}">${esc(TAGN[st.tag])}</span></div><div class="w-ar"><span class="ar">${esc(st.ar)}</span><small class="mut">After Unit ${esc(u ? u.n : st.req)}</small></div></li>`; }).join('')}</ul></div></div>` : ''}`;
+  <div class="shelves">${set.length ? shelf('common', 'Common words, story by story', `${set.length} of ${ofSet}`, `<p class="mut">Read these in order. Each one brings in four or five of the commonest Arabic words, and later ones use most of them again. The Arabic has not been checked by a teacher yet.</p><div class="grid g2">${set.map(card).join('')}</div>`) : ''}
+  ${short.length ? shelf('short', 'Short reads', short.length, `<p class="mut">Texts of five lines, made of words from your units. ${short.length < D.STORIES.filter(st => st.set === 'short').length ? 'More open as you pass units. ' : ''}The Arabic has not been checked by a teacher yet.</p>${wlist(AL.reads.byEase(short).map(st => `<li class="wr"><div class="w-en"><b>${esc(st.t)}</b><small>${done(st)}</small></div><div class="w-side">${AL.reads.badge(st)}</div><div class="w-ar"><span class="ar">${esc(st.ar)}</span></div>${btns(st)}</li>`), 'sided shorts')}`) : ''}
+  ${rest.length ? shelf('more', set.length || short.length ? 'More stories' : 'Stories', rest.length, `<div class="grid g2">${rest.map(card).join('')}</div>`) : ''}
+  ${shut.length ? shelf('later', 'Opening later', shut.length, `<p class="mut">Each story opens when you pass the unit it builds on.</p><ul class="wlist sided">${shut.map(st => { const u = E.unit(st.req); return `<li class="wr"><div class="w-en"><b>${esc(st.t)}</b><small>${facts(st)}</small></div><div class="w-side"><span class="tag-${st.tag}">${esc(TAGN[st.tag])}</span></div><div class="w-ar"><span class="ar">${esc(st.ar)}</span><small class="mut">After Unit ${esc(u ? u.n : st.req)}</small></div></li>`; }).join('')}</ul>`) : ''}</div>`;
 }
 function storyReader(st) {
   const P = E.pieces(st), r = storyRec(st.id), listen = sMode === 'listen';
@@ -689,7 +673,6 @@ const VARIETY = { fusha: 'Fuṣḥā', egy: 'Egyptian', lev: 'Levantine' };
 let scenG = 'day';
 function talk() {
   const ai = E.canAI(), scene = SCEN.find(s => s.id === chat.scen);
-  const prep = E.knownWords().filter(x => x.speak || x.kind === 'word').slice(-24);
   return `${pageHead('', null, 'talk', 'Talk', 'Claude plays a partner who uses only the Arabic you have unlocked, corrects you gently and gives you the next thing to say.')}
   ${!ai && appHere() && S().settings.ai !== false ? `<div class="card"><h3>Conversation needs Claude</h3><p>The partner runs on Claude with your own Anthropic API key. What you use is billed to that account. The rest of the app works without it.</p><button class="btn p" data-a="app" data-do="setKey">Add a key</button></div>`
     : !ai ? `<div class="card"><h3>Conversation needs Claude</h3><p>The partner works when this page is open on claude.ai or in the Claude app and you allow it to ask Claude. ${E.S().settings.ai === false ? 'You turned it off in Me → Settings.' : 'It isn’t available in this view.'}</p></div>`
@@ -699,8 +682,7 @@ function talk() {
     : `<div class="ctl"><span class="mut">Which Arabic?</span>${seg('Which Arabic', Object.entries(VARIETY), variety, 'variety', 'v')}</div>
     <div class="sec"><h2>Pick a scene</h2><div class="ctls">${seg('Kind of scene', SCEN_GROUPS, scenG, 'sceng', 'g')}</div>
     <div class="scenes">${SCEN.filter(s => s.g === scenG).map(s => `<button class="card scene" data-a="scen" data-s="${s.id}">${esc(s.t)}</button>`).join('')}</div></div>`}
-  <div class="sec"><div class="chead"><h2>Before your tutor call</h2>${prep.length ? '<button class="btn sm" data-a="copyprep">Copy as a list</button>' : ''}</div><p class="lead">Bring your newest phrases to the lesson so the hour goes on speaking. Ask the tutor to use them with you, and whether they teach Fuṣḥā or a dialect.</p>
-  <div class="card">${prep.length ? wlist(prep.map(x => wrow({ ar: x.ar, tr: x.tr, en: x.en })), 'two long') : '<p class="mut">Learn a few phrases first: Unit 6 has thirty.</p>'}</div></div>`;
+${AL.teacher.call(variety)}`;
 }
 const msgHtml = m => m.me ? `<div class="msg me">${esc(m.text)}</div>` : `<div class="msg"><span class="ar">${esc(m.ar || '')}</span>${m.tr ? `<div class="tr">${esc(m.tr)}</div>` : ''}${m.en ? `<div>${esc(m.en)}</div>` : ''}${m.ar ? `<button class="btn sm" data-a="say" data-t="${esc(m.ar)}" style="margin-top:6px">${I('play')} Play</button>` : ''}${m.fix ? `<div class="fix"><b>Tip:</b> ${esc(m.fix)}</div>` : ''}${m.next ? `<div class="fix">You could say: <span class="ar" style="font-size:20px">${esc(m.next.ar || '')}</span> <span class="tr">${esc(m.next.tr || '')}</span> · ${esc(m.next.en || '')}</div>` : ''}</div>`;
 async function talkTurn(userText) {
@@ -744,7 +726,7 @@ const appCard = () => {
 };
 
 /* ---------- Me: five pages, each about one thing ---------- */
-const ME = [['me', 'Overview'], ['engine', 'Learning engine'], ['skills', 'Skills'], ['badges', 'Badges and points'], ['appearance', 'Appearance'], ['settings', 'Settings']];
+const ME = [['me', 'Overview'], ['engine', 'Learning engine'], ['skills', 'Skills'], ['badges', 'Badges'], ['appearance', 'Appearance'], ['settings', 'Settings']];
 const meHead = (r, title, lead) => pageHead('', ME, r, title, lead);
 AL.parts.meHead = meHead;
 function me() {
@@ -753,6 +735,7 @@ function me() {
   return `${meHead('me', 'Me', 'How you’re doing, at a glance.')}
   <div class="grid g4 metiles"><div class="card"><div class="mut">Remembered after 30 days</div><b style="font-size:28px">${m.asked ? m.kept : '–'}</b><div class="mut">${m.asked ? `of ${m.asked} words asked again a month or more later` : m.from ? `first result on ${shortDay(m.from)}` : 'starts with your first words'}</div></div><div class="card"><div class="mut">Learned</div><b style="font-size:28px">${m.learned}</b><div class="mut">of ${m.met} words met · right on three separate days</div></div>
   <div class="card"><div class="mut">Streak</div><b style="font-size:28px">${E.streak()} day${E.streak() === 1 ? '' : 's'}</b><div class="mut">${E.daysStudied()} day${E.daysStudied() === 1 ? '' : 's'} studied in all · ${E.skipsLeft()} of ${E.SKIPS} days off left this week</div></div><div class="card"><div class="mut">Units passed</div><b style="font-size:28px">${passed}</b><div class="mut">of ${D.UNITS.length} · ${s.speakPasses || 0} phrases spoken</div></div></div>
+  <div class="sec"><h2>Your hours</h2>${AL.hours.card()}</div>
   <div class="sec"><h2>Your level</h2>${skillParts().level}</div>
   <div class="sec"><h2>Last 21 days</h2><div class="card"><div class="hist" id="hist"></div><p class="mut" style="margin:8px 0 0">Points per day. Daily goal: ${st.goal}.</p></div></div>`;
 }
@@ -832,8 +815,6 @@ document.addEventListener('click', async e => {
   else if (a === 'go') { const k = b.dataset.k, u = b.dataset.u; if (k === 'check' && E.checkWait(u)) { AL.toast(`Practise this unit first, or wait ${Math.ceil(E.checkWait(u) / 60000)} min.`); return; } L.start(k === 'check' ? L.checkpoint(u) : k === 'practice' ? L.practice(u) : L.lesson(u)); }
   else if (a === 'place') L.start(L.placement());
   else if (a === 'learnword') { E.learn(b.dataset.id); E.save(); AL.toast('Added: it comes back in your next review.'); AL.render(); }
-  else if (a === 'revtab') { revTab = b.dataset.t; AL.render(); }
-  else if (a === 'revshow') { revShow = b.dataset.k; AL.render(); }
   else if (a === 'revpdf') revDownload('pdf');
   else if (a === 'revsave') revDownload('xlsx');
   else if (a === 'revload') revPick();
@@ -842,7 +823,7 @@ document.addEventListener('click', async e => {
     const ref = b.dataset.ref, v = b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.v;
     E.reviewSet(ref, { v }); E.save();
     b.parentElement.querySelectorAll('button').forEach(x => { x.setAttribute('aria-pressed', x.dataset.v === v); });
-    const t = window.AL_REVIEW.tabs.find(x => x.id === revTab); $(`[data-revn="${t.id}"]`).textContent = revCount(t);
+    AL.teacher.recount();
   }
   else if (a === 'ptab') { phraseTab = b.dataset.p; AL.render(); }
   else if (a === 'glevel') { gLevel = b.dataset.l; AL.render(); }
@@ -908,11 +889,10 @@ document.addEventListener('click', async e => {
     b.classList.remove('b');
   }
   else if (a === 'app') window.claude.use('app').then(x => x[b.dataset.do]()).catch(() => { });
-  else if (a === 'copyprep') { const t = E.knownWords().slice(-24).map(x => `${E.bare(x.ar)} (${x.tr}): ${x.en}`).join('\n'); try { await navigator.clipboard.writeText(t); AL.toast('Copied. Paste it into your chat with the tutor.'); } catch (err) { AL.toast('Couldn’t copy here.'); } }
   else if (a === 'copyprog') { try { await navigator.clipboard.writeText(JSON.stringify(E.snapshot())); AL.toast('Copied. Paste it into Me on the other device.'); } catch (err) { AL.toast('Couldn’t copy here.'); } }
   else if (a === 'pasteprog') { $('#progin').hidden = false; $('#mergebtn').hidden = false; $('#progin').focus(); }
   else if (a === 'mergeprog') { try { const n = E.merge(JSON.parse($('#progin').value)); E.save(); AL.toast(n ? 'Merged.' : 'Nothing new in that progress.'); AL.render(); } catch (err) { AL.toast('That isn’t Arabic lab progress.'); } }
-  else if (a === 'reset') AL.modal('Start again from zero?', '<p>This clears every word learned, your points, streak and badges on this device and your account. It can’t be undone.</p>', [{ l: 'Cancel' }, { l: 'Erase my progress', c: 'b', fn: () => { E.reset(); AL.render(); AL.toast('Progress cleared.'); } }]);
+  else if (a === 'reset') AL.modal('Start again from zero?', '<p>This clears every word learned, your points, streak and badges on this device and your account. Your hours stay. It can’t be undone.</p>', [{ l: 'Cancel' }, { l: 'Erase my progress', c: 'b', fn: () => { E.reset(); AL.render(); AL.toast('Progress cleared.'); } }]);
 });
 /* Which folds are open, so a redraw keeps them that way. */
 document.addEventListener('click', e => { const f = e.target.closest('summary[data-fold]'); if (f) folds[f.dataset.fold] = !f.parentElement.open; });

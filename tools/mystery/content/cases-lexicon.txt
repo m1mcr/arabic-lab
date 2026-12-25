@@ -1,0 +1,363 @@
+layla | لَيْلَى | Layla | name | | |
+tunis | تُونِس | Tunis | name | | |
+susa | سُوسَة | Sousse | name | | |
+qamis | قَمِيص | shirt | n | ق م ص | قُمْصَان |
+sura | صُورَة | picture | n | ص و ر | صُوَر | Also a photograph.
+tabib | طَبِيب | doctor | n | ط ب ب | أَطِبَّاء | ṭabīb for a man, ṭabība for a woman.
+jadd | جَدّ | grandfather | n | ج د د | أَجْدَاد |
+kub | كُوب | cup | n | ك و ب | أَكْوَاب |
+jadda | جَدَّة | grandmother | n | ج د د | جَدَّات |
+qamar | قَمَر | Qamar, moon | name | ق م ر | | The word for the moon, and also a name.
+umar | عُمَر | Omar | name | | |
+qitta | قِطَّة | cat | n | ق ط ط | قِطَط |
+lawha | لَوْحَة | painting, sign | n | ل و ح | لَوْحَات | A flat board: a painting, or a sign on a wall.
+safina | سَفِينَة | ship | n | س ف ن | سُفُن |
+tawil | طَوِيل | tall, long | adj | ط و ل | طِوَال |
+qasir | قَصِير | short | adj | ق ص ر | قِصَار |
+nafidha | نَافِذَة | window | n | ن ف ذ | نَوَافِذ |
+itar | إِطَار | frame | n | ء ط ر | إِطَارَات |
+lawn | لَوْن | colour, paint | n | ل و ن | أَلْوَان |
+azraq | أَزْرَق | blue | adj | ز ر ق | زَرْقَاء | Colours change for a feminine word: azraq, zarqāʾ.
+muthaf | مُتْحَف | museum | n | ت ح ف | مَتَاحِف |
+nabil | نَبِيل | Nabil | name | ن ب ل | | As a word, nabīl means noble.
+shari | شَارِع | street | n | ش ر ع | شَوَارِع |
+makhbaz | مَخْبَز | bakery | n | خ ب ز | مَخَابِز | The place of bread.
+khabbaz | خَبَّاز | baker | n | خ ب ز | خَبَّازُون | The doubled middle letter marks a trade.
+hasan | حَسَن | Hassan | name | ح س ن | | As a word, ḥasan means good.
+harr | حَارّ | hot | adj | ح ر ر | |
+ladhidh | لَذِيذ | delicious | adj | ل ذ ذ | |
+awwal | أَوَّل | first | num | ء و ل | أُولَى |
+imraa | اِمْرَأَة | woman | n | م ر ء | نِسَاء | Its plural is a different word: nisāʾ.
+marid | مَرِيض | ill, sick | adj | م ر ض | مَرْضَى |
+faqir | فَقِير | poor | adj | ف ق ر | فُقَرَاء |
+daqiq | دَقِيق | flour | n | د ق ق | |
+hidha | حِذَاء | shoe | n | ح ذ و | أَحْذِيَة |
+furn | فُرْن | oven | n | ف ر ن | أَفْرَان |
+rim | رِيم | Rim | name | | |
+taban | تَعْبَان | tired | adj | ت ع ب | |
+said | سَعِيد | happy | adj | س ع د | سُعَدَاء |
+ghurfa | غُرْفَة | room | n | غ ر ف | غُرَف |
+khamis2 | خَامِس | fifth | num | خ م س | |
+sadis | سَادِس | sixth | num | س د س | |
+huda | هُدَى | Huda | name | | |
+farigh | فَارِغ | empty | adj | ف ر غ | |
+daw | ضَوْء | light | n | ض و ء | أَضْوَاء |
+sarir | سَرِير | bed | n | س ر ر | أَسِرَّة |
+nazif | نَظِيف | clean | adj | ن ظ ف | |
+wasikh | وَسِخ | dirty | adj | و س خ | |
+khizana | خِزَانَة | wardrobe | n | خ ز ن | خَزَائِن | From khazana, to store.
+thaqil | ثَقِيل | heavy | adj | ث ق ل | ثِقَال |
+maktab | مَكْتَب | desk, office | n | ك ت ب | مَكَاتِب | The place of writing.
+akhir | أَخِير | last | adj | ء خ ر | |
+hadi | هَادِئ | quiet | adj | ه د ء | |
+katib | كَاتِب | writer | n | ك ت ب | كُتَّاب | The one who writes.
+salim | سَالِم | Salim | name | س ل م | |
+jamal | جَمَل | camel | n | ج م ل | جِمَال | English “camel” is a distant cousin.
+habl | حَبْل | rope | n | ح ب ل | حِبَال |
+ard | أَرْض | ground, land | n | ء ر ض | أَرَاضٍ |
+maqtu | مَقْطُوع | cut | adj | ق ط ع | | The ma--ū- pattern: what the action was done to.
+barq | بَرْق | Barq | name | ب ر ق | | As a word, barq means lightning.
+rashid2 | رَاشِد | Rashid | name | ر ش د | |
+zayd | زَيْد | Zayd | name | | |
+nama2 | نَامَ نِمْتُ يَنَامُ | to sleep | v | ن و م | |
+khayma | خَيْمَة | tent | n | خ ي م | خِيَام |
+jabal | جَبَل | mountain | n | ج ب ل | جِبَال |
+taam | طَعَام | food | n | ط ع م | أَطْعِمَة |
+dawa | دَوَاء | medicine | n | د و ي | أَدْوِيَة |
+nawm | نَوْم | sleep | n | ن و م | |
+akala | أَكَلَ أَكَلْتُ يَأْكُلُ | to eat | v | ء ك ل | |
+amm | عَمّ | uncle | n | ع م م | أَعْمَام | Your father’s brother. Also a polite way to speak to an older man.
+mansur | مَنْصُور | Mansur | name | ن ص ر | |
+asif | آسِف | sorry | adj | ء س ف | | āsif for a man, āsifa for a woman.
+faza | فَازَ فُزْتُ يَفُوزُ | to win (with bi-) | v | ف و ز | |
+sibaq | سِبَاق | race | n | س ب ق | سِبَاقَات |
+jalasa | جَلَسَ جَلَسْتُ يَجْلِسُ | to sit | v | ج ل س | |
+salma | سَلْمَى | Salma | name | | |
+barid | بَارِد | cold | adj | ب ر د | |
+kabira2 | كَبِرَ كَبِرْتُ يَكْبَرُ | to grow | v | ك ب ر | | From the same root as kabīr, big.
+rabi | رَبِيع | spring | n | ر ب ع | |
+marra | مَرَّة | once, time | n | م ر ر | مَرَّات |
+baka | بَكَى بَكَيْتُ يَبْكِي | to cry | v | ب ك ي | |
+zaraa | زَرَعَ زَرَعْتُ يَزْرَعُ | to plant | v | ز ر ع | |
+maan | مَعًا | together | part | | |
+ilyas | إِلْيَاس | Elias | name | | |
+ghadiba | غَضِبَ غَضِبْتُ يَغْضَبُ | to get angry | v | غ ض ب | |
+ibn | اِبْن | son | n | ب ن و | أَبْنَاء |
+burtuqal | بُرْتُقَال | oranges | n | | بُرْتُقَالَة بُرْتُقَالَات | burtuqāl: oranges in general. burtuqāla: one orange. From “Portugal”.
+sami | سَامِي | Sami | name | | |
+asir | عَصِير | juice | n | ع ص ر | | From ʿaṣara, to press.
+laiba | لَعِبَ لَعِبْتُ يَلْعَبُ | to play | v | ل ع ب | |
+dakhala | دَخَلَ دَخَلْتُ يَدْخُلُ | to enter | v | د خ ل | |
+hadiqa | حَدِيقَة | garden | n | ح د ق | حَدَائِق |
+himar | حِمَار | donkey | n | ح م ر | حَمِير |
+musa | مُوسَى | Musa | name | | |
+ali | عَالِي | high | adj | ع ل و | |
+udhun | أُذُن | ear | n | ء ذ ن | آذَان |
+qishr | قِشْر | peel | n | ق ش ر | قُشُور |
+arba | أَرْبَع | four | num | ر ب ع | أَرْبَعَة |
+rijl | رِجْل | leg | n | ر ج ل | أَرْجُل |
+fam | فَم | mouth | n | ف و ه | أَفْوَاه |
+wajh | وَجْه | face | n | و ج ه | وُجُوه |
+manara | مَنَارَة | lighthouse | n | ن و ر | مَنَارَات | The place of light. English “minaret” comes from it.
+akhdar | أَخْضَر | green | adj | خ ض ر | خَضْرَاء |
+hadatha | حَدَثَ حَدَثْتُ يَحْدُثُ | to happen | v | ح د ث | |
+idris | إِدْرِيس | Idris | name | | |
+walid | وَلِيد | Walid | name | و ل د | |
+zujaj | زُجَاج | glass | n | ز ج ج | |
+ghayyara | غَيَّرَ غَيَّرْتُ يُغَيِّرُ | to change | v | غ ي ر | |
+daftar | دَفْتَر | logbook, notebook | n | د ف ت ر | دَفَاتِر |
+isbaniya | إِسْبَانِيَا | Spain | name | | |
+hamala | حَمَلَ حَمَلْتُ يَحْمِلُ | to carry | v | ح م ل | |
+qarib2 | قَارِب | boat | n | ق ر ب | قَوَارِب |
+shati | شَاطِئ | beach | n | ش ط ء | شَوَاطِئ |
+muntasaf | مُنْتَصَف | middle | n | ن ص ف | | muntaṣaf al-layl: midnight.
+nuqud | نُقُود | money | n | ن ق د | |
+faqat | فَقَط | only | part | | |
+sijara | سِيجَارَة | cigarette | n | | سَجَائِر |
+muharrab | مُهَرَّب | smuggled | adj | ه ر ب | |
+sahib | صَاحِب | owner | n | ص ح ب | أَصْحَاب | Also: friend, companion.
+hasa | حَسَاء | soup | n | ح س و | أَحْسِيَة |
+aswad | أَسْوَد | black | adj | س و د | سَوْدَاء |
+mithl | مِثْل | like | prep | م ث ل | |
+sirr | سِرّ | secret | n | س ر ر | أَسْرَار |
+wasfa | وَصْفَة | recipe | n | و ص ف | وَصَفَات | A doctor’s prescription is also a waṣfa.
+ras | رَأْس | head | n | ر ء س | رُؤُوس |
+adas | عَدَس | lentils | n | ع د س | |
+samir | سَمِير | Samir | name | س م ر | |
+tabaq | طَبَق | dish | n | ط ب ق | أَطْبَاق |
+jayyidan | جَيِّدًا | well | part | ج و د | |
+babbagha | بَبَّغَاء | parrot | n | | بَبَّغَاوَات | The word sounds like the bird. It ends like a feminine word, but is used for a male too.
+gharib | غَرِيب | strange | adj | غ ر ب | غُرَبَاء | As a noun: a stranger.
+fahima | فَهِمَ فَهِمْتُ يَفْهَمُ | to understand | v | ف ه م | |
+sakata | سَكَتَ سَكَتُّ يَسْكُتُ | to be quiet | v | س ك ت | اُسْكُتْ |
+raqm | رَقْم | number | n | ر ق م | أَرْقَام |
+maktub | مَكْتُوب | written | adj | ك ت ب | |
+malik | مَلِك | king | n | م ل ك | مُلُوك |
+ahmar | أَحْمَر | red | adj | ح م ر | حَمْرَاء |
+safha | صَفْحَة | page | n | ص ف ح | صَفَحَات |
+tabiq | طَابِق | floor | n | ط ب ق | طَوَابِق | One storey of a building.
+thalith | ثَالِث | third | num | ث ل ث | |
+hunaka | هُنَاكَ | there | part | | | At the start of a sentence: there is, there are.
+tis | تِسْع | nine | num | ت س ع | تِسْعَة |
+raff | رَفّ | shelf | n | ر ف ف | رُفُوف |
+aqdam | أَقْدَم | oldest, older | adj | ق د م | |
+shakhs | شَخْص | person | n | ش خ ص | أَشْخَاص |
+akthar | أَكْثَر | more, most | adj | ك ث ر | |
+ittasala | اِتَّصَلَ اِتَّصَلْتُ يَتَّصِلُ | to call (with bi-) | v | و ص ل | |
+dawud | دَاوُد | Dawud | name | | |
+amal | عَمَل | work | n | ع م ل | أَعْمَال |
+haris | حَارِس | keeper, guard | n | ح ر س | حُرَّاس |
+khamsun | خَمْسُون | fifty | num | خ م س | خَمْسِينَ |
+intazara | اِنْتَظَرَ اِنْتَظَرْتُ يَنْتَظِرُ | to wait for | v | ن ظ ر | |
+ittisal | اِتِّصَال | call | n | و ص ل | اِتِّصَالَات |
+asra | أَسْرَع | fastest, faster | adj | س ر ع | |
+afdal | أَفْضَل | best, better | adj | ف ض ل | |
+hiba | هِبَة | Hiba | name | و ه ب | |
+ud | عُود | oud | n | ع و د | أَعْوَاد | English “lute” comes from al-ʿūd.
+indama | عِنْدَمَا | when | part | ع ن د | |
+ulba | عُلْبَة | case | n | ع ل ب | عُلَب | A small box, a tin or a case.
+qufl | قُفْل | lock | n | ق ف ل | أَقْفَال |
+lan | لَنْ | will not | part | | |
+farid | فَرِيد | Farid | name | ف ر د | |
+raid | رَائِد | Raed | name | ر و د | |
+jumhur | جُمْهُور | audience | n | ج م ه ر | جَمَاهِير | The public. jumhūriyya is a republic.
+funduq | فُنْدُق | hotel | n | ف ن د ق | فَنَادِق |
+zamil | زَمِيل | colleague | n | ز م ل | زُمَلَاء |
+masrah | مَسْرَح | theatre | n | س ر ح | مَسَارِح |
+matar2 | مَطَار | airport | n | ط ي ر | مَطَارَات | The place of flying.
+nisf | نِصْف | half | n | ن ص ف | أَنْصَاف |
+mablagh | مَبْلَغ | sum | n | ب ل غ | مَبَالِغ | A sum of money.
+binafsi | بِنَفْسِي | myself | part | ن ف س | |
+binafsiha | بِنَفْسِهَا | herself | part | ن ف س | |
+nafsuhu | نَفْسُهُ | himself, same | part | ن ف س | | After a noun: the very same one.
+safara | سَافَرَ سَافَرْتُ يُسَافِرُ | to travel | v | س ف ر | |
+akhbara | أَخْبَرَ أَخْبَرْتُ يُخْبِرُ | to tell | v | خ ب ر | | akhbār, news, has the same root.
+yajibu | يَجِبُ | must | vp | و ج ب | | Doesn’t change with the person: yajibu an … “it is necessary that …”.
+dayn | دَيْن | debt | n | د ي ن | دُيُون |
+nihaya | نِهَايَة | end | n | ن ه ي | نِهَايَات |
+shahr | شَهْر | month | n | ش ه ر | أَشْهُر شُهُور |
+bir | بِئْر | well | n | ب ء ر | آبَار | A well for water. It is feminine, though it has no ة.
+ghanna | غَنَّى غَنَّيْتُ يُغَنِّي | to sing | v | غ ن ي | |
+rih | رِيح | wind | n | ر و ح | رِيَاح | Feminine, though it has no ة.
+kalima | كَلِمَة | word | n | ك ل م | كَلِمَات |
+iqtaraba | اِقْتَرَبَ اِقْتَرَبْتُ يَقْتَرِبُ | to come near (with min) | v | ق ر ب | |
+jaff | جَافّ | dry | adj | ج ف ف | |
+khatir | خَطِير | dangerous | adj | خ ط ر | |
+hawa | هَوَاء | air | n | ه و ي | |
+kaanna | كَأَنَّ | as if | part | | | ka- (like) + anna (that).
+nafaq | نَفَق | tunnel | n | ن ف ق | أَنْفَاق |
+intaha | اِنْتَهَى اِنْتَهَيْتُ يَنْتَهِي | to end | v | ن ه ي | |
+hawalay | حَوَالَيْ | about | part | ح و ل | |
+kullama | كُلَّمَا | the more, whenever | part | ك ل ل | |
+awdah | أَوْضَح | clearer | adj | و ض ح | | From wāḍiḥ, clear.
+kahf | كَهْف | cave | n | ك ه ف | كُهُوف |
+nar | نَار | fire | n | ن و ر | نِيرَان | Feminine, though it has no ة.
+faala | فَعَلَ فَعَلْتُ يَفْعَلُ | to do | v | ف ع ل | |
+itu | إِيتُو | Itto | name | | |
+raiya | رَاعِي | shepherd | n | ر ع ي | رُعَاة | rāʿī for a man, rāʿiya for a woman.
+ati | آتِي | I come | vp | ء ت ي | | From atā, to come.
+atisha | عَطِشَ عَطِشْتُ يَعْطَشُ | to be thirsty | v | ع ط ش | |
+ghanam | غَنَم | flock | n | غ ن م | أَغْنَام | Sheep and goats together.
+qarya | قَرْيَة | village | n | ق ر ي | قُرًى |
+nahnu | نَحْنُ | we | pron | | |
+ajaba | أَجَابَ أَجَبْتُ يُجِيبُ | to answer | v | ج و ب | |
+hafila | حَافِلَة | bus | n | ح ف ل | حَافِلَات |
+amman | عَمَّان | Amman | name | | |
+adad | عَدَد | number | n | ع د د | أَعْدَاد |
+rakib | رَاكِب | passenger | n | ر ك ب | رُكَّاب |
+arbaun | أَرْبَعُون | forty | num | ر ب ع | أَرْبَعِينَ |
+tawaqqafa | تَوَقَّفَ تَوَقَّفْتُ يَتَوَقَّفُ | to stop | v | و ق ف | |
+maqad | مَقْعَد | seat | n | ق ع د | مَقَاعِد |
+murad | مُرَاد | Murad | name | | |
+sahafi | صَحَفِيّ | journalist | n | ص ح ف | صَحَفِيُّون | ṣaḥafī for a man, ṣaḥafiyya for a woman.
+yatakallama | يَتَكَلَّمَا | they two talk | vp | ك ل م | |
+istayqaza | اِسْتَيْقَظَ اِسْتَيْقَظْتُ يَسْتَيْقِظُ | to wake up | v | ي ق ظ | |
+saiq | سَائِق | driver | n | س و ق | سَائِقُون |
+mahmud | مَحْمُود | Mahmud | name | ح م د | |
+musaid | مُسَاعِد | assistant | n | س ع د | مُسَاعِدُون |
+ghaib | غَائِب | absent | adj | غ ي ب | |
+ziyy | زِيّ | uniform | n | ز ي ي | أَزْيَاء |
+sharika | شَرِكَة | company | n | ش ر ك | شَرِكَات |
+lawwatha | لَوَّثَ لَوَّثْتُ يُلَوِّثُ | to pollute | v | ل و ث | |
+sirri | سِرِّيّ | secret (adjective) | adj | س ر ر | |
+hawala | حَاوَلَ حَاوَلْتُ يُحَاوِلُ | to try | v | ح و ل | |
+yakhudha | يَأْخُذَا | they two take | vp | ء خ ذ | |
+wajaduni | وَجَدُونِي | they find me | vp | و ج د | | After idhā the past form is used for what may still happen.
+ata | أَعْطَى أَعْطَيْتُ يُعْطِي | to give | v | ع ط و | |
+jami | جَمِيع | everyone, all | n | ج م ع | |
+naim | نَائِم | asleep | adj | ن و م | |
+makhtuta | مَخْطُوطَة | manuscript | n | خ ط ط | مَخْطُوطَات | “Written by hand”: khaṭṭ, handwriting, is inside it.
+nadir | نَادِر | rare | adj | ن د ر | |
+bay | بَيْع | sale | n | ب ي ع | |
+ada2 | عَادَ عُدْتُ يَعُودُ | to go back | v | ع و د | |
+tarikh | تَارِيخ | date, history | n | ء ر خ | تَوَارِيخ |
+qarn | قَرْن | century | n | ق ر ن | قُرُون |
+yutawaqqa | يُتَوَقَّعُ | it is expected | vp | و ق ع | | No doer named. From tawaqqaʿa, to expect.
+milyun | مِلْيُون | million | n | | مَلَايِين |
+akkada | أَكَّدَ أَكَّدْتُ يُؤَكِّدُ | to confirm | v | ء ك د | |
+khabir | خَبِير | expert | n | خ ب ر | خُبَرَاء |
+shakir | شَاكِر | Shakir | name | ش ك ر | |
+asli | أَصْلِيّ | genuine | adj | ء ص ل | | From aṣl, origin.
+fahasa | فَحَصَ فَحَصْتُ يَفْحَصُ | to examine | v | ف ح ص | |
+fahs | فَحْص | test | n | ف ح ص | فُحُوص |
+waraq | وَرَق | paper | n | و ر ق | | waraq: paper in general. waraqa: one sheet.
+hibr | حِبْر | ink | n | ح ب ر | أَحْبَار |
+khatt | خَطّ | handwriting | n | خ ط ط | خُطُوط | Also a line.
+baghdad | بَغْدَاد | Baghdad | name | | |
+yaman | الْيَمَن | Yemen | name | ي م ن | |
+shakk | شَكّ | doubt | n | ش ك ك | شُكُوك |
+manshur | مَنْشُور | published | adj | ن ش ر | |
+jarida | جَرِيدَة | newspaper | n | ج ر د | جَرَائِد |
+ihtimam | اِهْتِمَام | interest | n | ه م م | اِهْتِمَامَات |
+kayfa | كَيْفَ | how | q | | |
+fil | بِالْفِعْل | indeed | part | ف ع ل | |
+amma | أَمَّا | as for | part | | | Its partner is fa-, on the word that starts the news about it.
+aqall | أَقَلّ | less | adj | ق ل ل | |
+nass | نَصّ | text | n | ن ص ص | نُصُوص |
+masnu | مَصْنُوع | made | adj | ص ن ع | |
+tariqa | طَرِيقَة | way | n | ط ر ق | طُرُق |
+mushtari | مُشْتَرِي | buyer | n | ش ر ي | | From ishtarā, to buy.
+duktur | دُكْتُور | Dr | n | | دَكَاتِرَة |
+awqafa | أَوْقَفَ أَوْقَفْتُ يُوقِفُ | to stop (something) | v | و ق ف | |
+bisabab | بِسَبَبِ | because of | prep | س ب ب | |
+sabab | سَبَب | reason | n | س ب ب | أَسْبَاب |
+natija | نَتِيجَة | result | n | ن ت ج | نَتَائِج |
+mustahil | مُسْتَحِيل | impossible | adj | ح و ل | |
+laqad | لَقَدْ | (indeed) | part | | | Adds weight to a past verb.
+am | أَمْ | or | part | | | “Or” in a question with two choices.
+sual | سُؤَال | question | n | س ء ل | أَسْئِلَة |
+duna | دُونَ | without | prep | | |
+muhami | مُحَامِي | lawyer | n | ح م ي | مُحَامُون |
+iftitah | اِفْتِتَاح | opening | n | ف ت ح | | From fataḥa, to open.
+jisr | جِسْر | bridge | n | ج س ر | جُسُور |
+alana | أَعْلَنَ أَعْلَنْتُ يُعْلِنُ | to announce | v | ع ل ن | |
+rais | رَئِيس | head, president | n | ر ء س | رُؤَسَاء | From raʾs, head. raʾīs al-baladiyya: the mayor.
+baladiyya | بَلَدِيَّة | town council | n | ب ل د | بَلَدِيَّات |
+iktamala | اِكْتَمَلَ اِكْتَمَلْتُ يَكْتَمِلُ | to be completed | v | ك م ل | |
+shakara | شَكَرَ شَكَرْتُ يَشْكُرُ | to thank | v | ش ك ر | |
+naffadha | نَفَّذَ نَفَّذْتُ يُنَفِّذُ | to carry out | v | ن ف ذ | |
+mashru | مَشْرُوع | project | n | ش ر ع | مَشَارِيع |
+mizaniyya | مِيزَانِيَّة | budget | n | و ز ن | مِيزَانِيَّات | From mīzān, a pair of scales.
+kamil | كَامِل | full, complete | adj | ك م ل | |
+qaddama | قَدَّمَ قَدَّمْتُ يُقَدِّمُ | to present | v | ق د م | |
+ayy | أَيّ | any | n | | |
+fatura | فَاتُورَة | invoice | n | ف ت ر | فَوَاتِير |
+bikhusus | بِخُصُوصِ | about, concerning | prep | خ ص ص | |
+abara | عَبَرَ عَبَرْتُ يَعْبُرُ | to cross | v | ع ب ر | |
+imma | إِمَّا | either | part | | |
+waimma | وَإِمَّا | or | part | | | The second half of immā … wa-immā.
+ghayr | غَيْر | not, other than | part | غ ي ر | |
+mawjud | مَوْجُود | there, existing | adj | و ج د | | “Found”: what can be found exists.
+ama | أَعْمَى | blind | adj | ع م ي | عَمْيَاء |
+nama | نَمَا نَمَوْتُ يَنْمُو | to grow | v | ن م و | |
+mintaqa | مِنْطَقَة | region | n | ن ط ق | مَنَاطِق |
+lugha | لُغَة | language | n | ل غ و | لُغَات |
+akhar | آخَر | another, other | adj | ء خ ر | أُخْرَى |
+iltuqitat | اِلْتُقِطَتْ | was taken | vp | ل ق ط | | Of a photograph. No doer named.
+balad | بَلَد | country | n | ب ل د | بِلَاد بُلْدَان |
+mustaqbal | مُسْتَقْبَل | future | n | ق ب ل | |
+taassasa | تَأَسَّسَ تَأَسَّسْتُ يَتَأَسَّسُ | to be founded | v | ء س س | |
+daf | دَفْع | payment | n | د ف ع | |
+muwazzaf | مُوَظَّف | employee | n | و ظ ف | مُوَظَّفُون |
+talaba2 | طَالَبَ طَالَبْتُ يُطَالِبُ | to demand (with bi-) | v | ط ل ب | |
+tahqiq | تَحْقِيق | investigation | n | ح ق ق | تَحْقِيقَات | Making the truth, ḥaqīqa, come out.
+ladaykum | لَدَيْكُمْ | you have | prep | | |
+ladayna | لَدَيْنَا | we have | prep | | |
+dalil | دَلِيل | evidence | n | د ل ل | أَدِلَّة |
+bal | بَلْ | on the contrary | part | | |
+hisab | حِسَاب | account | n | ح س ب | حِسَابَات |
+satimm | سَيَتِمُّ | will be completed | vp | ت م م | | With the noun of an action: “will be done”.
+bina | بِنَاء | building | n | ب ن ي | | The action of building, and what is built.
+qariban | قَرِيبًا | soon | part | ق ر ب | |
+qad | قَدْ | may | part | | | Before a past verb it means “already”.
+ghaba | غَابَ غِبْتُ يَغِيبُ | to be away | v | غ ي ب | |
+qalilan | قَلِيلًا | a little | part | ق ل ل | |
+iltaqa | اِلْتَقَى اِلْتَقَيْتُ يَلْتَقِي | to meet | v | ل ق ي | |
+haythu | حَيْثُ | where | part | | |
+ashir | عَاشِر | tenth | num | ع ش ر | |
+ada | عَادَة | habit, usual | n | ع و د | عَادَات |
+jumla | جُمْلَة | sentence | n | ج م ل | جُمَل |
+hanan | حَنَان | Hanan | name | ح ن ن | |
+harf | حَرْف | letter | n | ح ر ف | حُرُوف | A letter of the alphabet. One you post is risāla.
+sarraha | صَرَّحَ صَرَّحْتُ يُصَرِّحُ | to state | v | ص ر ح | |
+idhaa | إِذَاعَة | radio station | n | ذ ي ع | إِذَاعَات |
+istaqala | اِسْتَقَالَ اِسْتَقَلْتُ يَسْتَقِيلُ | to resign | v | ق ي ل | |
+kharij | خَارِج | abroad | n | خ ر ج | | “The outside”.
+rafada | رَفَضَ رَفَضْتُ يَرْفُضُ | to refuse | v | ر ف ض | |
+ijaba | إِجَابَة | answer | n | ج و ب | إِجَابَات |
+masna | مَصْنَع | factory | n | ص ن ع | مَصَانِع | The place of making.
+rasmiyyan | رَسْمِيًّا | officially | part | ر س م | |
+dhalika | ذٰلِكَ | that | pron | | تِلْكَ | wa-maʿa dhālika: “and with that”, nevertheless.
+intafaa | اِنْطَفَأَ اِنْطَفَأْتُ يَنْطَفِئُ | to go out (of a light) | v | ط ف ء | |
+yuntaj | يُنْتَجُ | is produced | vp | ن ت ج | | No doer named. From antaja, to produce.
+muzawwar | مُزَوَّر | counterfeit | adj | ز و ر | |
+malaka | مَلَكَ مَلَكْتُ يَمْلِكُ | to own | v | م ل ك | |
+haddada | هَدَّدَ هَدَّدْتُ يُهَدِّدُ | to threaten | v | ه د د | |
+talaba | طَلَبَ طَلَبْتُ يَطْلُبُ | to ask for | v | ط ل ب | |
+tawdih | تَوْضِيح | explanation | n | و ض ح | تَوْضِيحَات |
+akhiran | أَخِيرًا | at last | part | ء خ ر | |
+khashiya | خَشِيَ خَشِيتُ يَخْشَى | to fear | v | خ ش ي | |
+alla | أَلَّا | that not | part | | | an (that) + lā (not).
+ikhtabaa | اِخْتَبَأَ اِخْتَبَأْتُ يَخْتَبِئُ | to hide | v | خ ب ء | |
+jamaa | جَمَعَ جَمَعْتُ يَجْمَعُ | to gather | v | ج م ع | |
+tasmauki | تَسْمَعُكِ | it hears you | vp | س م ع | | “She hears you”: a village is feminine.
+ahadu | أَحَدُ | one of | part | ء ح د | |
++ittasala | اِتَّصِلْ
++qala | تَقُلْ
++min | مِنِّي
++bi | بِي
++ila | إِلَيْهِ إِلَيْكُمْ
++ala | عَلَيْهَا
++sana | سَنَتَيْن
++rajul | رَجُلَيْن
++udhun | أُذُنَيْنِ
++ashr | عَشَر
++nama2 | أَنَمْ
++ajaba | يُجِبْ
++kana | تَكُنْ
++istaqala | تَسْتَقِلْ أَسْتَقِلْ
++daw | ضَوْؤُ
++muhami | مُحَامٍ
++hasa | حَسَائ
++sadiq | أَصْدِقَائ
++ittisal | الِاتِّصَال
