@@ -444,6 +444,11 @@ nav.sub a[aria-current]{background:var(--ink);color:var(--bg)}.seg button[aria-p
 .tidy .ownnote{margin:12px 0 0}
 #owntext{min-height:220px;margin:8px 0 14px;font-size:20px;line-height:1.9}.owntext{padding:26px}.oline{display:flex;justify-content:space-between;align-items:flex-start;flex-direction:row-reverse;gap:16px}.oline+.oline{margin-top:10px}.oline>p{flex:1;margin:0}.oline .ar{font-size:27px;line-height:2.1;text-align:right}
 .ow.no{border-bottom:2px dotted color-mix(in srgb,var(--mut) 60%,transparent)}.under .ow{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 4px 12px;line-height:1.9;border:0}.under .ow:after{content:attr(data-own);max-width:130px;direction:ltr;text-align:center;font:13px/1.35 var(--uif);color:var(--mut)}.under .ow.no:after{content:'—'}
+/* Translate */
+.trheads{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:12px}.trheads h2{margin:0;font-size:20px}.trheads h2:last-child{text-align:right}
+.trans{align-items:stretch}.trans>.card{display:flex;flex-direction:column;min-height:260px;min-width:0}.tidy .trans h3{margin:24px 0 8px}.trans>.card>.btn{align-self:flex-start}.trans>.card:has(#trin:focus-visible){outline:2.5px solid var(--gold);outline-offset:2px}#trin:focus-visible{outline:0}#trin{flex:1;min-height:170px;width:100%;margin:0;padding:0;border:0;border-radius:4px;background:none;font-size:20px;line-height:1.6;resize:none;field-sizing:content;max-height:60vh}#trin.isar{font-family:var(--arf);font-size:26px;line-height:1.9}
+.trtext{font-size:20px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.trtext.ar{font-size:28px;line-height:1.9;text-align:right}.trbtns{margin-top:14px}.trbtns+.note{margin:14px 0 0}#trunder .hint{margin-right:auto}.trold{opacity:.45}.trempty{font-size:18px;margin:0}
+.trmore{list-style:none;margin:0;padding:0}.trmore li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line)}.trmore li>div{flex:1;min-width:0}.trmore .trtext{font-size:17px}.trmore .trtext.ar{font-size:23px}.trknown .w-ar .ar{font-size:23px}
 /* The verb quiz */
 .tidy .vquiz{margin-bottom:20px}.vquiz h2{margin:0}.vquiz .chead p{margin:4px 0 0;color:color-mix(in srgb,var(--ink) 78%,transparent)}.vqset{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin-top:14px}.vqset label{display:flex;align-items:center;gap:8px}.vqset select{width:auto}
 .vqopts .right:disabled,.vqopts .wrong:disabled{opacity:1}.vqask{text-align:center;padding:34px 20px}.vqask .big{font-size:clamp(40px,7vw,58px);line-height:1.6}.vqask .en{font-size:clamp(22px,3.4vw,30px)}.vqwhy{display:flex;justify-content:space-between;align-items:center;gap:16px}.vqwhy .play{flex:none}.vqwhy .ar{font-size:26px;line-height:1.6}.vqwhy p{margin:6px 0 0}
@@ -572,6 +577,7 @@ input[type=color]{width:52px;height:40px;padding:3px;border:1.5px solid var(--li
 <script src="js/quran.js"></script>
 <script src="js/qwords.js"></script>
 <script src="js/own.js"></script>
+<script src="js/translate.js"></script>
 <script src="js/verbquiz.js"></script>
 <script src="js/endings.js"></script>
 <script src="js/app.js"></script>

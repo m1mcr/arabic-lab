@@ -2,7 +2,7 @@
 const { _android } = require('playwright');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
-const { visit, check } = require('./pages');
+const { visit, check, translate } = require('./pages');
 
 const PKG = 'io.github.m1mcr.arabiclab';
 const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1 << 28 });
@@ -41,6 +41,8 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
   check(await p.evaluate(() => claude.platform === 'android' && claude.native), 'the page knows it is in the Android app');
   await p.evaluate(() => { AL.E.applyPlacement(AL.D.UNITS.map(u => u.id)); AL.E.award(50, 'Check'); AL.E.save(); AL.render(); });
   const problems = await visit(p, async h => { await wait(250); shot('page-' + h); }); console.log(problems.join('\n')); check(!problems.length, 'every page opens and none is wider than the screen');
+
+  await translate(p); shot('1b-translate');
 
   /* Touch */
   await p.evaluate(() => { location.hash = 'sounds'; }); await wait(800);
