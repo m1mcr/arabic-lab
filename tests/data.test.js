@@ -169,6 +169,21 @@ test('the Qur’an is complete: every verse has its Arabic, both translations an
   assert.equal(verses, 6236);
 });
 
+test('every surah has a full introduction, and its passages fit its verses', () => {
+  const { AL, AL_QURAN: Q } = load('js/quran/index.js', 'js/quran/goals.js', 'js/intros.js'), { all, when, MOST, DIFFER, MIXED } = AL.intros, problems = [];
+  assert.equal(Object.keys(all).length, 114); assert.equal(Q.goals.length, 114);
+  assert.deepEqual([...Q.order].sort((a, b) => a - b), Array.from({ length: 114 }, (_, i) => i + 1));
+  Q.surahs.forEach(x => {
+    const I = all[x.id], at = I.parts.map(p => p[0]);
+    if (![I.idea, I.name, I.look, Q.goals[x.id - 1], ...I.parts.map(p => p[1])].every(text)) problems.push(`${x.id}: empty`);
+    if (at[0] !== 1 || at.some((v, i) => v > x.n || (i && v <= at[i - 1]))) problems.push(`${x.id}: passages ${at}`);
+    if ((I.name + I.look).match(/verses? (\d+)/g)?.some(v => +v.match(/\d+/)[0] > x.n)) problems.push(`${x.id}: names a verse it doesn’t have`);
+    if (/undefined/.test(when(x.id, x.place))) problems.push(`${x.id}: when`);
+  });
+  none(problems);
+  const listed = [...Object.keys(MOST).map(Number), ...DIFFER, ...MIXED]; assert.equal(new Set(listed).size, listed.length);
+});
+
 test('the Qur’an’s commonest words are spelled as published, and their examples use them', () => {
   const files = Array.from({ length: 114 }, (_, i) => `js/quran/s${String(i + 1).padStart(3, '0')}.js`), { AL_QURAN: Q } = load('js/quran/index.js', 'js/quran/words.js', ...files);
   const { total, list } = Q.words, bad = [];

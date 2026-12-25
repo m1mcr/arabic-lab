@@ -667,6 +667,22 @@ test('learning for the Qur’an makes it step 2, and reading it counts for the d
   assert.deepEqual(errors(), []);
 });
 
+test('a surah’s introduction opens before it is begun, leads to its passages and stays as it was left', async t => {
+  const { page, errors } = await openApp(t), intro = page.locator('#qintro'), open = () => intro.evaluate(x => x.open);
+  await page.evaluate(() => { location.hash = 'surah/93'; }); await page.waitForSelector('#v11');
+  assert.equal(await open(), true);
+  assert.match(await intro.innerText(), /Not checked yet[^]*Main idea[^]*Revealed in the Mecca years[^]*11th of 114[^]*1–5[^]*6–8[^]*9–11[^]*Tafsir Center/);
+  await intro.locator('.qparts a').nth(1).click(); await page.waitForFunction(() => location.hash === '#surah/93/6'); await page.waitForSelector('#v11');
+  assert.equal(await open(), true); await intro.locator('summary').click();
+  await page.click('#v6 .qr'); await page.evaluate(() => window.AL.render()); assert.equal(await open(), false);
+  /* Someone who came for one verse finds it closed. */
+  await page.evaluate(() => { location.hash = 'surah/2/255'; }); await page.waitForSelector('#v286'); assert.equal(await open(), false);
+  /* Where scholars differ from the place in the list, it says so. */
+  await page.evaluate(() => { location.hash = 'surah/55'; }); await page.waitForSelector('#v78');
+  assert.match(await intro.innerText(), /Most scholars say it was revealed in the Mecca years[^]*another view, that it was in the Medina years/);
+  assert.deepEqual(errors(), []);
+});
+
 test('learning a surah by heart: words hide and show, the text is unchanged, and it comes back after a week', async t => {
   const { page, errors } = await openApp(t);
   await page.evaluate(() => { location.hash = 'surah'; });

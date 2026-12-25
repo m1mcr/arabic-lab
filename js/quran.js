@@ -261,7 +261,22 @@ const credits = () => { const s = Q.sources, link = x => `<a href="${x.url}" tar
   <p><b>Recitation</b> of al-Fātiḥa and surahs 99 to 114: Shaikh Muhammad Ayyub, King Fahd Glorious Qur’an Printing Complex, <a href="https://qurancomplex.gov.sa/en/" target="_blank" rel="noopener">qurancomplex.gov.sa</a>. Offered free for general use.</p>
   ${R.people().length ? `<p><b>Reciters of the whole Qur’an:</b> ${['qf', 'kfc'].map(f => [f, R.people().filter(r => r.from === f)]).filter(([, l]) => l.length).map(([f, l]) => `${l.map(r => esc(r.name)).join(', ')}, from <a href="${FROM[f][1]}" target="_blank" rel="noopener">${esc(FROM[f][0])}</a>`).join('; ')}. When each word is said: <a href="https://huggingface.co/datasets/kkamranxyz/tawqit-quran-timings" target="_blank" rel="noopener">Tawqit Quran Timings</a> (CC0) and <a href="https://huggingface.co/datasets/voltarostudio/quran-word-timings-mp3quran" target="_blank" rel="noopener">Quran word timings by Voltaro Studio</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), fitted to these recordings. <a href="https://m1mcr.github.io/arabic-lab/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://m1mcr.github.io/arabic-lab/terms.html" target="_blank" rel="noopener">Terms of use</a></p>` : ''}
   <p><b>Tafsir:</b> ${esc(s.tafsir.title)}, ${esc(s.tafsir.by)}, ${link(s.tafsir)}. ${esc(s.tafsir.licence)}</p>
-  <p class="mut">The texts are shown word for word as published. A translation gives the meaning, not the Qur’an itself.</p></details>`; };
+  <p><b>Introductions to the surahs:</b> written for this app and not checked yet, except the Arabic line in each, which is from the Tafsir Center’s data (CC BY 4.0).</p>
+  <p class="mut">The Arabic, translations and tafsir are shown word for word as published. A translation gives the meaning, not the Qur’an itself.</p></details>`; };
+/* The introduction from js/intros.js. It is open for a surah not begun yet, unless the learner came for a verse; after that, as they left it. */
+const introOpen = {};
+const nth = n => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
+const intro = ({ s, x, a }) => {
+  const I = AL.intros.all[s]; if (introOpen[s] === undefined) introOpen[s] = !a && !learn && above(s, x.n + 1).length === x.n;
+  const upTo = i => (I.parts[i + 1] ? I.parts[i + 1][0] - 1 : x.n), span = (v, i) => upTo(i) === v ? `${v}` : `${v}–${upTo(i)}`;
+  return `<details class="card fold qintro" id="qintro"${introOpen[s] ? ' open' : ''}><summary><b>About this surah</b> <span class="mut">Not checked yet</span></summary><div class="hifz-in">
+    <h3>Main idea</h3><p class="qidea">${esc(I.idea)}</p><p class="ar" lang="ar" dir="rtl">${esc(Q.goals[s - 1])}</p>
+    <h3>Its name</h3><p>${esc(I.name)}</p>
+    <h3>When it was revealed</h3><p>${esc(AL.intros.when(s, x.place))} It is ${nth(Q.order[s - 1])} of 114 in the traditional order of revelation.</p>
+    <h3>What it covers</h3><ol class="qparts">${I.parts.map(([v, t], i) => `<li><a href="${url(s, v)}" aria-label="Go to verse ${v}">${span(v, i)}</a><span>${esc(t)}</span></li>`).join('')}</ol>
+    <h3>As you read</h3><p>${esc(I.look)}</p>
+    <p class="mut">The Arabic line is from the <a href="https://tafsir.net/" target="_blank" rel="noopener">Tafsir Center for Quranic Studies</a>. Its translation and the rest were written for this app with AI, and nobody with knowledge of the Qur’an has checked them yet. Ask a teacher about anything that matters to you.</p></div></details>`;
+};
 const surah = ({ s, x, a }) => {
   const T = Q.text[s], near = (n, l) => Q.surahs[n - 1] ? `<a href="${url(n)}">${l === 'prev' ? '‹ ' : ''}${esc(Q.surahs[n - 1].tr)}${l === 'next' ? ' ›' : ''}</a>` : '<span></span>';
   const head = `<header class="phead"><div class="ptop"><a class="crumb" href="#surah">All surahs</a><nav class="sub qnear" aria-label="Next to this surah">${near(s - 1, 'prev')}${near(s + 1, 'next')}</nav></div>
@@ -270,7 +285,7 @@ const surah = ({ s, x, a }) => {
   if (!T) { load(s).then(() => { const w = where(); if (w && w.s === s) AL.render(); }); return `${head}<div class="card"><p class="mut">Opening the surah…</p></div>`; }
   R.load(); jump(a); setTimeout(mark); const r = R.who();
   return `${head}<div class="qtop"><div class="ctls qbar"><label>Verse <select id="qverse" aria-label="Go to verse">${T.ar.map((_, i) => `<option${i + 1 === (a || 1) ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></label>${RECITED(s) ? `<button class="btn b sm" data-a="qlisten" aria-pressed="false">${I('play')} Listen</button>${AL.parts.seg('What to play', [['surah', 'Whole surah'], ['verse', 'Verse by verse']], single() ? 'verse' : 'surah', 'qplay', 'v')}` : ''}${r ? `<button class="btn sm" data-a="qvoice" aria-expanded="${voice}" aria-controls="qvoice"><span class="sr">Reciter: </span>${esc(r.name)}</button>` : ''}<button class="btn sm" data-a="qpanel" aria-expanded="${panel}" aria-controls="qpanel">Display</button><button class="btn sm" data-a="qlearn" aria-expanded="${learn}">Learn by heart</button><span class="mut hint">Point at a word, or tap it, for its meaning.</span></div>${panel ? display() : ''}${voice && r ? voicePanel(s) : ''}${learn ? learnPanel(s) : ''}</div>
-    ${AL.steps.reading(learn)}
+    ${AL.steps.reading(learn)}${intro({ s, x, a })}
     <div class="card quran z-${size()} u-${under()}${learn ? ` h-${hide}` : ''}">${T.basmala ? `<div class="ayah basmala" lang="ar">${verse(T.basmala, Q.basmala.en, Q.basmala.tr)}</div>` : ''}${T.ar.map((_, i) => block(s, i + 1)).join('')}</div>
     <div class="note qendbox" id="qend">${endBox(s, x)}</div>
     <nav class="sub qnear qend" aria-label="Next to this surah">${near(s - 1, 'prev')}${near(s + 1, 'next')}</nav>${credits()}`;
@@ -340,7 +355,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-a=qkeepall],[data-a=qhalt],[data-a=qdropall]'); if (!b) return; const a = b.dataset.a;
   if (a === 'qkeepall') R.download(R.who(), Q.surahs.map(x => x.id)); else if (a === 'qhalt') R.cancel(); else R.remove(R.all().map(x => x.k).filter(k => k.startsWith(b.dataset.who + '/')));
 });
-document.addEventListener('toggle', e => { if (e.target.id === 'qshelf') shelf = e.target.open; }, true);
+document.addEventListener('toggle', e => { const w = where(); if (e.target.id === 'qshelf') shelf = e.target.open; else if (e.target.id === 'qintro' && w) introOpen[w.s] = e.target.open; }, true);
 document.addEventListener('change', e => { if (e.target.id !== 'qwho') return; set().reciter = e.target.value; E.save(); stop(); AL.render(); const to = document.querySelector('#qwho'); if (to) to.focus({ preventScroll: true }); });
 /* Reciters became known, or a download began, ended or was removed. Only the reader's pages show them. */
 const onReader = () => !AL.L.active() && /^#surah(\/|$)/.test(location.hash) && document.querySelector('.qbar,#qlist');

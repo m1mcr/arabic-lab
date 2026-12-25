@@ -1,6 +1,6 @@
 # Sources for the Qur'an reader
 
-The reader (`#surah`, `js/quran.js`) shows published texts word for word. They are in `js/quran/`, one file for each of the 114 surahs, and are made by the scripts in `tools/quran/`. Nothing in them was written or changed for this app. Everything was downloaded from the publishers on 24 December 2026.
+The reader (`#surah`, `js/quran.js`) shows published texts word for word. They are in `js/quran/`, one file for each of the 114 surahs, and are made by the scripts in `tools/quran/`. Nothing in them was written or changed for this app. (The introductions to the surahs, in `js/intros.js`, are ours: see below.) Everything was downloaded from the publishers on 24 December 2026.
 
 ## Arabic: Tanzil (CC BY 3.0)
 
@@ -24,6 +24,13 @@ Quranic Arabic Corpus, Kais Dukes, University of Leeds, https://corpus.quran.com
 ## Tafsir: Al-Mukhtasar in English (CC BY 4.0)
 
 Tafsir Center for Quranic Studies (Markaz Tafsir), https://tafsir.net/ , from the centre's own data set https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data . Licence: https://creativecommons.org/licenses/by/4.0/ . No changes were made.
+
+## Introductions to the surahs: ours, with one line from the Tafsir Center
+
+“About this surah” is made of two files:
+
+- `js/quran/goals.js`: one line in Arabic on the aim of each surah, exactly as published, and the traditional order of revelation. From the same Tafsir Center data set as the tafsir, CC BY 4.0, made by `tools/quran/goals.py`. Read 25 December 2026.
+- `js/intros.js`: written for this app by Claude. The main idea is a translation of the Tafsir Center's line, so it is a changed version of their work. Which surahs scholars place differently, Mecca or Medina, is taken from the notes in the same data set. The name, passages and what to look out for are from general knowledge; the verse numbers were compared with the Saheeh International translation. **Nobody with knowledge of the Qur'an has checked any of it yet**, and the app says so. Reported virtues of surahs are left out on purpose. No other book's introductions were copied or reworded.
 
 ## Recitation: King Fahd Glorious Qur'an Printing Complex
 
