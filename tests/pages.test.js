@@ -911,13 +911,13 @@ test('case endings: the ending is hidden until it is chosen, and a sentence miss
   assert.deepEqual(errors(), []);
 });
 
-/* The translator without its 51 MB of models: the engine really starts, and a stand-in does the translating. */
+/* The translator without its 50 MB of models: the engine really starts, and a stand-in does the translating. */
 test('Translate: the engine starts, the models are asked for first, and a file that isn’t right is refused', async t => {
   const { page, errors } = await openApp(t);
   await page.evaluate(() => { location.hash = 'translate'; });
   await page.fill('#trin', 'Good morning');
   assert.equal(await page.evaluate(async () => { const e = window.AL.translate.engine; await e.start(); const on = !!e.worker; e.stop(); return on; }), true);
-  assert.match(await page.innerText('#trout'), /51 MB download from Mozilla/);
+  assert.match(await page.innerText('#trout'), /translator from Firefox, a free 50 MB download/);
   await page.click('[data-tl=get]');   /* openApp answers every outside address with an empty file */
   await page.waitForSelector('#trout [role=alert]');
   assert.match(await page.innerText('#trout [role=alert]'), /download stopped/);
