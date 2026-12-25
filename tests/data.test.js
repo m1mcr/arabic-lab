@@ -328,3 +328,45 @@ test('the short texts open in course order, and every word of theirs can be look
   assert.equal(reads.keep(ids), Math.min(8, ids.length));
   assert.ok(reads.pct(pet) > before);
 });
+
+test('the mystery: every word is explained, and every answer is there', () => {
+  const { AL: { D: { MYSTERY: M, LABELS } } } = load('js/data.js', 'js/verbs-data.js', 'js/mystery-data.js');
+  const problems = [], papers = [...M.chapters.flatMap(c => c.papers.map(p => [c.n, p])), ...M.extras.map(p => [p.after, p])];
+  assert.deepEqual([...M.chapters.map(c => c.n)], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]); assert.equal(M.extras.length, 10);
+  none(repeats(papers.map(([, p]) => p.id)), 'repeated paper ids');
+  for (const [k, w] of Object.entries(M.words)) if (!ARABIC.test(w[0]) || !text(w[1]) || !text(w[2]) || LATIN.test(w[0])) problems.push(`word ${k}`);
+  const line = {};
+  for (const [n, p] of papers) p.lines.forEach((l, i) => {
+    const id = `${p.id}.${i + 1}`; line[id] = n;
+    if (!ARABIC.test(l.ar) || LATIN.test(l.ar) || !text(l.tr) || !text(l.en)) problems.push(`${id}: incomplete`);
+    if (l.i && !M.pics[l.i]) problems.push(`${id}: no picture ${l.i}`);
+    for (const w of l.w.filter(w => w[0] !== '←')) { if (!M.words[w[1]] || !text(w[2]) || !text(w[3])) problems.push(`${id}: ${w[0]}`); }
+  });
+  const three = (q, where) => { if (q.length < 4 || new Set(q.slice(1, 4)).size !== 3 || !q.slice(1, 4).every(text)) problems.push(`${where}: choices of ${q[0]}`); };
+  const found = [];
+  for (const c of M.chapters) {
+    const at = `chapter ${c.n}`, here = new Set(c.papers.flatMap(p => p.lines.flatMap(l => l.w.map(w => w[1]))));
+    for (const [id, clue] of c.find) { found.push(id); if (!here.has(id) || !text(clue)) problems.push(`${at}: ${id}`); }
+    const near = [...c.find.map(f => M.words[f[0]][1]), ...c.decoys]; if (new Set(near).size !== near.length) problems.push(`${at}: two choices mean the same`);
+    c.spot.forEach(s => { three(s.q, at); s.drills.forEach(d => three(d, at)); s.ex.forEach(x => { if (!(line[x] <= c.n)) problems.push(`${at}: example ${x}`); }); });
+    c.prove.forEach(q => { three(q, at); if (line[q[4]] !== c.n) problems.push(`${at}: proof ${q[4]}`); });
+    c.puzzle && !text(c.puzzle.then) && problems.push(`${at}: puzzle`);
+    c.reply.forEach(r => { if (!text(r.ar) || !text(r.then) || r.extra.some(x => r.ar.split(' ').includes(x))) problems.push(`${at}: reply ${r.ar}`); });
+    const strips = c.puzzle ? c.puzzle.order || c.puzzle.sort.flatMap(g => g[1]) : [];
+    strips.forEach(x => { if (typeof x === 'string' ? !(line[x] <= c.n) : !ARABIC.test(x.ar) || !text(x.en)) problems.push(`${at}: strip ${JSON.stringify(x)}`); });
+  }
+  M.extras.forEach(p => { if (p.q) three(p.q, p.id); });
+  none(repeats(found), 'words worked out twice');
+  LABELS.forEach(s => { none(repeats(s.words.map(w => w[1])), `${s.t}: two labels mean the same`); s.words.forEach(w => { if (w.length !== 3 || !ARABIC.test(w[0]) || !w.every(text)) problems.push(`label ${w[0]}`); }); });
+  none(problems, 'the mystery');
+});
+
+test('every verb has its past, present and commands, and no two mean the same', () => {
+  const { AL: { D } } = load('js/data.js', 'js/verbs-data.js');
+  assert.equal(D.CONJS.length, 56);
+  none(repeats(D.CONJS.map(c => c.en)), 'verbs with the same meaning'); none(repeats(D.CONJS.map(c => c.verb)), 'verbs listed twice');
+  none(D.CONJS.filter(c => c.rows.length !== 8 || c.rows.some(r => !r.slice(0, 6).every(text) || !ARABIC.test(r[2]) || !ARABIC.test(r[4]) || LATIN.test(r[2] + r[4]))).map(c => c.en), 'incomplete tables');
+  none(D.CONJS.filter(c => c.rows[3][2] !== c.verb).map(c => c.en), 'verbs whose “he” form is not the verb');
+  none(D.CONJS.filter(c => c.cmd && c.cmd.length && (c.cmd.length !== 3 || !c.cmd.flat().every(text))).map(c => c.en), 'broken commands');
+  none(D.CONJS.filter(c => c.more && (!text(c.group) || c.rows.some(r => r[6]))).map(c => c.en), 'extra verbs with no group, or with Egyptian that nobody wrote');
+});

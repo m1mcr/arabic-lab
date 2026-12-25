@@ -3,10 +3,10 @@
 (function (AL) {
 const D = AL.D, E = AL.E, esc = E.esc, I = AL.L.I, X = AL.verbq = {}, S = () => E.S();
 const ROUND = 10, COL = { past: 2, now: 4, egy: 6 }, TENSE = { past: 'Past', now: 'Present', both: 'Past and present', egy: 'Egyptian present' };
-let tense = 'past', only = 'all', run = null;
+let tense = 'past', only = 'first', run = null;
 /* One form: which verb, which tense, which person. key is its place in the saved progress. */
-const forms = () => D.CONJS.filter((_, i) => only === 'all' || only === String(i)).flatMap(c => (tense === 'both' ? ['past', 'now'] : [tense]).flatMap(t =>
-  c.rows.map((r, i) => ({ c, t, i, r, ar: r[COL[t]], tr: r[COL[t] + 1], key: `${c.en.replace('to ', '')}:${t}:${i}` }))));
+const forms = () => D.CONJS.filter((c, i) => only === 'all' || (only === 'first' ? !c.more : only === String(i))).flatMap(c => (tense === 'both' ? ['past', 'now'] : [tense]).flatMap(t =>
+  c.rows.map((r, i) => ({ c, t, i, r, ar: r[COL[t]], tr: r[COL[t] + 1], key: `${c.en.replace('to ', '')}:${t}:${i}` })))).filter(f => f.ar);
 const seen = f => (S().conj || {})[f.key], known = f => !!(seen(f) || {}).k;
 const english = f => AL.verbEn(f.r[1], f.c.en, f.t === 'past');
 const same = (f, i) => ({ ...f, i, r: f.c.rows[i], ar: f.c.rows[i][COL[f.t]], tr: f.c.rows[i][COL[f.t] + 1] });
@@ -19,7 +19,7 @@ const question = (f, n) => {
 };
 /* A form in review. It can be typed only when no one else in its tense is spelled the same without vowels (katabta, katabti). */
 E.source('verb', { get: key => {
-  const [verb, t, n] = key.split(':'), c = D.CONJS.find(c => c.en === 'to ' + verb), r = c && c.rows[n]; if (!r || !COL[t]) return null;
+  const [verb, t, n] = key.split(':'), c = D.CONJS.find(c => c.en === 'to ' + verb), r = c && c.rows[n]; if (!r || !r[COL[t]]) return null;
   const f = { c, t, i: +n, r, ar: r[COL[t]], tr: r[COL[t] + 1], key }, id = 'verb:' + key, bare = E.norm(f.ar);
   return { kind: 'verb', tag: t === 'egy' ? 'egy' : 'fusha', full: true, ar: f.ar, tr: f.tr, en: english(f), typed: c.rows.every((_, i) => i === f.i || E.norm(same(f, i).ar) !== bare),
     choose: who => question(f, who ? 1 : 0).opts.map(o => ({ id: o === f ? id : '', ar: o.ar, tr: o.tr, en: english(o) })) };
@@ -34,7 +34,7 @@ X.on = () => !!run;
 X.bar = () => {
   const all = forms(), n = all.filter(known).length, { seg } = AL.parts;
   return `<div class="card peach vquiz"><div class="chead"><div><h2>Quiz yourself</h2><p class="mut">Ten questions from the tables below. Forms you miss come back first next time.</p></div><button class="btn p" data-vq="start">Start the quiz</button></div>
-    <div class="vqset">${seg('Tense', Object.entries(TENSE), tense, 'vqtense', 'v')}<label>Verb <select id="vqverb" aria-label="Which verb">${[['all', 'All five'], ...D.CONJS.map((c, i) => [String(i), c.en])].map(([k, l]) => `<option value="${k}"${k === only ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><span class="mut">${n} of ${all.length} forms known</span></div></div>`;
+    <div class="vqset">${seg('Tense', Object.entries(TENSE), tense, 'vqtense', 'v')}<label>Verb <select id="vqverb" aria-label="Which verb">${[['first', 'The five regular ones'], ['all', `All ${D.CONJS.length}`], ...D.CONJS.map((c, i) => [String(i), c.en])].map(([k, l]) => `<option value="${k}"${k === only ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><span class="mut">${n} of ${all.length} forms known</span></div></div>`;
 };
 const end = () => {
   const missed = [...run.again];

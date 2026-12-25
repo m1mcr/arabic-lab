@@ -25,7 +25,7 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
 const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = E.measures().learned.toLocaleString(); };
 document.addEventListener('al-points', () => hud());
 
-const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'quranhome', 'mywords', 'practice', 'stories', 'retell', 'own', 'many', 'translate', 'letters', 'write', 'build', 'sounds', 'ears', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'byheart', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'appearance', 'settings'];
+const ROUTES = ['path', 'course', 'steps', 'review', 'library', 'quranhome', 'mywords', 'practice', 'stories', 'mystery', 'retell', 'own', 'many', 'translate', 'letters', 'write', 'build', 'sounds', 'ears', 'labels', 'hands', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'byheart', 'phrases', 'books', 'teacher', 'talk', 'me', 'skills', 'badges', 'appearance', 'settings'];
 const route = () => { const h = location.hash.slice(1).split('/')[0]; return ROUTES.includes(h) ? h : 'path'; };
 AL.render = () => {
   if (L.active()) return;
@@ -33,7 +33,7 @@ AL.render = () => {
   const top = AL.steps.links(r) ? 'steps' : r === 'teacher' ? 'review' : r === 'course' ? 'path' : ME.some(x => x[0] === r) ? 'me' : QUR.includes(r) || (r === 'practice' && AL.practice.ofQuran()) ? 'quranhome' : LIB.includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud(); AL.surahWords.need();
-  const v = { path, course, steps: AL.steps.page, review, library, quranhome, mywords, practice: AL.practice.page, stories, retell: AL.retell.page, write: AL.write.page, ears: AL.ears.page, own: AL.own.page, many: AL.senses.page, translate: AL.translate.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, byheart: AL.quran.heart, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings }[r];
+  const v = { path, course, steps: AL.steps.page, review, library, quranhome, mywords, practice: AL.practice.page, stories, mystery: AL.mystery.page, labels: AL.labels.page, hands: AL.hands.page, retell: AL.retell.page, write: AL.write.page, ears: AL.ears.page, own: AL.own.page, many: AL.senses.page, translate: AL.translate.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, byheart: AL.quran.heart, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings }[r];
   main().className = r === 'path' ? '' : 'tidy';
   main().innerHTML = v();
   if (r === 'letters') setupPad(); if (r === 'write') AL.write.setup();
@@ -178,8 +178,8 @@ function review() {
 const vowBar = () => { const m = S().settings.vowels || 'auto'; return `<div class="ctl"><span class="mut">Vowel marks</span>${seg('Vowel marks', [['auto', 'Auto'], ['full', 'Full'], ['light', 'Light'], ['none', 'None']], m, 'vow', 'v')}<span class="mut hint">${m === 'auto' ? (E.fades() ? 'Fading word by word, as you learn each one' : E.vowMode() === 'full' ? 'Full until Unit 13, then fewer' : 'Light since Unit 13') : m === 'light' ? 'Only the marks a reader needs' : m === 'none' ? 'Like a newspaper' : 'Every mark shown'}</span></div>`; };
 /* Every Library page: address, name, sign on its card, and what it's for. */
 const LIBG = [
-  ['Practise', [['mywords', 'My words', 'كلمة', 'Everything you have met, and how well you know it'], ['practice', 'Practice', 'تمرين', 'Flashcards, matching pairs and paragraphs with gaps'], ['stories', 'Stories', 'قصة', 'Short texts and stories, each showing how many of its words you know'], ['retell', 'Tell it back', 'اِحْكِ', 'Say a story you have read in your own words, three times'], ['own', 'Read your own', 'نص', 'Paste any Arabic and point at a word to see what it means'], ['translate', 'Translate', 'ترجمة', 'Arabic to English or English to Arabic, as you type'], ['many', 'Several meanings', 'عين', 'Words whose meaning depends on the sentence']]],
-  ['Script and sounds', [['letters', 'Letters', 'أ ب', 'Shapes, sounds and a pad to trace them'], ['write', 'Write from memory', 'ـحـ', 'Hear a letter or a short word and write it by hand'], ['build', 'Word builder', 'بـيـت', 'Join letters and see them change shape'], ['sounds', 'Sounds', 'ع', 'How to make the sounds English doesn’t have'], ['ears', 'Ear training', 'ح ه', 'Tell the hardest sounds apart, in recordings of real people']]],
+  ['Practise', [['mywords', 'My words', 'كلمة', 'Everything you have met, and how well you know it'], ['practice', 'Practice', 'تمرين', 'Flashcards, matching pairs and paragraphs with gaps'], ['stories', 'Stories', 'قصة', 'Short texts and stories, each showing how many of its words you know'], ['mystery', 'The missing mapmaker', '؟', 'A mystery told only through papers in Arabic, in twelve chapters'], ['retell', 'Tell it back', 'اِحْكِ', 'Say a story you have read in your own words, three times'], ['own', 'Read your own', 'نص', 'Paste any Arabic and point at a word to see what it means'], ['translate', 'Translate', 'ترجمة', 'Arabic to English or English to Arabic, as you type'], ['many', 'Several meanings', 'عين', 'Words whose meaning depends on the sentence']]],
+  ['Script and sounds', [['letters', 'Letters', 'أ ب', 'Shapes, sounds and a pad to trace them'], ['write', 'Write from memory', 'ـحـ', 'Hear a letter or a short word and write it by hand'], ['build', 'Word builder', 'بـيـت', 'Join letters and see them change shape'], ['sounds', 'Sounds', 'ع', 'How to make the sounds English doesn’t have'], ['ears', 'Ear training', 'ح ه', 'Tell the hardest sounds apart, in recordings of real people'], ['labels', 'Words you already know', 'سينما', 'Names and borrowed words, to read from the letters alone'], ['hands', 'Lettering', 'خط', 'Words you know in six styles, from handwriting to posters']]],
   ['Grammar', [['roots', 'Roots', 'ك ت ب', 'Three letters and the words they make'], ['grammar', 'Grammar', 'نحو', 'Every grammar point, with a quick check'], ['endings', 'Case endings', 'ـُ ـَ ـِ', 'Why the last vowel changes, and practice at spotting it'], ['verbs', 'Verb table', 'كتب', 'Past and present for every person, with a quiz'], ['forms', 'Verb forms I–X', 'فعل', 'Ten patterns that shift a verb’s meaning']]],
   ['Words and texts', [['phrases', 'Phrasebook', 'مرحبا', 'Everyday phrases in three kinds of Arabic'], ['top', 'Top 10,000', '١٠٠٠', 'The commonest words in the news'], ['books', 'Books and courses', 'كتاب', 'Textbooks, free courses and videos to go with the app']]],
 ];
@@ -194,9 +194,9 @@ const libHead = (r, lead) => {
   const [, items] = LIBG.find(([, xs]) => xs.some(x => x[0] === r)); return pageHead('<a class="crumb" href="#library">Library</a>', items, r, items.find(x => x[0] === r)[1], lead);
 };
 /* A section’s pages as cards, group by group. tints: a colour for each group. now: a line about where you are on a page. */
-const cards = (groups, tints, now) => groups.map(([g, items], i) => `<section class="sec g-${tints[i]}"><h2>${g}</h2><div class="lib" style="--n:${items.length === 7 ? 4 : items.length > 5 ? 3 : items.length}">${items.map(([k, l, ar, about]) => `<a class="card libcard" href="#${k}"><span class="ar" aria-hidden="true">${ar}</span><b>${esc(l)}</b><span class="mut">${esc(about)}</span>${now[k] ? `<small>${now[k]}</small>` : ''}</a>`).join('')}</div></section>`).join('');
+const cards = (groups, tints, now) => groups.map(([g, items], i) => `<section class="sec g-${tints[i]}"><h2>${g}</h2><div class="lib" style="--n:${items.length > 6 ? 4 : items.length > 5 ? 3 : items.length}">${items.map(([k, l, ar, about]) => `<a class="card libcard" href="#${k}"><span class="ar" aria-hidden="true">${ar}</span><b>${esc(l)}</b><span class="mut">${esc(about)}</span>${now[k] ? `<small>${now[k]}</small>` : ''}</a>`).join('')}</div></section>`).join('');
 /* Lent to practice.js, steps.js and quran.js. */
-AL.parts = { pageHead, libHead, newWords: st => newCount(st), seg, wrow, wlist, say, mix, tags: t => `<span class="tag-${t}">${esc(TAGN[t])}</span>` };
+AL.parts = { pageHead, libHead, vowBar: () => vowBar(), newWords: st => newCount(st), seg, wrow, wlist, say, mix, tags: t => `<span class="tag-${t}">${esc(TAGN[t])}</span>` };
 function library() {
   const met = E.met().length, open = D.STORIES.filter(E.storyOpen).length;
   const now = { mywords: `${met} met`, stories: `${open} of ${D.STORIES.length} open`, letters: `${Object.keys(D.LETTERS).filter(c => E.seen('L' + c)).length} of 28 learned` };
@@ -293,21 +293,27 @@ function roots() {
   ${open ? `<div class="card opt-card sage rootmix"><h3>Mix the families</h3><p class="mut">${met > 1 ? `Ten questions from the ${met} families you’ve met, out of ${D.ROOTS.length}: spot the root, then pick the right word from its family.` : 'Learn two families first. Then you can practise telling their roots apart.'}</p><button class="btn p" data-a="families" ${met > 1 ? '' : 'disabled'}>Start mixed practice</button></div>` : ''}</div>
   <details class="card more"><summary><b>For later: the five patterns by name</b></summary><p class="mut">Arabic names each shape with the letters ${mix('ف ع ل')}, which stand for the three letters of any root. You’ll see these names in grammar books.</p>${wlist(D.PATTERNS.map(p => `<li class="wr"><div class="w-ar first"><span class="ar">${esc(p.p)}</span><span class="tr">${esc(p.tr)}</span></div><div class="w-en"><b>${esc(p.m[0].toUpperCase() + p.m.slice(1))}</b></div><div class="w-side egs">${p.ex.split(', ').map(x => `<span>${mix(x)}</span>`).join('')}</div></li>`), 'sided')}</details>`;
 }
-let verbSel = 0, all13 = false;
+let verbSel = 0, all13 = false, vOpen = false;
 const extraRows = c => { const he = c.rows[3]; const st = he[2].replace(/َ$/, ''), sT = he[3].replace(/a$/, ''); const core = he[4].replace(/^يَ/, '').replace(/ُ$/, ''), cT = he[5].replace(/^ya/, '').replace(/u$/, ''); return D.PRON_EXTRA.map(p => [p[0], p[1], st + p[2], sT + p[3], p[4] + core + p[6], p[5] + cT + p[7], '—', 'uses the plural']); };
 function verbs() {
   if (AL.verbq.on()) return AL.verbq.page();
   const c = D.CONJS[verbSel]; const open = E.unlocked('u17'); const stem = c.rows[0][2].slice(0, -2);
-  return `${libHead('verbs', `A regular verb in every common person. The endings and prefixes are the same on almost every regular verb, so one table unlocks thousands. Copy ${mix('دَرَسَ')} into a notebook first, then check yourself on the others.`)}
+  /* The five regular verbs first; the rest in groups by what makes them different (js/verbs-data.js). */
+  const pick = i => { const x = D.CONJS[i]; return `<button class="pick" data-a="verb" data-i="${i}" aria-pressed="${i === verbSel}"><span class="ar">${esc(x.verb)}</span><small>${esc(x.en)}</small></button>`; };
+  const more = {}; D.CONJS.forEach((x, i) => { if (x.more) (more[x.group] = more[x.group] || []).push(i); });
+  const egy = !c.more, cols = [[2, 3], [4, 5], ...(egy ? [[6, 7]] : [])], tap = (ar, tr) => `<button class="tap" data-a="say" data-t="${esc(ar)}"><span class="ar">${esc(ar)}</span></button><span class="tr">${esc(tr)}</span>`;
+  return `${libHead('verbs', `${D.CONJS.length} verbs in every common person. The endings and prefixes are the same on almost every regular verb, so one table unlocks thousands. Copy ${mix('دَرَسَ')} into a notebook first, then check yourself on the others.`)}
   ${AL.verbq.bar()}
-  <div class="picks" role="group" aria-label="Verb">${D.CONJS.map((x, i) => `<button class="pick" data-a="verb" data-i="${i}" aria-pressed="${i === verbSel}"><span class="ar">${esc(x.verb)}</span><small>${esc(x.en)}</small></button>`).join('')}</div>
-  ${c.note ? `<p class="note gold">${mix(c.note)}</p>` : ''}
+  <div class="picks" role="group" aria-label="Regular verbs">${D.CONJS.map((x, i) => x.more ? '' : pick(i)).join('')}</div>
+  <details class="card fold vmore" ${c.more || vOpen ? 'open' : ''}><summary data-a="vmore"><b>${D.CONJS.filter(x => x.more).length} more verbs, by what makes them different</b></summary><div class="vgroups">${Object.entries(more).map(([g, is]) => `<h3>${esc(g)}</h3><div class="picks" role="group" aria-label="${esc(g)}">${is.map(pick).join('')}</div>`).join('')}<p class="mut">These come with the past, the present and commands in Standard Arabic. They have not been checked by a teacher yet.</p></div></details>
+  ${c.more ? `<h2 id="vtable">${mix(c.verb)} ${esc(c.en)}</h2>` : ''}${c.note ? `<p class="note gold">${mix(c.note)}</p>` : ''}
   ${open ? '' : `<p class="note gold">Unit ${esc(E.unit('u9').n)} drills the past tense and Unit ${esc(E.unit('u17').n)} the present. The table is here now so you can start copying it.</p>`}
-  <div class="card scroll"><table class="conj"><thead><tr><th>Who</th><th>Past<small>Fuṣḥā</small></th><th>Present<small>Fuṣḥā</small></th><th>Present<small>Egyptian</small></th></tr></thead><tbody>${c.rows.concat(all13 ? extraRows(c) : []).map(r => `<tr><td><span class="ar">${esc(r[0])}</span><span class="mut">${esc(r[1])}</span></td>${[[2, 3], [4, 5], [6, 7]].map(([a, b]) => `<td>${r[a] === '—' ? '<span class="mut">—</span>' : `<button class="tap" data-a="say" data-t="${esc(r[a])}"><span class="ar">${esc(r[a])}</span></button>`}<span class="tr">${esc(r[b])}</span></td>`).join('')}</tr>`).join('')}</tbody></table>
-    <div class="tfoot"><button class="btn sm" data-a="all13" aria-pressed="${all13}">${all13 ? 'Show the 8 common persons' : 'Show all 13 persons'}</button><span class="mut">${all13 ? 'The extra five are the duals and feminine plurals, used in formal writing and the Qur’an. The dialects use the plural instead.' : 'Tap any form to hear it.'}</span></div></div>
-  <div class="sec"><h2>What to look for</h2><div class="grid g3"><div class="card"><h3>Past: endings</h3><p>Add to the stem ${mix(stem)}: -tu I, -ta you (m), -ti you (f), -a he, -at she, -nā we, -tum you (pl), -ū they.</p></div>
-  <div class="card"><h3>Present: prefixes</h3><p>a- I, ta- you and she, ya- he, na- we, with -īna for you (f) and -ūna for plurals. The middle vowel (here ${esc((c.rows[3][5].match(/^ya[^aiuā]+([aiu])[^aiuā]+u$/) || [0, 'u'])[1])}) belongs to each verb and has to be learned with it.</p></div>
-  <div class="card"><h3>Egyptian: add b-</h3><p>Egyptian keeps the Fuṣḥā prefixes, drops the final vowels and adds b- in front: ${mix(c.rows[0][6])} ${esc(c.rows[0][7])}, I ${esc(c.en.replace(/^to /, ''))}. Without b- it means “should” or “to”.</p></div></div></div>`;
+  <div class="card scroll"><table class="conj"><thead><tr><th>Who</th><th>Past<small>Fuṣḥā</small></th><th>Present<small>Fuṣḥā</small></th>${egy ? '<th>Present<small>Egyptian</small></th>' : ''}</tr></thead><tbody>${c.rows.concat(all13 && egy ? extraRows(c) : []).map(r => `<tr><td><span class="ar">${esc(r[0])}</span><span class="mut">${esc(r[1])}</span></td>${cols.map(([a, b]) => `<td>${r[a] === '—' ? `<span class="mut">—</span><span class="tr">${esc(r[b])}</span>` : tap(r[a], r[b])}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    <div class="tfoot">${egy ? `<button class="btn sm" data-a="all13" aria-pressed="${all13}">${all13 ? 'Show the 8 common persons' : 'Show all 13 persons'}</button>` : ''}<span class="mut">${all13 && egy ? 'The extra five are the duals and feminine plurals, used in formal writing and the Qur’an. The dialects use the plural instead.' : 'Tap any form to hear it.'}</span></div></div>
+  ${c.cmd && c.cmd.length ? `<div class="card scroll vcmd"><h3>Telling someone to do it</h3><table class="conj"><thead><tr><th>To a man</th><th>To a woman</th><th>To several people</th></tr></thead><tbody><tr>${c.cmd.map(([ar, tr]) => `<td>${tap(ar, tr)}</td>`).join('')}</tr></tbody></table>${c.done ? `<p>When nobody says who did it: ${mix(c.done[0])} <span class="tr">${esc(c.done[1])}</span>, “it was …”. Newspapers use this form a lot.</p>` : ''}</div>` : ''}
+  <div class="sec"><h2>What to look for</h2><div class="grid g${egy ? 3 : 2}"><div class="card"><h3>Past: endings</h3><p>${egy ? `Add to the stem ${mix(stem)}` : 'The endings are the same on every verb'}: -tu I, -ta you (m), -ti you (f), -a he, -at she, -nā we, -tum you (pl), -ū they.</p></div>
+  <div class="card"><h3>Present: prefixes</h3><p>${/^yu/.test(c.rows[3][5]) ? 'This verb has u after the prefix: ʾu- I, tu- you and she, yu- he, nu- we' : 'a- I, ta- you and she, ya- he, na- we'}, with -īna for you (f) and -ūna for plurals. ${egy ? `The middle vowel (here ${esc((c.rows[3][5].match(/^ya[^aiuā]+([aiu])[^aiuā]+u$/) || [0, 'u'])[1])}) belongs to each verb and has to be learned with it.` : `For the future, put ${mix('سَـ')} in front: ${mix('سَ' + c.rows[3][4])}, he will.`}</p></div>
+  ${egy ? `<div class="card"><h3>Egyptian: add b-</h3><p>Egyptian keeps the Fuṣḥā prefixes, drops the final vowels and adds b- in front: ${mix(c.rows[0][6])} ${esc(c.rows[0][7])}, I ${esc(c.en.replace(/^to /, ''))}. Without b- it means “should” or “to”.</p></div>` : ''}</div></div>`;
 }
 function books() {
   return `${libHead('books', 'Work through a unit here, then read the matching chapters to see the same material explained another way. Buy these or borrow them from a library; your tutor may also send PDFs.')}
@@ -546,14 +552,15 @@ function topWords() {
 
 /* ---------- Stories: graded reading and listening ---------- */
 const TAGN = { fusha: 'Fuṣḥā', egy: 'Egyptian', lev: 'Levantine' };
-let storySel = null, sAt = -1, sMode = 'read', sTok = null, sEn = {}, sAllEn = false, sReveal = {}, sAns = {}, sDone = null, sLook = new Set();
+let storySel = null, sAt = -1, sMode = 'read', sTok = null, sEn = {}, sAllEn = false, sReveal = {}, sAns = {}, sDone = null, sLook = new Set(), sMore = false;
 const hash = t => { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 2654435761); return (h ^ (h >>> 16)) >>> 0; };
 const qOrder = (st, qi) => st.qs[qi][1].map((o, i) => i).sort((a, b) => hash(st.id + qi + a) - hash(st.id + qi + b));
 const storyRec = id => (S().stories || {})[id] || {};
 const newCount = st => new Set([].concat(...E.pieces(st)).filter(p => p.src === 'new').map(p => E.norm(p.text))).size;
 function storyNudge() {
+  const m = AL.mystery.next(), box = m ? `<div class="card nudge"><div><p class="over">Mystery</p><h3 style="margin:2px 0">${esc(m.t)}</h3><p class="mut" style="margin:0">${esc(m.about)}</p></div><button class="btn p" ${m.go}>${m.begun ? 'Carry on' : 'Open the box'}</button></div>` : ''; if (m && m.begun) return box;
   const st = D.STORIES.find(x => E.storyOpen(x) && !storyRec(x.id).read);
-  if (!st) return '';
+  if (!st) return box;
   return `<div class="card nudge"><div><p class="over">New story · ${esc(TAGN[st.tag])}</p><h3 style="margin:2px 0">${esc(st.t)}</h3><span class="ar" style="font-size:24px">${esc(st.ar)}</span></div><div class="row"><button class="btn p" data-a="story" data-s="${st.id}" data-m="read">Read it</button><button class="btn" data-a="story" data-s="${st.id}" data-m="listen">Listen first</button></div></div>`;
 }
 function stories() {
@@ -578,9 +585,9 @@ function storyReader(st) {
   const disp = t => st.tag === 'fusha' ? E.vow(t, { tag: 'fusha' }) : t;
   const lines = st.lines.map((l, li) => {
     const hidden = listen && !sReveal[li] && !sDone;
-    const text = hidden ? `<span class="mut" style="font-size:15px">Line ${li + 1}: listen, then answer below</span>` : P[li].map((p, pi) => `<span role="button" tabindex="0" class="tok ${p.src}${sTok && sTok[0] === li && sTok[1] === pi ? ' on' : ''}" data-a="tok" data-l="${li}" data-p="${pi}">${esc(disp(p.text))}</span>`).join(' ');
+    const text = hidden ? `<span class="mut" style="font-size:15px">Line ${li + 1}: listen, then answer below</span>` : P[li].map((p, pi) => `<span role="button" tabindex="0" class="tok ${p.src}${sTok && sTok[0] === li && sTok[1] === pi ? ' on' : ''}" data-a="tok" data-l="${li}" data-p="${pi}">${esc(disp(p.text))}${AL.lines.under() && p.en ? `<small>${esc(p.en)}</small>` : ''}</span>`).join(' ');
     return `<div class="sline${li === sAt ? ' here' : ''}">${l[0] ? `<div class="spk ar">${esc(l[0])}</div>` : ''}<div class="stext${hidden ? '' : ' ar'}">${text}</div>
-      <div class="sctl"><button class="play sm" data-a="say" data-t="${esc(l[1])}" aria-label="Play line ${li + 1}">${I('play')}</button>${hidden ? `<button class="btn sm" data-a="sreveal" data-l="${li}">Show text</button>` : `<button class="btn sm${sEn[li] || sAllEn ? ' b' : ''}" data-a="lineen" data-l="${li}" aria-pressed="${!!(sEn[li] || sAllEn)}">English</button>`}</div>
+      <div class="sctl"><button class="play sm" data-a="say" data-t="${esc(l[1])}" aria-label="Play line ${li + 1}">${I('play')}</button>${hidden ? `<button class="btn sm" data-a="sreveal" data-l="${li}">Show text</button>` : `<button class="btn sm${sEn[li] || sAllEn ? ' b' : ''}" data-a="lineen" data-l="${li}" aria-pressed="${!!(sEn[li] || sAllEn)}">English</button>${AL.lines.aloud(l[1])}`}</div>
       ${!hidden && (sEn[li] || sAllEn) ? `<div class="sen">${esc(l[3])}<div class="tr" style="font-size:14px">${esc(l[2])}</div></div>` : ''}</div>`;
   }).join('');
   let gl = '';
@@ -588,7 +595,7 @@ function storyReader(st) {
     const why = { known: p.phrase ? 'A phrase you know' : 'A word you know', form: p.base ? `A form of <span class="ar" style="font-size:20px">${esc(p.base.ar)}</span> (${esc(p.base.en)})` : 'A form of a word you know', phrase: 'From a phrase you know', common: 'A common word', new: 'New word', name: 'A name' }[p.src] || '';
     const canAdd = p.id && E.ITEMS[p.id] && !E.seen(p.id);
     gl = `<div class="glossbar card" role="status"><div style="flex:1;min-width:0"><div class="row" style="gap:10px;align-items:baseline"><span class="ar" style="font-size:30px">${esc(p.text.replace(/[؟،.!:]/g, ''))}</span>${p.tr ? `<span class="tr">${esc(p.tr)}</span>` : ''}</div><b>${esc(p.en || '')}</b><div class="mut" style="font-size:13px">${why}</div></div>
-      <div class="row" style="gap:6px"><button class="play sm" data-a="say" data-t="${esc(p.ar || p.text)}" aria-label="Play">${I('play')}</button>${canAdd ? `<button class="btn sm" data-a="learnword" data-id="${esc(p.id)}">Add to review</button>` : ''}<button class="btn sm" data-a="tokx" aria-label="Close">${I('x')}</button></div></div>`;
+      <div class="row" style="gap:6px"><button class="play sm" data-a="say" data-t="${esc(p.ar || p.text)}" aria-label="Play">${I('play')}</button>${canAdd ? `<button class="btn sm" data-a="learnword" data-id="${esc(p.id)}">Add to review</button>` : ''}<button class="btn sm" data-a="tokx" aria-label="Close">${I('x')}</button></div>${(h => h.trim() ? `<details class="gmore"${sMore ? ' open' : ''}><summary data-a="tokmore">More about this word</summary>${h}</details>` : '')(AL.lines.about(AL.reads.wordId(p, st), st.lines[sTok[0]][1]))}</div>`;
   } }
   const qs = st.qs.map((q, qi) => `<div class="sq"><p style="margin:0 0 8px"><b>${qi + 1}. ${esc(q[0])}</b></p><div class="chips">${qOrder(st, qi).map(o => { const pick = sAns[qi] === o; const cls = sDone ? (o === 0 ? ' right' : pick ? ' wrong' : '') : pick ? ' b' : ''; return `<button class="btn sm${cls}" data-a="sq" data-q="${qi}" data-o="${o}" ${sDone ? 'disabled' : ''} aria-pressed="${pick}">${esc(q[1][o])}</button>`; }).join('')}</div></div>`).join('');
   const all = st.qs.every((q, qi) => sAns[qi] !== undefined);
@@ -596,7 +603,7 @@ function storyReader(st) {
   return `<header class="phead"><div class="ptop"><button class="crumb" data-a="storyback">All stories</button>${seg('Mode', [['read', 'Read'], ['listen', 'Listen first']], listen ? 'listen' : 'read', 'smode', 'm')}</div>
     <div class="chead"><div><span class="tag-${st.tag}">${esc(TAGN[st.tag])}</span><h1>${esc(st.t)}</h1></div><span class="ar">${esc(st.ar)}</span></div>
     <p class="lead">${listen ? 'First guess from the title what happens. Listen to the whole text once, jotting down words you catch. Then listen again and answer, and only show the text to check.' : 'Tap any word for its meaning. Words with <span class="tok new">this underline</span> are new; ones with <span class="tok form">this underline</span> are forms of words you know. Words you tap come back in your reviews.'}${st.set ? ' Not yet checked by a teacher.' : ''}</p>${AL.reads.badge(st)}</header>
-  <div class="ctls">${st.tag === 'fusha' && !listen ? vowBar() : ''}${!listen ? `<button class="btn sm${sAllEn ? ' b' : ''}" data-a="allen" aria-pressed="${sAllEn}">${sAllEn ? 'Hide' : 'Show'} all English</button>` : `<button class="btn sm" data-a="sreveal" data-l="all">Show all the text</button>`}
+  <div class="ctls">${st.tag === 'fusha' && !listen ? vowBar() : ''}${!listen ? `${AL.lines.underBtn()}<button class="btn sm${sAllEn ? ' b' : ''}" data-a="allen" aria-pressed="${sAllEn}">${sAllEn ? 'Hide' : 'Show'} all English</button>` : `<button class="btn sm" data-a="sreveal" data-l="all">Show all the text</button>`}
     <span class="row" role="group" aria-label="Listen line by line"><button class="btn sm${sAt < 0 ? '' : ' b'}" data-a="snext">${I('play')} ${sAt < 0 ? 'Listen line by line' : sAt + 1 < st.lines.length ? `Next line (${sAt + 2} of ${st.lines.length})` : 'From the start'}</button>${sAt < 0 ? '' : '<button class="btn sm" data-a="sagain">Again</button>'}</span></div>
   <div class="card story" data-story="${st.id}">${lines}</div>${gl}
   ${st.words && (!listen || sDone) ? `<div class="sec"><h2>Common words in this story</h2><p class="lead">Each with another sentence to read. Later stories use most of them again.</p><div class="card" data-story="${st.id}">${wlist(st.words.flatMap(([ar, tr, en, ex, exTr, exEn]) => [wrow({ ar, tr, en }), `<li class="wr eg"><div class="w-en">${esc(exEn)}</div><div class="w-ar"><span class="ar">${esc(disp(ex))}</span><span class="tr">${esc(exTr)}</span></div>${say(ex)}</li>`]), 'cw')}</div></div>` : ''}
@@ -866,6 +873,7 @@ document.addEventListener('click', async e => {
   else if (a === 'storyback') { storySel = null; AL.render(); window.scrollTo(0, 0); }
   else if (a === 'smode') { sMode = b.dataset.m; sTok = null; sAt = -1; AL.render(); }
   else if (a === 'tok') { sTok = [+b.dataset.l, +b.dataset.p]; AL.render(); const st = D.STORIES.find(x => x.id === storySel); const p = E.pieces(st)[sTok[0]][sTok[1]], look = AL.reads.wordId(p, st); if (look) sLook.add(look); E.say(p.ar && p.src !== 'new' ? p.ar : p.text.replace(/[؟،.!:]/g, '')); }
+  else if (a === 'tokmore') sMore = !b.parentElement.open;
   else if (a === 'tokx') { sTok = null; AL.render(); }
   else if (a === 'lineen') { const l = +b.dataset.l; sEn[l] = !sEn[l]; AL.render(); }
   else if (a === 'allen') { sAllEn = !sAllEn; sEn = {}; AL.render(); }
@@ -883,6 +891,7 @@ document.addEventListener('click', async e => {
   else if (a === 'topband') { topBand = +b.dataset.i; topShow = 100; AL.render(); }
   else if (a === 'topnew') { topNew = !topNew; topShow = 100; AL.render(); }
   else if (a === 'topmore') { topShow += 200; AL.render(); }
+  else if (a === 'vmore') vOpen = !b.parentElement.open;
   else if (a === 'all13') { all13 = !all13; AL.render(); }
   else if (a === 'gchk') { const id = b.dataset.g, i = +b.dataset.i; if (gAns[id] == null) { gAns[id] = i; E.skill('reading', i === D.GCHECK[id][2]); E.save(); } AL.render(); }
   else if (a === 'clearpad') { const c = $('#pad'); c && c._clear && c._clear(); }
