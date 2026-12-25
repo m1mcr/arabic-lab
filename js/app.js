@@ -324,30 +324,9 @@ function books() {
   <div class="sec"><h2>Immersion</h2><p class="lead">Native-speed content is noise until you know a few hundred words, so each idea opens when you’re ready for it.</p><div class="grid g3">${D.IMMERSE.map(x => { const open = E.passed(x.req); return `<div class="card opt-card${open ? '' : ' locked'}"><h3>${esc(x.t)}</h3><p class="mut">${esc(x.why)}</p>${open ? `<a class="btn sm" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.q)}" target="_blank" rel="noopener" title="${esc(x.q)}">Search YouTube</a>` : `<p class="mut foot">Opens after “${esc(E.unit(x.req).title)}”</p>`}</div>`; }).join('')}</div></div>`;
 }
 /* The review sheet for a teacher or native speaker: filled in here, or in a downloaded PDF or Excel file that can be loaded back. */
-let revTab = 'egy', revShow = 'all', revT = null;
-const revDone = t => { const a = E.review().rows; return t.rows.filter(r => a[r[0]] && a[r[0]].v).length; };
-const revCount = t => `${revDone(t)} of ${t.rows.length}`;
-function teacher() {
-  const R = window.AL_REVIEW, F = AL.reviewFiles;
-  if (!R || !F) return `${reviewHead('teacher', 'Teacher review')}<p class="mut">The review sheet didn’t load.</p>`;
-  const t = R.tabs.find(x => x.id === revTab), A = E.review();
-  const made = new Date(R.made + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  const br = s => mix(s).replace(/\n/g, '<br>');
-  const rows = t.rows.filter(r => revShow === 'todo' ? !(A.rows[r[0]] || {}).v : revShow === 'ask' ? r[4] : true);
-  const row = ([ref, ar, tr, en, q, where, form]) => {
-    const a = A.rows[ref] || {};
-    return `<tr><td class="mut">${ref}</td><td>${br(en)}${q ? `<div class="ask"><b>Please check:</b> ${br(q)}</div>` : ''}<small class="mut">${esc(where)}</small></td><td class="w-ar">${form && form !== ar ? `<b class="ar">${esc(form)}</b>` : ''}<span class="ar">${esc(ar)}</span>${tr ? `<span class="tr">${esc(tr)}</span>` : ''}</td>
-    <td class="ans">${seg('Verdict for ' + ref, Object.entries(F.VERDICTS), a.v, 'revpick', 'v').replace(/data-a="revpick"/g, `$& data-ref="${ref}"`)}<textarea data-rev="${ref}" rows="1" dir="auto" aria-label="Better version or comment for ${ref}" placeholder="Better version or comment">${esc(a.n || '')}</textarea></td></tr>`;
-  };
-  return `${reviewHead('teacher', 'Teacher review', 'The Arabic in this app that a native speaker still needs to check. Fill it in here and it’s saved as you go, or download the sheet with the answers so far.')}
-  <div class="grid g2"><div class="card"><h3>The sheet as a file</h3><p class="mut">To send to a teacher, or fill in away from the app. Made on ${esc(made)}, so later changes to the course aren’t in it.</p><div class="row"><button class="btn p" data-a="revpdf">Download as PDF</button><button class="btn" data-a="revsave">Download as Excel</button></div></div>
-  <div class="card"><h3>Bring answers back</h3><p class="mut">${revLink ? `<b>${esc(revLink)}</b> is loaded. Updating it writes the app’s answers into that file; close it in other apps first.` : 'Save the filled-in PDF or Excel file, then load it here to add its answers to the app.'}</p><div class="row">${revLink ? '<button class="btn p" data-a="revupdate">Update the loaded file</button>' : ''}<button class="btn" data-a="revload">Load a filled-in file</button><input type="file" id="revfile" accept=".pdf,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div></div></div>
-  <div class="card grid g3 whocard">${Object.entries(F.WHO).map(([k, l]) => `<label>${l}<input type="text" data-revwho="${k}" value="${esc((A.who[k] || {}).v || '')}" dir="auto"></label>`).join('')}</div>
-  <div class="ctls">${seg('Part of the sheet', R.tabs.map(x => [x.id, `${esc(x.name)} <small data-revn="${x.id}">${revCount(x)}</small>`]), t.id, 'revtab', 't')}
-  ${seg('Rows to show', [['all', 'All rows'], ['todo', 'Not answered'], ['ask', 'With a question']], revShow, 'revshow', 'k')}</div>
-  <p class="mut">Best checked by: ${esc(t.who)}.</p>
-  ${rows.length ? `<div class="card scroll"><table class="stack rev"><thead><tr><th>Ref</th><th>Meaning</th><th class="end">Arabic</th><th>Your answer</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>` : `<div class="card"><p class="mut">${revShow === 'todo' ? 'Every row here is answered.' : 'No rows here have a question.'}</p></div>`}`;
-}
+/* The page itself is js/teacher.js. */
+let revT = null;
+const teacher = () => AL.teacher.page(reviewHead);
 /* Typing is stored at once and written to disk after a short pause, or straight away when the box or page is left. */
 const revLater = () => { clearTimeout(revT); revT = setTimeout(revNow, 500); };
 const revNow = () => { if (!revT) return; clearTimeout(revT); revT = null; E.save(); };
@@ -392,6 +371,7 @@ const revMerge = f => new Promise(done => {
 /* In the Mac, Windows and Android apps a loaded file stays linked, so the app's answers can be written back into it. A web page can't do that.
    REVSEEN holds the answers the file had when the app last read or wrote it, to notice changes made in it since. */
 const REVSEEN = 'arabic-lab-review-file'; let revLink = null;
+AL.teacher.linked = () => revLink;
 const revFiles = async () => window.claude && window.claude.native ? window.claude.use('files') : null;
 const revSaw = f => { try { localStorage.setItem(REVSEEN, AL.reviewFiles.key(f)); } catch (e) { } };
 async function revPick() {
@@ -407,11 +387,12 @@ async function revUpdate() {
     if (!data) { AL.toast('The app can’t open that file any more. Load it again from where it is now.'); return; }
     const f = await AL.reviewFiles.read(new Blob([data]));
     if (AL.reviewFiles.key(f) !== localStorage.getItem(REVSEEN)) { const ok = await revMerge(f); revSaw(f); if (!ok) return; }
-    const answers = revAnswers(), out = await AL.reviewFiles.update(data, answers);
+    const answers = revAnswers(), { out, put, left } = await AL.reviewFiles.update(data, answers);
     if (!await files.write(out)) throw new Error('write failed');
-    revSaw(answers); AL.toast(`Updated ${revLink}.`);
+    revSaw(put); AL.toast(`Updated ${revLink}.${left ? ` It has no place for ${left} of your answers, which stay in the app.` : ''}`);
   } catch (e) { AL.toast(e.forUser ? e.message : 'The file couldn’t be updated, so it wasn’t changed.'); }
 }
+AL.saveFile = (...a) => saveFile(...a);
 /* Saves a file: through the app or claude.ai when the page runs there, otherwise as a normal browser download. */
 async function saveFile(filename, bytes, type) {
   const data = new Blob([bytes], { type });
@@ -692,7 +673,6 @@ const VARIETY = { fusha: 'Fuṣḥā', egy: 'Egyptian', lev: 'Levantine' };
 let scenG = 'day';
 function talk() {
   const ai = E.canAI(), scene = SCEN.find(s => s.id === chat.scen);
-  const prep = E.knownWords().filter(x => x.speak || x.kind === 'word').slice(-24);
   return `${pageHead('', null, 'talk', 'Talk', 'Claude plays a partner who uses only the Arabic you have unlocked, corrects you gently and gives you the next thing to say.')}
   ${!ai && appHere() && S().settings.ai !== false ? `<div class="card"><h3>Conversation needs Claude</h3><p>The partner runs on Claude with your own Anthropic API key. What you use is billed to that account. The rest of the app works without it.</p><button class="btn p" data-a="app" data-do="setKey">Add a key</button></div>`
     : !ai ? `<div class="card"><h3>Conversation needs Claude</h3><p>The partner works when this page is open on claude.ai or in the Claude app and you allow it to ask Claude. ${E.S().settings.ai === false ? 'You turned it off in Me → Settings.' : 'It isn’t available in this view.'}</p></div>`
@@ -702,8 +682,7 @@ function talk() {
     : `<div class="ctl"><span class="mut">Which Arabic?</span>${seg('Which Arabic', Object.entries(VARIETY), variety, 'variety', 'v')}</div>
     <div class="sec"><h2>Pick a scene</h2><div class="ctls">${seg('Kind of scene', SCEN_GROUPS, scenG, 'sceng', 'g')}</div>
     <div class="scenes">${SCEN.filter(s => s.g === scenG).map(s => `<button class="card scene" data-a="scen" data-s="${s.id}">${esc(s.t)}</button>`).join('')}</div></div>`}
-  <div class="sec"><div class="chead"><h2>Before your tutor call</h2>${prep.length ? '<button class="btn sm" data-a="copyprep">Copy as a list</button>' : ''}</div><p class="lead">Bring your newest phrases to the lesson so the hour goes on speaking. Ask the tutor to use them with you, and whether they teach Fuṣḥā or a dialect.</p>
-  <div class="card">${prep.length ? wlist(prep.map(x => wrow({ ar: x.ar, tr: x.tr, en: x.en })), 'two long') : '<p class="mut">Learn a few phrases first: Unit 6 has thirty.</p>'}</div></div>`;
+${AL.teacher.call(variety)}`;
 }
 const msgHtml = m => m.me ? `<div class="msg me">${esc(m.text)}</div>` : `<div class="msg"><span class="ar">${esc(m.ar || '')}</span>${m.tr ? `<div class="tr">${esc(m.tr)}</div>` : ''}${m.en ? `<div>${esc(m.en)}</div>` : ''}${m.ar ? `<button class="btn sm" data-a="say" data-t="${esc(m.ar)}" style="margin-top:6px">${I('play')} Play</button>` : ''}${m.fix ? `<div class="fix"><b>Tip:</b> ${esc(m.fix)}</div>` : ''}${m.next ? `<div class="fix">You could say: <span class="ar" style="font-size:20px">${esc(m.next.ar || '')}</span> <span class="tr">${esc(m.next.tr || '')}</span> · ${esc(m.next.en || '')}</div>` : ''}</div>`;
 async function talkTurn(userText) {
@@ -836,8 +815,6 @@ document.addEventListener('click', async e => {
   else if (a === 'go') { const k = b.dataset.k, u = b.dataset.u; if (k === 'check' && E.checkWait(u)) { AL.toast(`Practise this unit first, or wait ${Math.ceil(E.checkWait(u) / 60000)} min.`); return; } L.start(k === 'check' ? L.checkpoint(u) : k === 'practice' ? L.practice(u) : L.lesson(u)); }
   else if (a === 'place') L.start(L.placement());
   else if (a === 'learnword') { E.learn(b.dataset.id); E.save(); AL.toast('Added: it comes back in your next review.'); AL.render(); }
-  else if (a === 'revtab') { revTab = b.dataset.t; AL.render(); }
-  else if (a === 'revshow') { revShow = b.dataset.k; AL.render(); }
   else if (a === 'revpdf') revDownload('pdf');
   else if (a === 'revsave') revDownload('xlsx');
   else if (a === 'revload') revPick();
@@ -846,7 +823,7 @@ document.addEventListener('click', async e => {
     const ref = b.dataset.ref, v = b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.v;
     E.reviewSet(ref, { v }); E.save();
     b.parentElement.querySelectorAll('button').forEach(x => { x.setAttribute('aria-pressed', x.dataset.v === v); });
-    const t = window.AL_REVIEW.tabs.find(x => x.id === revTab); $(`[data-revn="${t.id}"]`).textContent = revCount(t);
+    AL.teacher.recount();
   }
   else if (a === 'ptab') { phraseTab = b.dataset.p; AL.render(); }
   else if (a === 'glevel') { gLevel = b.dataset.l; AL.render(); }
@@ -912,7 +889,6 @@ document.addEventListener('click', async e => {
     b.classList.remove('b');
   }
   else if (a === 'app') window.claude.use('app').then(x => x[b.dataset.do]()).catch(() => { });
-  else if (a === 'copyprep') { const t = E.knownWords().slice(-24).map(x => `${E.bare(x.ar)} (${x.tr}): ${x.en}`).join('\n'); try { await navigator.clipboard.writeText(t); AL.toast('Copied. Paste it into your chat with the tutor.'); } catch (err) { AL.toast('Couldn’t copy here.'); } }
   else if (a === 'copyprog') { try { await navigator.clipboard.writeText(JSON.stringify(E.snapshot())); AL.toast('Copied. Paste it into Me on the other device.'); } catch (err) { AL.toast('Couldn’t copy here.'); } }
   else if (a === 'pasteprog') { $('#progin').hidden = false; $('#mergebtn').hidden = false; $('#progin').focus(); }
   else if (a === 'mergeprog') { try { const n = E.merge(JSON.parse($('#progin').value)); E.save(); AL.toast(n ? 'Merged.' : 'Nothing new in that progress.'); AL.render(); } catch (err) { AL.toast('That isn’t Arabic lab progress.'); } }

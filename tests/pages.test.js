@@ -63,7 +63,7 @@ const visitAll = async (page, errors) => {
   await page.evaluate(() => { location.hash = 'library'; });
   await page.waitForSelector('.libcard'); const inLibrary = await linksIn('.libcard');
   await page.evaluate(() => { location.hash = 'quranhome'; }); await page.waitForSelector('.qnow');
-  const pages = [...new Set([...tabs, ...inLibrary, ...await linksIn('.libcard'), '#teacher', '#course', '#skills', '#badges', '#appearance', '#settings', '#plan', '#alongside', '#topics/prophets'])];
+  const pages = [...new Set([...tabs, ...inLibrary, ...await linksIn('.libcard'), '#teacher', '#teacher/translate', '#course', '#skills', '#badges', '#appearance', '#settings', '#plan', '#alongside', '#topics/prophets'])];
   assert.ok(pages.length >= 32, `only found ${pages.length} pages: ${pages.join(' ')}`);
   const problems = [];
   for (const hash of pages) {
@@ -161,19 +161,92 @@ test('the teacher review sheet shows every part', async t => {
   const { page, errors } = await openApp(t);
   await page.evaluate(() => { location.hash = 'teacher'; });
   await page.waitForSelector('[data-a=revsave]');
-  const parts = await page.evaluate(() => window.AL_REVIEW.tabs.map(x => [x.id, x.rows.length]));
-  for (const [id, rows] of parts) {
+  const parts = await page.evaluate(() => window.AL.teacher.spaces().map(s => [s.id, s.stages.map(x => x.sets.map(y => y.rows.length))]));
+  for (const [id, stages] of parts) {
     await page.click(`[data-a=revtab][data-t=${id}]`);
-    assert.equal(await page.locator('table.rev tbody tr').count(), rows);
-    assert.doesNotMatch(await page.innerText('#main'), BROKEN);
+    for (const [i, sets] of stages.entries()) {
+      const card = page.locator(`[data-rv=stage][data-i="${i}"]`);
+      if (!sets.length) { assert.ok(await card.isDisabled()); continue; }
+      await card.click(); assert.equal(await page.locator('.tset').count(), sets.length);
+      assert.equal(await page.locator('table.rev tbody tr').count(), sets[0], 'the first set is open');
+      if (sets.length > 1) { await page.click('.tset[data-set="1"] summary'); assert.equal(await page.locator('table.rev tbody tr').count(), sets[1]); }
+      assert.doesNotMatch(await page.innerText('#main'), BROKEN);
+    }
   }
   assert.deepEqual(errors(), []);
 });
 
+test('one stage as a PDF and one kind of Arabic as Excel hold the answers so far, and load back', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { window.AL.E.reviewSet('L1', { v: 'change', n: 'أهلين <b>' }); window.AL.E.reviewSet('E1', { v: 'correct' }); window.AL.E.reviewWho('name', 'منى'); location.hash = 'teacher'; });
+  await page.click('[data-a=revtab][data-t=lev]');
+  for (const [button, name] of [['pdf', 'Arabic Lab, Levantine, stage 1.pdf'], ['xlsx', 'Arabic Lab, Levantine.xlsx']]) {
+    const [d] = await Promise.all([page.waitForEvent('download'), page.click(`[data-rv=${button}]`)]);
+    assert.equal(d.suggestedFilename(), name);
+    const data = [...fs.readFileSync(await d.path())];
+    const got = await page.evaluate(async data => {
+      const F = window.AL.reviewFiles, file = new Uint8Array(data), f = await F.read(new Blob([file]));
+      /* Writing back keeps to the rows the file has, and says how many answers it has no place for. */
+      const u = await F.update(file, { rows: { L1: { v: 'correct' }, L2: { v: 'unsure' }, E1: { v: 'correct' } }, who: { name: 'B' } }), g = await F.read(new Blob([u.out]));
+      return { rows: f.rows, who: f.who, left: u.left, after: g.rows, name: g.who.name };
+    }, data);
+    assert.deepEqual(got, { rows: { L1: { v: 'change', n: 'أهلين <b>' } }, who: { name: 'منى' }, left: 1, after: { L1: { v: 'correct' }, L2: { v: 'unsure' } }, name: 'B' });
+  }
+  await page.click('[data-a=trmode][data-m=translate]');
+  const [sheet] = await Promise.all([page.waitForEvent('download'), page.click('[data-rv=sheet]')]);
+  assert.match(sheet.suggestedFilename(), /worksheet\.pdf$/);
+  assert.deepEqual(errors(), []);
+});
+
+test('translating into English: a match is right, another wording is for the learner to judge, and misses come first next time', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { window.AL.E.reviewSet('L1', { v: 'change', n: 'Say marḥaba' }); location.hash = 'teacher/translate'; });
+  await page.click('[data-a=revtab][data-t=lev]'); await page.click('[data-rv=start]');
+  const qs = await page.evaluate(() => window.AL.teacher.tasks(window.AL.teacher.spaces().find(s => s.id === 'lev'), 0).slice(0, 10));
+  assert.equal(qs[0].ref, 'L1');
+  assert.ok(!(await page.innerText('#main')).includes(qs[0].en + '\n'), 'the English is hidden until asked for');
+  await page.fill('#trin', 'something else'); await page.press('#trin', 'Enter');
+  assert.match(await page.innerText('.tans'), /Compare the two[\s\S]*something else[\s\S]*Say marḥaba/);
+  await page.click('[data-rv=next][data-ok="0"]');
+  for (const [i, q] of qs.slice(1).entries()) {
+    if (i === 0) { await page.click('[data-rv=show]'); await page.click('[data-rv=next]'); continue; }
+    await page.fill('#trin', q.en.toUpperCase()); await page.click('#trform .btn.p');
+    assert.match(await page.innerText('.tans'), /^Right\./); await page.click('[data-rv=next]');
+  }
+  /* The two missed ones are asked again before the round ends. */
+  for (let i = 0; i < 2; i++) { await page.fill('#trin', qs[i].en); await page.press('#trin', 'Enter'); await page.click('[data-rv=next]'); }
+  assert.match(await page.innerText('.pxend'), /8 of 10/);
+  const { trans, study } = await page.evaluate(() => ({ trans: window.AL.E.S().trans, study: window.AL.E.S().study[window.AL.E.today()] }));
+  assert.equal(Object.values(trans).filter(x => x.k).length, 8); assert.equal(study.n, 10); assert.equal(study.d, 1);
+  await page.click('.pxend [data-rv=start]');
+  assert.ok([qs[0].ar, qs[1].ar].includes(await page.innerText('.tq .big')));
+  assert.deepEqual(errors(), []);
+});
+
+test('before a tutor call, rows from the teacher review can be checked, whatever has been learned', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'talk'; });
+  assert.match(await page.innerText('.tcall'), /appear here by themselves/);
+  assert.equal(await page.locator('.tasks>li').count(), 5);
+  await page.click('[data-a=trtutor][data-v=lev]');
+  const ref = await page.getAttribute('.tasks [data-ref]', 'data-ref'); assert.match(ref, /^L/);
+  await page.click(`.tasks [data-ref=${ref}][data-v=correct]`);
+  assert.equal(await page.locator(`.tasks [data-ref=${ref}]`).count(), 3, 'an answered row stays until the next ones are asked for');
+  await page.click('[data-rv=more]'); assert.equal(await page.locator(`.tasks [data-ref=${ref}]`).count(), 0);
+  await page.click('.tcall a[href="#teacher"]'); await page.waitForSelector('.tstages');
+  assert.match(await page.innerText('[data-a=revtab][data-t=lev]'), /1 of 103/);
+  /* A learned word is first on the list, and shows what the teacher said about it. */
+  await page.evaluate(() => { const { E } = window.AL; E.applyPlacement(['c1']); E.save(); location.hash = 'talk'; });
+  await page.click('[data-a=trtutor][data-v=lev]');
+  assert.ok(await page.locator('.tcall .wlist .wr').count() > 5);
+  assert.deepEqual(errors(), []);
+});
+
+const egyptian = async page => { await page.click('[data-a=revtab][data-t=egy]'); await page.waitForSelector('[data-ref=E1]'); };
 test('review answers are saved in the app, go into both downloads, and load back from them', async t => {
   const open = async () => {
     const o = await openApp(t);
-    await o.page.evaluate(() => { location.hash = 'teacher'; }); await o.page.waitForSelector('[data-ref=E1]');
+    await o.page.evaluate(() => { location.hash = 'teacher'; }); await egyptian(o.page);
     return o;
   };
   const answers = page => page.evaluate(() => { const A = window.AL.E.review(); return { rows: Object.fromEntries(Object.entries(A.rows).filter(([, x]) => x.v || x.n).map(([k, x]) => [k, [x.v, x.n]])), who: Object.fromEntries(Object.entries(A.who).map(([k, x]) => [k, x.v])) }; });
@@ -187,7 +260,7 @@ test('review answers are saved in the app, go into both downloads, and load back
   await page.fill('[data-rev=E2]', 'كُوَيِّس\nkwayyis <b> & "ok"');
   await page.fill('[data-revwho=name]', 'منى');
   assert.match(await page.innerText('[data-revn=egy]'), /^2 of /);
-  await page.reload(); await page.waitForSelector('[data-ref=E1]');
+  await page.reload(); await egyptian(page);
   const want = { rows: { E1: ['correct', ''], E2: ['change', 'كُوَيِّس\nkwayyis <b> & "ok"'] }, who: { name: 'منى' } };
   assert.deepEqual(await answers(page), want);
 
@@ -238,7 +311,7 @@ test('the Mac app writes its answers back into the loaded file, and asks if the 
     window.claude = { native: true, use: async cap => cap === 'files' ? files : null };
   });
   for (const kind of ['pdf', 'xlsx']) {
-    await page.evaluate(() => { localStorage.clear(); location.hash = 'teacher'; }); await page.reload(); await page.waitForSelector('[data-ref=E1]');
+    await page.evaluate(() => { localStorage.clear(); location.hash = 'teacher'; }); await page.reload(); await egyptian(page);
     const onDisk = () => page.evaluate(async () => { const f = await window.AL.reviewFiles.read(new Blob([window.disk])); return { rows: f.rows, who: f.who }; });
     const put = a => page.evaluate(async ([kind, a]) => { window.disk = (await window.AL.reviewFiles[kind](a)).data; }, [kind, a]);
     const update = async () => { await page.click('[data-a=revupdate]'); };
