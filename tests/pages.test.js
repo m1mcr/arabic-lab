@@ -671,12 +671,25 @@ test('a surah’s introduction opens before it is begun, leads to its passages a
   const { page, errors } = await openApp(t), intro = page.locator('#qintro'), open = () => intro.evaluate(x => x.open);
   await page.evaluate(() => { location.hash = 'surah/93'; }); await page.waitForSelector('#v11');
   assert.equal(await open(), true);
-  assert.match(await intro.innerText(), /Not checked yet[^]*Main idea[^]*Revealed in the Mecca years[^]*11th of 114[^]*1–5[^]*6–8[^]*9–11[^]*Tafsir Center/);
+  assert.match(await intro.innerText(), /Not checked yet[^]*Revealed in the Mecca years[^]*11th of 114[^]*main idea[^]*Tafsir Center/);
+  await intro.locator('[data-v=sections]').click(); assert.match(await intro.innerText(), /Period of revelation[^]*Subjects[^]*1–5[^]*6–8[^]*9–11[^]*As you read/);
   await intro.locator('.qparts a').nth(1).click(); await page.waitForFunction(() => location.hash === '#surah/93/6'); await page.waitForSelector('#v11');
   assert.equal(await open(), true); await intro.locator('summary').click();
   await page.click('#v6 .qr'); await page.evaluate(() => window.AL.render()); assert.equal(await open(), false);
+  /* The same passages are headings between the verses, which can be switched off and never show while learning by heart. */
+  const heads = page.locator('.quran .qpart'); assert.deepEqual(await heads.allInnerTexts(), ['Comfort for the Prophet', 'Allah’s care for him in the past', 'Caring for others in turn']);
+  await page.click('[data-a=qlearn]'); assert.equal(await heads.count(), 0); await page.click('[data-a=qlearn]'); assert.equal(await heads.count(), 3);
+  await page.click('[data-a=qpanel]'); await page.click('[data-a=qheads][data-v=none]'); assert.equal(await heads.count(), 0); await page.click('[data-a=qheads][data-v=show]'); assert.equal(await heads.count(), 3);
   /* Someone who came for one verse finds it closed. */
   await page.evaluate(() => { location.hash = 'surah/2/255'; }); await page.waitForSelector('#v286'); assert.equal(await open(), false);
+  /* The Context button shows it there without losing the verse, and a passage in it leads to that verse. */
+  /* A plain mouse click: page.click would scroll the pinned bar into view first. */
+  const press = async () => { const q = await page.locator('[data-a=qcontext]').boundingBox(); await page.mouse.click(q.x + 9, q.y + 9); await page.waitForTimeout(400); };
+  await page.waitForTimeout(600); const y = async () => (await page.locator('#v255').boundingBox()).y, was = await y();
+  await press(); assert.match(await page.innerText('.qtop #qintro'), /Al-Baqara means the cow/); assert.equal(await page.locator('#qintro').count(), 1);
+  await press(); assert.ok(Math.abs(await y() - was) < 4, 'the page stays at the same verse');
+  await press(); await page.click('.qparts a[href="#surah/2/142"]'); await page.waitForFunction(() => location.hash === '#surah/2/142'); await page.waitForTimeout(500);
+  assert.equal(await page.locator('.qtop #qintro').count(), 0); const [v142, bar] = [await page.locator('#v142').boundingBox(), await page.locator('.qtop').boundingBox()]; assert.ok(Math.abs(v142.y - bar.y - bar.height) < 40, 'the passage is at the top');
   /* Where scholars differ from the place in the list, it says so. */
   await page.evaluate(() => { location.hash = 'surah/55'; }); await page.waitForSelector('#v78');
   assert.match(await intro.innerText(), /Most scholars say it was revealed in the Mecca years[^]*another view, that it was in the Medina years/);

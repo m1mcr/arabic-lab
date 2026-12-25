@@ -175,9 +175,9 @@ test('every surah has a full introduction, and its passages fit its verses', () 
   assert.deepEqual([...Q.order].sort((a, b) => a - b), Array.from({ length: 114 }, (_, i) => i + 1));
   Q.surahs.forEach(x => {
     const I = all[x.id], at = I.parts.map(p => p[0]);
-    if (![I.idea, I.name, I.look, Q.goals[x.id - 1], ...I.parts.map(p => p[1])].every(text)) problems.push(`${x.id}: empty`);
+    if (![I.idea, I.link, I.name, I.look, Q.goals[x.id - 1], ...I.parts.map(p => p[1])].every(text)) problems.push(`${x.id}: empty`);
     if (at[0] !== 1 || at.some((v, i) => v > x.n || (i && v <= at[i - 1]))) problems.push(`${x.id}: passages ${at}`);
-    if ((I.name + I.look).match(/verses? (\d+)/g)?.some(v => +v.match(/\d+/)[0] > x.n)) problems.push(`${x.id}: names a verse it doesn’t have`);
+    if ((I.link + I.name + I.look).match(/verses? (\d+)/g)?.some(v => +v.match(/\d+/)[0] > x.n)) problems.push(`${x.id}: names a verse it doesn’t have`);
     if (/undefined/.test(when(x.id, x.place))) problems.push(`${x.id}: when`);
   });
   none(problems);

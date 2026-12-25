@@ -30,7 +30,7 @@ Tafsir Center for Quranic Studies (Markaz Tafsir), https://tafsir.net/ , from th
 “About this surah” is made of two files:
 
 - `js/quran/goals.js`: one line in Arabic on the aim of each surah, exactly as published, and the traditional order of revelation. From the same Tafsir Center data set as the tafsir, CC BY 4.0, made by `tools/quran/goals.py`. Read 25 December 2026.
-- `js/intros.js`: written for this app by Claude. The main idea is a translation of the Tafsir Center's line, so it is a changed version of their work. Which surahs scholars place differently, Mecca or Medina, is taken from the notes in the same data set. The name, passages and what to look out for are from general knowledge; the verse numbers were compared with the Saheeh International translation. **Nobody with knowledge of the Qur'an has checked any of it yet**, and the app says so. Reported virtues of surahs are left out on purpose. No other book's introductions were copied or reworded.
+- `js/intros.js`: written for this app by Claude. The main idea is a translation of the Tafsir Center's line, so it is a changed version of their work. Which surahs scholars place differently, Mecca or Medina, is taken from the notes in the same data set. The link to the surah before, name, passages (also shown as headings between verses) and what to look out for are from general knowledge; the verse numbers were compared with the Saheeh International translation. **Nobody with knowledge of the Qur'an has checked any of it yet**, and the app says so. Reported virtues of surahs are left out on purpose. The layout (where it was revealed, how it follows on, its theme, then verses under short headings) is like that of many printed translations; no book's introductions or headings were copied or reworded.
 
 ## Recitation: King Fahd Glorious Qur'an Printing Complex
 
@@ -53,5 +53,7 @@ None of these recordings are in this repository or the app. `js/recite.js` plays
 ## Not included
 
 - The recordings of Quran Foundation's reciters: they may be played and kept by the learner, but not shared from here (see above).
+- Mawdudi's introductions to the surahs, in the abridged English of The Qur'an Project (2013): its notice says no rights are reserved, but the text comes from “Towards Understanding the Qur'an”, published by the Islamic Foundation (now an imprint of Kube Publishing), and nothing was found that shows it may be passed on. Ask both before adding it. Each introduction links to Quran.com's instead.
+- The Majestic Quran's introductions and headings: copyrighted, and no permission was found.
 - Tafsir Ibn Kathir in English: no licence to include it was found, so each verse links to it on Quran.com.
 - Texts from Quran.com's own service: its terms do not allow them in a public repository.
