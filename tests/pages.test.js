@@ -671,7 +671,7 @@ test('a surah’s introduction opens before it is begun, leads to its passages a
   const { page, errors } = await openApp(t), intro = page.locator('#qintro'), open = () => intro.evaluate(x => x.open);
   await page.evaluate(() => { location.hash = 'surah/93'; }); await page.waitForSelector('#v11');
   assert.equal(await open(), true);
-  assert.match(await intro.innerText(), /Not checked yet[^]*Revealed in the Mecca years[^]*11th of 114[^]*main idea[^]*Tafsir Center/);
+  assert.match(await intro.innerText(), /Not checked yet[^]*Revealed in the Mecca years[^]*11th of 114[^]*main idea[^]*Tafsir Center[^]*Qur’an Project’s introduction[^]*Locked for now/);
   await intro.locator('[data-v=sections]').click(); assert.match(await intro.innerText(), /Period of revelation[^]*Subjects[^]*1–5[^]*6–8[^]*9–11[^]*As you read/);
   await intro.locator('.qparts a').nth(1).click(); await page.waitForFunction(() => location.hash === '#surah/93/6'); await page.waitForSelector('#v11');
   assert.equal(await open(), true); await intro.locator('summary').click();

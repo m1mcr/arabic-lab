@@ -281,7 +281,8 @@ const about = ({ s, x }) => {
     ${form === 'read' ? `<p>${esc(`${when} ${I.link} ${I.name}`)}</p><p><b>Its main idea:</b> ${esc(`${I.idea} ${I.look}`)}</p>${ar}`
     : `<h3>Name</h3>${p(I.name)}<h3>Period of revelation</h3>${p(when)}<h3>Background and links</h3>${p(I.link)}<h3>Main idea</h3>${p(I.idea)}${ar}
     <h3>Subjects</h3><ol class="qparts">${I.parts.map(([v, t], i) => `<li><a href="${url(s, v)}" data-part-at="${v}" aria-label="Go to verse ${v}">${span(v, i)}</a><span>${esc(t)}</span></li>`).join('')}</ol><h3>As you read</h3>${p(I.look)}`}
-    <p class="mut">The line in Arabic is the main idea as published by the <a href="https://tafsir.net/" target="_blank" rel="noopener">Tafsir Center for Quranic Studies</a>. Its translation, the rest of this introduction and the headings between the verses were written for this app with AI, and nobody with knowledge of the Qur’an has checked them yet. For a longer introduction from published tafsirs, read <a href="https://quran.com/surah/${s}/info" target="_blank" rel="noopener">${esc(x.tr)} on Quran.com</a>.</p>`;
+    <p class="mut">The line in Arabic is the main idea as published by the <a href="https://tafsir.net/" target="_blank" rel="noopener">Tafsir Center for Quranic Studies</a>. Its translation, the rest of this introduction and the headings between the verses were written for this app with AI, and nobody with knowledge of the Qur’an has checked them yet. For a longer introduction from published tafsirs, read <a href="https://quran.com/surah/${s}/info" target="_blank" rel="noopener">${esc(x.tr)} on Quran.com</a>.</p>
+    <h3>The Qur’an Project’s introduction</h3><p>Locked for now. Its publisher has been asked whether it can be shown here, and it will be added if they agree.</p>`;
 };
 const intro = ({ s, x, a }) => {
   if (introOpen[s] === undefined) introOpen[s] = !a && !learn && above(s, x.n + 1).length === x.n;
