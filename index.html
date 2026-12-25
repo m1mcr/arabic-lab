@@ -231,6 +231,7 @@ nav.tabs a[aria-current]{background:var(--card);color:var(--ink);box-shadow:0 1p
 }
 /* between a phone and a wide window, the menu fits on one line */
 @media(min-width:861px) and (max-width:1099px){nav.tabs a{white-space:nowrap;padding:9px 11px}nav.tabs a .ic,.chip.rk{display:none}}
+@media(min-width:861px) and (max-width:1000px){.logo span:not(.ar){display:none}}
 @media(max-width:860px){nav.tabs{background:var(--card)}nav.tabs a[aria-current]{background:transparent;box-shadow:none;color:var(--orange)}}
 /* seven sections across a phone: share out the width, and shrink the names a little */
 @media(max-width:480px){nav.tabs{gap:0;padding-inline:2px}nav.tabs a{flex:1 1 auto;min-width:0;padding-inline:3px;font-size:clamp(10.5px,3vw,12px);letter-spacing:-.01em}}

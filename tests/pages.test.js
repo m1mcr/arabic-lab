@@ -731,7 +731,8 @@ test('the Qurâ€™an has its own section: a tab, a page of its own, and every Qurâ
   await page.click('.crumb[href="#qwords"]'); await page.waitForSelector('#qshare');
   await go('surah/2/255'); await page.waitForFunction(() => { const q = window.AL.E.S().quran; return q && q.s === 2 && q.a === 255; }); await go('quranhome'); await page.waitForSelector('.qnow'); assert.match(await page.innerText('.qnow'), /Carry on reading[^]*Al-Baqara, verse 255/);
   await go('library'); await page.waitForSelector('.lead a[href="#quranhome"]'); assert.deepEqual((await cards()).filter(x => inside.includes(x)), []);
-  /* The menu fits on every width, with nothing cut off or on top of its neighbour. */
+  /* The menu fits on every width, with nothing cut off or on top of its neighbour, even in a wide font and with a long streak and many points. */
+  await page.evaluate(() => { document.documentElement.style.setProperty('--uif', "'DejaVu Sans',Verdana,sans-serif"); document.querySelector('#h-streak').textContent = '365'; document.querySelector('#h-pts').textContent = '98,765'; });
   for (const width of [320, 360, 390, 768, 861, 960, 1099, 1100, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     const bad = await page.evaluate(() => { const as = [...document.querySelectorAll('#tabs a, .hud')].filter(x => x.offsetWidth).map(x => [x.textContent.trim().slice(0, 12), x.getBoundingClientRect(), x.scrollWidth - x.clientWidth]); return [document.documentElement.scrollWidth > innerWidth && 'page too wide', ...as.map(([n, b, over], i) => (b.left < 0 || b.right > innerWidth + .5 || over > 1 || as.slice(0, i).some(([, c]) => b.left < c.right - .5 && c.left < b.right - .5 && b.top < c.bottom - .5 && c.top < b.bottom - .5)) && n)].filter(Boolean); });
