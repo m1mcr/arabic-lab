@@ -118,7 +118,7 @@ E.merge = o => {
   if ((op.n - ps.n || op.ok - ps.ok) > 0) put(S, 'pairStats', op);
   for (const [k, v] of Object.entries(o.stories || {})) { const m = S.stories[k] || {}; const r = { read: Math.max(m.read || 0, v.read || 0), listen: Math.max(m.listen || 0, v.listen || 0) }; if (!same(r, { read: m.read || 0, listen: m.listen || 0 })) { S.stories[k] = r; n++; } }
   /* Words and verb forms practised on cards: the newest answer wins, and the day each was first met is kept. */
-  for (const box of ['cards', 'qwords', 'conj']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
+  for (const box of ['cards', 'qwords', 'conj', 'endings']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
   for (const [d, v] of Object.entries(o.steps || {})) put(S.steps = S.steps || {}, d, Object.assign({}, S.steps[d], v));
   for (const [k, v] of Object.entries(o.gaps || {})) { const all = S.gaps = S.gaps || {}, r = Object.assign({}, all[k]); for (const [l, p] of Object.entries(v)) r[l] = Math.max(r[l] || 0, p); put(all, k, r); }
   /* A rest day used on one device is used up on both: take it off the count of a copy that hasn't heard about it. */
@@ -367,11 +367,16 @@ E.cardsToday = () => { const t = E.today(); return Object.keys(S.cards || {}).fi
 E.showTr = () => { const m = S.settings.translit; if (m === 'always') return true; if (m === 'never') return false; return !E.passed('u4'); };
 
 /* ---------- audio ---------- */
-let tts = null, ttsTried = false, arVoice = null;
-const pickVoice = () => { try { const vs = speechSynthesis.getVoices(); arVoice = vs.find(v => /^ar/i.test(v.lang) && /Maged|Majed|Tarik|Laila|Mariam/i.test(v.name)) || vs.find(v => /^ar/i.test(v.lang)) || null; } catch (e) { arVoice = null; } };
+let tts = null, ttsTried = false, arVoice = null, macVoices = [];
+/* The computer voice picked in Settings. Each device has its own voices, so the choice stays on the device and isn't synced. */
+const VOICE_KEY = 'arabic-lab-voice', chosen = () => { try { return localStorage.getItem(VOICE_KEY) || ''; } catch (e) { return ''; } };
+const pickVoice = () => { try { const vs = speechSynthesis.getVoices(); arVoice = vs.find(v => /^ar/i.test(v.lang) && v.voiceURI === chosen()) || vs.find(v => /^ar/i.test(v.lang) && /Maged|Majed|Tarik|Laila|Mariam/i.test(v.name)) || vs.find(v => /^ar/i.test(v.lang)) || null; } catch (e) { arVoice = null; } };
 try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { }
-E.audio = { ok: () => !!arVoice || !!tts, name: () => arVoice ? arVoice.name + ' (device voice)' : tts ? 'Claude voice' : 'none found' };
-E.initTTS = async () => { if (ttsTried) return; ttsTried = true; try { if (window.claude && window.claude.use) tts = await window.claude.use('tts'); } catch (e) { tts = null; } document.dispatchEvent(new Event('al-audio')); };
+/* The Arabic voices to choose from: in the Mac app the ones macOS lists, which include voices added by other apps, else the browser's. */
+E.voices = () => { if (macVoices.length) return macVoices; try { return speechSynthesis.getVoices().filter(v => /^ar/i.test(v.lang)).map(v => ({ id: v.voiceURI, name: v.name, lang: v.lang })); } catch (e) { return []; } };
+E.voice = id => { if (id !== undefined) { try { localStorage.setItem(VOICE_KEY, id); } catch (e) { } pickVoice(); } return E.voices().find(v => v.id === chosen()) || null; };
+E.audio = { ok: () => !!arVoice || !!tts, name: () => E.voice() ? E.voice().name : arVoice ? arVoice.name + ' (device voice)' : tts ? 'Claude voice' : 'none found' };
+E.initTTS = async () => { if (ttsTried) return; ttsTried = true; try { if (window.claude && window.claude.use) tts = await window.claude.use('tts'); } catch (e) { tts = null; } try { if (tts && tts.voices) macVoices = await tts.voices() || []; } catch (e) { } document.dispatchEvent(new Event('al-audio')); };
 /* Real recordings: js/voices.js holds words said by people (see VOICE-SOURCES.md), and js/quran/r*.js the recitation.
    Both are loaded when first needed. A word without a recording is read by the device's voice. */
 let player = null, playing = 0, cut = null;
@@ -386,6 +391,14 @@ E.playClip = async (b64, rate = 1, onEnd, onCut) => {
   a.onpause = () => URL.revokeObjectURL(url);
   a.onended = () => { if (me !== playing) return; cut = null; if (onEnd) onEnd(); };
   try { await a.play(); return true; } catch (e) { if (me !== playing) return true; cut = null; return false; }   /* stopped by the next sound is not a failure */
+};
+/* Plays a file from its address, from a point in seconds. Resolves to its audio element once it starts, or null if it can't. */
+E.playUrl = async (src, at, onCut) => {
+  quiet(); const me = playing; cut = onCut; const a = player = new Audio(); a.preload = 'auto'; a.src = src;
+  try {
+    if (at) await new Promise((ok, no) => { a.onloadedmetadata = () => { a.currentTime = at; ok(); }; a.onerror = no; a.load(); });
+    await a.play(); return a;
+  } catch (e) { if (me === playing) cut = null; return null; }
 };
 let voices = null;
 E.loadVoices = () => voices = voices || new Promise(done => {
@@ -404,6 +417,8 @@ E.say = async (text, slow) => {
   }
   const rate = (slow ? 0.6 : 1) * (S.settings.rate || 0.85);
   const useDevice = S.settings.voice === 'device' || (S.settings.voice === 'auto' && arVoice);
+  const mac = S.settings.voice !== 'claude' && tts && macVoices.find(v => v.id === chosen());
+  if (mac) { try { await tts.speak(text, { language: 'ar', voice: mac.id, rate: Math.max(0.5, Math.min(1.5, rate)) }); return true; } catch (e) { } }
   if (useDevice && arVoice) {
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = arVoice; u.lang = arVoice.lang; u.rate = rate; speechSynthesis.speak(u); return true; } catch (e) { }
   }

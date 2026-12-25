@@ -424,7 +424,7 @@ nav.sub a[aria-current]{background:var(--ink);color:var(--bg)}.seg button[aria-p
 .qtop{position:sticky;top:0;z-index:4;background:var(--bg)}.qbar{padding:12px 0;margin:0 0 4px}.qpanel{margin-bottom:12px;padding:12px 24px;box-shadow:0 10px 30px rgba(20,30,25,.12)}@media(max-width:860px){.qtop{top:62px}.qbar .hint{display:none}}.qset{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:8px 0}.qset>span{font-weight:600;font-size:15px}
 .vs{position:relative;padding:22px 0;border-top:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 260px}.vs:first-child,.basmala+.vs{border-top:0}
 .vtop{position:absolute;left:0;top:34px;display:flex;gap:8px;align-items:center}.vs.playing{background:color-mix(in srgb,var(--sage) 60%,transparent);box-shadow:-12px 0 0 color-mix(in srgb,var(--sage) 60%,transparent),12px 0 0 color-mix(in srgb,var(--sage) 60%,transparent)}.vs.playing .snum{background:var(--orange);color:#fff}.quran .ayah{text-align:right;font-size:34px;line-height:2.2;margin:0 0 10px;padding-left:76px}.quran .vtop:has(.play)+.ayah{padding-left:112px}.quran .basmala{text-align:center;margin:6px 0 0;padding:0}.z-s .ayah{font-size:27px}.z-l .ayah{font-size:44px}
-.quran .ayah .w{cursor:help;padding:0 2px}
+.quran .ayah .w{cursor:help;padding:0 2px}.quran .ayah .w.w.now{background:var(--gold);color:#1d1503;border-radius:8px}#qwho{width:auto;max-width:100%;padding:8px 12px}
 .u-en .w,.u-tr .w,.u-both .w{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 5px 12px;line-height:2.6}
 .u-en .w:after,.u-tr .w:before,.u-both .w:after,.u-both .w:before{order:2;max-width:150px;direction:ltr;text-align:center;font:13px/1.35 'DM Sans',sans-serif}
 .u-en .w:after,.u-both .w:after{content:attr(data-en);color:var(--ink)}.u-tr .w:before,.u-both .w:before{content:attr(data-tr);color:var(--mut);font-style:italic}.u-both .w:after{order:3}
@@ -443,7 +443,10 @@ nav.sub a[aria-current]{background:var(--ink);color:var(--bg)}.seg button[aria-p
 .ow.no{border-bottom:2px dotted color-mix(in srgb,var(--mut) 60%,transparent)}.under .ow{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 4px 12px;line-height:1.9;border:0}.under .ow:after{content:attr(data-own);max-width:130px;direction:ltr;text-align:center;font:13px/1.35 'DM Sans',sans-serif;color:var(--mut)}.under .ow.no:after{content:'—'}
 /* The verb quiz */
 .tidy .vquiz{margin-bottom:20px}.vquiz h2{margin:0}.vquiz .chead p{margin:4px 0 0;color:color-mix(in srgb,var(--ink) 78%,transparent)}.vqset{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin-top:14px}.vqset label{display:flex;align-items:center;gap:8px}.vqset select{width:auto}
-.vqopts .right:disabled,.vqopts .wrong:disabled{opacity:1}.vqask{text-align:center;padding:34px 20px}.vqask .big{font-size:clamp(40px,7vw,58px);line-height:1.6}.vqask .en{font-size:clamp(22px,3.4vw,30px)}.vqwhy{display:flex;justify-content:space-between;align-items:center;gap:16px}.vqwhy .ar{font-size:26px;line-height:1.6}.vqwhy p{margin:6px 0 0}
+.vqopts .right:disabled,.vqopts .wrong:disabled{opacity:1}.vqask{text-align:center;padding:34px 20px}.vqask .big{font-size:clamp(40px,7vw,58px);line-height:1.6}.vqask .en{font-size:clamp(22px,3.4vw,30px)}.vqwhy{display:flex;justify-content:space-between;align-items:center;gap:16px}.vqwhy .play{flex:none}.vqwhy .ar{font-size:26px;line-height:1.6}.vqwhy p{margin:6px 0 0}
+/* Case endings */
+.esent{font-size:clamp(28px,4.6vw,40px);line-height:2;margin:6px 0}.esent .ew{display:inline-block;padding:0 6px;border-radius:12px}.esent .ask{border:0;background:var(--yel);padding:0 10px;max-width:none}.esent .because{background:var(--sage)}.esent [role=button]{cursor:pointer;border-bottom:2px dashed var(--line);border-radius:0}.esent [role=button]:hover{color:var(--orange)}.vqopts.three3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.erule{display:flex;flex-direction:column}.erule .foot{margin-top:auto;align-items:center}
 /* Learning by heart: words are hidden with colour only, and show when pointed at or tapped */
 .hifz{margin-bottom:20px}.hifz-in{padding:0 24px 20px}.hifz a.pill{color:inherit;text-decoration:none}.hifz a.pill:hover{outline:1.5px solid var(--orange)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .h-rest .ayah:not(.basmala) .w:not(:first-child),.h-all .ayah:not(.basmala) .w{color:transparent;background:linear-gradient(var(--pan2),var(--pan2)) center 72%/100% 52% no-repeat;border-radius:0;cursor:pointer}
@@ -545,10 +548,12 @@ input[type=date]{flex:1;min-height:36px;padding:4px 10px;border-radius:10px;bord
 <script src="js/saving.js"></script>
 <script src="js/quran/index.js"></script>
 <script src="js/quran/words.js"></script>
+<script src="js/recite.js"></script>
 <script src="js/quran.js"></script>
 <script src="js/qwords.js"></script>
 <script src="js/own.js"></script>
 <script src="js/verbquiz.js"></script>
+<script src="js/endings.js"></script>
 <script src="js/app.js"></script>
 <script src="js/meaning.js"></script>
 </body>

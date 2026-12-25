@@ -1,0 +1,50 @@
+# Makes the King Fahd Complex's recitations for the reader (one MP3 for each surah) and publishes them on GitHub Pages, with the
+# privacy page and terms in site/. Needs Settings › Pages › Source set to "GitHub Actions" once.
+# Runs by itself when what it publishes changes. The recordings are about 900 MB, and a Pages site may hold 1 GB.
+name: Publish the recitations
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [site/**, tools/reciters/complex.py, tools/reciters/cuts-*.json, .github/workflows/recitation.yml]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: pip install numpy pyarrow && sudo apt-get install -qq ffmpeg
+      # Kept between runs, so a change to a page doesn't make the recordings again.
+      - uses: actions/cache@v4
+        id: made
+        with:
+          path: site/recitation
+          key: recitation-${{ hashFiles('tools/reciters/complex.py', 'tools/reciters/cuts-*.json') }}
+      - name: Make the recordings
+        if: steps.made.outputs.cache-hit != 'true'
+        run: |
+          fetch() { mkdir -p "/tmp/$1"; for n in $(seq "$2" "$3"); do curl -sSfL --retry 5 -o "/tmp/$1/$n.parquet" "https://huggingface.co/datasets/fawazahmed0/quran-audio/resolve/main/data/train-00$n-of-00261.parquet"; done; }
+          fetch muaiqly 209 214; python3 tools/reciters/complex.py build muaiqly /tmp/muaiqly site/recitation; rm -r /tmp/muaiqly
+          fetch ayyub 214 220; python3 tools/reciters/complex.py build ayyub /tmp/ayyub site/recitation; rm -r /tmp/ayyub
+      - run: du -sm site && test "$(du -sm site | cut -f1)" -lt 1000 && test "$(ls site/recitation/*/*.mp3 | wc -l)" = 228
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+          retention-days: 1
+      - uses: actions/deploy-pages@v4
+        id: deploy
+        with:
+          timeout: 1800000

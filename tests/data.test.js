@@ -220,3 +220,30 @@ test('every real recording says something in the app, and names who said it', ()
   const course = fs.readFileSync(path.join(load.ROOT, 'js/data.js'), 'utf8') + fs.readFileSync(path.join(load.ROOT, 'js/practice-data.js'), 'utf8');
   none(Object.keys(V.say).filter(w => !course.includes(w)), 'recordings of words the app does not have');
 });
+
+test('case endings: each sentence has one word to ask about, one cause, and three different endings', () => {
+  const bad = [];
+  D.ENDINGS.forEach(g => g.s.forEach(([ar, tr, en]) => {
+    const ws = ar.split(' '), at = ws.filter(w => w[0] === '*'), by = ws.filter(w => w[0] === '^'), word = (at[0] || '').slice(1).replace(/[؟.،]/g, ''), forms = D.endingsOf(word, g.verb);
+    if (at.length !== 1 || by.length !== 1 || !tr || !en || new Set(forms).size !== 3 || !forms.includes(word)) bad.push(`${ar} → ${forms}`);
+  }));
+  assert.deepEqual(bad, []);
+});
+
+test('reciters: every verse and word has a time, in order, inside its file', () => {
+  const vm = require('node:vm'), read = f => fs.readFileSync(path.join(__dirname, '..', 'js/quran', f), 'utf8'), w = {}; const ctx = vm.createContext({ window: w }); const run = f => vm.runInContext(read(f), ctx);
+  run('index.js'); run('reciters.js'); const Q = w.AL_QURAN; for (let s = 1; s <= 114; s++) run(`s${String(s).padStart(3, '0')}.js`);
+  assert.ok(Q.reciters.length >= 6);
+  for (const r of Q.reciters) {
+    run(`t-${r.id}.js`); assert.equal(r.bytes.length, 114); assert.equal(Q.times[r.id].length, 114); let heard = 0, all = 0;
+    Q.times[r.id].forEach((x, i) => {
+      if (!x) return assert.equal(r.bytes[i], 0); const [starts, ends] = x; assert.ok(r.bytes[i] > 0);
+      const n = Q.text[i + 1].wen.map(v => v.length), total = n.reduce((a, b) => a + b, 0), got = new Set(); let g = -1, t = 0;
+      for (const x of starts) { if (x < 0) { g = -x - 2; continue; } g++; t += x; got.add(g); assert.ok(g < total, `${r.id} ${i + 1}: word ${g} of ${total}`); }
+      assert.equal(ends.length, n.length); assert.ok(t / 100 <= r.secs[i] + 1, `${r.id} ${i + 1} runs past its file`);
+      const end = ends.reduce((a, b) => a + b, 0) / 100; assert.ok(end <= r.secs[i] + 1.5 && end > r.secs[i] * 0.8, `${r.id} ${i + 1}: ends at ${end} of ${r.secs[i]}`); let k = 0; n.forEach((c, v) => { assert.ok(Array.from({ length: c }, (_, j) => k + j).some(j => got.has(j)), `${r.id} ${i + 1}:${v + 1} has no word`); k += c; });
+      heard += got.size; all += total;
+    });
+    assert.ok(heard / all > 0.995, `${r.id}: ${heard} of ${all} words`);
+  }
+});

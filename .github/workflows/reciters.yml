@@ -1,0 +1,38 @@
+# Keeps the famous reciters in step with Quran Foundation, as its developer terms ask (at least every seven days).
+# Asks its Content Sync service whether each recording is still offered and unchanged, and writes only our own yes or no
+# for each surah to status.json on the "recitation-status" branch, which the apps read. None of its data is stored or printed.
+name: Check the reciters
+on:
+  schedule:
+    - cron: '17 4 */3 * *'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Publish the recitations']
+    types: [completed]
+  push:
+    branches: ['**']
+    paths: [tools/reciters/check.mjs, js/quran/reciters.js, .github/workflows/reciters.yml]
+permissions:
+  contents: read
+concurrency:
+  group: reciters
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ask Quran Foundation
+        env:
+          QF_CLIENT_ID: ${{ secrets.QF_CLIENT_ID }}
+          QF_CLIENT_SECRET: ${{ secrets.QF_CLIENT_SECRET }}
+        run: node tools/reciters/check.mjs status.json
+      - name: Publish the answer
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          mv status.json /tmp/status.json
+          git checkout -q --orphan status-new && git rm -rfq . && mv /tmp/status.json .
+          git add status.json && git commit -qm 'Reciters checked' && git push -qf origin status-new:recitation-status
