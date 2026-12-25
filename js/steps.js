@@ -49,10 +49,10 @@ const story = (st, mode, again) => {
   const n = AL.parts.newWords(st);
   return { t: st.t, ar: st.ar, tag: st.tag, about: `${st.lines.length} lines · ${n} new word${n === 1 ? '' : 's'}`, go: `data-a="story" data-s="${st.id}" data-m="${mode}"`, l: mode === 'listen' ? 'Listen to it' : again ? 'Read it again' : 'Read it' };
 };
-/* The easiest story not read yet, then gap passages, then stories by ear, then an old story, a different one each day. */
+/* The easiest story not read yet (the common-word stories only in their order), then gap passages, then stories by ear, then an old story, a different one each day. */
 const reading = () => {
   const s = E.S(), open = D.STORIES.filter(E.storyOpen), rec = st => (s.stories || {})[st.id] || {};
-  const unread = open.filter(st => !rec(st).read).sort((a, b) => AL.parts.newWords(a) - AL.parts.newWords(b))[0];
+  const left = open.filter(st => !rec(st).read), unread = left.filter(st => !st.set || st === left.find(x => x.set === st.set)).sort((a, b) => AL.parts.newWords(a) - AL.parts.newWords(b))[0];
   if (unread) return story(unread, 'read');
   const p = D.GAPS.find(x => E.passed(x.req) && ((s.gaps || {})[x.id] || {})[2] == null);
   if (p) return { t: p.t, ar: p.ar, tag: p.tag, about: `Read the Arabic and fill ${p.gaps.length} gaps in English`, go: `data-px="gaps" data-id="${p.id}" data-v="2"`, l: 'Read it' };

@@ -531,10 +531,13 @@ function stories() {
   if (storySel) return storyReader(D.STORIES.find(x => x.id === storySel));
   const open = D.STORIES.filter(E.storyOpen), shut = D.STORIES.filter(st => !E.storyOpen(st));
   const facts = st => `${st.lines.length} lines · ${newCount(st)} new word${newCount(st) === 1 ? '' : 's'}${newCount(st) > 12 ? ' · <b>challenge</b>' : ''}`;
-  return `${libHead('stories', 'Written with the words you have learned, plus a few new ones. Tap any word to see what it means, or listen first and read along afterwards.')}
-  ${open.length ? `<div class="grid g2">${open.map(st => { const r = storyRec(st.id); return `<div class="card story-card"><div class="chead"><div><span class="tag-${st.tag}">${esc(TAGN[st.tag])}</span><h3>${esc(st.t)}</h3></div><span class="ar">${esc(st.ar)}</span></div>
+  const card = st => { const r = storyRec(st.id); return `<div class="card story-card"><div class="chead"><div><span class="tag-${st.tag}">${esc(TAGN[st.tag])}</span><h3>${esc(st.t)}</h3></div><span class="ar">${esc(st.ar)}</span></div>
     <p class="mut">${facts(st)}${r.read ? ` · read ${r.read}%` : ''}${r.listen ? ` · by ear ${r.listen}%` : ''}</p>
-    <div class="row"><button class="btn sm ${r.read ? '' : 'p'}" data-a="story" data-s="${st.id}" data-m="read">${r.read ? 'Read again' : 'Read'}</button><button class="btn sm" data-a="story" data-s="${st.id}" data-m="listen">Listen first</button></div></div>`; }).join('')}</div>` : ''}
+    <div class="row"><button class="btn sm ${r.read ? '' : 'p'}" data-a="story" data-s="${st.id}" data-m="read">${r.read ? 'Read again' : 'Read'}</button><button class="btn sm" data-a="story" data-s="${st.id}" data-m="listen">Listen first</button></div></div>`; };
+  const set = open.filter(st => st.set), rest = open.filter(st => !st.set), ofSet = D.STORIES.filter(st => st.set).length;
+  return `${libHead('stories', 'Written with the words you have learned, plus a few new ones. Tap any word to see what it means, or listen first and read along afterwards.')}
+  ${set.length ? `<div class="sec"><h2>Common words, story by story</h2><p class="lead">${ofSet} easy stories to read in order. Each one brings in four or five of the commonest Arabic words, and later ones use most of them again. The Arabic has not been checked by a teacher yet.</p><div class="grid g2">${set.map(card).join('')}</div></div>` : ''}
+  ${rest.length ? `${set.length ? '<div class="sec"><h2>More stories</h2>' : ''}<div class="grid g2">${rest.map(card).join('')}</div>${set.length ? '</div>' : ''}` : ''}
   ${shut.length ? `<div class="sec"><h2>Opening later</h2><p class="lead">Each story opens when you pass the unit it builds on.</p><div class="card"><ul class="wlist sided">${shut.map(st => { const u = E.unit(st.req); return `<li class="wr"><div class="w-en"><b>${esc(st.t)}</b><small>${facts(st)}</small></div><div class="w-side"><span class="tag-${st.tag}">${esc(TAGN[st.tag])}</span></div><div class="w-ar"><span class="ar">${esc(st.ar)}</span><small class="mut">After Unit ${esc(u ? u.n : st.req)}</small></div></li>`; }).join('')}</ul></div></div>` : ''}`;
 }
 function storyReader(st) {
@@ -556,12 +559,13 @@ function storyReader(st) {
   } }
   const qs = st.qs.map((q, qi) => `<div class="sq"><p style="margin:0 0 8px"><b>${qi + 1}. ${esc(q[0])}</b></p><div class="chips">${qOrder(st, qi).map(o => { const pick = sAns[qi] === o; const cls = sDone ? (o === 0 ? ' right' : pick ? ' wrong' : '') : pick ? ' b' : ''; return `<button class="btn sm${cls}" data-a="sq" data-q="${qi}" data-o="${o}" ${sDone ? 'disabled' : ''} aria-pressed="${pick}">${esc(q[1][o])}</button>`; }).join('')}</div></div>`).join('');
   const all = st.qs.every((q, qi) => sAns[qi] !== undefined);
-  const next = D.STORIES.find(x => x.id !== st.id && E.storyOpen(x) && !storyRec(x.id).read);
+  const unread = D.STORIES.filter(x => x.id !== st.id && E.storyOpen(x) && !storyRec(x.id).read), next = unread.find(x => x.set === st.set) || unread[0];
   return `<header class="phead"><div class="ptop"><button class="crumb" data-a="storyback">All stories</button>${seg('Mode', [['read', 'Read'], ['listen', 'Listen first']], listen ? 'listen' : 'read', 'smode', 'm')}</div>
     <div class="chead"><div><span class="tag-${st.tag}">${esc(TAGN[st.tag])}</span><h1>${esc(st.t)}</h1></div><span class="ar">${esc(st.ar)}</span></div>
-    <p class="lead">${listen ? 'Play each line and listen. Answer the questions without the text, then show it to check.' : 'Tap any word for its meaning. Words with an orange underline are new; gold ones are forms of words you know.'}</p></header>
+    <p class="lead">${listen ? 'Play each line and listen. Answer the questions without the text, then show it to check.' : 'Tap any word for its meaning. Words with an orange underline are new; gold ones are forms of words you know.'}${st.set ? ' Not yet checked by a teacher.' : ''}</p></header>
   <div class="ctls">${st.tag === 'fusha' && !listen ? vowBar() : ''}${!listen ? `<button class="btn sm${sAllEn ? ' b' : ''}" data-a="allen" aria-pressed="${sAllEn}">${sAllEn ? 'Hide' : 'Show'} all English</button>` : `<button class="btn sm" data-a="sreveal" data-l="all">Show all the text</button>`}</div>
   <div class="card story" data-story="${st.id}">${lines}</div>${gl}
+  ${st.words && (!listen || sDone) ? `<div class="sec"><h2>Common words in this story</h2><p class="lead">Each with another sentence to read. Later stories use most of them again.</p><div class="card" data-story="${st.id}">${wlist(st.words.flatMap(([ar, tr, en, ex, exTr, exEn]) => [wrow({ ar, tr, en }), `<li class="wr eg"><div class="w-en">${esc(exEn)}</div><div class="w-ar"><span class="ar">${esc(disp(ex))}</span><span class="tr">${esc(exTr)}</span></div>${say(ex)}</li>`]), 'cw')}</div></div>` : ''}
   <div class="sec"><h2>Check your understanding</h2><div class="card">${qs}
     ${sDone ? `<div class="note gold" style="margin-top:12px"><b>${sDone.c} of ${st.qs.length} right.</b> ${sDone.pts > 0 ? `+${sDone.pts} points. ` : sDone.c < st.qs.length ? 'Read it again and try once more. ' : ''}${listen ? 'Now read it with the text to check what you missed.' : ''}</div>
       <div class="row" style="margin-top:12px">${listen ? `<button class="btn" data-a="smode" data-m="read">Read along</button>` : ''}<button class="btn" data-a="sretry">Try the questions again</button>${next ? `<button class="btn p" data-a="story" data-s="${next.id}" data-m="read">Next story: ${esc(next.t)}</button>` : ''}${AL.steps.back()}</div>`

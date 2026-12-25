@@ -309,7 +309,9 @@ E.skill = (k, ok) => { S.skills = S.skills || {}; const s = S.skills[k] || (S.sk
 E.skillAcc = k => { const s = (S.skills || {})[k]; if (!s || s.h.length < 5) return null; return [...s.h].filter(c => c === '1').length / s.h.length; };
 /* Stories: tap-to-define pieces, cached per story. */
 let lookFn = null; const pieceCache = {};
-E.pieces = st => { if (!lookFn) lookFn = D.mkLookup(D, E.norm); return pieceCache[st.id] || (pieceCache[st.id] = st.lines.map(l => lookFn(l[1], st.g))); };
+/* The words a story sets out to teach (st.words) are new there, even when a phrase or another unit happens to contain them. */
+const markNew = (st, line) => { const set = new Set((st.words || []).map(w => E.norm(w[0]))); return line.map(p => { const k = E.norm(p.text); return !p.phrase && [k, k.replace(/^و/, ''), k.replace(/^و?ال/, '')].some(x => set.has(x)) ? Object.assign({}, p, { src: 'new', base: null }) : p; }); };
+E.pieces = st => { if (!lookFn) lookFn = D.mkLookup(D, E.norm); return pieceCache[st.id] || (pieceCache[st.id] = st.lines.map(l => markNew(st, lookFn(l[1], st.g)))); };
 E.storyOpen = st => E.passed(st.req);
 E.storyDone = (id, mode, pct) => { S.stories = S.stories || {}; const r = S.stories[id] || (S.stories[id] = {}); const prev = r[mode] || 0; r[mode] = Math.max(prev, pct); return prev; };
 /* Practice page. Flashcards of news words, which aren't course items: k is 1 if known last time, t when that was, f the day the word was first met. Gaps: the best score at each level. */
