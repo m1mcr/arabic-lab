@@ -1,0 +1,45 @@
+# 1 | Six letters to start | Every label here is a name or a word you already know. Say the clue out loud and match the sounds, right to left.
+@letters ا ب ن ل ي ك
+@word لُبْنَان | Lebanon | A country with a cedar on its flag
+@word بَابَا | Baba, dad | What a small child calls a father
+@word نِيل | Nile | The river that runs through Egypt
+@word بَنْك | bank | It keeps your money
+@word لِيبْيَا | Libya | Egypt’s neighbour to the west
+@word كِينْيَا | Kenya | Its capital is Nairobi
+@found بَاب | While you sort, a slip of paper falls out of the box on your desk. You can already read one word on it. What it means is for you to find out.
+# 2 | The cinema and the café | Six more letters. Watch و: it is a w, but between two consonants it is a long oo.
+@letters و م ر د س ت
+@word سِينَمَا | cinema | Films are shown here
+@word رَادْيُو | radio | It talks in the kitchen all day
+@word لَيْمُون | lemon | Yellow and sour
+@word تُونِس | Tunis, Tunisia | A country between Libya and Algeria
+@word دُكْتُور | doctor | You see one when you are ill
+@word كَامِيرَا | camera | It takes photographs
+@word سُورِيَا | Syria | Its capital is Damascus
+@found مَرْيَم | Someone has pencilled a name inside the lid of the box. It isn’t the mapmaker’s.
+# 3 | Dots that change everything | Several letters share one body and differ only by dots. Look at the dots first.
+@letters ف ش ج ز ه ح ة
+@word فِيلْم | film | You watch one at the cinema
+@word شُوكُولَاتَة | chocolate | Brown, sweet, melts in the hand
+@word تِلِفِزْيُون | television | A radio with pictures
+@word جِينْز | jeans | Blue trousers
+@word هُولَنْدَا | Holland | Tulips, canals and windmills
+@word أَحْمَد | Ahmad | A man’s name with a breathy h in the middle
+@word بِيتْزَا | pizza | Italy’s round export. Arabic has no p, so b does the work
+@found يُوسُف | Here is his name, on a card in a careful hand. In 1961 he locked his shop, and nobody in Alexandria saw him again.
+# 4 | Heavy letters | Five letters, said with the tongue pulled back so the whole word darkens. Two of them sit in the names of countries.
+@letters ص ق خ ط ض
+@word مِصْر | Egypt | Miṣr: its own name for itself
+@word قَطَر | Qatar | A small country in the Gulf
+@word خَلِيفَة | caliph | A ruler in the Arabian Nights
+@word رَمَضَان | Ramadan | The month of fasting
+@found خَرِيطَة | One word turns up in paper after paper, and once in a police file. People wanted this thing badly.
+# 5 | The last six | Sounds from the throat and from between the teeth, and one that is only a catch of the breath. After these you can read anything in the box.
+@letters ع غ ذ ث ظ ء
+@word عُمَان | Oman | Its capital is Muscat
+@word بَغْدَاد | Baghdad | The capital of Iraq
+@word أُسْتَاذ | ustādh, professor | A respectful title for a teacher
+@word أَثِينَا | Athens | The capital of Greece
+@word أَبُو ظَبِي | Abu Dhabi | The capital of the Emirates
+@word سَمَاء | sky | Samāʾ. It ends in a catch of the breath: the hamza
+@found مِفْتَاح | At the bottom is a small brass key with a paper label. You can read every letter on it now. The first chapter starts here.

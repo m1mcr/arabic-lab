@@ -165,8 +165,8 @@ X.today = () => {
   cards(s.cards, 'cards', 'New everyday words', false); cards(s.qcards, 'qwords', 'New Qur’an words', true);
   /* Reading and speaking take turns between the two kinds, as often as each kind's share. */
   const quranDay = !letters() && today(q / 100) === 1, story = letters() ? null : AL.steps.text(), read = quranDay || (!story && q && !letters()) ? AL.steps.verse() : story;
-  const tale = !quranDay && !letters() && AL.mystery && AL.mystery.next ? AL.mystery.next() : null, r = tale && dayNo(E.today()) % 2 ? tale : read;
-  if (r) out.push({ k: 'read', t: r.t, about: `${r.about}${r !== tale && !quranDay && Math.round(rd / 5) > 1 ? `. Time for about ${Math.round(rd / 5)} texts` : ''}`, mins: Math.max(2, Math.round(rd)), done: !!steps.read, go: `${r.go} data-steps`, l: r.l && r.l.length < 12 ? r.l : 'Read' });
+  const tale = !quranDay && !letters() && AL.mystery ? AL.mystery.next() : null, r = tale && dayNo(E.today()) % 2 ? tale : read;
+  if (r) out.push({ k: 'read', t: r.t, about: `${r.about}${r !== tale && !quranDay && Math.round(rd / 5) > 1 ? `. Time for about ${Math.round(rd / 5)} texts` : ''}`, mins: Math.max(2, Math.round(rd)), done: !!steps.read, go: `${r.go} data-steps`, l: r === tale ? r.begun ? 'Carry on' : 'Open' : r.l && r.l.length < 12 ? r.l : 'Read' });
   const weak = weakest(), phrases = Object.values(E.ITEMS).filter(x => x.speak && E.seen(x.id)).length;
   const heart = quranDay && AL.quran && AL.quran.byHeart().go;
   if (heart) { const x = window.AL_QURAN.surahs[heart - 1]; out.push({ k: 'say', t: `Recite ${x.tr}`, about: 'Listen, repeat, then say it from memory', mins: Math.max(2, Math.round(sy)), done: !!steps.say, go: `data-coach="go" data-h="surah/${heart}"`, l: 'Recite' }); }
@@ -174,6 +174,9 @@ X.today = () => {
   if (weak && weak.k !== 'speaking' && p.min >= 30 && !letters()) out.push({ k: 'extra', t: SKILL[weak.k][0], about: `If you have time: ${weak.k} is your weakest skill lately`, mins: 5, extra: true, go: `data-coach="go" ${SKILL[weak.k][1]}`, l: 'Practise' });
   return { list: out, heavy, mins: out.filter(x => !x.done && !x.extra).reduce((a, x) => a + x.mins, 0), next: out.find(x => !x.done && !x.extra) };
 };
+
+/* Is something with this attribute in today's plan already? Then Path needn't offer it twice. */
+X.offers = attr => !!plan() && X.today().list.some(i => i.go.includes(attr));
 
 /* ---------- pieces of the page ---------- */
 const I = n => AL.L.I(n), pct = x => `${Math.round(100 * x)}%`, btn = (act, l, cls = '') => `<button class="btn ${cls}" ${act}>${l}</button>`;

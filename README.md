@@ -83,6 +83,10 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 | `js/ears.js` | Ear training with the recordings in `js/voices.js` |
 | `js/write.js` | Writing letters and short words from memory |
 | `js/retell.js` | Telling a story back three times |
+| `js/mystery-data.js`, `js/verbs-data.js` | The missing mapmaker's papers and words, the labels, and 51 more verbs. Made by `tools/mystery/build.js` from the texts in `tools/mystery/content/`; not to be edited by hand. Unchecked by a teacher |
+| `js/mystery.js` | The missing mapmaker: a mystery in twelve chapters, read from its papers |
+| `js/lines.js` | Lines the learner has read, for “More about this word”, meanings under words, the missing-word question and reading aloud |
+| `js/labels.js`, `js/hands.js` | Words you already know, and Lettering (six styles of writing) |
 | `js/app.js` | Views (Path, Review, Library and Qur'an pages, Talk, Me) and actions; boots the app |
 | `tests/` | Automatic checks (see Tests) |
 | `windowsapp/` | Windows app: `Program.cs` (C#, .NET Framework 4.8 and WebView2, both part of Windows), installer script, icon |

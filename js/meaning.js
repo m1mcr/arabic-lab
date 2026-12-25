@@ -8,10 +8,12 @@ const strict = s => String(s).replace(EDGE, '').normalize('NFC').replace(/[ٰـ�
 /* The same with its ending kept, because the ending is all that tells katabta (you wrote) from katabtu (I wrote). */
 const exact = s => String(s).replace(EDGE, '').normalize('NFC').replace(/[ٰـْۖ-ۭ]/g, '').replace(/ٱ/g, 'ا');
 /* "he", "to write", present → "he writes" */
-const PAST = { write: 'wrote', drink: 'drank', understand: 'understood', go: 'went' }, WHOM = { m: 'to a man', f: 'to a woman', pl: 'to several people' };
+const PAST = { write: 'wrote', drink: 'drank', understand: 'understood', go: 'went', 'go out': 'went out', draw: 'drew', know: 'knew', read: 'read', say: 'said', 'come down': 'came down', come: 'came', 'come back': 'came back', break: 'broke', find: 'found',
+  take: 'took', make: 'made', pay: 'paid', see: 'saw', hear: 'heard', buy: 'bought', sell: 'sold', steal: 'stole', put: 'put', forget: 'forgot', think: 'thought', lose: 'lost', teach: 'taught', hide: 'hid', leave: 'left', stop: 'stopped', chop: 'chopped' }, WHOM = { m: 'to a man', f: 'to a woman', pl: 'to several people' };
 const inEnglish = (who, verb, past, more) => {
   const v = verb.replace(/^to /, ''), [, p, x] = who.match(/^(\S+)(?: \((\w+)\))?/), one = p === 'he' || p === 'she';
-  const form = past ? PAST[v] || (/[^aeiou]y$/.test(v) ? v.slice(0, -1) + 'ied' : v + 'ed') : !one ? v : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + 'ies' : /o$/.test(v) ? v + 'es' : v + 's';
+  const [w, ...rest] = v.split(' '), s = /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : /(o|s|sh|ch|x)$/.test(w) ? w + 'es' : w + 's';
+  const form = v === 'be' ? (past ? (one || p === 'I' ? 'was' : 'were') : one ? 'is' : p === 'I' ? 'am' : 'are') : past ? PAST[v] || (/[^aeiou]y$/.test(v) ? v.slice(0, -1) + 'ied' : /e$/.test(v) ? v + 'd' : v + 'ed') : one ? [s, ...rest].join(' ') : v;
   const note = [WHOM[x], more].filter(Boolean).join(', '); return `${p} ${form}${note ? ` (${note})` : ''}`;
 };
 

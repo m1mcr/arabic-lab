@@ -143,6 +143,12 @@ E.merge = o => {
   /* Ear training: the copy with more answers wins. Stories told back: the most times, and the latest day. */
   for (const [k, v] of Object.entries(o.ears || {})) { const m = (S.ears = S.ears || {})[k]; if (!m || v.n > m.n || (v.n === m.n && v.t > m.t)) put(S.ears, k, v); }
   for (const [k, v] of Object.entries(o.retold || {})) { const m = (S.retold = S.retold || {})[k] || { n: 0, t: 0 }; put(S.retold, k, { n: Math.max(m.n, v.n), t: Math.max(m.t, v.t) }); }
+  /* The mystery (js/mystery.js): nothing done on either device is lost. A chapter's lists are joined, the earlier finish is kept, and of two guesses the lower number. */
+  if (o.mystery) {
+    const m = S.mystery || {}, both = (a, b, how) => { const r = Object.assign({}, a); for (const [k, v] of Object.entries(b || {})) r[k] = r[k] === undefined ? v : how(r[k], v); return r; };
+    const join = (a, b) => both(a, b, (x, y) => Array.isArray(x) ? [...new Set([...x, ...y])].sort() : Math.min(x, y));
+    put(S, 'mystery', { c: both(m.c, o.mystery.c, join), x: both(m.x, o.mystery.x, Math.min), h: both(m.h, o.mystery.h, Math.max), l: both(m.l, o.mystery.l, Math.max) });
+  }
   for (const [k, v] of Object.entries(o.gaps || {})) { const all = S.gaps = S.gaps || {}, r = Object.assign({}, all[k]); for (const [l, p] of Object.entries(v)) r[l] = Math.max(r[l] || 0, p); put(all, k, r); }
   /* A rest day used on one device is used up on both: take it off the count of a copy that hasn't heard about it. */
   const mine = S.usedFreezes || [], theirs = o.usedFreezes || [], used = [...new Set([...mine, ...theirs])].sort();

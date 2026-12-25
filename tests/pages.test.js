@@ -1212,7 +1212,7 @@ test('review brings back every kind of word, and every question about them has o
   await passEverything(page);
   const { ids, problems } = await page.evaluate(broken => {
     const { D, E, L } = window.AL, problems = [], ids = [];
-    const all = [...Object.keys(D.TOP).map(r => 'news:' + window.AL_FREQ[r - 1][0]), ...window.AL_QURAN.words.list.map(w => 'quran:' + w[0]), ...D.CONJS.flatMap(c => ['past', 'now', 'egy'].flatMap(k => c.rows.map((_, i) => `verb:${c.en.replace('to ', '')}:${k}:${i}`))),
+    const all = [...Object.keys(D.TOP).map(r => 'news:' + window.AL_FREQ[r - 1][0]), ...window.AL_QURAN.words.list.map(w => 'quran:' + w[0]), ...D.CONJS.flatMap(c => ['past', 'now', 'egy'].flatMap(k => k === 'egy' && c.more ? [] : c.rows.map((_, i) => `verb:${c.en.replace('to ', '')}:${k}:${i}`))),
       ...window.AL.endings.all.map(q => 'ending:' + q.key), ...window.AL.senses.all.map(x => 'many:' + x.key)];
     for (const id of all) {
       const it = E.item(id); if (!it) { problems.push(`${id} is not found`); continue; } ids.push(id);
@@ -1461,5 +1461,57 @@ test('a plan in your own words goes through Claude, and only a sensible answer i
   assert.equal(await page.inputValue('#coachtext'), 'Khutbah, 15 minutes');
   await page.click('[data-coach=ask]'); await page.click('[data-coach=take]');
   assert.deepEqual(await page.evaluate(() => [window.AL.E.S().settings.plan.min, window.AL.E.S().settings.plan.like, window.AL.coach.mix()]), [15, 'say', 75]);
+  assert.deepEqual(errors(), []);
+});
+
+test('the mystery opens after the letters, and its first chapter can be read to the end', async t => {
+  const { page, errors } = await openApp(t);
+  await page.evaluate(() => { location.hash = 'mystery'; }); await page.waitForSelector('#main h1');
+  assert.equal(await page.locator('button.mchap:not([disabled])').count(), 0, 'closed for a new learner');
+  await page.evaluate(() => { const { D, E } = window.AL; E.applyPlacement(D.UNITS.slice(0, 5).map(u => u.id)); E.save(); window.AL.render(); });
+  await page.click('[data-ms=open]');
+  const c = await page.evaluate(() => window.AL.D.MYSTERY.chapters[0]);
+  /* A wrong guess is never marked right, and the right one stays written under the word. */
+  for (const [id] of c.find) {
+    const at = await page.evaluate(id => { const { chapters: [c], words } = window.AL.D.MYSTERY; const tok = [...document.querySelectorAll('.tok.q[data-ms]')].find(x => { const [p, l] = x.dataset.l.split('.'); return c.papers.find(q => q.id === p).lines[l - 1].w[x.dataset.i][1] === id; }); tok.click(); return words[id][1]; }, id);
+    await page.waitForSelector('[data-ms=guess]');
+    if (id === c.find[0][0]) { await page.locator('[data-ms=guess]').filter({ hasNotText: at }).first().click(); assert.deepEqual(await page.evaluate(() => window.AL.E.S().mystery?.c?.[1]?.w || []), []); }
+    await page.evaluate(g => [...document.querySelectorAll('[data-ms=guess]')].find(b => b.dataset.g === g.replace(/^\((.*)\)$/, '$1')).click(), at);
+  }
+  assert.equal(await page.evaluate(() => window.AL.E.S().mystery.c[1].w.length), c.find.length);
+  const opt = v => page.evaluate(v => [...document.querySelectorAll('.mtask .opt')].find(o => o.dataset.o === v).click(), v), on = () => page.click('[data-ms=next]');
+  if (await page.locator('[data-ms=next]').count()) await on();
+  for (const s of c.spot) for (const q of [s.q, ...s.drills]) { await opt(q[1]); await on(); }
+  for (const q of c.prove) { await opt(q[1]); await page.click(`.prove[data-l="${q[4]}"]`); await on(); }
+  for (const r of c.reply) { for (let i = 0; i < r.ar.split(' ').length; i++) await page.click(`[data-ms=tile][data-i="${i}"]`); await page.click('[data-ms=check]'); await on(); }
+  await page.waitForSelector('.mend'); assert.doesNotMatch(await page.innerText('#main'), BROKEN);
+  await page.click('[data-ms=home]'); assert.equal(await page.locator('button.mchap:not([disabled])').count(), 2, 'chapter 2 is open');
+  assert.equal(await page.evaluate(() => { const { E } = window.AL, S = E.S(); return Object.keys(S.items).filter(id => !E.item(id)).length; }), 0, 'every word it schedules can be looked up');
+  assert.deepEqual(errors(), []);
+});
+
+test('the plan for the day and the card on Path never offer the mystery twice', async t => {
+  const { page, errors } = await openApp(t); await passEverything(page);
+  await page.evaluate(() => { const { D, E } = window.AL; E.S().mystery = { c: { 1: { w: [D.MYSTERY.chapters[0].find[0][0]], t: Date.now() } } }; });   /* begun, so Path has a card for it */
+  for (const day of [0, 1]) {
+    await page.evaluate(day => { const { E } = window.AL, S = E.S(); if (!day) { S.settings.plan = { why: 'talk', min: 20, like: 'even', target: 0, by: '', words: 0, look: E.today() }; } else { const real = E.today; E.today = d => real(d || new Date(Date.now() + 864e5)); } location.hash = 'path'; window.AL.render(); }, day);
+    assert.equal(await page.locator('#main [data-ms=open]').count(), 1, `day ${day}`);
+  }
+  assert.deepEqual(errors(), []);
+});
+
+test('lettering, words you already know and the extra verbs work', async t => {
+  const { page, errors } = await openApp(t); await passEverything(page);
+  await page.evaluate(() => { location.hash = 'labels'; }); await page.click('[data-lb=open]');
+  const words = await page.evaluate(() => window.AL.D.LABELS[0].words);
+  for (const w of words) { await page.click(`.opt[data-v="${w[1]}"]`); await page.click('[data-lb=next]'); }
+  assert.match(await page.innerText('#main'), new RegExp(`${words.length} of ${words.length}`));
+  await page.evaluate(() => { location.hash = 'hands'; }); await page.click('[data-hd=open][data-v=ruqaa]'); await page.click('.opt');
+  await page.waitForFunction(() => document.fonts.size && [...document.fonts].some(f => /ruqaa/i.test(f.family) && f.status === 'loaded'));
+  await page.evaluate(() => { location.hash = 'verbs'; }); await page.click('[data-a=vmore]'); await page.click('[data-a=verb][data-i="14"]');
+  assert.match(await page.innerText('#main'), /Telling someone to do it/); assert.doesNotMatch(await page.innerText('#main'), BROKEN);
+  /* A question made from a line already read has one right answer among four. */
+  const gap = await page.evaluate(() => { const { E, lines } = window.AL; Object.values(E.unitItems).flat().forEach(x => E.learn && !E.S().items[x.id] && E.learn(x.id)); window.AL.D.STORIES.forEach(s => { E.S().stories[s.id] = { read: 100 }; }); return Object.keys(E.S().items).map(id => E.item(id)).filter(x => x && x.kind === 'word' && lines.hasGap(x)).map(x => { const g = lines.gap(x); return [x.id, g.opts.length, g.opts.filter(o => o.ar === g.form).length, new Set(g.opts.map(o => o.ar)).size]; }); });
+  assert.ok(gap.length > 40, `${gap.length} words with a line`); assert.deepEqual(gap.filter(g => g[1] !== 4 || g[2] !== 1 || g[3] !== 4), []);
   assert.deepEqual(errors(), []);
 });

@@ -41,6 +41,7 @@ const newsOf = k => { if (!newsKey) { newsKey = {}; Object.entries(D.TOP).forEac
 const storyWords = () => {
   if (words) return words; words = new Map();
   D.STORIES.forEach(st => E.pieces(st).flat().forEach(p => { const key = `${st.tag}:${E.norm(p.text)}`; if (p.en && !p.id && !p.base && p.src !== 'name' && !words.has(key)) words.set(key, { ar: bare(p), tr: p.tr || '', en: p.en, tag: st.tag }); }));
+  if (AL.mystery) AL.mystery.storyWords().forEach(w => { const key = `${w.tag}:${E.norm(w.ar)}`; if (!words.has(key)) words.set(key, w); });   /* the mystery's words (js/mystery.js) */
   return words;
 };
 E.source('story', { get: key => {
@@ -53,6 +54,9 @@ X.wordId = (p, st) => {
   const k = E.norm(p.text), news = st.tag === 'fusha' && newsOf(k); if (news) return 'news:' + news;
   return storyWords().has(`${st.tag}:${k}`) ? `story:${st.tag}:${k}` : null;
 };
+/* The same for a word given by its spelling. */
+const marks = s => s.normalize('NFC').replace(/[ـْ]/g, '').replace(/[ً-ِ]+$/, '');
+X.keyId = (tag, ar) => { const k = E.norm(ar), news = tag === 'fusha' && newsOf(k); return news && Object.values(D.TOP).some(x => marks(x.ar) === marks(ar)) ? 'news:' + news : storyWords().has(`${tag}:${k}`) ? `story:${tag}:${k}` : null; };
 /* At most eight from one story, so that reading never floods the reviews. Returns how many were new to the schedule. */
 X.keep = ids => { const fresh = [...ids].filter(id => !E.S().items[id] && E.item(id)).slice(0, 8); fresh.forEach(E.learn); return fresh.length; };
 })(window.AL = window.AL || {});

@@ -86,7 +86,8 @@ const FONTS = {
   qf: { quran: ['Amiri Quran', 'The original', "'Amiri Quran','Noto Naskh Arabic',serif"], amiri: ['Amiri', 'Lighter, with closer lines', "Amiri,'Amiri Quran',serif"],
     scheherazade: ['Scheherazade', 'Open, with clear marks', "'Scheherazade New','Amiri Quran',serif"], naskh: ['Noto Naskh', 'Plain and even', "'Noto Naskh Arabic','Amiri Quran',serif"] },
 };
-const FILES = { nunito: 'Nunito', literata: 'Literata', andika: 'Andika', amiri: 'Amiri', scheherazade: 'Scheherazade New', kufi: 'Noto Kufi Arabic' };
+const FILES = { nunito: 'Nunito', literata: 'Literata', andika: 'Andika', amiri: 'Amiri', scheherazade: 'Scheherazade New', kufi: 'Noto Kufi Arabic',
+  ruqaa: 'Aref Ruqaa', nastaliq: 'Noto Nastaliq Urdu', rakkas: 'Rakkas', playpen: 'Playpen Sans Arabic' };   /* these four only for the Lettering page */
 const FIRST = { ui: 'dm', ar: 'naskh', qf: 'quran' };
 const VARS = { ui: '--uif', ar: '--arf', qf: '--qf' };
 const fontOf = (l, k) => Object.hasOwn(FONTS[k], l[k] || '') ? l[k] : FIRST[k];
@@ -215,5 +216,5 @@ if (root) {
   });
 }
 
-AL.look = { THEMES, FONTS, FILES, PARTS, palette, seeds, colours, contrast, hex, page, apply };
+AL.look = { THEMES, FONTS, FILES, PARTS, palette, seeds, colours, contrast, hex, page, apply, loadFont };
 })(window.AL = window.AL || {});
