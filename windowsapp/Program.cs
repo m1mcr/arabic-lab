@@ -153,7 +153,11 @@ namespace ArabicLab
     {
         public const string AppId = "ArabicLab.App";
         static ToastNotifier Notifier => ToastNotificationManager.CreateToastNotifier(AppId);
-        public static bool Allowed() => Notifier.Setting == NotificationSetting.Enabled;
+        // Until an app has shown its first notification Windows has no setting for it, and says so with this error.
+        public static bool Allowed()
+        {
+            try { return Notifier.Setting == NotificationSetting.Enabled; } catch (Exception e) when ((uint)e.HResult == 0x80070490) { return true; }
+        }
         public static bool Set(System.Collections.IEnumerable list)
         {
             var n = Notifier;

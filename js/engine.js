@@ -232,7 +232,7 @@ E.applyPlacement = unitIds => {
   });
 };
 E.learn = id => { if (!S.items[id]) S.items[id] = { lvl: 0, reps: 0, lapses: 0, due: E.today(), first: Date.now() }; };
-E.dueItems = (day = E.today()) => Object.keys(S.items).filter(id => ITEMS[id] && S.items[id].due <= day).sort((a, b) => (S.items[a].due > S.items[b].due ? 1 : -1));
+E.dueItems = () => Object.keys(S.items).filter(id => ITEMS[id] && E.isDue(id)).sort((a, b) => (S.items[a].due > S.items[b].due ? 1 : -1));
 E.strength = id => { const r = S.items[id]; return r ? Math.min(1, (r.lvl || 0) / 5) : 0; };
 
 /* ---------- points, study days, badges ---------- */
@@ -255,7 +255,11 @@ const studyDay = () => { const all = S.study = S.study || {}, t = E.today(); ret
 const counted = d => { const c = (S.study || {})[d]; return c ? !!c.d : S.days[d] > 0; };
 const monday = d => { const [y, m, n] = d.split('-').map(Number); return E.addDays(d, -((new Date(y, m - 1, n).getDay() + 6) % 7)); };
 /* The words due on a day, by default today. Today's leaves out words met or answered today, so a word missed a minute ago isn't waiting again. */
-E.waiting = (day = E.today()) => { const t = E.today(), on = x => x && E.today(new Date(x)) === t; return E.dueItems(day).filter(id => { const r = S.items[id]; return day !== t || !(on(r.last) || on(r.first)); }); };
+E.waiting = (day = E.today()) => {
+  const t = E.today(), on = x => x && E.today(new Date(x)) === t;
+  if (day !== t) return Object.keys(S.items).filter(id => (E.item ? E.item(id) : ITEMS[id]) && S.items[id].due <= day);
+  return E.dueItems().filter(id => { const r = S.items[id]; return !on(r.last) && !on(r.first); });
+};
 const dayCounts = c => { if (c.d) return; c.d = 1; document.dispatchEvent(new Event('al-day')); };
 let answeredAt = 0;
 /* Called once for every answer, before the word's own record changes. */
