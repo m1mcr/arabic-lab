@@ -1,0 +1,82 @@
+# Publishes a new version by itself when something that is in the apps reaches main, so nobody has to run a command for it.
+# GitHub's Macs never start for this account, so the Mac app is the last released one with the new web app inside (macapp/repack.sh).
+# That can't be done when the Mac app's own code has changed: then this says so and stops, and ./macapp/release.sh on the Mac makes the release.
+# On other branches it only tries the packing, when that has changed, and publishes nothing.
+name: Release
+on:
+  push:
+    branches: ['**']
+    paths: [index.html, js/**, '*-SOURCES.md', shared/**, windowsapp/**, androidapp/**, macapp/**, .github/workflows/release.yml]
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.look.outputs.go }}
+      last: ${{ steps.look.outputs.last }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: look
+        run: |
+          last=$(git tag -l 'build-*' | sed 's/build-//' | sort -n | tail -1); go=no
+          changed() { ! git diff --quiet "$1" HEAD -- "${@:2}"; }
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            git fetch -q origin main; if changed "$(git merge-base origin/main HEAD)" macapp/repack.sh macapp/web.sh .github/workflows/release.yml; then go=try; fi
+          elif changed "build-$last" $(sh macapp/native-files.sh); then
+            echo "::notice title=This version needs the Mac::The Mac app’s own code has changed since build $last, so run ./macapp/release.sh on the Mac."
+          elif changed "build-$last" index.html js '*-SOURCES.md' shared windowsapp androidapp; then go=yes; fi
+          echo "Last release: build $last. Go: $go"; echo "go=$go" >> "$GITHUB_OUTPUT"; echo "last=$last" >> "$GITHUB_OUTPUT"
+  release:
+    needs: look
+    if: needs.look.outputs.go != 'no'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LAST: ${{ needs.look.outputs.last }}
+      SIGNER: 0.29.0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      # A version that fails its checks is never published.
+      - run: npm ci
+      - run: npm test
+        if: needs.look.outputs.go == 'yes'
+      - uses: actions/cache@v5
+        id: signer
+        with:
+          path: ~/signer
+          key: rcodesign-0.29.0
+      - if: steps.signer.outputs.cache-hit != 'true'
+        run: cargo install apple-codesign --version "$SIGNER" --locked --root ~/signer
+      - name: Pack the Mac app
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq 7zip genisoimage
+          gh release download "build-$LAST" -p Arabic-lab.dmg -O /tmp/last.dmg
+          PATH="$HOME/signer/bin:$PATH" BUILD_NUM=$((LAST + 1)) ./macapp/repack.sh /tmp/last.dmg
+      - name: Publish it, and have the Windows and Android apps added
+        if: needs.look.outputs.go == 'yes'
+        run: |
+          N=$((LAST + 1))
+          gh release create "build-$N" macapp/build/Arabic-lab.dmg --target "$GITHUB_SHA" --title "Arabic lab, build $N" --latest --notes "$(git log -1 --pretty=%s)
+
+          Mac: Arabic lab offers this version by itself. To install it by hand, download Arabic-lab.dmg below, open it and drag the app into Applications (replace the old one; your progress is kept). First time only: System Settings > Privacy & Security > Open Anyway.
+
+          Windows and Android: Arabic-lab-Windows-Setup.exe and Arabic-lab-Android.apk appear below about 5 minutes after the Mac file. Steps: https://github.com/$GITHUB_REPOSITORY#windows-and-android"
+          # A release made here doesn't start other workflows by itself.
+          gh workflow run apps.yml -f tag="build-$N"
+          # keep the five newest builds
+          gh release list --limit 100 --json tagName --jq '.[].tagName' | grep '^build-' | sort -t- -k2 -n -r | tail -n +6 | while read t; do gh release delete "$t" --yes --cleanup-tag; done

@@ -147,6 +147,34 @@ namespace ArabicLab
         }
     }
 
+    // Daily copies of the progress, as files (the page side is js/backups.js, which decides what to keep). They are in AppData\Local\Arabic lab\Backups,
+    // and also in a Backups folder next to the synced file if there is one. Only names the page makes are ever listed, read, changed or removed.
+    static class Backups
+    {
+        static readonly System.Text.RegularExpressions.Regex Ours = new System.Text.RegularExpressions.Regex(@"^Arabic lab [0-9]{4}-[0-9]{2}-[0-9]{2}(?: at [0-9]{2}\.[0-9]{2}\.[0-9]{2} [a-z]+)?\.json\z");
+        static string Home => Path.Combine(Settings.Home, "Backups");
+        static string Far => Sync.Folder == null ? null : Path.Combine(Sync.Folder, "Backups");
+        static IEnumerable<string> Names(string dir) { try { return dir != null && Directory.Exists(dir) ? Directory.GetFiles(dir, "*.json").Select(Path.GetFileName).Where(n => Ours.IsMatch(n)).ToArray() : new string[0]; } catch { return new string[0]; } }
+        public static string[] List() => Names(Home).Union(Names(Far)).ToArray();
+        static string At(string dir, string name) { if (name == null || !Ours.IsMatch(name)) throw new Exception("bad name"); return Path.Combine(dir, name); }
+        public static string Read(string name)
+        {
+            var near = At(Home, name); if (File.Exists(near)) return File.ReadAllText(near, Encoding.UTF8);
+            if (Far == null) throw new Exception("read failed");
+            return File.ReadAllText(At(Far, name), Encoding.UTF8);
+        }
+        public static bool Write(string name, string text)
+        {
+            // Written beside it and then swapped in, so a copy is never half there.
+            var to = At(Home, name); Directory.CreateDirectory(Home); var tmp = to + ".new";
+            File.WriteAllText(tmp, text, new UTF8Encoding(false)); if (File.Exists(to)) File.Delete(to); File.Move(tmp, to);
+            // The cloud copy is an extra one, so a drive that is offline doesn't count as a failure.
+            if (Far != null) try { Directory.CreateDirectory(Far); File.WriteAllText(At(Far, name), text, new UTF8Encoding(false)); } catch { }
+            return true;
+        }
+        public static bool Remove(string name) { foreach (var d in new[] { Home, Far }) if (d != null) try { File.Delete(At(d, name)); } catch { } return true; }
+    }
+
     // The study reminder. The page (js/habit.js) works out the next few, one a day at most, and Windows keeps them and shows them
     // at their time, also when the app is closed. The ID must match the Start menu shortcut's in setup.iss.
     static class Reminders
@@ -310,9 +338,13 @@ namespace ArabicLab
                         try { File.Replace(tmp, f, null); } catch { File.Delete(tmp); throw; }
                         return true;
                     }
+                case "backups list": return await Task.Run(() => Backups.List());
+                case "backups read": var which = Str(m, "name"); return await Task.Run(() => Backups.Read(which));
+                case "backups write": var copy = Str(m, "name"); var all = Str(m, "text"); return await Task.Run(() => Backups.Write(copy, all));
+                case "backups remove": var old = Str(m, "name"); return await Task.Run(() => Backups.Remove(old));
                 case "remind ask": return Reminders.Allowed();
                 case "remind set": return Reminders.Set((System.Collections.IEnumerable)m["list"]);
-                case "app info": return new { build = Updates.Current, key = Settings.Key != null };
+                case "app info": return new { build = Updates.Current, system = Environment.OSVersion.VersionString, key = Settings.Key != null };
                 case "app setKey": return SetKey();
                 case "app removeKey": Settings.Key = null; web.Reload(); return true;
                 case "app updates": await CheckUpdates(false); return true;
@@ -411,6 +443,7 @@ namespace ArabicLab
             var show = Item("Show sync file", () => { var f = Sync.FilePath; if (File.Exists(f)) Process.Start("explorer.exe", "/select,\"" + f + "\""); else if (Directory.Exists(Sync.Folder)) Process.Start("explorer.exe", "\"" + Sync.Folder + "\""); });
             var stop = Item("Stop syncing", () => Run("AL.E.saveTo('device').then(() => AL.render())"));
             Top("&Sync", Item("Choose sync folder…", () => Run("AL.E.saveTo('folder').then(() => AL.render())")), show, stop).DropDownOpening += (s, e) => show.Enabled = stop.Enabled = Sync.Folder != null;
+            Top("&Help", Item("Report a problem…", () => Run("AL.report.open()")), new ToolStripSeparator(), Item("What’s new", () => Run("location.hash='new'")), Item("Check this PC", () => Run("location.hash='check'")), Item("Copies of your progress", () => Run("location.hash='backups'")));
         }
     }
 }

@@ -177,6 +177,9 @@ let shim = """
   // Looking up Arabic selected in other apps (Anywhere.swift), and reading the Arabic in a photo (Photo.swift).
   const anywhere = { info: () => H.anywhere.postMessage({ op: 'info' }), show: text => H.anywhere.postMessage({ op: 'show', text }), keys: () => H.anywhere.postMessage({ op: 'keys' }) };
   const photo = { read: base64 => H.photo.postMessage({ op: 'read', base64 }) };
+  // Daily copies of the progress (Backups.swift), and the app itself: { build, system, update } and looking for a new version (Update.swift).
+  const backups = { list: () => H.backups.postMessage({ op: 'list' }), read: name => H.backups.postMessage({ op: 'read', name }), write: (name, text) => H.backups.postMessage({ op: 'write', name, text }), remove: name => H.backups.postMessage({ op: 'remove', name }) };
+  const app = { info: () => H.app.postMessage({ op: 'info' }), updates: () => H.app.postMessage({ op: 'updates' }) };
   // The review sheet file someone loaded: read it, and write the app's answers back into it.
   const toBytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
   const files = {
@@ -195,6 +198,8 @@ let shim = """
       if (cap === 'saving') return saving;
       if (cap === 'reminders') return reminders;
       if (cap === 'anywhere') return anywhere;
+      if (cap === 'backups') return backups;
+      if (cap === 'app') return app;
       if (cap === 'photo') return await H.photo.postMessage({ op: 'ok' }) ? photo : null;
       if (cap === 'db' || cap === 'user') { const st = await H.sync.postMessage({ op: 'status' }); if (!st) return null; return cap === 'db' ? db : { id: async () => 'mac' }; }
     } catch (_) {}
