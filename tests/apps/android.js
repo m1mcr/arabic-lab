@@ -144,5 +144,11 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
   const crash = sh('logcat -d -b crash'); if (crash.trim()) console.log(crash.slice(0, 6000));
   /* Only this app's crashes: the emulator's own screen reader tool (uiautomator) sometimes falls over. */
   check(!crash.includes(`Process: ${PKG}`), 'the app never crashed');
+  /* The page's process ends, as when Android frees memory: the same page comes back by itself, in the same app. */
+  const pid = sh(`pidof ${PKG}`).trim(); await p.evaluate(() => { location.hash = 'roots'; }); await wait(1500);
+  (await p.context().newCDPSession(p)).send('Page.crash').catch(() => { }); await wait(8000); await device.close(); [device] = await _android.devices({ omitDriverInstall: true });
+  p = await start(true); await wait(1500); shot('16-after-a-crash');
+  check(sh(`pidof ${PKG}`).trim() === pid && await p.evaluate(() => location.hash) === '#roots', 'after a crash the same page comes back');
+  check(/The page stopped and was opened again/.test(await p.evaluate(() => AL.report.text())), 'and the problem report says so');
   process.exit();
 })().catch(e => { console.error(e); try { shot('failed'); fs.writeFileSync('shots/log.txt', sh('logcat -d -t 800')); } catch (_) { } process.exit(1); });

@@ -27,6 +27,7 @@ document.addEventListener('al-points', () => hud());
 
 const ROUTES = ['path', 'course', 'steps', 'plan', 'alongside', 'review', 'mistakes', 'library', 'quranhome', 'quransteps', 'mywords', 'diary', 'partners', 'practice', 'stories', 'timed', 'mystery', 'retell', 'own', 'many', 'translate', 'letters', 'write', 'build', 'sounds', 'ears', 'listen', 'realears', 'labels', 'hands', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'byheart', 'similar', 'phrases', 'realread', 'books', 'shadow', 'teacher', 'talk', 'missions', 'me', 'skills', 'badges', 'appearance', 'settings', 'engine', 'start', 'search', 'photo', 'month', 'backups', 'check', 'new'];
 const route = () => { const h = location.hash.slice(1).split('/')[0]; return ROUTES.includes(h) ? h : 'path'; };
+const unread = () => '<header class="phead ph"><h1>This page didn’t load</h1></header><div class="card"><p>Check your connection and try again. Your progress is safe.</p><button class="btn b" data-a="reread">Try again</button></div>';
 let noFile = null, drawn = null;   /* the address of the page on the screen */
 AL.render = () => {
   if (L.active()) return;
@@ -36,11 +37,11 @@ AL.render = () => {
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud(); AL.surahWords.need();
   /* A page that can't be drawn yet: the one before it stays until the file is here. If the file can't be read, the page says so. */
-  const need = AL.load.missing(r); if (need && noFile !== need) { AL.load.file(need).then(ok => { if (!ok) noFile = need; if (route() === r) { AL.render(); if (AL.place) AL.place.show(); else window.scrollTo(0, 0); } noFile = null; }); return; }
-  const v = { path, course, steps: AL.steps.page, plan: AL.steps.planPage, alongside: AL.steps.alongside, quransteps: AL.steps.quranPage, diary: AL.diary.page, mistakes: () => AL.mistakes.page(reviewHead), partners: AL.partners.page, review, library, quranhome, mywords, practice: AL.practice.page, stories, timed: AL.timed.page, realread: AL.realread.page, missions: AL.missions.page, mystery: AL.mystery.page, labels: AL.labels.page, hands: AL.hands.page, retell: AL.retell.page, write: AL.write.page, ears: AL.ears.page, shadow: AL.shadow.page, listen: AL.listen.page, realears: AL.realears.page, own: AL.own.page, many: AL.senses.page, translate: AL.translate.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, byheart: AL.quran.heart, similar: AL.similar.page, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings, engine: AL.coach.page, start: AL.setup.page, search: AL.search.page, photo: AL.photo.page, month: AL.month.page, backups: AL.backups.page, check: AL.check.page, new: AL.news.page }[r];
+  const at = location.hash, need = AL.load.missing(at); if (need.length && noFile !== at) { AL.load.files(need).then(ok => { if (location.hash !== at) return; if (!ok) noFile = at; AL.render(); AL.place.show(); noFile = null; document.dispatchEvent(new Event('al-page')); }); return; }
+  const v = { path, course, steps: AL.steps.page, plan: AL.steps.planPage, alongside: AL.steps.alongside, quransteps: AL.steps.quranPage, diary: AL.diary.page, mistakes: () => AL.mistakes.page(reviewHead), partners: AL.partners.page, review, library, quranhome, mywords, practice: AL.practice.page, stories, timed: AL.timed.page, realread: AL.realread.page, missions: AL.missions.page, mystery: AL.mystery.page, labels: AL.labels.page, hands: AL.hands.page, retell: AL.retell.page, write: AL.write.page, ears: AL.ears.page, shadow: AL.shadow.page, listen: AL.listen.page, realears: () => AL.realears.page(), own: AL.own.page, many: AL.senses.page, translate: () => AL.translate.page(), qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, byheart: AL.quran.heart, similar: AL.similar.page, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings, engine: AL.coach.page, start: AL.setup.page, search: AL.search.page, photo: () => AL.photo.page(), month: AL.month.page, backups: AL.backups.page, check: AL.check.page, new: AL.news.page }[r];
   main().className = r === 'path' ? '' : 'tidy';
   /* A new address gets a new page; the same one is changed where it differs. */
-  const html = E.hold(v), addr = location.hash; if (addr === drawn && main().firstElementChild) AL.draw(main(), html); else main().innerHTML = html;
+  const html = need.length ? unread() : E.hold(v), addr = location.hash; if (addr === drawn && main().firstElementChild) AL.draw(main(), html); else main().innerHTML = html;
   drawn = addr;
   if (r === 'letters') setupPad(); if (r === 'write') AL.write.setup();
   /* On a narrow screen a row of choices scrolls sideways: bring the chosen one into view. */
@@ -49,7 +50,7 @@ AL.render = () => {
   if (top === 'path') document.querySelectorAll('.rail').forEach(rl => { const n = rl.querySelector('.node.cur') || [...rl.querySelectorAll('.node.done')].pop(); if (n) rl.scrollLeft = Math.max(0, n.parentElement.offsetLeft - 24); });
 };
 /* To the top, or back to where you were (js/around.js). */
-window.addEventListener('hashchange', () => { AL.render(); if (!AL.load.missing(route())) AL.place.show(); });
+window.addEventListener('hashchange', () => { AL.render(); if (!AL.load.missing(location.hash).length) AL.place.show(); });
 
 /* ---------- Path ---------- */
 const ring = (p, c) => `<svg class="rg" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" stroke="${c}" stroke-dasharray="${(188.5 * p).toFixed(1)} 200"/></svg>`;
@@ -839,6 +840,7 @@ document.addEventListener('click', async e => {
   const a = b.dataset.a;
   if (a === 'recite') return AL.quran.listen(+b.dataset.s);
   if (a === 'say') { E.initTTS(); const ok = await E.say(b.dataset.t); if (!ok) AL.toast(AL.noVoice()); }
+  else if (a === 'reread') AL.render();
   else if (a === 'unit') unitSheet(b.dataset.u);
   else if (a === 'go') { const k = b.dataset.k, u = b.dataset.u; if (k === 'check' && E.checkWait(u)) { AL.toast(`Practise this unit first, or wait ${Math.ceil(E.checkWait(u) / 60000)} min.`); return; } L.start(k === 'check' ? L.checkpoint(u) : k === 'practice' ? L.practice(u) : L.lesson(u)); }
   else if (a === 'place') L.start(L.placement());

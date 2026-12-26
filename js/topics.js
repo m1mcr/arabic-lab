@@ -2,9 +2,9 @@
    Which verses belong to a topic comes from Quranpedia.net (js/quran/topics.js, made by tools/quran/topics.py). The English names of the topics
    are ours. Verses are grouped by the passage they stand in (js/intros.js), because a ruling is easily misread from one verse alone. */
 (function (AL) {
-const E = AL.E, esc = E.esc, Q = window.AL_QURAN, T = Q.topics, X = AL.topics = {}, STEP = 5;
-const slug = g => g.toLowerCase().replace(/[^a-z]+/g, '-'), byTheme = s => T.groups.find(g => slug(g) === s), of = g => T.list.filter(x => x.g === g), theme = g => `#topics/${slug(g)}`;
-const byId = id => T.list.find(x => x.id === +id), link = x => `#topics/${x.id}`;
+const E = AL.E, esc = E.esc, Q = window.AL_QURAN, T = () => Q.topics, X = AL.topics = {}, STEP = 5;
+const slug = g => g.toLowerCase().replace(/[^a-z]+/g, '-'), byTheme = s => T().groups.find(g => slug(g) === s), of = g => T().list.filter(x => x.g === g), theme = g => `#topics/${slug(g)}`;
+const byId = id => T().list.find(x => x.id === +id), link = x => `#topics/${x.id}`;
 const vs = n => `${n.toLocaleString()} ${n === 1 ? 'verse' : 'verses'}`;
 /* "2:45,2:155-157" as [surah, verse] pairs, in the order of the Qur'an. */
 const verses = x => x.at = x.at || x.v.split(',').flatMap(r => { const [s, a] = r.split(':'), [from, to = from] = a.split('-').map(Number); return Array.from({ length: to - from + 1 }, (_, i) => [+s, from + i]); });
@@ -17,15 +17,15 @@ const CARE = 'One verse rarely says everything about a subject. Read the whole p
 const card = x => `<a class="card surah" href="${link(x)}"><span class="sname"><b>${esc(x.en)}</b><small>${vs(verses(x).length)}</small></span><span class="ar" lang="ar" aria-hidden="true">${esc(x.ar)}</span></a>`;
 const list = () => {
   const q = find.trim().toLowerCase(), ar = E.norm(q), hit = x => !q || x.en.toLowerCase().includes(q) || (x.also || '').includes(q) || (ar && E.norm(x.ar).includes(ar));
-  return T.groups.map(g => [g, T.list.filter(x => x.g === g && (hit(x) || g.toLowerCase().includes(q)))]).filter(([, l]) => l.length).map(([g, l]) => `<section class="topicg"><h2>${esc(g)}</h2><div class="topicl">${l.map(card).join('')}</div></section>`).join('')
+  return T().groups.map(g => [g, T().list.filter(x => x.g === g && (hit(x) || g.toLowerCase().includes(q)))]).filter(([, l]) => l.length).map(([g, l]) => `<section class="topicg"><h2>${esc(g)}</h2><div class="topicl">${l.map(card).join('')}</div></section>`).join('')
     || '<p class="mut">No topic matches. Try another word, such as family, money or patience.</p>';
 };
-const source = () => `<details class="card fold about"><summary><b>Where the topics come from</b></summary><p>The verses under each topic were chosen by <a href="https://quranpedia.net/" target="_blank" rel="noopener">Quranpedia.net</a>, version ${esc(T.version)}, under the Arabic name shown. It has thousands of topics; this page joins some of them into ${T.list.length}, and leaves out a few verses that didn’t match their topic. The surrounding verses are marked “Around it”.</p>
+const source = () => `<details class="card fold about"><summary><b>Where the topics come from</b></summary><p>The verses under each topic were chosen by <a href="https://quranpedia.net/" target="_blank" rel="noopener">Quranpedia.net</a>, version ${esc(T().version)}, under the Arabic name shown. It has thousands of topics; this page joins some of them into ${T().list.length}, and leaves out a few verses that didn’t match their topic. The surrounding verses are marked “Around it”.</p>
   <p>The choice of topics, their English names and groups, and the headings of the passages were made for this app with AI, and nobody with knowledge of the Qur’an has checked them yet. A list may miss a verse that matters.</p></details>`;
 /* A theme's card has one Arabic word of ours for it (unchecked, like the names) and names a few of the topics inside. */
 const WORD = { 'Marriage and family': 'الأسرة', Worship: 'العبادة', Character: 'الأخلاق', 'Money and daily life': 'المال', 'Hope and hardship': 'الأمل', Belief: 'الإيمان', 'Life and creation': 'الخلق', Prophets: 'الأنبياء', 'Other people and stories': 'قصص' };
 const TINTS = ['practise', 'script', 'grammar', 'texts'];
-const themes = () => `<div class="lib themel" style="--n:3">${T.groups.map((g, i) => { const l = of(g), some = l.slice(0, 3).map(x => x.en.replace(/ \(.*/, '')); return `<div class="g-${TINTS[(i + Math.floor(i / 3)) % 4]}"><a class="card libcard" href="${theme(g)}"><b>${esc(g)}</b><span class="ar" lang="ar" aria-hidden="true">${WORD[g] || ''}</span><span class="mut">${esc(some.join(', '))}${l.length > 3 ? ` and ${l.length - 3} more` : ''}</span></a></div>`; }).join('')}</div>`;
+const themes = () => `<div class="lib themel" style="--n:3">${T().groups.map((g, i) => { const l = of(g), some = l.slice(0, 3).map(x => x.en.replace(/ \(.*/, '')); return `<div class="g-${TINTS[(i + Math.floor(i / 3)) % 4]}"><a class="card libcard" href="${theme(g)}"><b>${esc(g)}</b><span class="ar" lang="ar" aria-hidden="true">${WORD[g] || ''}</span><span class="mut">${esc(some.join(', '))}${l.length > 3 ? ` and ${l.length - 3} more` : ''}</span></a></div>`; }).join('')}</div>`;
 const all = () => `${AL.parts.libHead('topics', 'Pick a theme, then a subject, to see the verses about it.')}
   <div class="ctls"><input type="search" id="tfind" placeholder="Or find a subject, such as marriage" value="${esc(find)}" aria-label="Find a topic"></div>
   <div id="tlist">${find.trim() ? list() : themes()}</div>${source()}`;
@@ -55,7 +55,7 @@ const one = x => {
 X.page = () => { const k = location.hash.split('/')[1], x = byId(k), g = byTheme(k); return x ? one(x) : g ? group(g) : all(); };
 
 /* On the list of surahs, and the way back from a surah opened from a topic. */
-X.teaser = () => { from = 0; return `<a class="card goon teaser" href="#topics"><span><b>Browse by topic</b><small>${T.list.length} subjects, from the prophets to marriage and money</small></span></a>`; };
+X.teaser = () => { from = 0; return `<a class="card goon teaser" href="#topics"><span><b>Browse by topic</b><small>Subjects from the prophets to marriage and money</small></span></a>`; };
 X.back = () => { const x = from && byId(from); return x ? `<a class="crumb" href="${link(x)}">Back to ${esc(x.en)}</a>` : ''; };
 addEventListener('hashchange', () => { if (!/^#(topics|surah)\//.test(location.hash)) from = 0; });
 document.addEventListener('input', e => { if (e.target.id === 'tfind') { find = e.target.value; document.querySelector('#tlist').innerHTML = find.trim() ? list() : themes(); } });

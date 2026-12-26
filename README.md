@@ -71,6 +71,7 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 | `js/coach.js` | The learning engine: the pace, the weekly check-in and today's plan |
 | `js/day.js` | The Start button: running today's plan from the first task to the last, and the bar at the top while it does |
 | `js/feel.js` | Soft sounds, small animations and focus mode |
+| `js/store.js` | Writes progress to this device in small pieces, only the ones that changed |
 | `js/saving.js` | Choosing where progress is saved (this device, a cloud drive or the Claude account) |
 | `js/meaning.js` | The English for an Arabic word you point at, or a phrase or verses you select. Words that only appear inside phrases are in `WORDS` in `js/data.js` |
 | `js/quran.js`, `js/quran/` | The Qur'an reader, and its texts: one file for each surah, loaded when it is opened. Made by `tools/quran/` from published sources (see `QURAN-SOURCES.md`); not to be edited by hand |

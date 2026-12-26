@@ -23,6 +23,8 @@ Quranic Arabic Corpus, Kais Dukes, University of Leeds, https://corpus.quran.com
 
 **Words of a surah** (`js/quran/surah-words.js`, made by `tools/quran/surah_words.py`): counted from the texts above and the root pages of the corpus's dictionary (https://corpus.quran.com/qurandictionary.jsp), read 25 December 2026. Every word listed in the dictionary was matched to the same place in the reader by its transliteration. Word counts were compared with those printed in The Qur'an Companion (see “Not included”): 108 of the 110 read from it agree. Same licence as the corpus.
 
+**Lists for searching** (`js/quran/find-*.js`, made by `tools/quran/search-index.js`): which verses each word of the Arabic and of each translation is in, counted from the texts above. The app uses them only to find a verse and never shows them; the verse itself always comes, unchanged, from its surah's file.
+
 ## Tafsir: Al-Mukhtasar in English (CC BY 4.0)
 
 Tafsir Center for Quranic Studies (Markaz Tafsir), https://tafsir.net/ , from the centre's own data set https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data . Licence: https://creativecommons.org/licenses/by/4.0/ . No changes were made.

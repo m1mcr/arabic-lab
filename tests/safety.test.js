@@ -48,8 +48,10 @@ const today = page => page.evaluate(() => window.AL.E.today());
 
 test('a copy is made once a day, and an earlier one can be brought back exactly or only for what is missing', async t => {
   const a = await openApp(t, { local: TWO });
-  const day = await today(a.page); assert.deepEqual(await a.copies(), [`Arabic lab ${day}.json`]);
-  await a.page.reload(); assert.deepEqual(await a.copies(), [`Arabic lab ${day}.json`], 'one a day');
+  /* The progress was saved the old way, as one entry: it goes only once there is a copy of it. */
+  await a.page.waitForFunction(() => !window.AL.E.oldEntry); const plain = async () => (await a.copies()).filter(n => !n.endsWith('update.json')); assert.equal((await a.copies()).length, 2);
+  const day = await today(a.page); assert.deepEqual(await plain(), [`Arabic lab ${day}.json`]); assert.equal(await a.page.evaluate(() => localStorage.getItem('arabic-lab-v1')), null);
+  await a.page.evaluate(() => { localStorage.setItem('arabic-lab-v1', 'null'); }); await a.page.reload(); assert.deepEqual(await plain(), [`Arabic lab ${day}.json`], 'one a day');
   await a.page.evaluate(() => { const { E } = window.AL; delete E.S().items.La; E.learn('Lc'); E.save(); });
   await a.go('backups'); await a.page.click('[data-bk=look]');
   assert.match(await a.page.innerText('.bkt'), /Words met\s+2\s+2/);
@@ -70,7 +72,7 @@ test('starting again can be undone, and progress that vanished or can’t be rea
   await a.go('path'); await a.page.waitForTimeout(300); assert.equal(await a.page.locator('.notice h3:has-text("progress")').count(), 0, 'no nagging after starting again on purpose');
   await a.go('backups'); await a.page.click('[data-bk=look][data-n$="reset.json"]'); await a.page.click('.sheet .btn:has-text("Go back to it")'); await a.page.waitForFunction(() => window.AL.E.S().items.La);
   for (const broken of ['{"app":"arabic-lab","items":{"La', null]) {
-    await a.page.evaluate(x => { if (x) localStorage.setItem('arabic-lab-v1', x); else localStorage.setItem('arabic-lab-v1', 'null'); }, broken);
+    await a.page.evaluate(x => { for (const k of Object.keys(localStorage).filter(k => k.startsWith('arabic-lab-v2'))) { if (x) localStorage.setItem(k, x); else localStorage.removeItem(k); } localStorage.setItem('arabic-lab-v1', 'null'); }, broken);
     await a.page.goto(base + '#path'); await a.page.reload(); await a.page.waitForSelector('.notice');
     assert.match(await a.page.innerText('.notice'), broken ? /couldn’t be read/ : /missing here/);
     await a.page.click('[data-bk=newest]'); await a.page.click('.sheet .btn:has-text("Go back to it")'); await a.page.waitForFunction(() => window.AL.E.S().items.La);

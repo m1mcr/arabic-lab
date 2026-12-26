@@ -50,7 +50,7 @@ X.show = async raw => {
   /* An English word selected: the Arabic for it, if the course or the lists have one. */
   else if (t && t.split(' ').length <= 3) { const r = AL.search.find(t); if (r && r.top) parts = [Object.assign({ root: r.root }, r.top, { from: null })]; }
   now = { text: t, all, parts, more, said: null };
-  if (parts.length > 1 && parts.some(p => !p.phrase)) { const s = await AL.translate.quick(all.slice(0, 2000)); if (me === run && s) now.said = { text: s, by: 'device' }; }
+  if (parts.length > 1 && parts.some(p => !p.phrase)) { const s = await AL.load.file('translate') && await AL.translate.quick(all.slice(0, 2000)); if (me === run && s) now.said = { text: s, by: 'device' }; }
   return draw();
 };
 /* A button in the window. Answers with the page to show next, or { close: true } and { open: true } for the app. */

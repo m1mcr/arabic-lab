@@ -12,7 +12,7 @@ const words = s => s.split(/\s+/).filter(w => E.norm(w)).length;
 const fill = X.fill = (x, pick) => x.lines.map(l => ['ar', 'tr', 'en'].map((k, i) => l[i].replace(/\{(\w+)\}/g, (_, g) => x.gaps[g].v[pick[g]][k])));
 const deal = x => Object.fromEntries(Object.keys(x.gaps).map(g => [g, Math.floor(Math.random() * 3)]));
 /* Every counted speed between two times, oldest first: { id, t, wpm, right, of, mode }. For the month's recap too. */
-X.counted = (from = 0, to = Infinity) => D.TIMED.flatMap(x => log(x.id).filter(r => counts(r) && r[0] >= from && r[0] <= to).map(([t, wpm, right, of, mode]) => ({ id: x.id, t, wpm, right, of, mode }))).sort((a, b) => a.t - b.t);
+X.counted = (from = 0, to = Infinity) => Object.keys(E.S().timed || {}).flatMap(id => log(id).filter(r => counts(r) && r[0] >= from && r[0] <= to).map(([t, wpm, right, of, mode]) => ({ id, t, wpm, right, of, mode }))).sort((a, b) => a.t - b.t);
 const best = id => Math.max(0, ...log(id).filter(r => counts(r) && r[4] === 'read').map(r => r[1]));
 
 let run = null, clock = 0;
@@ -20,8 +20,9 @@ const stop = () => { clearInterval(clock); clock = 0; };
 const begin = id => { const x = text(id), pick = deal(x); run = { id, at: 'look', pick, lines: fill(x, pick), mode: 'read' }; };
 
 /* ---------- pages ---------- */
-/* A link on the Stories page. */
-X.card = () => { const n = D.TIMED.filter(open).length, all = X.counted(); return n ? `<a class="card trlink" href="#timed"><div><b>Timed rereading</b><span class="mut">${all.length ? `Last speed that counted: ${all[all.length - 1].wpm} words a minute` : 'Read against the clock, then prove you understood it'}</span></div><span class="ar" aria-hidden="true">أَسْرَع</span></a>` : ''; };
+/* A link on the Stories page, which is drawn without the texts: FIRST is the unit that opens the first of them (a check covers this). */
+const FIRST = X.first = 'u8';
+X.card = () => { const all = X.counted(); return E.passed(FIRST) ? `<a class="card trlink" href="#timed"><div><b>Timed rereading</b><span class="mut">${all.length ? `Last speed that counted: ${all[all.length - 1].wpm} words a minute` : 'Read against the clock, then prove you understood it'}</span></div><span class="ar" aria-hidden="true">أَسْرَع</span></a>` : ''; };
 const bars = list => { const top = Math.max(...list.map(r => r.wpm)); return `<div class="trbars" role="img" aria-label="Words a minute, oldest first: ${list.map(r => r.wpm).join(', ')}">${list.map(r => `<span><b>${r.wpm}</b><i style="height:${Math.max(6, Math.round(90 * r.wpm / top))}px"${r.mode === 'skim' ? ' class="skim"' : ''}></i></span>`).join('')}</div>`; };
 const home = () => {
   const list = X.counted(), ready = D.TIMED.filter(open), shut = D.TIMED.filter(x => !open(x)), reads = list.filter(r => r.mode === 'read');

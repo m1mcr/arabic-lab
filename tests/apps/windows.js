@@ -78,6 +78,13 @@ const items = p => p.evaluate(() => Object.keys(AL.E.S().items).sort().join());
   execFileSync(path.resolve('windowsapp/build/Arabic-lab-Windows-Setup.exe'), ['/VERYSILENT', '/SUPPRESSMSGBOXES']);
   app = await start(); await wait(2000);
   check(await items(app.p) === 'La,Lb,Lc', 'installing a new version over the old one keeps progress');
+  /* The page's process ends, as in a crash: the same page comes back by itself. */
+  await app.p.evaluate(() => { location.hash = 'roots'; }); await wait(1500);
+  (await app.p.context().newCDPSession(app.p)).send('Page.crash').catch(() => { }); await wait(6000); await app.b.close().catch(() => { });
+  { const b = await chromium.connectOverCDP('http://127.0.0.1:9222'); app = { b, p: b.contexts()[0].pages()[0] }; }
+  await app.p.waitForFunction(() => window.AL && AL.render && document.querySelector('#main h1'), null, { timeout: 20000 }); screen('after-a-crash');
+  check(await app.p.evaluate(() => location.hash) === '#roots' && await items(app.p) === 'La,Lb,Lc', 'after a crash the same page comes back, with the progress');
+  check(/The page stopped and was opened again/.test(await app.p.evaluate(() => AL.report.text())), 'and the problem report says so');
   await stop(app);
 
   /* An Arabic voice, added the way the app tells people to. Only when asked for, because Windows takes many minutes to fetch it. */

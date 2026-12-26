@@ -95,4 +95,6 @@ document.addEventListener('click', e => {
 });
 for (const t of ['al-save', 'al-step']) document.addEventListener(t, () => { if (on) setTimeout(X.draw); });
 window.addEventListener('hashchange', () => { if (on) setTimeout(X.draw); });
+/* A page that had to wait for its files (js/load.js) is on the screen now. */
+document.addEventListener('al-page', () => { if (on) X.draw(); });
 })(window.AL = window.AL || {});

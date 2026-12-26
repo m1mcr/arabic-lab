@@ -4,8 +4,10 @@
    out here from the published text itself, so nothing about the Qur'an is written by us. How each set went is `similar` in the progress. */
 (function (AL) {
 const E = AL.E, esc = E.esc, Q = window.AL_QURAN, X = AL.similar = {}, ROUND = 8, STEP = 12;
-const SETS = X.sets = Q.similar.sets.map(([id, refs]) => ({ id, refs: refs.split(' '), surahs: [...new Set(refs.split(' ').map(r => +r.split(':')[0]))] })), byId = id => SETS.find(x => x.id === id);
-const of = X.of = s => SETS.filter(x => x.surahs.includes(s)), withVerse = X.withVerse = (s, a) => SETS.filter(x => x.refs.includes(`${s}:${a}`));
+/* js/quran/similar.js comes in with the page (js/load.js), so nothing may ask for the sets before that, except tally. */
+let made = null; const SETS = () => made = made || Q.similar.sets.map(([id, refs]) => ({ id, refs: refs.split(' '), surahs: [...new Set(refs.split(' ').map(r => +r.split(':')[0]))] })), byId = id => SETS().find(x => x.id === id);
+const of = X.of = s => SETS().filter(x => x.surahs.includes(s)), withVerse = X.withVerse = (s, a) => SETS().filter(x => x.refs.includes(`${s}:${a}`));
+Object.defineProperty(X, 'sets', { get: SETS });
 const name = r => { const [s, a] = r.split(':'); return `${Q.surahs[s - 1].tr} ${s}:${a}`; };
 
 /* ---------- comparing ---------- */
@@ -37,7 +39,7 @@ const wait = list => list.some(s => failed.has(s)) ? '<div class="card"><p>These
 const did = x => (E.S().similar || {})[x.id], known = X.known = x => !!(did(x) || {}).k;
 const near = () => { const last = (E.S().quran || {}).s; return last && of(last).length ? last : 2; };
 let count = STEP, one = 0;
-const tally = X.tally = () => SETS.filter(known).length;
+const tally = X.tally = () => Object.values(E.S().similar || {}).filter(r => r.k).length;
 const row = (x, lead) => {
   /* The wording they share, from the verse this list is about. */
   const r = x.refs.find(r => r === lead || r.startsWith(lead + ':')) || x.refs[0], c = x.refs.filter(o => o !== r && Q.text[o.split(':')[0]]).map(o => compare(r, o)).sort((a, b) => b.score - a.score)[0], ws = wordsOf(r), from = c ? c.from[0] : 0, to = Math.min(c ? c.to[0] : ws.length, from + 6);

@@ -221,7 +221,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { false }
     func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows: Bool) -> Bool { if !window.isVisible { showMain() }; return true }
     func showMain() { if window.isMiniaturized { window.deminiaturize(nil) }; window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true) }
-    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { anywhere.pageReady() }
+    func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
+        anywhere.pageReady()
+        if stopped { stopped = false; w.evaluateJavaScript("window.AL && AL.report && AL.report.note('The page stopped and was opened again')", completionHandler: nil) }
+    }
+
+    // macOS runs the page in a process of its own, and can end it to free memory; it can also crash. Without this the window would stay blank.
+    // The reload keeps the address, so the same page comes back, and js/around.js finds the place on it. A page that stops again and again
+    // is given up for the first page, and then for a question, so that it can't go round for ever.
+    private var stops: [Date] = []
+    private var stopped = false
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) {
+        anywhere.pageGone(); stopped = true
+        stops = stops.filter { Date().timeIntervalSince($0) < 60 } + [Date()]
+        if stops.count < 3 && w.url != nil { w.reload(); return }
+        if stops.count < 4 { loadApp(); return }
+        // Not from inside WebKit's own call: the question waits for an answer.
+        DispatchQueue.main.async {
+            let al = NSAlert(); al.messageText = "Arabic lab’s page keeps stopping"
+            al.informativeText = "Your progress is saved on this Mac. Try again, or quit and open Arabic lab again. If it goes on, restart the Mac."
+            al.addButton(withTitle: "Try Again"); al.addButton(withTitle: "Quit")
+            if al.runModal() == .alertFirstButtonReturn { self.stops = []; self.loadApp() } else { NSApp.terminate(nil) }
+        }
+    }
     // Pick up progress saved on another Mac when the app comes to the front.
     func applicationDidBecomeActive(_ n: Notification) {
         web?.evaluateJavaScript("window.AL && AL.E && AL.E.initSync && AL.E.initSync()", completionHandler: nil)

@@ -34,7 +34,7 @@ X.page = () => {
 X.open = t => { keep(t); typing = false; location.hash = 'own'; };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-own-a]'); if (!b) return; const a = b.dataset.ownA;
-  if (a === 'translate') return AL.translate.open(text);
+  if (a === 'translate') return AL.load.then('translate', () => AL.translate.open(text));
   if (a === 'under') under = !under;
   else if (a === 'edit') typing = true;
   else {
