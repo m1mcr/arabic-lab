@@ -749,6 +749,17 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 .rlvl{display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}.rlvl i{width:22px;height:8px;border-radius:4px;background:var(--pan)}.rlvl i.on{background:var(--orange)}.rlvl span{margin-left:8px}
 .rlnum{display:flex;align-items:baseline;justify-content:center;gap:18px;font-size:clamp(34px,6vw,48px);font-weight:700}.rlnum .ar{font-size:.8em;color:var(--mut);font-weight:400}[data-rlform]{display:flex;justify-content:center;gap:10px;margin:14px 0 18px}.rlin{width:min(100%,240px);padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:600 26px/1.3 var(--uif);text-align:center}
 @media(max-width:720px){.lset{grid-template-columns:minmax(0,1fr);gap:6px}.lset .seg{margin-bottom:8px}.lgo{padding:18px 16px}.lbtns{gap:8px}.lbtns .btn{padding-inline:6px}.lnow{min-height:240px}.rljoins li{grid-template-columns:minmax(0,1fr)}.rljoins .ar{text-align:left}.lend .wr{flex-wrap:wrap}.lknew{flex:1 0 100%}.lknew .btn{flex:1}}
+/* ===== Thread "Add an Arabic diary and mistake notebook": diary, mistakes, memory hooks, word partners ===== */
+.dnow{display:grid;gap:14px;padding:22px 24px}.tidy .dnow :is(h2,h3,p){margin:0}.dnow .chead{margin:0;gap:10px 20px;flex-wrap:wrap}.dnow h3{margin-top:6px!important}.dnow textarea{font-size:20px;line-height:1.8;min-height:132px}.duse{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.duse .ar{font-size:19px;line-height:1.2}.dsmall{font-size:13.5px}
+.dtext{padding:12px 16px;border-radius:12px;background:var(--pan);font-family:var(--arf);font-size:22px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}.yel .dtext{background:var(--card)}.dtext mark,.pairb mark,.twocol mark{background:none;color:inherit;text-decoration:underline 3px var(--orange);text-underline-offset:.3em}.w-ar mark{background:none;color:var(--orange)}
+.dent{margin:0 0 10px}.dent>div{padding:0 22px 18px;display:grid;gap:12px}.tidy .dent h3{margin:4px 0 0}
+.mlist{list-style:none;margin:0;padding:0}.mrow{display:flex;align-items:center;gap:8px 18px;padding:14px 0;border-top:1px solid var(--soft)}.mlist .mrow:first-child{border-top:0;padding-top:2px}.mrow>div{flex:1 1 260px;min-width:0}.tidy .mrow p{margin:2px 0;font-size:15px}.mrow .tr{display:block}.fixpair{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:0 16px;direction:rtl}.fixpair .ar{font-size:25px;line-height:1.7}.fixpair s{color:var(--mut);text-decoration-color:var(--bad,#c0392b);text-decoration-thickness:2px}
+.mpats .card{display:grid;gap:4px;margin:0;color:inherit;text-decoration:none}.mpats .card:hover{border-color:var(--orange)}.mpats .mut{font-size:14px}.mles .mrow{margin:6px 0 16px}.mles>p{max-width:72ch}
+.pairs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}.pairs li{display:flex}.pairb{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin:0;padding:12px 14px;text-align:center;color:inherit;font:inherit}.pairb:hover{border-color:var(--orange)}.pairb .ar{font-size:28px;line-height:1.7}.pairb small{line-height:1.3}.tidy .sub3{margin:20px 0 10px}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.twocol .card{display:grid;justify-items:center;gap:6px;margin:0;text-align:center}.tidy .px .twocol .card{margin:0}.qbig .gapsent{font-size:clamp(32px,6vw,50px);line-height:1.8}.twocol .ar{font-size:clamp(34px,7vw,54px);line-height:1.7}.mid{text-align:center}
+.hook{display:flex;align-items:flex-end;gap:10px;max-width:560px;margin:16px auto 0;padding:12px 16px;border-radius:14px;background:var(--yel);text-align:left}.hook>:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.hook small{display:block;color:var(--mut)}.hook input{margin-top:6px}.gmore .hook{margin:10px 0}
+.twins{list-style:none;margin:0;padding:0}.twinrow{display:grid;grid-template-columns:1fr 1fr;gap:4px 32px;padding:12px 0;border-top:1px solid var(--soft)}.twinrow:first-child{border-top:0}.twinrow>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.twinrow .ar{font-size:25px;line-height:1.6}.tidy .twinrow p{grid-column:1/-1;margin:0;font-size:14.5px}.waitl{margin-top:28px}.waitl>p{margin:0;padding:0 22px 14px}.waitl .ar{font-size:19px}
+@media(max-width:640px){.dnow{padding:16px}.mrow{flex-wrap:wrap}.mrow>div{flex-basis:100%}.mrow .fixpair{flex:1}.twinrow{gap:4px 16px}.twinrow>div{flex-direction:column;gap:0}.dent>div{padding:0 16px 16px}}
 </style>
 </head>
 <body>
@@ -777,6 +788,8 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 <script src="js/timed-data.js"></script>
 <script src="js/realread-data.js"></script>
 <script src="js/ideas-data.js"></script>
+<script src="js/mistakes-data.js"></script>
+<script src="js/partners-data.js"></script>
 <script src="js/mystery-data.js"></script>
 <script src="js/cases-data.js"></script>
 <script src="js/verbs-data.js"></script>
@@ -813,6 +826,10 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 <script src="js/mystery.js"></script>
 <script src="js/labels.js"></script>
 <script src="js/hands.js"></script>
+<script src="js/hooks.js"></script>
+<script src="js/mistakes.js"></script>
+<script src="js/diary.js"></script>
+<script src="js/partners.js"></script>
 <script src="js/retell.js"></script>
 <script src="js/minute-data.js"></script>
 <script src="js/call.js"></script>

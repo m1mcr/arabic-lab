@@ -1,0 +1,101 @@
+/* Arabic lab: the short lessons of the mistake notebook (js/mistakes.js), one for each kind of mistake.
+   NOT YET CHECKED BY A TEACHER: every Arabic line here. In the review sheet as MISTAKES.<kind>.eg and MISTAKES.<kind>.<n>.
+   eg: [wrong, right, how it is said, meaning]. drills: [meaning, sentence with ___, answer, wrong answers, how the answer is said, how the sentence is said, why].
+   The keys and the order of the drills never change, because progress (mistake:d.<kind>.<n>) and the review sheet point at them. */
+(function (AL) {
+AL.D.MISTAKES = {
+  gender: { t: 'Masculine and feminine', rule: 'A describing word copies its noun. If the noun is feminine, and most of those end in ة, the describing word takes ة too. هٰذَا goes with masculine nouns and هٰذِهِ with feminine ones.', to: ['grammar', 'Grammar'],
+    eg: ['سَيَّارَةٌ جَدِيدٌ', 'سَيَّارَةٌ جَدِيدَةٌ', 'sayyāratun jadīdatun', 'a new car'],
+    drills: [
+      ['This is a big city.', 'هٰذِهِ مَدِينَةٌ ___.', 'كَبِيرَةٌ', ['كَبِيرٌ', 'الْكَبِيرُ'], 'kabīratun', 'hādhihi madīnatun kabīratun', 'madīna is feminine, so “big” takes ة.'],
+      ['This is my house.', '___ بَيْتِي.', 'هٰذَا', ['هٰذِهِ', 'تِلْكَ'], 'hādhā', 'hādhā baytī', 'bayt is masculine, so it takes hādhā.'],
+      ['The sun is hot.', 'الشَّمْسُ ___.', 'حَارَّةٌ', ['حَارٌّ', 'الْحَارُّ'], 'ḥārratun', 'ash-shamsu ḥārratun', 'shams is feminine even though it has no ة.'],
+      ['She went to the school.', '___ إِلَى الْمَدْرَسَةِ.', 'ذَهَبَتْ', ['ذَهَبَ', 'يَذْهَبُ'], 'dhahabat', 'dhahabat ilā l-madrasati', 'In the past, “she” ends in -at.'],
+    ] },
+  the: { t: 'Using “the”', rule: 'If a noun has ال, its describing word needs ال too: الْبَيْتُ الْكَبِيرُ is “the big house”. With ال on the noun alone you get a whole sentence: الْبَيْتُ كَبِيرٌ, “the house is big”.', to: ['grammar', 'Grammar'],
+    eg: ['قَرَأْتُ الْكِتَابَ جَدِيدًا', 'قَرَأْتُ الْكِتَابَ الْجَدِيدَ', 'qaraʾtu l-kitāba l-jadīda', 'I read the new book'],
+    drills: [
+      ['The big house is beautiful.', 'الْبَيْتُ ___ جَمِيلٌ.', 'الْكَبِيرُ', ['كَبِيرٌ', 'كَبِيرَةٌ'], 'al-kabīru', 'al-baytu l-kabīru jamīlun', '“The big house” is one idea, so both words have al-.'],
+      ['The house is big.', 'الْبَيْتُ ___.', 'كَبِيرٌ', ['الْكَبِيرُ', 'الْكَبِيرَةُ'], 'kabīrun', 'al-baytu kabīrun', 'This says something about the house, so “big” has no al-.'],
+      ['I have a new book.', 'عِنْدِي كِتَابٌ ___.', 'جَدِيدٌ', ['الْجَدِيدُ', 'جَدِيدَةٌ'], 'jadīdun', 'ʿindī kitābun jadīdun', '“A book” has no al-, so “new” has none either.'],
+      ['I like coffee.', 'أُحِبُّ ___.', 'الْقَهْوَةَ', ['قَهْوَةً', 'قَهْوَةٌ'], 'al-qahwata', 'uḥibbu l-qahwata', 'Things in general take al- in Arabic, where English leaves out “the”.'],
+    ] },
+  verb: { t: 'Verb forms', rule: 'The verb changes with the person. In the past the change is at the end: كَتَبْتُ is “I wrote”. In the present it starts at the front: أَكْتُبُ is “I write”.', to: ['verbs', 'Verb table'],
+    eg: ['أَنَا يَكْتُبُ', 'أَنَا أَكْتُبُ', 'anā aktubu', 'I write'],
+    drills: [
+      ['I went to the market yesterday.', '___ إِلَى السُّوقِ أَمْسِ.', 'ذَهَبْتُ', ['أَذْهَبُ', 'ذَهَبَ'], 'dhahabtu', 'dhahabtu ilā s-sūqi amsi', '“Yesterday” needs the past, and “I” ends in -tu.'],
+      ['We study Arabic every day.', '___ الْعَرَبِيَّةَ كُلَّ يَوْمٍ.', 'نَدْرُسُ', ['أَدْرُسُ', 'دَرَسَ'], 'nadrusu', 'nadrusu l-ʿarabiyyata kulla yawmin', 'In the present, “we” starts with na-.'],
+      ['My mother drinks tea.', 'أُمِّي ___ الشَّايَ.', 'تَشْرَبُ', ['يَشْرَبُ', 'أَشْرَبُ'], 'tashrabu', 'ummī tashrabu sh-shāya', 'In the present, “she” starts with ta-.'],
+      ['They wrote a letter.', '___ رِسَالَةً.', 'كَتَبُوا', ['كَتَبَ', 'كَتَبْنَا'], 'katabū', 'katabū risālatan', 'In the past, “they” ends in -ū.'],
+    ] },
+  prep: { t: 'Small words: in, on, to', rule: 'Words such as in, on and to rarely match English one for one. Learn each together with its verb: “I’m looking for” is أَبْحَثُ عَنْ.', to: ['partners', 'Word partners'],
+    eg: ['ذَهَبْتُ فِي الْمَدْرَسَةِ', 'ذَهَبْتُ إِلَى الْمَدْرَسَةِ', 'dhahabtu ilā l-madrasati', 'I went to the school'],
+    drills: [
+      ['I’m looking for my book.', 'أَبْحَثُ ___ كِتَابِي.', 'عَنْ', ['إِلَى', 'عَلَى'], 'ʿan', 'abḥathu ʿan kitābī', '“Look for” is baḥatha ʿan.'],
+      ['I arrived at the station.', 'وَصَلْتُ ___ الْمَحَطَّةِ.', 'إِلَى', ['فِي', 'عِنْدَ'], 'ilā', 'waṣaltu ilā l-maḥaṭṭati', 'In Arabic you arrive “to” a place.'],
+      ['I listened to the teacher.', 'اِسْتَمَعْتُ ___ الْمُعَلِّمِ.', 'إِلَى', ['فِي', 'عَنْ'], 'ilā', 'istamaʿtu ilā l-muʿallimi', '“Listen to” is istamaʿa ilā.'],
+      ['I’m thinking about the exam.', 'أُفَكِّرُ ___ الِامْتِحَانِ.', 'فِي', ['عَنْ', 'إِلَى'], 'fī', 'ufakkiru fī l-imtiḥāni', 'In Arabic you think “in” something.'],
+    ] },
+  order: { t: 'Word order', rule: 'The noun comes first and its describing word after it: كِتَابٌ جَدِيدٌ, word for word “book new”. Question words stay at the front.', to: ['grammar', 'Grammar'],
+    eg: ['جَدِيدٌ كِتَابٌ', 'كِتَابٌ جَدِيدٌ', 'kitābun jadīdun', 'a new book'],
+    drills: [
+      ['I have a small cat.', 'عِنْدِي ___.', 'قِطَّةٌ صَغِيرَةٌ', ['صَغِيرَةٌ قِطَّةٌ', 'الصَّغِيرَةُ قِطَّةٌ'], 'qiṭṭatun ṣaghīratun', 'ʿindī qiṭṭatun ṣaghīratun', 'The noun first, then what it is like.'],
+      ['Where is the station?', '___؟', 'أَيْنَ الْمَحَطَّةُ', ['الْمَحَطَّةُ أَيْنَ', 'أَيْنَ مَحَطَّةُ'], 'ayna l-maḥaṭṭatu', 'ayna l-maḥaṭṭatu', 'In Fuṣḥā the question word comes first.'],
+      ['The new teacher arrived.', 'وَصَلَ ___.', 'الْمُعَلِّمُ الْجَدِيدُ', ['الْجَدِيدُ الْمُعَلِّمُ', 'جَدِيدُ الْمُعَلِّمِ'], 'al-muʿallimu l-jadīdu', 'waṣala l-muʿallimu l-jadīdu', 'The noun first, and al- on both words.'],
+      ['I drank hot tea.', 'شَرِبْتُ ___.', 'شَايًا سَاخِنًا', ['سَاخِنًا شَايًا', 'سَاخِنَ الشَّايِ'], 'shāyan sākhinan', 'sharibtu shāyan sākhinan', 'The noun first, then what it is like.'],
+    ] },
+  idafa: { t: 'Joining two nouns', rule: 'To say “the door of the house”, put the two nouns side by side. Only the last one can have ال: بَابُ الْبَيْتِ.', to: ['grammar', 'Grammar'],
+    eg: ['الْكِتَابُ الطَّالِبِ', 'كِتَابُ الطَّالِبِ', 'kitābu ṭ-ṭālibi', 'the student’s book'],
+    drills: [
+      ['The door of the house is open.', '___ مَفْتُوحٌ.', 'بَابُ الْبَيْتِ', ['الْبَابُ الْبَيْتِ', 'الْبَابُ بَيْتِ'], 'bābu l-bayti', 'bābu l-bayti maftūḥun', 'Only the last noun has al-.'],
+      ['This is the teacher’s car.', 'هٰذِهِ ___.', 'سَيَّارَةُ الْمُعَلِّمِ', ['السَّيَّارَةُ الْمُعَلِّمِ', 'السَّيَّارَةُ مُعَلِّمِ'], 'sayyāratu l-muʿallimi', 'hādhihi sayyāratu l-muʿallimi', 'The thing first, without al-, then its owner.'],
+      ['The company director arrived.', 'وَصَلَ ___.', 'مُدِيرُ الشَّرِكَةِ', ['الْمُدِيرُ الشَّرِكَةِ', 'الْمُدِيرُ شَرِكَةِ'], 'mudīru sh-sharikati', 'waṣala mudīru sh-sharikati', 'Only the last noun has al-.'],
+      ['I want a cup of coffee.', 'أُرِيدُ ___.', 'فِنْجَانَ قَهْوَةٍ', ['الْفِنْجَانَ قَهْوَةٍ', 'قَهْوَةَ فِنْجَانٍ'], 'finjāna qahwatin', 'urīdu finjāna qahwatin', '“A cup of coffee” is cup, then coffee, with no al- at all.'],
+    ] },
+  plural: { t: 'Plurals', rule: 'Most everyday plurals change inside the word, as in كِتَاب and كُتُب, so learn each with its singular. Plurals of things take feminine singular describing words.', to: ['grammar', 'Grammar'],
+    eg: ['كُتُبٌ جَدِيدٌ', 'كُتُبٌ جَدِيدَةٌ', 'kutubun jadīdatun', 'new books'],
+    drills: [
+      ['I have many books.', 'عِنْدِي ___ كَثِيرَةٌ.', 'كُتُبٌ', ['كِتَابٌ', 'كِتَابُونَ'], 'kutubun', 'ʿindī kutubun kathīratun', 'The plural of kitāb is kutub.'],
+      ['The houses are beautiful.', 'الْبُيُوتُ ___.', 'جَمِيلَةٌ', ['جَمِيلٌ', 'جَمِيلُونَ'], 'jamīlatun', 'al-buyūtu jamīlatun', 'Plurals of things count as feminine singular.'],
+      ['The teachers are in the school.', '___ فِي الْمَدْرَسَةِ.', 'الْمُعَلِّمُونَ', ['الْمُعَلِّمُ', 'الْمُعَلِّمَةُ'], 'al-muʿallimūna', 'al-muʿallimūna fī l-madrasati', 'Many words for people add -ūn.'],
+      ['I have two books.', 'عِنْدِي ___.', 'كِتَابَانِ', ['كُتُبٌ', 'كِتَابٌ'], 'kitābāni', 'ʿindī kitābāni', 'For exactly two, Arabic adds -ān to the singular.'],
+    ] },
+  number: { t: 'Counting', rule: 'From three to ten, the thing you count is plural and the number takes the opposite gender: ثَلَاثَةُ كُتُبٍ, because kitāb is masculine. From eleven to ninety-nine, the thing is singular.', to: ['phrases', 'Phrasebook'],
+    eg: ['خَمْسَةُ كِتَابٍ', 'خَمْسَةُ كُتُبٍ', 'khamsatu kutubin', 'five books'],
+    drills: [
+      ['I read three books.', 'قَرَأْتُ ___ كُتُبٍ.', 'ثَلَاثَةَ', ['ثَلَاثَ', 'ثَالِثَ'], 'thalāthata', 'qaraʾtu thalāthata kutubin', 'kitāb is masculine, so the number takes ة.'],
+      ['I saw five cars.', 'رَأَيْتُ ___ سَيَّارَاتٍ.', 'خَمْسَ', ['خَمْسَةَ', 'خَامِسَ'], 'khamsa', 'raʾaytu khamsa sayyārātin', 'sayyāra is feminine, so the number has no ة.'],
+      ['There are seven days in the week.', 'فِي الْأُسْبُوعِ سَبْعَةُ ___.', 'أَيَّامٍ', ['يَوْمٍ', 'يَوْمًا'], 'ayyāmin', 'fī l-usbūʿi sabʿatu ayyāmin', 'After three to ten, the thing counted is plural.'],
+      ['There are twenty students in the class.', 'فِي الصَّفِّ عِشْرُونَ ___.', 'طَالِبًا', ['طُلَّابٍ', 'طُلَّابًا'], 'ṭāliban', 'fī ṣ-ṣaffi ʿishrūna ṭāliban', 'After twenty, the thing counted is singular.'],
+    ] },
+  ending: { t: 'Case endings', rule: 'In careful Fuṣḥā the last vowel shows a word’s job: -u for the one doing something, -a for what it is done to, -i after a small word such as فِي. In conversation people mostly drop them, so put these last.', to: ['endings', 'Case endings'],
+    eg: ['فِي الْبَيْتُ', 'فِي الْبَيْتِ', 'fī l-bayti', 'in the house'], drills: [] },
+  neg: { t: 'Saying “not”', rule: 'Use لَا before a present verb, لَمْ before a present verb to say “didn’t”, لَنْ for “won’t”, and لَيْسَ for “isn’t”.', to: ['grammar', 'Grammar'],
+    eg: ['لَا كَتَبْتُ', 'لَمْ أَكْتُبْ', 'lam aktub', 'I didn’t write'],
+    drills: [
+      ['I don’t drink coffee.', '___ أَشْرَبُ الْقَهْوَةَ.', 'لَا', ['لَمْ', 'لَيْسَ'], 'lā', 'lā ashrabu l-qahwata', 'For something you don’t do in general, use lā.'],
+      ['I didn’t go yesterday.', '___ أَذْهَبْ أَمْسِ.', 'لَمْ', ['لَا', 'لَنْ'], 'lam', 'lam adhhab amsi', 'lam with a present verb means “didn’t”.'],
+      ['The house isn’t big.', '___ الْبَيْتُ كَبِيرًا.', 'لَيْسَ', ['لَا', 'لَمْ'], 'laysa', 'laysa l-baytu kabīran', 'There is no verb here, so “isn’t” is laysa.'],
+      ['I won’t travel tomorrow.', '___ أُسَافِرَ غَدًا.', 'لَنْ', ['لَمْ', 'لَيْسَ'], 'lan', 'lan usāfira ghadan', 'lan with a present verb means “won’t”.'],
+    ] },
+  pronoun: { t: 'My, your, his and him', rule: 'These are endings on the word, and a noun that has one never has ال: كِتَابِي is “my book”. On a verb the same endings mean him, her or them.', to: ['grammar', 'Grammar'],
+    eg: ['الْكِتَابِي', 'كِتَابِي', 'kitābī', 'my book'],
+    drills: [
+      ['This is my sister.', 'هٰذِهِ ___.', 'أُخْتِي', ['الْأُخْتِي', 'أُخْتُهُ'], 'ukhtī', 'hādhihi ukhtī', '“My” is the ending -ī, and the word has no al-.'],
+      ['Her house is far away.', '___ بَعِيدٌ.', 'بَيْتُهَا', ['بَيْتُهُ', 'الْبَيْتُهَا'], 'baytuhā', 'baytuhā baʿīdun', '“Her” is the ending -hā.'],
+      ['I saw him in the market.', '___ فِي السُّوقِ.', 'رَأَيْتُهُ', ['رَأَيْتُ هُوَ', 'رَأَيْتُهَا'], 'raʾaytuhu', 'raʾaytuhu fī s-sūqi', 'After a verb, “him” is the ending -hu, not huwa.'],
+      ['Our teacher is Egyptian.', '___ مِصْرِيٌّ.', 'مُعَلِّمُنَا', ['الْمُعَلِّمُنَا', 'مُعَلِّمُهُمْ'], 'muʿallimunā', 'muʿallimunā miṣriyyun', '“Our” is the ending -nā, and the word has no al-.'],
+    ] },
+  spelling: { t: 'Spelling', rule: 'Some letters sound alike to an English ear: ح and ه, ص and س, ط and ت, ض and د, ق and ك. Play the word, listen for the heavier or deeper sound, then write it once by hand.', to: ['ears', 'Ear training'],
+    eg: ['هَلِيبٌ', 'حَلِيبٌ', 'ḥalībun', 'milk'],
+    drills: [
+      ['Good morning.', '___ الْخَيْرِ.', 'صَبَاحُ', ['سَبَاحُ', 'صَبَاهُ'], 'ṣabāḥu', 'ṣabāḥu l-khayri', 'It starts with the heavy ṣ and ends with ḥ.'],
+      ['I like coffee.', 'أُحِبُّ ___.', 'الْقَهْوَةَ', ['الْكَهْوَةَ', 'الْقَحْوَةَ'], 'al-qahwata', 'uḥibbu l-qahwata', 'q is said further back than k, and h is only a breath.'],
+      ['The student is in the class.', '___ فِي الصَّفِّ.', 'الطَّالِبُ', ['التَّالِبُ', 'الضَّالِبُ'], 'aṭ-ṭālibu', 'aṭ-ṭālibu fī ṣ-ṣaffi', 'ṭ is the heavy t, and it darkens the vowel after it.'],
+      ['The weather is hot today.', 'الْجَوُّ ___ الْيَوْمَ.', 'حَارٌّ', ['هَارٌّ', 'خَارٌّ'], 'ḥārrun', 'al-jawwu ḥārrun al-yawma', 'ḥ is a strong breath from the throat, with no scrape.'],
+    ] },
+  word: { t: 'Finding the right word', rule: 'The word exists but doesn’t fit here, or you wrote it in English because you didn’t have it yet. Learn the right one inside your own sentence, not alone.', to: ['partners', 'Word partners'], eg: null, drills: [] },
+  missing: { t: 'Something left out or added', rule: 'Arabic has no “am”, “is” or “are” and no “a”, so nothing stands in their place. It does need وَ, “and”, before every item in a list.', to: ['grammar', 'Grammar'],
+    eg: ['أَنَا أَكُونُ طَالِبٌ', 'أَنَا طَالِبٌ', 'anā ṭālibun', 'I am a student'], drills: [] },
+};
+})(window.AL = window.AL || {});

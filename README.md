@@ -102,6 +102,10 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 | `js/call.js` | Phone calls with Claude, and asking Claude for corrections (also for the 60-second answers) |
 | `js/minute.js`, `js/minute-data.js` | 60-second answers, and their questions. Unchecked by a teacher |
 | `js/shadow.js` | Shadowing: speaking along with a line, and hearing both voices |
+| `js/diary.js` | The Arabic diary: writing, corrections from Claude, and past entries |
+| `js/mistakes.js`, `js/mistakes-data.js` | The mistake notebook, its short lessons, and words that get mixed up side by side. The lessons are unchecked by a teacher |
+| `js/hooks.js` | Memory hooks: the learner's own picture or phrase for a word that keeps slipping |
+| `js/partners.js`, `js/partners-data.js` | Word partners: words that go together, opposites and near-twins. Unchecked by a teacher |
 | `js/app.js` | Views (Path, Review, Library and Qur'an pages, Talk, Me) and actions; boots the app |
 | `js/listen.js` | Listen on the go: hands-free practice, and marking what you knew afterwards |
 | `js/realears.js`, `js/numbers.js`, `js/noise.js` | Real-life listening: fast speech, numbers in words (unchecked by a teacher) and the background noise, made in the browser |

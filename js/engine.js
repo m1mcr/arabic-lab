@@ -65,7 +65,7 @@ E.personalize = () => {
    to look one up: E.source('news', { name, get: key => item or null }). E.ITEMS stays the course's own items, so use E.item(id) for any id.
    Each kind also keeps its older record in the progress (box), which says whether it was known last time and when it was first met.
    saved: words saved from a photo, another app or a search (js/search.js). */
-const KINDS = { news: 'cards', quran: 'qwords', verb: 'conj', ending: 'endings', many: 'many', story: 'swords', saved: 'scards' };
+const KINDS = { news: 'cards', quran: 'qwords', verb: 'conj', ending: 'endings', many: 'many', story: 'swords', saved: 'scards', mistake: 'fixes', partner: 'partners', twin: 'twins' };
 const SOURCES = {}, found = {};
 E.source = (kind, src) => { SOURCES[kind] = src; };
 E.kindOf = id => { const k = id.slice(0, Math.max(0, id.indexOf(':'))); return KINDS[k] ? k : 'course'; };
@@ -76,6 +76,8 @@ E.item = id => {
 };
 /* A word taken off the schedule by its page: its source answers null from now on, so what was found before must go. */
 E.forget = id => { delete found[id]; };
+/* An item whose text can change or go away (a mistake that was taken back) is looked up afresh. */
+E.unfind = id => { delete found[id]; };
 const boxId = (box, key) => Object.keys(KINDS).find(k => KINDS[k] === box) + ':' + key;
 
 /* ---------- state ---------- */
@@ -92,7 +94,9 @@ E.save = () => { S.t = Date.now(); LS.set(S); clearTimeout(saveT); saveT = setTi
 
 /* Merge another copy of the progress (another device) into this one. Safe in any order.
    Every progress field needs a rule here and a sample in tests/sync.test.js, or it is lost between devices. */
-const LOG_MAX = 400, RETENTION_MAX = 20, ANSWERS_MAX = 2000, TIMED_MAX = 60;
+const LOG_MAX = 400, RETENTION_MAX = 20, ANSWERS_MAX = 2000, MISTAKES_MAX = 400, TIMED_MAX = 60;
+/* Keep only the newest of a box, the same ones on every device. */
+E.trim = (box, max = MISTAKES_MAX) => { const all = S[box] || {}, ids = Object.keys(all); if (ids.length > max) ids.sort((a, b) => all[b].t - all[a].t || (a < b ? -1 : 1)).slice(max).forEach(k => { delete all[k]; }); };
 /* Compare as saved: undefined fields and the order of keys don't count. */
 const canon = x => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(k => [k, canon(x[k])])) : x;
 const same = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
@@ -143,7 +147,7 @@ E.merge = o => {
   if ((op.n - ps.n || op.ok - ps.ok) > 0) put(S, 'pairStats', op);
   for (const [k, v] of Object.entries(o.stories || {})) { const m = S.stories[k] || {}; const r = { read: Math.max(m.read || 0, v.read || 0), listen: Math.max(m.listen || 0, v.listen || 0) }; if (!same(r, { read: m.read || 0, listen: m.listen || 0 })) { S.stories[k] = r; n++; } }
   /* Words and verb forms practised on cards, and review rows translated (trans): the newest answer wins, and the day each was first met is kept. */
-  for (const box of ['cards', 'qwords', 'conj', 'endings', 'many', 'swords', 'scards', 'trans', 'ideas']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
+  for (const box of ['cards', 'qwords', 'conj', 'endings', 'many', 'swords', 'scards', 'trans', 'ideas', 'fixes', 'partners', 'twins']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
   /* Words saved from outside the course (js/search.js): the later of two changes wins. */
   for (const [k, v] of Object.entries(o.saved || {})) { const m = (S.saved = S.saved || {})[k]; if (!m || v.t > m.t || (v.t === m.t && JSON.stringify(canon(v)) > JSON.stringify(canon(m)))) { put(S.saved, k, v); delete found['saved:' + k]; } }
   for (const [d, v] of Object.entries(o.steps || {})) put(S.steps = S.steps || {}, d, Object.assign({}, S.steps[d], v));
@@ -185,6 +189,11 @@ E.merge = o => {
     r.from = newer(m.from, o.qread.from); const ends = [...new Set([...(m.ends || []), ...(o.qread.ends || [])])].sort(); if (ends.length) r.ends = ends;
     put(S, 'qread', JSON.parse(JSON.stringify(r)));
   }
+  /* Diary, mistakes, memory hooks, words mixed up and letters swapped (js/diary.js, js/mistakes.js, js/hooks.js): the one changed last wins, and one taken out stays as a mark (x). */
+  for (const box of ['diary', 'mistakes', 'hooks', 'mixups', 'slips']) for (const [k, v] of Object.entries(o[box] || {})) {
+    const m = (S[box] = S[box] || {})[k]; if (!m || v.t > m.t || (v.t === m.t && JSON.stringify(canon(v)) > JSON.stringify(canon(m)))) { put(S[box], k, v); if (box === 'mistakes') E.unfind('mistake:' + k); }
+  }
+  if (o.mistakes) E.trim('mistakes', MISTAKES_MAX);
   if (o.skipPlace) put(S, 'skipPlace', true);
   if (o.placement && (!S.placement || o.placement.at > S.placement.at)) put(S, 'placement', o.placement);
   if ((o.t || 0) > (S.t || 0)) { if (o.settings) put(S, 'settings', Object.assign({}, S.settings, o.settings)); S.t = o.t; }
@@ -350,7 +359,7 @@ E.dueItems = () => { const t = dayNo(E.today()), late = id => { const r = S.item
 E.met = () => Object.keys(S.items).filter(id => ITEMS[id]);
 const MONTH = 30;
 E.measures = () => {
-  const words = Object.keys(S.items).filter(id => { const it = E.item(id); return it && !['letter', 'mark', 'pair'].includes(it.kind); });
+  const words = Object.keys(S.items).filter(id => { const it = E.item(id); return it && !['letter', 'mark', 'pair', 'mistake', 'twin'].includes(it.kind); });
   const asked = words.filter(id => { const r = S.items[id]; return r.last && dayNo(E.today(new Date(r.last))) - dayNo(E.today(new Date(r.first))) >= MONTH; });
   /* Records from before ok was saved: a miss made a word due the same day, so a later due date means the last answer was right. */
   const kept = asked.filter(id => { const r = S.items[id]; return r.ok !== undefined ? r.ok : r.due > E.today(new Date(r.last)); });
