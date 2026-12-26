@@ -20,7 +20,7 @@ const full = () => ({
   timed: { 't-day': [[NOW - DAY, 48, 5, 5, 'read'], [NOW, 71, 3, 5, 'skim']] }, real: { menu: 80 }, ideas: { go: { k: 1, t: NOW, f: '2026-12-21' } }, missions: { hello: { on: 1, t: NOW - DAY, how: 'stuck' }, taxi: { on: 0, t: NOW } }, trip: { '2027-03-01:0': { on: 1, t: NOW } },
   review: { '2026-12-24': { rows: { E1: { v: 'change', n: 'x', t: NOW } }, who: { name: { v: 'A', t: NOW } } } },
   quran: { s: 2, a: 255, at: NOW - MIN }, qwords: { 'مِن': { k: 1, t: NOW, f: '2026-12-19' } }, swords: { 'fusha:قطه': { k: 1, t: NOW, f: '2026-12-21' } }, many: { 'عَيْن:1': { k: 1, t: NOW, f: '2026-12-21' } }, endings: { 'prep:0': { k: 1, t: NOW, f: '2026-12-21' } }, conj: { 'study:past:0': { k: 0, t: NOW, f: '2026-12-20' } },
-  saved: { 'شوربه': { ar: 'شوربة', tr: 'shūrba', en: 'soup', t: NOW - DAY }, 'سوق': { ar: 'سوق', tr: '', en: 'market', t: NOW, off: 1 } }, scards: { 'شوربه': { k: 1, t: NOW, f: '2026-12-21' } },
+  saved: { 'شوربه': { ar: 'شوربة', tr: 'shūrba', en: 'soup', t: NOW - DAY }, 'سوق': { ar: 'سوق', tr: '', en: 'market', t: NOW, off: 1, g: 'egy' } }, scards: { 'شوربه': { k: 1, t: NOW, f: '2026-12-21' } },
   diary: { m1: { t: NOW, at: NOW - DAY, k: 'fusha', text: 'انا يذهب', s: [['أَنَا أَذْهَبُ', 'anā adhhabu', 'I go']], n: 1, good: 'x' }, m2: { t: NOW, x: 1 } },
   mistakes: { q1: { t: NOW, at: NOW - DAY, k: 'verb', w: 'يذهب', r: 'أَذْهَبُ', tr: 'adhhabu', en: 'I go', why: 'x', l: 'أَنَا أَذْهَبُ', lt: '', le: 'I go', g: 'fusha', f: 'diary', e: 'm1' }, q2: { t: NOW, x: 1 } },
   fixes: { q1: { k: 1, t: NOW, f: '2026-12-21' } }, partners: { decision: { k: 1, t: NOW, f: '2026-12-21' } }, twins: { big: { k: 0, t: NOW, f: '2026-12-21' } },
