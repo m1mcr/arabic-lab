@@ -234,7 +234,7 @@ test('before a tutor call, rows from the teacher review can be checked, whatever
   assert.equal(await page.locator(`.tasks [data-ref=${ref}]`).count(), 3, 'an answered row stays until the next ones are asked for');
   await page.click('[data-rv=more]'); assert.equal(await page.locator(`.tasks [data-ref=${ref}]`).count(), 0);
   await page.click('.tcall a[href="#teacher"]'); await page.waitForSelector('.tstages');
-  assert.match(await page.innerText('[data-a=revtab][data-t=lev]'), /1 of 103/);
+  assert.match(await page.innerText('[data-a=revtab][data-t=lev]'), /1 of 134/);
   /* A learned word is first on the list, and shows what the teacher said about it. */
   await page.evaluate(() => { const { E } = window.AL; E.applyPlacement(['c1']); E.save(); location.hash = 'talk'; });
   await page.click('[data-a=trtutor][data-v=lev]');

@@ -55,11 +55,11 @@ const opposites = () => {
 X.page = () => {
   const opp = location.hash.split('/')[1] === 'opposites';
   return `${AL.parts.libHead('partners', opp ? 'Opposites, and words that nearly mean the same, each joined to a word you already know.' : 'In English you make a decision; in Arabic you take one. Learn the two words together and you won’t have to guess.')}
-  <div class="ctls">${AL.parts.seg('Which words', [['', 'Go together'], ['opposites', 'Opposites and near-twins']], opp ? 'opposites' : '', 'ptab', 'v')}</div>${opp ? opposites() : together()}
+  <div class="ctls">${AL.parts.seg('Which words', [['', 'Go together'], ['opposites', 'Opposites and near-twins']], opp ? 'opposites' : '', 'pttab', 'v')}</div>${opp ? opposites() : together()}
   <p class="note">New and not yet checked by a teacher.</p>`;
 };
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-a=ptab]'); if (t) { location.hash = t.dataset.v ? 'partners/' + t.dataset.v : 'partners'; return; }
+  const t = e.target.closest('[data-a=pttab]'); if (t) { location.hash = t.dataset.v ? 'partners/' + t.dataset.v : 'partners'; return; }
   const b = e.target.closest('[data-pt]'); if (!b) return;
   ({ learn: learnPartners, learn2: learnTwins, again: () => practise(D.PARTNERS.map(x => 'partner:' + x[0])), again2: () => practise(D.TWINS.flatMap(ids)) })[b.dataset.pt]();
 });

@@ -66,6 +66,8 @@ X.spaces = spaces;
 X.task = r => {
   const [ref, ar, tr, en, , where, form] = r, one = en.split('\n')[0].replace(/\s*·\s*[\u0660-\u0669]+$/, '').trim(), sound = tr.split('\n')[0];
   if (!ar || !one || /^(Verb table|Verb forms|What the app|More verbs|Text of)|grammar note and questions$/.test(where) || ar.includes('·')) return null;
+  /* Texts with choices or two halves in one row, names of rules, and prayer lines that already have a row of their own. */
+  if (/^(Timed text|Real-world reading|Trip plan|Tajweed colours|Prayer line by line)/.test(where)) return null;
   if (/point at them/.test(where)) return { ref, ar: form || ar, tr: '', en: one, line: form && form !== ar ? ar : '' };
   const eg = /^The example: (.+)$/m.exec(en); if (eg) return { ref, ar, tr: (/^In the example: (.+)$/m.exec(tr) || ['', ''])[1], en: eg[1], line: '' };
   const said = /“(.+)”/.exec(one);
