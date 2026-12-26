@@ -253,7 +253,7 @@ public class MainActivity extends Activity {
                 break;
 
             case "sync reviewOpen":
-                pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType(p.getAcceptTypes().length == 1 && p.getAcceptTypes()[0].equals("image/*") ? "image/*" : "*/*").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_MIME_TYPES, new String[]{type(".pdf"), type(".xlsx")}), u -> {
+                pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_MIME_TYPES, new String[]{type(".pdf"), type(".xlsx")}), u -> {
                     if (u == null) { reply.send(null, null); return; }
                     work.execute(() -> { try { byte[] b = read(u); pickedReview = u; reply.send(new JSONObject().put("name", name(u)).put("base64", Base64.encodeToString(b, Base64.NO_WRAP)), null); } catch (Exception e) { reply.send(null, "read failed"); } });
                 });
@@ -376,7 +376,7 @@ public class MainActivity extends Activity {
         } catch (JSONException e) { reply.send(null, "failed"); }
     }
     void useFile(boolean fresh, Reply reply) {
-        Intent i = fresh ? new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").putExtra(Intent.EXTRA_TITLE, SYNC_NAME) : new Intent(Intent.ACTION_OPEN_DOCUMENT).setType(p.getAcceptTypes().length == 1 && p.getAcceptTypes()[0].equals("image/*") ? "image/*" : "*/*");
+        Intent i = fresh ? new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").putExtra(Intent.EXTRA_TITLE, SYNC_NAME) : new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*");
         pick(i.addCategory(Intent.CATEGORY_OPENABLE), u -> {
             if (u == null) { reply.send(null, null); return; }
             syncWork.execute(() -> {
