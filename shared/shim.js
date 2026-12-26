@@ -13,7 +13,7 @@
   const toBase64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(blob); });
   const coded = e => { for (const c of ['not_granted', 'rate_limited']) if (e.message.includes(c)) e.code = c; return e; };
 
-  const sample = async (prompt, opts = {}) => { try { return { text: await call('ai', 'msg', { prompt: String(prompt), maxTokens: opts.maxTokens || 2000 }) }; } catch (e) { throw coded(e); } };
+  const sample = async (prompt, opts = {}) => { try { const images = await Promise.all((opts.images || []).map(toBase64)); return { text: await call('ai', 'msg', { prompt: String(prompt), maxTokens: opts.maxTokens || 2000, images }) }; } catch (e) { throw coded(e); } };
   /* Android only: Windows has no Arabic speech recognition, so there the page records instead. */
   const L = { p: [], f: [], s: [] };
   window.__alSpeech = d => { if (d.text != null) (d.final ? L.f : L.p).forEach(cb => cb({ text: d.text })); if (d.ended) L.s.forEach(cb => cb({ state: 'idle' })); if (d.started) L.s.forEach(cb => cb({ state: 'listening' })); };

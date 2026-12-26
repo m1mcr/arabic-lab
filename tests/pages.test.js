@@ -63,7 +63,7 @@ const visitAll = async (page, errors) => {
   await page.evaluate(() => { location.hash = 'library'; });
   await page.waitForSelector('.libcard'); const inLibrary = await linksIn('.libcard');
   await page.evaluate(() => { location.hash = 'quranhome'; }); await page.waitForSelector('.qnow');
-  const pages = [...new Set([...tabs, ...inLibrary, ...await linksIn('.libcard'), '#teacher', '#teacher/translate', '#course', '#skills', '#badges', '#appearance', '#settings', '#plan', '#alongside', '#topics/prophets'])];
+  const pages = [...new Set([...tabs, ...inLibrary, ...await linksIn('.libcard'), '#teacher', '#teacher/translate', '#course', '#skills', '#badges', '#appearance', '#settings', '#plan', '#alongside', '#topics/prophets', '#search', '#search/book', '#photo', '#month'])];
   assert.ok(pages.length >= 32, `only found ${pages.length} pages: ${pages.join(' ')}`);
   const problems = [];
   for (const hash of pages) {
@@ -1691,4 +1691,48 @@ test('hours count while the app is used or playing, and stop when it is left alo
   await page.waitForSelector('.hours'); const text = await page.innerText('.hours'); assert.match(text, /2 h 2\d min[\s\S]*5 January 2026/); assert.match(text, /Stories and listening/); assert.doesNotMatch(text, BROKEN);
   assert.deepEqual(await page.evaluate(() => [0, 40, 1500, 3600, 11100, 475200].map(window.AL.hours.say)), ['0 min', 'Under a minute', '25 min', '1 h', '3 h 5 min', '132 hours']);
   assert.deepEqual(errors(), []);
+});
+
+/* ---------- search, photos, other apps and the month ---------- */
+test('one search finds a word in English or Arabic, with its root, verb, stories and verses, and saves it', async t => {
+  const { page, errors } = await openApp(t); await passEverything(page);
+  await page.keyboard.press('Control+k'); await page.waitForSelector('.sbox input'); assert.equal(await page.evaluate(() => location.hash), '#search');
+  await page.fill('.sbox input', 'book'); await page.waitForSelector('.stop'); assert.match(await page.innerText('.stop'), /كِتَاب[\s\S]*book/);
+  await page.fill('.sbox input', 'كتب'); await page.waitForFunction(() => /he wrote/.test(document.querySelector('.stop')?.innerText)); await page.waitForSelector('.sverse', { timeout: 20000 });
+  const all = await page.innerText('#main'); for (const part of ['Same root', 'The verb', 'Qur’an']) assert.ok(all.includes(part), `${part} is missing`);
+  /* The verse is shown exactly as published. */
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('.sverse')].every(v => v.querySelector('.ayah').innerText.trim().length > 5)));
+  const saved = await page.evaluate(() => { const x = { ar: 'شوربة', en: 'soup', tr: 'shūrba' }; AL.search.save(x); const id = AL.search.idOf(x), on = AL.search.isSaved(x), due = !!AL.E.S().items[id]; AL.search.unsave(x); return [id, on, due, AL.search.isSaved(x), !!AL.E.item(id)]; });
+  assert.deepEqual(saved, ['saved:شوربه', true, true, false, false]); assert.deepEqual(errors(), []);
+});
+test('a photo is read on the device, a tapped word shows its meaning and can be corrected, and the photo is not kept', async t => {
+  const { page, errors } = await openApp(t); await passEverything(page);
+  await page.evaluate(() => { location.hash = 'photo'; }); await page.setInputFiles('#phfile', path.join(__dirname, 'fixtures', 'sign.png')); await page.waitForSelector('.phline', { timeout: 60000 });
+  assert.match(await page.innerText('.phtext'), /مدخل السيارات[\s\S]*ممنوع الوقوف/); assert.equal(await page.locator('.phw').count(), 4);
+  await page.locator('.phtw').first().click(); await page.waitForSelector('.phword'); await page.click('.phfix summary'); await page.fill('#phfix', 'كتاب'); await page.press('#phfix', 'Enter'); await page.locator('#phfix').blur().catch(() => {});
+  await page.waitForFunction(() => /book/.test(document.querySelector('.phword').innerText));
+  assert.ok(!await page.evaluate(() => JSON.stringify(localStorage).includes('image/')), 'the photo was stored'); assert.deepEqual(errors(), []);
+});
+test('Claude reads a photo only when asked, and is sent the picture', async t => {
+  const { page, errors } = await openApp(t);
+  await page.addInitScript(() => { window.sent = []; window.claude = { native: true, use: async k => k === 'sample' ? async (q, o) => { window.sent.push((o.images || []).map(b => b.type)); return { text: '{"lines":[{"ar":"ممنوع الوقوف","en":"No parking"}]}' }; } : null }; });
+  await page.reload(); await page.evaluate(() => { location.hash = 'photo'; }); await page.setInputFiles('#phfile', path.join(__dirname, 'fixtures', 'sign.png')); await page.waitForSelector('.phline', { timeout: 60000 });
+  assert.deepEqual(await page.evaluate(() => window.sent), []); await page.click('[data-ph=claude]'); await page.waitForFunction(() => /No parking/.test(document.querySelector('.phtext')?.innerText));
+  assert.deepEqual(await page.evaluate(() => window.sent), [['image/jpeg']]); assert.deepEqual(errors(), []);
+});
+test('Arabic selected in another app: the window shows its meaning, saves it and never runs what was selected', async t => {
+  const { page, errors } = await openApp(t);
+  const r = await page.evaluate(async () => { const one = await AL.anywhere.show('مدرسة'), saved = await AL.anywhere.act({ a: 'save', i: 0 }), bad = await AL.anywhere.show('<img src=x onerror=alert(1)> كتاب'), none = await AL.anywhere.show(''); return { one, saved, bad, none }; });
+  assert.match(r.one, /school/); assert.match(r.one, /Save to reviews/); assert.match(r.saved, /In your reviews/); assert.ok(!/<img/.test(r.bad)); assert.match(r.none, /No Arabic there/); assert.deepEqual(errors(), []);
+});
+test('the month adds up its days, words that stuck and what was finished', async t => {
+  const { page, errors } = await openApp(t);
+  const text = await page.evaluate(() => {
+    const E = AL.E, S = E.S(), at = new Date(); at.setHours(12, 0, 0, 0); const id = Object.keys(E.ITEMS).filter(i => E.ITEMS[i].kind === 'word').slice(0, 3), now = at.getTime();
+    S.study = { [E.today()]: { d: 1, n: 12, w: 5 } }; S.time = { a: { d: { [E.today()]: 3900 }, p: { learn: 3900 } } }; id.forEach(i => { S.items[i] = { lvl: 2, reps: 3, lapses: 0, due: E.addDays(E.today(), 9), first: now - 9e8, last: now }; });
+    S.answers = [[now, id[0], 1, 9, 2, 'pick', 0], [now, id[1], 1, 3, 2, 'pick', 0], [now, id[2], 0, 9, 2, 'pick', 0]]; S.units.u1 = { passed: now, best: 90 }; S.units.u2 = { passed: now, best: 80, placed: true };
+    AL.D.MYSTERY.cases[0].parts.forEach(c => { ((S.mystery = S.mystery || { c: {}, x: {}, h: {}, l: {} }).c)[c.n] = { d: now }; }); location.hash = 'month'; AL.render(); const x = AL.month.sums();
+    return { all: document.querySelector('#main').innerText, stuck: x.stuck.map(s => s.id), slipped: x.slipped.map(s => s.id), id, units: x.units.map(u => u.id) };
+  });
+  assert.match(text.all, /1 h 5 min on Arabic, over 1 day\./); assert.deepEqual(text.stuck, [text.id[0]]); assert.deepEqual(text.slipped, [text.id[2]]); assert.deepEqual(text.units, ['u1']); assert.match(text.all, /Solved “The bag nobody claimed”/); assert.ok(!BROKEN.test(text.all)); assert.deepEqual(errors(), []);
 });

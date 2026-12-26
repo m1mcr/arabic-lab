@@ -65,6 +65,8 @@ X.next = () => {
   const fresh = on.filter(k => !begun(k)), s = Math.max(0, ...fresh.map(k => k.stage)), xs = fresh.filter(k => k.stage === s); if (!xs.length) return null;
   return { t: xs.length > 1 ? `${xs.length} cases to choose from` : xs[0].t, about: xs.length > 1 ? `Stage ${s}: ${xs.map(k => k.t).join(', ')}.` : xs[0].about, begun: false, ar: xs[0].ar, go: 'data-ms="cases"' };
 };
+/* For the month in Arabic (js/month.js): the cases solved between two times, and the chapters of a case not solved yet. */
+X.solvedIn = (from, to) => CASES.flatMap(k => { const at = k.parts.map(c => got(c.n).d || 0).filter(d => d >= from && d < to); return !at.length ? [] : solved(k) && at.includes(Math.max(...k.parts.map(c => got(c.n).d))) ? [{ t: k.t, whole: true }] : [{ t: k.t, parts: at.length, of: k.parts.length }]; });
 /* For the end of a checkpoint: how many cases this unit opens. */
 X.opens = unit => { const s = STAGES.findIndex(x => x[0] === unit) + 1; return s ? CASES.filter(k => k.stage === s).length : 0; };
 

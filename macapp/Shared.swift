@@ -102,6 +102,9 @@ final class AIBridge: NSObject, WKScriptMessageHandlerWithReply {
         guard op == "msg", let prompt = body["prompt"] as? String else { return replyHandler(nil, "bad request") }
         let maxTokens = (body["maxTokens"] as? Int) ?? 4000
         let provider = AIBridge.provider
+        // A photo for Claude to read (js/photo.js). Apple's on-device model takes words only.
+        let images = (body["images"] as? [String]) ?? []
+        if provider == "apple" && !images.isEmpty { return replyHandler(nil, "no_images") }
         if provider == "apple" { return OnDevice.respond(prompt, maxTokens: maxTokens) { t, e in replyHandler(t, e) } }
         guard provider == "claude", let key = Keychain.get() else { return replyHandler(nil, "not_granted") }
         var req = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!)
@@ -111,12 +114,16 @@ final class AIBridge: NSObject, WKScriptMessageHandlerWithReply {
         req.setValue(key, forHTTPHeaderField: "x-api-key")
         req.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version")
         req.setValue("server-side-fallback-2026-07-01", forHTTPHeaderField: "anthropic-beta")
+        var content: Any = prompt
+        if !images.isEmpty {
+            content = images.map { ["type": "image", "source": ["type": "base64", "media_type": "image/jpeg", "data": $0]] as [String: Any] } + [["type": "text", "text": prompt]]
+        }
         let payload: [String: Any] = [
             "model": "claude-opus-5-5",
             "max_tokens": max(1024, maxTokens + 2000),
             "output_config": ["effort": "low"],   // fast, natural replies for live role-play
             "fallbacks": "default",               // re-run on a fallback model if a safety classifier declines
-            "messages": [["role": "user", "content": prompt]]
+            "messages": [["role": "user", "content": content]]
         ]
         req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
         URLSession.shared.dataTask(with: req) { data, resp, err in
@@ -147,7 +154,8 @@ let shim = """
 (function(){
   const H = window.webkit.messageHandlers;
   const wrapErr = e => { const s = String(e && e.message || e); const er = new Error(s); if (s.includes('not_granted')) er.code = 'not_granted'; if (s.includes('rate_limited')) er.code = 'rate_limited'; return er; };
-  const sample = async (prompt, opts = {}) => { try { const t = await H.ai.postMessage({ op: 'msg', prompt: String(prompt), maxTokens: opts.maxTokens || 2000 }); return { text: t }; } catch (e) { throw wrapErr(e); } };
+  const toBase64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(blob); });
+  const sample = async (prompt, opts = {}) => { try { const images = await Promise.all((opts.images || []).map(toBase64)), t = await H.ai.postMessage({ op: 'msg', prompt: String(prompt), maxTokens: opts.maxTokens || 2000, images }); return { text: t }; } catch (e) { throw wrapErr(e); } };
   const L = { p: [], f: [], s: [] };
   window.__alSpeech = d => { if (d.text != null) (d.final ? L.f : L.p).forEach(cb => cb({ text: d.text })); if (d.ended) L.s.forEach(cb => cb({ state: 'idle' })); if (d.started) L.s.forEach(cb => cb({ state: 'listening' })); };
   const dictation = { start: async () => { const r = await H.speech.postMessage({ op: 'start' }); if (r !== true) { const e = new Error(r || 'failed'); e.code = 'not_granted'; throw e; } window.__alSpeech({ started: true }); },
@@ -162,6 +170,9 @@ let shim = """
   const saving = { places: () => H.sync.postMessage({ op: 'places' }), use: id => H.sync.postMessage({ op: 'use', id }), choose: () => H.sync.postMessage({ op: 'choose' }), off: () => H.sync.postMessage({ op: 'off' }) };
   // One study reminder a day (js/habit.js): the page works out the next few, and they replace the last ones set.
   const reminders = { ask: () => H.remind.postMessage({ op: 'ask' }), set: list => H.remind.postMessage({ op: 'set', list }) };
+  // Looking up Arabic selected in other apps (Anywhere.swift), and reading the Arabic in a photo (Photo.swift).
+  const anywhere = { info: () => H.anywhere.postMessage({ op: 'info' }), show: text => H.anywhere.postMessage({ op: 'show', text }), keys: () => H.anywhere.postMessage({ op: 'keys' }) };
+  const photo = { read: base64 => H.photo.postMessage({ op: 'read', base64 }) };
   // The review sheet file someone loaded: read it, and write the app's answers back into it.
   const toBytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
   const files = {
@@ -179,6 +190,8 @@ let shim = """
       if (cap === 'files') return files;
       if (cap === 'saving') return saving;
       if (cap === 'reminders') return reminders;
+      if (cap === 'anywhere') return anywhere;
+      if (cap === 'photo') return await H.photo.postMessage({ op: 'ok' }) ? photo : null;
       if (cap === 'db' || cap === 'user') { const st = await H.sync.postMessage({ op: 'status' }); if (!st) return null; return cap === 'db' ? db : { id: async () => 'mac' }; }
     } catch (_) {}
     return null; } };

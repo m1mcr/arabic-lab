@@ -9,7 +9,7 @@ N="${BUILD_NUM:-1}"; OUT=build
 TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | grep -E "^$API\." | sort -V | tail -1)"
 JAR="$ANDROID_HOME/platforms/android-$API/android.jar"
 rm -rf $OUT; mkdir -p $OUT/assets/web/js/quran $OUT/classes $OUT/dex
-cp ../index.html ../FREQUENCY-SOURCES.md ../QURAN-SOURCES.md ../VOICE-SOURCES.md $OUT/assets/web/
+cp ../index.html ../FREQUENCY-SOURCES.md ../PHOTO-SOURCES.md ../QURAN-SOURCES.md ../VOICE-SOURCES.md $OUT/assets/web/
 cp ../js/*.js $OUT/assets/web/js/; cp ../js/quran/*.js $OUT/assets/web/js/quran/
 cp ../shared/shim.js $OUT/assets/
 

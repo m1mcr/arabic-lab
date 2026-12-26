@@ -247,7 +247,7 @@ namespace ArabicLab
             // Web links open in the person's own browser; only the app itself opens here.
             core.NavigationStarting += (s, e) => { if (!Ours(e.Uri)) { e.Cancel = true; Open(e.Uri); } };
             core.NewWindowRequested += (s, e) => { e.Handled = true; Open(e.Uri); };
-            core.PermissionRequested += (s, e) => { if (Ours(e.Uri) && (e.PermissionKind == CoreWebView2PermissionKind.Microphone || e.PermissionKind == CoreWebView2PermissionKind.ClipboardRead)) e.State = CoreWebView2PermissionState.Allow; };
+            core.PermissionRequested += (s, e) => { if (Ours(e.Uri) && (e.PermissionKind == CoreWebView2PermissionKind.Microphone || e.PermissionKind == CoreWebView2PermissionKind.Camera || e.PermissionKind == CoreWebView2PermissionKind.ClipboardRead)) e.State = CoreWebView2PermissionState.Allow; };
             core.ProcessFailed += (s, e) => { if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) web.Reload(); };
             string shim; using (var r = new StreamReader(typeof(Main).Assembly.GetManifestResourceStream("shim.js"))) shim = r.ReadToEnd();
             await core.AddScriptToExecuteOnDocumentCreatedAsync(shim.Replace("__PLATFORM__", "windows"));
@@ -276,7 +276,7 @@ namespace ArabicLab
             switch (to + " " + op)
             {
                 case "ai ok": return Settings.Key != null;
-                case "ai msg": return await Ask(Str(m, "prompt"), Convert.ToInt32(m["maxTokens"]));
+                case "ai msg": return await Ask(Str(m, "prompt"), Convert.ToInt32(m["maxTokens"]), m.TryGetValue("images", out var pics) ? pics as System.Collections.IEnumerable : null);
                 case "sync status": return Sync.Folder;
                 case "sync places": return await Task.Run(() => Sync.Describe());
                 case "sync use": return await Use(Str(m, "place"));
@@ -342,15 +342,19 @@ namespace ArabicLab
         }
 
         // The Talk partner. The same request as the Mac app (AIBridge in macapp/Shared.swift): change both together.
-        static async Task<string> Ask(string prompt, int maxTokens)
+        static async Task<string> Ask(string prompt, int maxTokens, System.Collections.IEnumerable images)
         {
             var key = Settings.Key; if (key == null) throw new Exception("not_granted");
             var req = new HttpRequestMessage(HttpMethod.Post, "https://api.anthropic.com/v1/messages");
             req.Headers.Add("x-api-key", key); req.Headers.Add("anthropic-version", "2026-10-21"); req.Headers.Add("anthropic-beta", "server-side-fallback-2026-07-01");
+            object content = prompt;
+            var parts = new List<object>();   // a photo to read (js/photo.js)
+            if (images != null) foreach (var i in images) parts.Add(new { type = "image", source = new { type = "base64", media_type = "image/jpeg", data = (string)i } });
+            if (parts.Count > 0) { parts.Add(new { type = "text", text = prompt }); content = parts; }
             req.Content = new StringContent(Json.Write(new Dictionary<string, object>
             {
                 ["model"] = "claude-opus-5-5", ["max_tokens"] = Math.Max(1024, maxTokens + 2000), ["output_config"] = new { effort = "low" },
-                ["fallbacks"] = "default", ["messages"] = new[] { new { role = "user", content = prompt } }
+                ["fallbacks"] = "default", ["messages"] = new[] { new { role = "user", content } }
             }), Encoding.UTF8, "application/json");
             HttpResponseMessage res; try { res = await http.SendAsync(req); } catch (Exception x) { throw new Exception("Network error: " + x.Message); }
             var code = (int)res.StatusCode; Dictionary<string, object> j;

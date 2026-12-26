@@ -63,8 +63,9 @@ E.personalize = () => {
    News words, Qur'an words, words looked up in stories, verb forms, case endings and words with several meanings aren't course items, but they come back in review
    like the rest. Each kind has a prefix, and its id is the prefix, a colon and the word's key: news:في. The page that owns a kind says how
    to look one up: E.source('news', { name, get: key => item or null }). E.ITEMS stays the course's own items, so use E.item(id) for any id.
-   Each kind also keeps its older record in the progress (box), which says whether it was known last time and when it was first met. */
-const KINDS = { news: 'cards', quran: 'qwords', verb: 'conj', ending: 'endings', many: 'many', story: 'swords' };
+   Each kind also keeps its older record in the progress (box), which says whether it was known last time and when it was first met.
+   saved: words saved from a photo, another app or a search (js/search.js). */
+const KINDS = { news: 'cards', quran: 'qwords', verb: 'conj', ending: 'endings', many: 'many', story: 'swords', saved: 'scards' };
 const SOURCES = {}, found = {};
 E.source = (kind, src) => { SOURCES[kind] = src; };
 E.kindOf = id => { const k = id.slice(0, Math.max(0, id.indexOf(':'))); return KINDS[k] ? k : 'course'; };
@@ -73,6 +74,8 @@ E.item = id => {
   const k = E.kindOf(id), src = SOURCES[k], it = src && src.get(id.slice(k.length + 1));
   return it ? found[id] = Object.assign({ id, unit: null, ext: k }, it) : null;
 };
+/* A word taken off the schedule by its page: its source answers null from now on, so what was found before must go. */
+E.forget = id => { delete found[id]; };
 const boxId = (box, key) => Object.keys(KINDS).find(k => KINDS[k] === box) + ':' + key;
 
 /* ---------- state ---------- */
@@ -140,7 +143,9 @@ E.merge = o => {
   if ((op.n - ps.n || op.ok - ps.ok) > 0) put(S, 'pairStats', op);
   for (const [k, v] of Object.entries(o.stories || {})) { const m = S.stories[k] || {}; const r = { read: Math.max(m.read || 0, v.read || 0), listen: Math.max(m.listen || 0, v.listen || 0) }; if (!same(r, { read: m.read || 0, listen: m.listen || 0 })) { S.stories[k] = r; n++; } }
   /* Words and verb forms practised on cards, and review rows translated (trans): the newest answer wins, and the day each was first met is kept. */
-  for (const box of ['cards', 'qwords', 'conj', 'endings', 'many', 'swords', 'trans']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
+  for (const box of ['cards', 'qwords', 'conj', 'endings', 'many', 'swords', 'scards', 'trans']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
+  /* Words saved from outside the course (js/search.js): the later of two changes wins. */
+  for (const [k, v] of Object.entries(o.saved || {})) { const m = (S.saved = S.saved || {})[k]; if (!m || v.t > m.t || (v.t === m.t && JSON.stringify(canon(v)) > JSON.stringify(canon(m)))) { put(S.saved, k, v); delete found['saved:' + k]; } }
   for (const [d, v] of Object.entries(o.steps || {})) put(S.steps = S.steps || {}, d, Object.assign({}, S.steps[d], v));
   /* Ear training: the copy with more answers wins. Stories told back: the most times, and the latest day. */
   for (const [k, v] of Object.entries(o.ears || {})) { const m = (S.ears = S.ears || {})[k]; if (!m || v.n > m.n || (v.n === m.n && v.t > m.t)) put(S.ears, k, v); }

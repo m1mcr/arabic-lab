@@ -17,7 +17,7 @@ const word = (w, unknown) => {
   return `<span class="ow${x ? '' : ' no'}" data-own="${esc(x ? short(x.en) : '')}">${esc(w)}</span>`;
 };
 X.page = () => {
-  const head = AL.parts.libHead('own', 'Paste a message, a news story or anything else in Arabic. Then point at a word, or tap it, to see what it means.');
+  const head = AL.parts.libHead('own', 'Paste a message, a news story or anything else in Arabic. Then point at a word, or tap it, to see what it means.') + AL.photo.tabs('own');
   if (typing) return `${head}<div class="card"><label for="owntext"><b>Your text</b></label><textarea id="owntext" dir="auto" lang="ar" maxlength="${MOST}" placeholder="Paste or type Arabic here">${esc(text)}</textarea>
     <div class="row"><button class="btn p" data-own-a="read">Read it</button>${text ? '' : '<button class="btn" data-own-a="sample">Try an example</button>'}</div><p class="mut ownnote">The text stays on this device.</p></div>`;
   if (!AL.meaning) { setTimeout(AL.render); return head; }   /* meaning.js loads last */

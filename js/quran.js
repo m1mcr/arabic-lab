@@ -405,11 +405,12 @@ document.addEventListener('click', e => { if (e.target.closest('[data-hifz]')) {
 document.addEventListener('input', e => { if (e.target.id === 'qfind') { find = e.target.value; document.querySelector('#qlist').innerHTML = list(); } });
 document.addEventListener('change', e => { if (e.target.id !== 'qverse') return; const w = where(), h = url(w.s, e.target.value); if (location.hash === h) { arrived = false; jump(+e.target.value); } else location.hash = h; });
 
-/* One verse with its translation, for a flashcard: word i of verse a stands out. */
-const example = (s, a, i) => {
+/* One verse with its translation, for a flashcard or a search: word i of verse a stands out (or each word in a list of them), and so does what re finds in the translation. */
+const example = (s, a, i, re) => {
   const T = Q.text[s], x = Q.surahs[s - 1], t = trans() === 'none' ? Object.keys(Q.trans)[0] : trans(), box = document.createElement('div');
-  box.innerHTML = verse(T.ar[a - 1], T.wen[a - 1], T.wtr[a - 1], T.pairs[a]); box.querySelectorAll('.w')[i].classList.add('hit');
-  return `<div class="ayah" lang="ar">${box.innerHTML}</div><p>${marks(T[t][a - 1].replace(/\[\d+\]/g, ''))}</p><small class="mut"><a href="${url(s, a)}">${esc(x.tr)} ${s}:${a}</a> · ${esc(Q.sources[t].title)}</small>`;
+  box.innerHTML = verse(T.ar[a - 1], T.wen[a - 1], T.wtr[a - 1], T.pairs[a]); const ws = box.querySelectorAll('.w'); [].concat(i).forEach(n => ws[n] && ws[n].classList.add('hit'));
+  const said = T[t][a - 1].replace(/\[\d+\]/g, ''), m = re && re.exec(said), from = m ? m.index + (m[1] || '').length : 0, to = m ? m.index + m[0].length : 0;
+  return `<div class="ayah" lang="ar">${box.innerHTML}</div><p>${m ? `${marks(said.slice(0, from))}<mark>${marks(said.slice(from, to))}</mark>${marks(said.slice(to))}` : marks(said)}</p><small class="mut"><a href="${url(s, a)}">${esc(x.tr)} ${s}:${a}</a> · ${esc(Q.sources[t].title)}</small>`;
 };
 AL.quran = { now, done: doneSoFar, heart, example, texts, tafsir, size, url, byHeart, listen: s => { if (going1() && run.s === s) return stop(); const p = document.querySelector('#qverse'); return where() && single() ? listen(s, p ? +p.value : 1, true) : listen(s, s === 1 ? 1 : 0); }, view: () => { const w = where(); return w ? surah(w) : home(); }, file, load };
 })(window.AL = window.AL || {});

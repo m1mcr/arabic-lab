@@ -48,6 +48,7 @@ const full = () => ({
   retention: [{ at: NOW - DAY, pct: 64, n: 14, flagged: ['u1'] }],
   review: { '2026-12-24': { rows: { E1: { v: 'change', n: 'x', t: NOW } }, who: { name: { v: 'A', t: NOW } } } },
   quran: { s: 2, a: 255, at: NOW - MIN }, qwords: { 'مِن': { k: 1, t: NOW, f: '2026-12-19' } }, swords: { 'fusha:قطه': { k: 1, t: NOW, f: '2026-12-21' } }, many: { 'عَيْن:1': { k: 1, t: NOW, f: '2026-12-21' } }, endings: { 'prep:0': { k: 1, t: NOW, f: '2026-12-21' } }, conj: { 'study:past:0': { k: 0, t: NOW, f: '2026-12-20' } },
+  saved: { 'شوربه': { ar: 'شوربة', tr: 'shūrba', en: 'soup', t: NOW - DAY }, 'سوق': { ar: 'سوق', tr: '', en: 'market', t: NOW, off: 1 } }, scards: { 'شوربه': { k: 1, t: NOW, f: '2026-12-21' } },
   trans: { E1: { k: 1, t: NOW }, P74: { k: 0, t: NOW - DAY } },
   qread: { s: { 1: '29t029t2', 112: '000029t0' }, from: 4, ends: ['2026-12-01'] }, hifz: { 112: { on: 1, t: NOW - DAY }, 114: { on: 0, t: NOW } },
   time: { mac1: { d: { '2026-12-20': 1500 }, p: { learn: 900, quran: 600 } }, phone1: { d: { '2026-12-20': 300 }, p: { learn: 300 } } },

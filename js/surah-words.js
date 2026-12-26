@@ -6,6 +6,7 @@ const E = AL.E, esc = E.esc, Q = window.AL_QURAN, X = AL.surahWords = {}, FIRST 
 let file = null, failed = false, all = false;
 const load = () => file = file || new Promise((ok, no) => { const el = document.createElement('script'); el.src = 'js/quran/surah-words.js'; el.onload = () => Q.surahWords ? ok() : no(); el.onerror = no; document.head.appendChild(el); })
   .catch(() => { file = null; failed = true; }).then(() => { if (/^#surahwords(\/|$)/.test(location.hash)) AL.render(); });
+X.fetch = load;   /* js/search.js reads the roots in it */
 const at = () => { const n = +location.hash.split('/')[1]; return Q.surahs[n - 1] ? n : (E.S().quran || {}).s || 1; };
 const times = n => n === 1 ? 'once' : n === 2 ? 'twice' : `${n.toLocaleString()} times`;
 

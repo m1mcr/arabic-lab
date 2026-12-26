@@ -197,12 +197,13 @@ public class MainActivity extends Activity {
 
     class Chrome extends WebChromeClient {
         @Override public void onPermissionRequest(PermissionRequest r) {
-            boolean mic = r.getOrigin().toString().startsWith(ORIGIN) && r.getResources().length == 1 && r.getResources()[0].equals(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
-            if (!mic) { r.deny(); return; }
-            askMic(yes -> { if (yes) r.grant(r.getResources()); else r.deny(); });
+            String what = r.getOrigin().toString().startsWith(ORIGIN) && r.getResources().length == 1 ? r.getResources()[0] : "";
+            boolean mic = what.equals(PermissionRequest.RESOURCE_AUDIO_CAPTURE), camera = what.equals(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
+            if (!mic && !camera) { r.deny(); return; }
+            askFor(mic ? Manifest.permission.RECORD_AUDIO : Manifest.permission.CAMERA, yes -> { if (yes) r.grant(r.getResources()); else r.deny(); });
         }
         @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> done, FileChooserParams p) {
-            pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE), u -> done.onReceiveValue(u == null ? null : new Uri[]{u}));
+            pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType(p.getAcceptTypes().length == 1 && p.getAcceptTypes()[0].equals("image/*") ? "image/*" : "*/*").addCategory(Intent.CATEGORY_OPENABLE), u -> done.onReceiveValue(u == null ? null : new Uri[]{u}));
             return true;
         }
     }
@@ -225,7 +226,7 @@ public class MainActivity extends Activity {
     void answer(String what, JSONObject m, Reply reply) throws Exception {
         switch (what) {
             case "ai ok": reply.send(key() != null, null); break;
-            case "ai msg": work.execute(() -> ask(m.optString("prompt"), m.optInt("maxTokens", 4000), reply)); break;
+            case "ai msg": work.execute(() -> ask(m.optString("prompt"), m.optInt("maxTokens", 4000), m.optJSONArray("images"), reply)); break;
 
             case "speech canListen": reply.send(SpeechRecognizer.isRecognitionAvailable(this), null); break;
             case "speech start": askMic(yes -> { if (yes) listen(reply); else reply.send("Allow the microphone for Arabic lab in the phone’s Settings, under Apps.", null); }); break;
@@ -248,7 +249,7 @@ public class MainActivity extends Activity {
                 break;
 
             case "sync reviewOpen":
-                pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_MIME_TYPES, new String[]{type(".pdf"), type(".xlsx")}), u -> {
+                pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType(p.getAcceptTypes().length == 1 && p.getAcceptTypes()[0].equals("image/*") ? "image/*" : "*/*").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_MIME_TYPES, new String[]{type(".pdf"), type(".xlsx")}), u -> {
                     if (u == null) { reply.send(null, null); return; }
                     work.execute(() -> { try { byte[] b = read(u); pickedReview = u; reply.send(new JSONObject().put("name", name(u)).put("base64", Base64.encodeToString(b, Base64.NO_WRAP)), null); } catch (Exception e) { reply.send(null, "read failed"); } });
                 });
@@ -295,11 +296,12 @@ public class MainActivity extends Activity {
         Picked then = picks.remove(code);
         if (then != null) then.file(result == RESULT_OK && data != null ? data.getData() : null);
     }
-    void askMic(Allowed then) {
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) { then.answer(true); return; }
+    void askMic(Allowed then) { askFor(Manifest.permission.RECORD_AUDIO, then); }
+    void askFor(String permission, Allowed then) {
+        if (checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) { then.answer(true); return; }
         int code = nextCode++;
         asks.put(code, then);
-        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, code);
+        requestPermissions(new String[]{permission}, code);
     }
     // Before Android 13 notifications are on from the start, so there is nothing to ask.
     void askNotes(Allowed then) {
@@ -365,7 +367,7 @@ public class MainActivity extends Activity {
         } catch (JSONException e) { reply.send(null, "failed"); }
     }
     void useFile(boolean fresh, Reply reply) {
-        Intent i = fresh ? new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").putExtra(Intent.EXTRA_TITLE, SYNC_NAME) : new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*");
+        Intent i = fresh ? new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").putExtra(Intent.EXTRA_TITLE, SYNC_NAME) : new Intent(Intent.ACTION_OPEN_DOCUMENT).setType(p.getAcceptTypes().length == 1 && p.getAcceptTypes()[0].equals("image/*") ? "image/*" : "*/*");
         pick(i.addCategory(Intent.CATEGORY_OPENABLE), u -> {
             if (u == null) { reply.send(null, null); return; }
             syncWork.execute(() -> {
@@ -477,13 +479,19 @@ public class MainActivity extends Activity {
 
     /* ---------- the Talk partner ----------
        The same request as the Mac app (AIBridge in macapp/Shared.swift): change both together. */
-    void ask(String prompt, int maxTokens, Reply reply) {
+    void ask(String prompt, int maxTokens, JSONArray images, Reply reply) {
         String key = key();
         if (key == null) { reply.send(null, "not_granted"); return; }
         try {
+            Object content = prompt;
+            if (images != null && images.length() > 0) {   // a photo to read (js/photo.js)
+                JSONArray all = new JSONArray();
+                for (int i = 0; i < images.length(); i++) all.put(new JSONObject().put("type", "image").put("source", new JSONObject().put("type", "base64").put("media_type", "image/jpeg").put("data", images.getString(i))));
+                content = all.put(new JSONObject().put("type", "text").put("text", prompt));
+            }
             JSONObject body = new JSONObject().put("model", "claude-opus-5-5").put("max_tokens", Math.max(1024, maxTokens + 2000))
                 .put("output_config", new JSONObject().put("effort", "low")).put("fallbacks", "default")
-                .put("messages", new JSONArray().put(new JSONObject().put("role", "user").put("content", prompt)));
+                .put("messages", new JSONArray().put(new JSONObject().put("role", "user").put("content", content)));
             HttpURLConnection c = (HttpURLConnection) new URL("https://api.anthropic.com/v1/messages").openConnection();
             c.setRequestMethod("POST"); c.setDoOutput(true); c.setConnectTimeout(20000); c.setReadTimeout(180000);
             c.setRequestProperty("Content-Type", "application/json");
