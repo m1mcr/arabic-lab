@@ -15,7 +15,9 @@ import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
+import android.media.AudioFormat;
 import android.media.AudioManager;
+import android.media.AudioTrack;
 import android.media.MediaMetadata;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
@@ -35,6 +37,7 @@ public class Listen extends Service {
     MediaSession session;
     PowerManager.WakeLock awake;
     AudioFocusRequest focus;
+    AudioTrack silence;
     boolean playing = true, cutOff;
     String title = "Arabic lab", text = "";
 
@@ -81,6 +84,13 @@ public class Listen extends Service {
         awake.setReferenceCounted(false);
         IntentFilter f = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(unplugged, f, Context.RECEIVER_NOT_EXPORTED); else registerReceiver(unplugged, f);
+        // Android sends headphone buttons to the app whose own sound played last, and the voice is another app's (the phone's speech service). So this app plays silence.
+        byte[] none = new byte[16000];
+        silence = new AudioTrack.Builder().setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            .setAudioFormat(new AudioFormat.Builder().setSampleRate(8000).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+            .setTransferMode(AudioTrack.MODE_STATIC).setBufferSizeInBytes(none.length).build();
+        silence.write(none, 0, none.length);
+        silence.setLoopPoints(0, none.length / 2, -1);
         focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
             .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
             .setWillPauseWhenDucked(false)
@@ -101,6 +111,7 @@ public class Listen extends Service {
 
     void set(boolean on) {
         playing = on;
+        try { if (on) silence.play(); else silence.pause(); } catch (IllegalStateException ignored) { }   // only the buttons need it
         if (on) { awake.acquire(LONGEST); getSystemService(AudioManager.class).requestAudioFocus(focus); } else if (awake.isHeld()) awake.release();
         session.setMetadata(new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, text).putString(MediaMetadata.METADATA_KEY_ARTIST, title).build());
         session.setPlaybackState(new PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_STOP)
@@ -126,6 +137,7 @@ public class Listen extends Service {
         unregisterReceiver(unplugged);
         getSystemService(AudioManager.class).abandonAudioFocusRequest(focus);
         if (awake.isHeld()) awake.release();
+        silence.release();
         session.release();
         super.onDestroy();
     }
