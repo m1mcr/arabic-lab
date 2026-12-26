@@ -30,6 +30,7 @@ public class Listen extends Service {
     static final int NOTE = 3;
     static final long LONGEST = 90 * 60_000L;   // the phone may sleep again after this, whatever happens
     static WeakReference<MainActivity> app = new WeakReference<>(null);
+    static WeakReference<Listen> now = new WeakReference<>(null);
 
     MediaSession session;
     PowerManager.WakeLock awake;
@@ -42,6 +43,21 @@ public class Listen extends Service {
         a.startForegroundService(new Intent(a, Listen.class).setAction(GO).putExtra("title", title).putExtra("text", text));
     }
     static void state(Context c, boolean playing) { c.startService(new Intent(c, Listen.class).setAction(STATE).putExtra("playing", playing)); }
+    // Headphone buttons go to the page while the app is in front, so the activity passes them on (MainActivity.dispatchKeyEvent). True if it was one of ours.
+    static boolean key(android.view.KeyEvent e) {
+        Listen me = now.get(); if (me == null) return false;
+        String what;
+        switch (e.getKeyCode()) {
+            case android.view.KeyEvent.KEYCODE_MEDIA_PLAY: what = "play"; break;
+            case android.view.KeyEvent.KEYCODE_MEDIA_PAUSE: what = "pause"; break;
+            case android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: case android.view.KeyEvent.KEYCODE_HEADSETHOOK: what = "toggle"; break;
+            case android.view.KeyEvent.KEYCODE_MEDIA_NEXT: what = "next"; break;
+            case android.view.KeyEvent.KEYCODE_MEDIA_STOP: what = "stop"; break;
+            default: return false;
+        }
+        if (e.getAction() == android.view.KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) me.tell(what);
+        return true;
+    }
     static void stop(Context c) { c.stopService(new Intent(c, Listen.class)); }
 
     // The page answers a button by pausing, carrying on or stopping, then says so (state), which changes the notification.
@@ -51,6 +67,7 @@ public class Listen extends Service {
 
     @Override public void onCreate() {
         super.onCreate();
+        now = new WeakReference<>(this);
         getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(CHANNEL, "Listen on the go", NotificationManager.IMPORTANCE_LOW));
         session = new MediaSession(this, "Arabic lab");
         session.setCallback(new MediaSession.Callback() {
@@ -105,6 +122,7 @@ public class Listen extends Service {
     // Swiping the app away ends it.
     @Override public void onTaskRemoved(Intent i) { tell("stop"); stopSelf(); }
     @Override public void onDestroy() {
+        now.clear();
         unregisterReceiver(unplugged);
         getSystemService(AudioManager.class).abandonAudioFocusRequest(focus);
         if (awake.isHeld()) awake.release();

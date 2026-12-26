@@ -152,6 +152,7 @@ public class MainActivity extends Activity {
     // Back closes what is open, or goes to the page before, then leaves the app without closing it.
     void back() { web.evaluateJavascript("window.__alBack ? __alBack() : false", done -> { if ("true".equals(done)) return; if (web.canGoBack()) web.goBack(); else moveTaskToBack(true); }); }
     @Override public void onBackPressed() { back(); }
+    @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) { return Listen.key(e) || super.dispatchKeyEvent(e); }
     // Pick up progress saved on another device when the app comes to the front.
     @Override protected void onResume() { super.onResume(); run("window.AL && AL.E && AL.E.initSync && AL.E.initSync()"); }
     @Override protected void onStop() { super.onStop(); stopListening(); }
