@@ -816,6 +816,23 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 .hcbody{display:grid;gap:16px}.hcbody .card{margin:0}.hctask .chead{flex-wrap:wrap;gap:10px 20px}.hcwords{list-style:none;margin:8px 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:10px 36px;direction:rtl}.hcwords li{text-align:center}.hcwords .ar{display:block;font-size:clamp(38px,7vw,54px);line-height:1.7}.hcwords small{direction:ltr;unicode-bidi:isolate}#hcown{width:100%;margin-top:8px;font-size:24px}
 .hcpic{display:block;max-width:100%;max-height:420px;border-radius:12px;margin:0 0 14px}.hcres h2{outline:none}.hcfaults{list-style:none;margin:0 0 18px;padding:0}.hcfaults li{display:flex;align-items:flex-start;gap:20px;padding:14px 0;border-top:1px solid var(--soft)}.hcfaults li>div{flex:1;min-width:0}.hcfaults b .ar{font-size:24px}.hcfaults small{display:block}.tidy .hcfaults p{margin:4px 0 0}.hcform{flex:0 0 92px;text-align:center;font-size:52px;line-height:1.5;border-radius:14px;background:var(--pan)}
 @media(max-width:600px){.hcfaults li{gap:14px}.hcform{flex-basis:72px;font-size:42px}}
+/* ---------- The learner's own layout (js/layout.js), and Edit layout (js/layout-edit.js) ---------- */
+.layfoot{margin:30px 0 0;text-align:center;font-size:14px}.pnow-w{display:grid}
+.lay{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:26px 14px}.bk{position:relative;display:flex;flex-direction:column;min-width:0;container-type:inline-size}.bk.w4{grid-column:span 4}.bk.w6{grid-column:span 6}.bk.w8{grid-column:span 8}.bk.w12{grid-column:span 12}.bk.go{align-self:start}
+#main .bk>:not(.bk-t,.bk-e),#main .bk>.tidy>*{margin-top:0;margin-bottom:0}.bk>:is(.bk-row,.tidy,.card,.pnow){flex:1 0 auto}.bk>.tidy,.bk .bk-row{display:grid;grid-template-columns:minmax(0,1fr)}.bk .track:last-child{margin-bottom:0}.bk .extras{margin:0}
+@container (max-width:640px){.bk :is(.grid,.hours){grid-template-columns:minmax(0,1fr)}.bk :is(.metiles,.skills,.qnow){grid-template-columns:repeat(2,minmax(0,1fr))}.bk .lib>*{flex-basis:calc(50% - 6px)}.bk .hours-p li{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.bk .hours-p .bar{grid-row:2;grid-column:1/-1}.bk .weekrow{grid-template-columns:1fr auto}.bk .weekrow .wk{grid-area:2/1/3/3}.bk .wlist.two{display:block}.bk .hours .pace-f,.bk .pace-f{grid-template-columns:1fr 1fr}}
+@container (max-width:320px){.bk :is(.metiles,.skills,.qnow){grid-template-columns:minmax(0,1fr)}.bk .lib>*{flex-basis:100%}.bk .wk{gap:2px}}
+@media(max-width:720px){.lay{gap:18px 10px}.bk:is(.w4,.w6,.w8){grid-column:span 12}.bk.go{grid-column:span 6}}
+.bk-t{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-bottom:8px;padding:5px 6px 5px 10px;border-radius:10px;background:var(--pan2);font-size:13.5px;cursor:grab}.bk-t>b{flex:1 1 90px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bk-b{display:flex;gap:4px;margin-left:auto}
+.bk-b :is(button,select),.bi-t button,.laymenu button{flex:none;width:auto;min-width:32px;min-height:32px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:600 13px/1 var(--uif);cursor:pointer}.bk-b select{padding:0 4px}.bk-b button:disabled,.bi-t button:disabled,.laymenu button:disabled{opacity:.35;cursor:default}
+.bk-g{flex:none;display:grid;place-items:center;width:28px;height:32px;margin-left:-6px;touch-action:none;cursor:grab}.bk-g svg{width:10px;height:16px;fill:var(--mut)}
+[data-editing] .bk{padding:6px;border-radius:18px;outline:1.5px dashed color-mix(in srgb,var(--mut) 55%,transparent);user-select:none;-webkit-user-select:none}[data-editing] .bk:hover{outline-color:var(--orange)}[data-editing] .bk>:not(.bk-t,.bk-e) :not(.bi,.bi-t,.bi-t *){pointer-events:none}[data-editing] .layfoot{display:none}
+[data-editing] .bi{pointer-events:auto;cursor:grab}.bi.off>:not(.bi-t){opacity:.35}.bi-t{grid-column:1/-1;align-self:end;display:flex;align-items:center;gap:4px;width:100%;margin-top:10px}.bi-t button:last-child{margin-left:auto}
+.bk-e{position:absolute;top:30%;bottom:30%;right:-7px;width:12px;border-radius:6px;touch-action:none;cursor:ew-resize}.bk-e:after{content:'';position:absolute;inset:0 4px;border-radius:4px;background:var(--orange)}[data-sizing] *{cursor:ew-resize!important}@media(max-width:720px){.bk-e,.bk-b select{display:none}.bk-b :is(button,select),.bi-t button,.laymenu button{min-width:38px;min-height:38px}}
+.bk-held{opacity:.35}.bk-ghost{position:fixed!important;left:0;top:0;z-index:80;margin:0!important;overflow:hidden;opacity:.94;pointer-events:none;box-shadow:var(--sh2);background:var(--bg);border-radius:18px}
+#laybar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:45;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;width:max-content;max-width:calc(100vw - 24px);padding:10px 12px 10px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--sh2)}#laybar .row{gap:6px;flex-wrap:nowrap}[data-editing] main{padding-bottom:130px!important}[data-editing] #toast{bottom:92px!important}
+@media(min-width:1100px){#laybar{left:calc(50% + 124px)}}@media(max-width:860px){#laybar{bottom:calc(76px + env(safe-area-inset-bottom,0px))}[data-editing] main{padding-bottom:230px!important}[data-editing] #toast{bottom:190px!important}}@media(max-width:480px){#laybar{width:calc(100vw - 24px);padding:10px}#laybar .btn{padding-inline:9px}}
+.laybody h3{margin:20px 0 10px}.laybody .row{gap:8px}.laybody select{min-height:44px;max-width:100%;flex:1 1 180px}#layname{width:100%;margin-top:8px}.laymenu{list-style:none;margin:14px 0 0;padding:0}.laymenu li{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.laymenu b{flex:1}.laymenu li>:last-child{width:96px;text-align:center;font-size:13px}.laymenu .off b{opacity:.45}#tabs a[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -854,6 +871,7 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 <script src="js/freq.js"></script>
 <script src="js/store.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/layout.js"></script>
 <script src="js/around.js"></script>
 <script src="js/lesson.js"></script>
 <script src="js/feel.js"></script>

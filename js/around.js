@@ -68,6 +68,9 @@ const all = () => groups.flatMap(([, xs]) => xs), known = list => (Array.isArray
 const mine = () => { const t = S().settings.tools || {}, pin = known(t.pin); return { pin, hide: known(t.hide).filter(k => !pin.includes(k)) }; };
 const recent = () => { try { return known(JSON.parse(localStorage.getItem(RECENT) || '[]')); } catch (e) { return []; } };
 T.setup = g => { groups = g; };
+/* For Edit layout, which hides tools too. */
+T.hidden = () => mine().hide;
+T.hide = k => { const { pin, hide } = mine(); S().settings.tools = { pin: pin.filter(x => x !== k), hide: hide.includes(k) ? hide.filter(x => x !== k) : [...hide, k] }; };
 T.used = k => { if (k !== 'library') arranging = false; if (!all().some(x => x[0] === k)) return; try { localStorage.setItem(RECENT, JSON.stringify([k, ...recent().filter(x => x !== k)])); } catch (e) { } };
 /* The neighbours in a page's menu, without the hidden ones. */
 T.near = (items, r) => { const { hide } = mine(); return items.filter(([k]) => k === r || !hide.includes(k)); };
@@ -78,10 +81,10 @@ T.page = (cards, now) => {
   const m = mine(), head = (lead, btns) => `<header class="phead ph"><h1>Library</h1><div class="row">${btns}</div><p class="lead">${lead}</p></header>`;
   if (arranging) return `${head('Pin what you use most to the top, and hide what you never use. Search still finds hidden tools.', `${m.pin.length || m.hide.length ? '<button class="btn sm" data-tool="reset">Put everything back</button>' : ''}<button class="btn sm p" data-tool="done">Done</button>`)}
     ${groups.map(([g, xs], i) => `<section class="sec g-${TINT[i]}"><h2>${g}</h2><div class="lib" style="--n:3">${xs.map(x => editCard(x, m)).join('')}</div></section>`).join('')}`;
-  const out = new Set([...m.pin, ...m.hide]), name = k => all().find(x => x[0] === k), last = recent().filter(k => !out.has(k)).slice(0, 4);
+  const out = new Set(AL.layout.on() ? m.pin : [...m.pin, ...m.hide]), name = k => all().find(x => x[0] === k), last = recent().filter(k => !out.has(k)).slice(0, 4);
   const shown = [['Pinned', m.pin.map(name), 'pin'], ...groups.map(([g, xs], i) => [g, xs.filter(x => !out.has(x[0])), TINT[i]])].filter(([, xs]) => xs.length);
   return `${head('Look things up, read and practise in your own time.', '<button class="btn sm" data-tool="arrange">Arrange</button>')}
-  ${last.length ? `<nav class="lately" aria-label="Recently used"><span class="mut">Recently used</span>${last.map(k => `<a class="pill" href="#${k}">${esc(name(k)[1])}</a>`).join('')}</nav>` : ''}
+  ${last.length ? `<nav class="lately" data-b="lately" aria-label="Recently used"><span class="mut">Recently used</span>${last.map(k => `<a class="pill" href="#${k}">${esc(name(k)[1])}</a>`).join('')}</nav>` : ''}
   ${cards(shown, shown.map(x => x[2]), now)}${m.hide.length ? `<p class="mut hidn">${m.hide.length} hidden tool${m.hide.length === 1 ? '' : 's'} · <button class="lnk" data-tool="arrange">Show</button></p>` : ''}`;
 };
 document.addEventListener('click', e => {
@@ -96,13 +99,14 @@ document.addEventListener('click', e => {
    The number is the page's place in the menu. The Mac app has the same keys in its own Go menu (macapp/main.swift), so they are left to it there. In a
    browser ⌘ or Ctrl and a number change the tab, so there it is Option or Alt. */
 const K = AL.keys = {}, mac = () => E.app() === 'mac' || (!E.app() && /Mac/.test(navigator.platform)), web = () => !E.app();
-const tabs = () => [...document.querySelectorAll('#tabs a')], typing = t => t && t.matches && t.matches('input,textarea,select,[contenteditable=true]');
+/* In the order shown; the Mac app's own Go menu keeps the first order, so its numbers do too. */
+const tabs = () => { const as = [...document.querySelectorAll('#tabs a:not([hidden])')]; return E.app() === 'mac' ? as.sort((a, b) => num(a) - num(b)) : as; }, num = a => AL.layout.MENU.indexOf(a.dataset.r) + 1, at1 = (a, i) => chord(E.app() === 'mac' ? num(a) : i + 1), typing = t => t && t.matches && t.matches('input,textarea,select,[contenteditable=true]');
 const chord = n => mac() ? `${web() ? '⌥' : '⌘'}${n}` : `${web() ? 'Alt' : 'Ctrl'} ${n}`;
 K.any = () => matchMedia('(hover:hover) and (pointer:fine)').matches;
-K.label = () => { if (K.any()) tabs().forEach((a, i) => { a.title = chord(i + 1); }); };
+K.label = () => { if (K.any()) tabs().forEach((a, i) => { a.title = at1(a, i); }); };
 K.show = () => {
   const row = (what, ...ks) => `<tr><td>${what}</td><td>${ks.map(k => `<kbd>${k}</kbd>`).join(' ')}</td></tr>`, sec = (h, rows) => `<h3>${h}</h3><table class="kbds"><tbody>${rows.join('')}</tbody></table>`;
-  AL.modal('Keyboard shortcuts', sec('Go to', [...tabs().map((a, i) => row(esc(a.textContent.trim()), chord(i + 1))), row('Search', mac() ? '⌘K' : 'Ctrl K'), row('Back', mac() ? '⌘[' : 'Alt ←')]) + sec('In a lesson', [row('Choose an answer', '1', '2', '3', '4'), row('Check, then carry on', mac() ? '↩' : 'Enter'), row('Undo the last answer', mac() ? '⌘Z' : 'Ctrl Z'), row('Focus mode on or off', 'F')]) + sec('Anywhere', [row('This list', '?')]));
+  AL.modal('Keyboard shortcuts', sec('Go to', [...tabs().map((a, i) => row(esc(a.textContent.trim()), at1(a, i))), row('Search', mac() ? '⌘K' : 'Ctrl K'), row('Back', mac() ? '⌘[' : 'Alt ←')]) + sec('In a lesson', [row('Choose an answer', '1', '2', '3', '4'), row('Check, then carry on', mac() ? '↩' : 'Enter'), row('Undo the last answer', mac() ? '⌘Z' : 'Ctrl Z'), row('Focus mode on or off', 'F')]) + sec('Anywhere', [row('This list', '?')]));
 };
 document.addEventListener('keydown', e => {
   if (e.defaultPrevented || e.isComposing || AL.L.active() || $('.veil')) return;

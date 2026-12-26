@@ -6,6 +6,7 @@
    - mystery: the papers of the mysteries. Their names and words are in js/mystery-index.js, which every page has, because the words come back in reviews.
    - intros, topics, similar: what stands around the text in the Qur'an section.
    - timed, realears, translate, photo, video, handcheck, level: pages that nothing else is made from (handcheck also needs photo, for the camera).
+   - layout: Edit layout. Laying a page out is in js/layout.js, which every page has.
    Surahs have a loader of their own (AL.quran.load in js/quran.js), which ahead() uses too. */
 (function (AL) {
 const D = () => AL.D || {}, Q = () => window.AL_QURAN || {};
@@ -14,7 +15,7 @@ const FILES = {
   mystery: [['mystery-data', 'cases-data'], () => !!(D().MYSTERY || {}).whole],
   intros: [['quran/goals', 'intros'], () => !!AL.intros], topics: [['quran/topics'], () => !!Q().topics], similar: [['quran/similar'], () => !!Q().similar],
   timed: [['timed-data'], () => !!D().TIMED], realears: [['numbers', 'noise', 'realears'], () => !!AL.realears], translate: [['translate'], () => !!AL.translate], photo: [['photo'], () => !!AL.photo],
-  level: [['level-data', 'level-run'], () => !!(AL.level && AL.level.page)], handcheck: [['handcheck'], () => !!AL.handcheck], video: [['video'], () => !!AL.video] };
+  level: [['level-data', 'level-run'], () => !!(AL.level && AL.level.page)], handcheck: [['handcheck'], () => !!AL.handcheck], video: [['video'], () => !!AL.video], layout: [['layout-edit'], () => !!AL.layout.edit] };
 const going = {}, X = AL.load = {};
 X.has = k => FILES[k][1]();
 const script = X.script = f => new Promise(done => { const el = document.createElement('script'); el.src = `js/${f}.js`; el.onload = () => done(true); el.onerror = () => { el.remove(); done(false); }; el.async = false; document.head.appendChild(el); });

@@ -157,7 +157,7 @@ const page = head => {
   <div class="looks"><div class="looks-l"><div class="ctls">${AL.parts.seg('What to change', TABS, tab, 'look', 'v').replace(/data-a="look"/g, 'data-look="tab"')}<div class="row lookundo"><button class="btn sm" data-look="back" aria-label="Undo">↶ Undo</button><button class="btn sm" data-look="fwd" aria-label="Redo">↷ Redo</button></div></div>
     <div id="lookpane">${PANES[tab](l)}</div></div>
   <aside class="looks-r">${mini()}<div class="ctl">${AL.parts.seg('Light or dark', [['auto', 'Match my device'], ['light', 'Light'], ['dark', 'Dark']], modeOf(l), 'look', 'v').replace(/data-a="look"/g, 'data-look="mode"')}</div>
-    <p class="mut hint">Changes save as you make them and go with your progress to your other devices. <button class="lnk" data-look="reset">Use the original look</button></p></aside></div>`;
+    <p class="mut hint">Changes save as you make them and go with your progress to your other devices. <button class="lnk" data-look="reset">Use the original look</button></p><p class="mut hint">To move, resize or hide what’s on your pages, <button class="lnk" data-layout="edit">edit the layout</button>.</p></aside></div>`;
 };
 const modeOf = l => ['light', 'dark'].includes(l.mode) ? l.mode : 'auto';
 

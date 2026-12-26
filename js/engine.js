@@ -191,10 +191,10 @@ E.merge = (o, { anyway } = {}) => {
   if ((o.calls || []).length) put(S, 'calls', mergeList(S.calls, o.calls, x => x.t, 20));
   for (const [k, v] of Object.entries(o.minute || {})) { const m = (S.minute = S.minute || {})[k] || { n: 0, w: 0, t: 0 }; put(S.minute, k, { n: Math.max(m.n, v.n), w: Math.max(m.w, v.w), t: Math.max(m.t, v.t) }); }
   for (const [k, v] of Object.entries(o.shadow || {})) { const m = (S.shadow = S.shadow || {})[k] || { n: 0, t: 0 }; put(S.shadow, k, { n: Math.max(m.n, v.n), t: Math.max(m.t, v.t) }); }
-  /* Timed reading: every try is kept, up to TIMED_MAX a text. Real-world reading: the best share. Missions and trip steps: ticked or unticked last wins. */
+  /* Timed reading: every try is kept, up to TIMED_MAX a text. Real-world reading: the best share. Missions and trip steps: ticked or unticked last wins. So does the layout, page by page (js/layout.js). */
   for (const [k, v] of Object.entries(o.timed || {})) { const all = S.timed = S.timed || {}; put(all, k, mergeList(all[k], v, x => x[0], TIMED_MAX)); }
   for (const [k, v] of Object.entries(o.real || {})) { const all = S.real = S.real || {}; put(all, k, Math.max(all[k] || 0, v)); }
-  for (const box of ['missions', 'trip']) for (const [k, v] of Object.entries(o[box] || {})) { const all = S[box] = S[box] || {}, m = all[k]; if (!m || v.t > m.t || (v.t === m.t && JSON.stringify(canon(v)) > JSON.stringify(canon(m)))) put(all, k, v); }
+  for (const box of ['missions', 'trip', 'layout']) for (const [k, v] of Object.entries(o[box] || {})) { const all = S[box] = S[box] || {}, m = all[k]; if (!m || v.t > m.t || (v.t === m.t && JSON.stringify(canon(v)) > JSON.stringify(canon(m)))) put(all, k, v); }
   /* The mystery (js/mystery.js): nothing done on either device is lost. A chapter's lists are joined, the earlier finish is kept, and of two guesses the lower number. */
   if (o.mystery) {
     const m = S.mystery || {}, both = (a, b, how) => { const r = Object.assign({}, a); for (const [k, v] of Object.entries(b || {})) r[k] = r[k] === undefined ? v : how(r[k], v); return r; };
