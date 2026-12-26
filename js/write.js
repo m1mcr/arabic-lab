@@ -1,5 +1,5 @@
 /* Arabic lab: Write from memory (#write). Hear a letter or a short word, write it by hand with nothing to copy, then lay the right one over it and judge it yourself.
-   The app doesn't mark handwriting. Answers move the item's place in the review schedule: E.grade(id, ok, { how: 'write' }). */
+   The learner marks it themselves; Claude looks at writing on paper in js/handcheck.js. Answers move the item's place in the review schedule: E.grade(id, ok, { how: 'write' }). */
 (function (AL) {
 const D = AL.D, E = AL.E, esc = E.esc, I = AL.L.I, X = AL.write = {}, ROUND = 8;
 const WHERE = { iso: ['on its own', 'by itself'], ini: ['at the start of a word', 'joined to the next letter'], med: ['in the middle of a word', 'joined on both sides'], fin: ['at the end of a word', 'joined to the letter before'] };
@@ -12,6 +12,9 @@ const next = list => E.shuffle(list).sort((a, b) => E.isDue(b.id) - E.isDue(a.id
 /* A letter is asked for on its own until it is fairly well known, then in the shapes it takes inside a word. */
 const shapeOf = it => { const f = D.forms(it.ar), more = ['ini', 'med', 'fin'].filter(k => f[k] !== f.iso); return lvl(it) < 2 || !more.length ? 'iso' : E.pick(['iso', ...more], 1)[0]; };
 const start = kind => { const list = next(kind === 'words' ? words() : letters()); if (!list.length) return; run = { kind, at: 0, n: list.length, right: 0, qs: E.shuffle(list).map(it => ({ it, shape: kind === 'words' ? null : shapeOf(it), lines: [] })) }; AL.render(); window.scrollTo(0, 0); say(); };
+/* These letters, each in the shape given: [{ it, shape }]. Used by Check my handwriting. */
+let asked = null;
+X.open = list => { if (!list.length) return; asked = list; location.hash = 'write'; };
 const say = () => { const q = run && run.qs[run.at]; if (q) { E.initTTS(); E.say(q.it.ar); } };
 const target = q => q.shape ? D.forms(q.it.ar)[q.shape] : E.bare(q.it.ar);
 
@@ -21,7 +24,7 @@ const home = () => {
   return `${libHead('write', 'Hear it, write it by hand without looking, then compare. Writing a letter from memory fixes its shape better than typing or looking at it.')}
   <div class="grid g2">${card('peach', 'Letters', `${l.length} of ${Object.keys(D.LETTERS).length} letters met. Each one on its own first, then as it looks inside a word.`, 'letters', l, 'Meet letters in Unit 1 first')}
     ${card('sage', 'Short words', `${w.length} words of two to five letters that you have met. Leave out the vowel marks, as in most Arabic writing.`, 'words', w, 'Learn a few words first')}</div>
-  <p class="note">Use a finger, a stylus or the mouse. Pen and paper is just as good: write there, then press Compare. The app doesn’t mark your handwriting. You decide, so be honest.</p>`;
+  <p class="note">Use a finger, a stylus or the mouse. Pen and paper is just as good: write there, then press Compare. Here you mark it yourself, so be honest. To have Claude look at your writing, use <a href="#handcheck">Check my handwriting</a>.</p>`;
 };
 X.page = () => {
   if (!run) return home();
@@ -90,5 +93,5 @@ document.addEventListener('click', e => {
   AL.render(); if (a === 'yes' || a === 'no') { window.scrollTo(0, 0); say(); }
   const to = document.querySelector({ show: '[data-wr=yes]' }[a] || 'none'); if (to) to.focus({ preventScroll: true });
 });
-window.addEventListener('hashchange', () => { run = null; }, true);
+window.addEventListener('hashchange', () => { run = asked ? { kind: 'letters', at: 0, n: asked.length, right: 0, qs: asked.map(q => ({ it: q.it, shape: q.shape, lines: [] })) } : null; if (asked) setTimeout(say, 300); asked = null; }, true);
 })(window.AL = window.AL || {});

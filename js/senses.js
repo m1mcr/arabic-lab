@@ -56,7 +56,7 @@ X.page = () => {
   return `${head}<div class="px run-off"><div class="bar pxbar" role="img" aria-label="Sentence ${r.at + 1} of ${r.qs.length}"><i style="width:${Math.round(100 * r.at / r.qs.length)}%"></i></div>
     <div class="card vqask"><p class="mut">What does the yellow word mean here?</p><div class="ar esent" lang="ar">${line(x)}</div><span class="tr">${esc(x.exTr)}</span></div>
     <div class="opts vqopts">${opts.map((o, i) => `<button class="opt pair-t${!done ? '' : o === x.en ? ' right' : i === r.pick ? ' wrong' : ''}" data-many="pick" data-i="${i}" ${done ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>
-    ${done ? `<div class="note vqwhy" role="status"><div><b>${ok ? 'Yes.' : `Here it means “${esc(x.en)}”.`}</b><p>${esc(x.exEn)}</p></div>${AL.parts.say(x.plain)}</div><div class="row pxbtns"><button class="btn p" data-many="next">${r.at + 1 < r.qs.length ? 'Next' : 'See how you did'}</button></div>` : ''}</div>`;
+    ${done ? `<div class="note vqwhy" role="status"><div><b>${ok ? 'Yes.' : `Here it means “${esc(x.en)}”.`}</b><p>${esc(x.exEn)}</p></div>${AL.parts.say(x.plain)}</div>${ok ? '' : AL.why.box({ q: `What does ${x.ar} (${x.tr}) mean in this sentence? ${x.plain}`, right: x.en, mine: opts[r.pick], about: `The sentence means: ${x.exEn}` })}<div class="row pxbtns"><button class="btn p" data-many="next">${r.at + 1 < r.qs.length ? 'Next' : 'See how you did'}</button></div>` : ''}</div>`;
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-many]'); if (!b || b.disabled) return; const a = b.dataset.many;
