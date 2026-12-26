@@ -113,7 +113,7 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
   check(asleep && gone.hidden >= 12 && gone.longest < 10000 && !gone.told.length, 'Listen on the go keeps its pace with the screen off');
   check(/ArabicLab:listen/.test(sh('dumpsys power')) && sh('dumpsys activity services').includes(`${PKG}/.Listen`), 'and Android knows it is playing');
   const said = () => p.evaluate(() => heard.length);
-  sh('input keyevent 127'); await wait(2500); let n0 = await said(); console.log('told:', JSON.stringify(await p.evaluate(() => told))); await wait(8000); check(await said() === n0, 'the headphones’ pause button pauses it');
+  sh('input keyevent 127'); await wait(2500); let n0 = await said(); console.log('told:', JSON.stringify(await p.evaluate(() => told))); if (!await p.evaluate(() => told.length)) console.log(sh('dumpsys media_session').slice(0, 5000), sh('logcat -d -t 3000 | grep -iE "MediaSession|media key" | tail -20; settings get secure user_setup_complete')); await wait(8000); check(await said() === n0, 'the headphones’ pause button pauses it');
   sh('input keyevent 126'); await wait(6000); check(await said() > n0, 'and the play button carries on');
   sh('input keyevent 224'); await wait(500); sh('wm dismiss-keyguard'); await wait(1500);
   sh('cmd statusbar expand-notifications'); await wait(2000); shot('14-listen-notification'); sh('cmd statusbar collapse'); await wait(1000);
@@ -137,6 +137,7 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
   sh(`settings put system user_rotation 0; am force-stop ${PKG}`); await wait(1000); p = await start();
   check(await until(isDark, 5), 'the app opens dark when the phone is dark'); shot('11-dark');
   const crash = sh('logcat -d -b crash'); if (crash.trim()) console.log(crash.slice(0, 6000));
-  check(/FATAL EXCEPTION/.test(crash) === false, 'nothing crashed');
+  /* Only this app's crashes: the emulator's own screen reader tool (uiautomator) sometimes falls over. */
+  check(!crash.includes(`Process: ${PKG}`), 'the app never crashed');
   process.exit();
 })().catch(e => { console.error(e); try { shot('failed'); fs.writeFileSync('shots/log.txt', sh('logcat -d -t 800')); } catch (_) { } process.exit(1); });
