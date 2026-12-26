@@ -131,8 +131,11 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
   await p.evaluate(() => { AL.E.applyPlacement(AL.D.UNITS.map(u => u.id)); location.hash = 'review'; }); await wait(600);
   await p.click('[data-a=speaking]'); await p.waitForSelector('#mic', { timeout: 5000 }).catch(() => { }); await wait(600); shot('8b-speaking');
   if (await p.$('#mic[data-a=listen]')) { await tap('#mic'); await wait(2500); shot('8c-listening'); console.log('listening says:', await p.innerText('#speak-tip')); await wait(8000); console.log('then:', await p.innerText('#speak-tip')); }
-  sh('input keyevent 4'); await wait(900); check(await p.evaluate(() => !!document.querySelector('.veil') && !!document.querySelector('#layer .run')), 'Back asks before leaving a lesson');
-  sh('input keyevent 4'); await wait(900);
+  /* Speaking practice can be left at once. A checkpoint can't be picked up again, so leaving one asks first. */
+  sh('input keyevent 4'); await wait(900); check(await p.evaluate(() => !document.querySelector('#layer .run') && !document.querySelector('.veil') && location.hash === '#review'), 'Back leaves a practice and stays in the app');
+  await p.evaluate(() => AL.L.start(AL.L.checkpoint('u6'))); await wait(900);
+  sh('input keyevent 4'); await wait(900); check(await p.evaluate(() => !!document.querySelector('.veil') && !!document.querySelector('#layer .run')), 'Back asks before leaving a checkpoint');
+  sh('input keyevent 4'); await wait(900); check(await p.evaluate(() => !document.querySelector('.veil') && !!document.querySelector('#layer .run')), 'Back again closes the question and keeps the checkpoint');
   sh('cmd uimode night yes'); await wait(2000); shot('9-dark');
   check(await p.evaluate(() => !!document.querySelector('#layer .run')), 'dark mode doesn’t restart the app in the middle of a lesson');
   const isDark = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).every(c => +c < 80));
