@@ -43,7 +43,6 @@ const full = () => ({
   log: [[NOW - DAY, 10, 'Read'], [NOW - MIN, -2, 'Missed']],
   pairStats: { n: 12, ok: 9 }, skills: { vocab: { n: 5, ok: 4, h: '11101', last: NOW } }, stories: { s1: { read: 80, listen: 60 } },
   cards: { 'في': { k: 1, t: NOW, f: '2026-12-19' } }, gaps: { 'g-uni': { 1: 83, 2: 50 } }, steps: { '2026-12-19': { words: 1, read: 1 } },
-  ears: { h: { n: 30, ok: 21, h: '1101', ms: 90000, t: NOW } }, retold: { 's-hello': { n: 2, t: NOW - DAY } },
   calls: [{ t: NOW - DAY, s: 'cafe', v: 'egy', secs: 140, n: 6, good: 'Clear greeting.', fixes: [{ said: 'انا يريد', ar: 'أَنَا أُرِيدُ', tr: 'anā urīdu', en: 'I want', why: 'I takes a-.' }] }], minute: { 'm-you': { n: 2, w: 14, t: NOW - DAY } }, shadow: { 's-hello': { n: 1, t: NOW - DAY } },
   ears: { h: { n: 30, ok: 21, h: '1101', ms: 90000, t: NOW } }, heard: { 'cafe-words': { n: 9, ok: 7, h: '110111011', lvl: 2, t: NOW } }, retold: { 's-hello': { n: 2, t: NOW - DAY } },
   mystery: { c: { 1: { w: ['bab', 'miftah'], s: ['0'], p: [0], z: 1, r: [0], g: 1, d: NOW - DAY }, 'bag.1': { w: ['haqiba'], s: ['0'] } }, x: { lp1: NOW - DAY }, h: { kufi: 7 }, l: { 0: 6 } },
