@@ -36,18 +36,14 @@ const begin = () => {
   if (r.ears) hear(r, r.turn); else if (E.canRecord()) E.recordTake((LONG + 3) * 1000).then(ok => { if (run === r) { r.take = ok; if (r.phase === 'after') draw(); } }).catch(() => { });
   draw(); window.scrollTo(0, 0);
 };
-/* Speech recognition may stop at a pause, so it is started again until the time is up. On claude.ai it lasts, and can only start from a press. */
+/* On claude.ai listening can only start from a press. */
 const hear = async (r, turn) => {
-  let tries = 0;
-  while (run === r && r.turn === turn && r.phase === 'on' && secs() > 1) {
-    const had = r.text, t0 = Date.now();
-    try {
-      const t = await E.listen(x => { if (r.turn !== turn || r.phase !== 'on') return; r.text = (had + ' ' + x).trim(); const h = $('#minheard'); if (h) h.textContent = r.text; }, null, { quiet: 0, wait: 0, max: secs() * 1000 });
-      if (r.turn !== turn) return; r.text = (had + ' ' + t).trim(); if (E.canReplay()) r.take = true;
-    } catch (e) { if (had || r.turn !== turn) break; r.ears = false; if (r.phase === 'on') draw(); break; }
-    if (Date.now() - t0 < 800 && ++tries > 4) break;   /* it won't stay on */
-  }
-  if (run === r && r.turn === turn && r.phase === 'after') draw();
+  const mine = () => run === r && r.turn === turn;
+  try {
+    const t = await E.hearFor(secs() * 1000, x => { if (!mine() || r.phase !== 'on') return; r.text = x; const h = $('#minheard'); if (h) h.textContent = x; }, () => mine() && r.phase === 'on');
+    if (!mine()) return; r.text = t; if (E.canReplay()) r.take = true;
+  } catch (e) { if (!mine()) return; r.ears = false; if (r.phase === 'on') draw(); }
+  if (mine() && r.phase === 'after') draw();
 };
 const end = () => {
   const r = run; if (!r || r.phase !== 'on') return; clearInterval(clock);

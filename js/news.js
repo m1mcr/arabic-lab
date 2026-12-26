@@ -5,6 +5,9 @@
 const E = AL.E, esc = E.esc, X = AL.news = {}, KEY = 'arabic-lab-news';
 /* on: the apps a feature is in, when it isn't in all of them. */
 const LIST = X.LIST = [
+  { id: '2026-12-26.4', title: 'See how far you’ve come', about: 'A check of your level every month.', items: [
+    { t: 'Monthly level check', d: 'Reading, listening, writing and speaking on things you haven’t seen, with your recordings kept so you can hear yourself change.', to: '#level' },
+  ] },
   { id: '2026-12-26.3', title: 'Lighter and sturdier', about: 'Less to load, and safer when something goes wrong.', items: [
     { t: 'Opens with less to load', d: 'Mysteries and other big parts wait until you open them.' },
     { t: 'Faster Qur’an search', d: 'The first search no longer reads the whole Qur’an, only the verses it shows.', to: '#search/mercy' },

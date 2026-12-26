@@ -140,7 +140,7 @@ const finish = () => {
 };
 
 /* ---------- the page ---------- */
-const FROM = { diary: 'your diary', call: 'a call', minute: 'a 60-second answer', talk: 'Talk' };
+const FROM = { diary: 'your diary', call: 'a call', minute: 'a 60-second answer', talk: 'Talk', level: 'a level check' };
 const strike = (w, r) => `<span class="fixpair"><s class="ar" lang="ar" dir="auto">${esc(w)}</s><span class="ar" lang="ar">${esc(r)}</span></span>`;
 const row = m => `<li class="mrow"><div><b>${esc(m.en || m.le)}</b><p class="mut">${AL.parts.mix(m.why)}</p><small class="mut">${esc(T[m.k].t)} · from ${FROM[m.f] || 'your practice'}${m.n > 1 ? ` · ${m.n} times` : ''}${isFixed(m) ? ' · put right' : ''} <button class="lnk" data-mk="drop" data-id="${m.id}">Not a mistake?</button></small></div>${m.w ? strike(m.w, m.r) : `<span class="ar">${esc(m.r)}</span>`}${AL.parts.say(m.r)}</li>`;
 let more = false;

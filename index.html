@@ -800,6 +800,14 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 .reptext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;margin:0;padding:14px 24px 18px;max-height:260px;overflow:auto;user-select:text}
 .repoffer{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh2)}
 @media(max-width:600px){.wr.chk{flex-wrap:wrap}}
+/* ---------- Monthly level check ---------- */
+.lvask .sq{margin-top:18px}.lvask .sq p{margin:0 0 8px}.lvask>.btn,.lvask>.row{margin-top:20px}.lvtext{font-size:clamp(23px,2.8vw,29px);line-height:2.1;text-align:start;margin:12px 0 4px;overflow-wrap:anywhere}
+.lvask textarea,.minute #lvtext{width:100%;margin-top:12px;font-family:var(--arf);font-size:23px;line-height:1.9}.lvask .kb{margin-top:14px}
+.lvrows{list-style:none;margin:0;padding:0}.lvrows li{display:grid;grid-template-columns:100px 170px minmax(0,1fr);align-items:center;gap:6px 20px;padding:14px 0;border-top:1px solid var(--line)}.lvrows li:first-child{border:0;padding-top:2px}.lvrows span,.lvrows small{display:block}.lvrows small{font-size:13.5px}
+.lvrows .lvdots{display:flex;gap:6px}.lvdots i{flex:1;height:10px;border-radius:5px;background:var(--pan);position:relative}.lvdots .on{background:var(--lapis2)}.lvdots .was::after,.lvkey{content:'';display:block;width:8px;height:8px;border-radius:50%;background:var(--orange)}.lvdots .was::after{position:absolute;left:calc(50% - 4px);top:14px}.lvkey{display:inline-block;margin-right:4px}
+.lvt{border-collapse:collapse;font-size:14px}.lvt th,.lvt td{padding:8px 14px 8px 0;text-align:start;font-weight:500;white-space:nowrap}.lvt tbody tr{border-top:1px solid var(--line)}.lvt tbody th{font-weight:700}
+.lvpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.lvpair.one{grid-template-columns:minmax(0,1fr)}.lvpair .over,.lvpair .mut{margin:0 0 6px}.lvafter{margin-bottom:20px}.lvafter.sage{background:var(--sage)}.lvafter .fold{margin-top:10px}
+@media(max-width:640px){.lvrows li{grid-template-columns:minmax(0,1fr) 150px}.lvrows li>div{grid-column:1/-1}.lvpair{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -888,6 +896,7 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 <script src="js/teacher.js"></script>
 <script src="js/search.js"></script>
 <script src="js/month.js"></script>
+<script src="js/level.js"></script>
 <script src="js/backups.js"></script>
 <script src="js/check.js"></script>
 <script src="js/news.js"></script>

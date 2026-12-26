@@ -227,6 +227,12 @@ E.merge = (o, { anyway } = {}) => {
     const m = (S[box] = S[box] || {})[k]; if (!m || v.t > m.t || (v.t === m.t && JSON.stringify(canon(v)) > JSON.stringify(canon(m)))) { put(S[box], k, v); if (box === 'mistakes') E.unfind('mistake:' + k); }
   }
   if (o.mistakes) E.trim('mistakes', MISTAKES_MAX);
+  /* Monthly level checks (js/level.js), by the day each was begun: the later answer for each part, and every text either device has shown. */
+  for (const [d, v] of Object.entries(o.levels || {})) {
+    const all = S.levels = S.levels || {}, m = all[d] || {}, r = Object.assign({}, m);
+    for (const k of ['r', 'l', 'w', 's', 'v']) if (v[k] && (!m[k] || v[k].t > m[k].t || (v[k].t === m[k].t && JSON.stringify(canon(v[k])) > JSON.stringify(canon(m[k]))))) r[k] = v[k];
+    const x = [...new Set([...(m.x || []), ...(v.x || [])])].sort(); if (x.length) r.x = x; put(all, d, r);
+  }
   if (o.skipPlace) put(S, 'skipPlace', true);
   if (o.placement && (!S.placement || o.placement.at > S.placement.at)) put(S, 'placement', o.placement);
   if ((o.t || 0) > (S.t || 0)) { if (o.settings) put(S, 'settings', Object.assign({}, S.settings, o.settings)); S.t = o.t; }
@@ -775,6 +781,19 @@ E.listen = (onPartial, onState, opts) => new Promise((resolve, reject) => {
   arm(opts ? opts.wait : 10000); if (opts && opts.max) last = setTimeout(me.finish, opts.max);
 });
 
+/* Listens for up to ms, starting again when recognition stops at a pause, for as long as alive() is true. Calls back with everything so far, and resolves with it.
+   Rejects if it couldn't listen at all. */
+E.hearFor = async (ms, onText, alive) => {
+  const until = Date.now() + ms; let text = '', tries = 0;
+  while (alive() && until - Date.now() > 1000) {
+    const had = text, t0 = Date.now(), join = t => (had + ' ' + t).trim();
+    try { text = join(await E.listen(t => onText(join(t)), null, { quiet: 0, wait: 0, max: until - Date.now() })); onText(text); }
+    catch (e) { if (had) break; throw e; }
+    if (Date.now() - t0 < 800 && ++tries > 4) break;   /* it won't stay on */
+  }
+  return text;
+};
+
 /* ---------- hearing yourself ----------
    The Mac app keeps the last attempt while it listens. Where there is no speech recognition (Windows, browsers), or it doesn't
    keep the attempt (Android), the page records instead.
@@ -810,6 +829,10 @@ E.recordTake = async (max = 10000, onStart) => {
   });
 };
 E.stopTake = () => { if (rec) rec.stop(); };
+/* The last recording as a file to keep (js/level-run.js). The Mac app hands its own over, from the build that has dictation.take. */
+E.canKeepTake = () => { try { return !!window.indexedDB && (E.canRecord() || !!(dict && dict.record && dict.take)); } catch (e) { return false; } };
+E.takeBlob = async () => dict && dict.take ? dict.take() : blob;
+E.playBlob = async b => { const url = URL.createObjectURL(b), a = await E.playUrl(url); if (!a) { URL.revokeObjectURL(url); return false; } a.addEventListener('ended', () => URL.revokeObjectURL(url)); return true; };
 E.replay = async () => {
   quiet();
   try { if (E.canReplay()) return await dict.replay(); if (!take) return false; player = new Audio(take); await player.play(); return true; } catch (e) { return false; }

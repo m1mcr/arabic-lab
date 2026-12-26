@@ -160,7 +160,7 @@ let shim = """
   window.__alSpeech = d => { if (d.text != null) (d.final ? L.f : L.p).forEach(cb => cb({ text: d.text })); if (d.ended) L.s.forEach(cb => cb({ state: 'idle' })); if (d.started) L.s.forEach(cb => cb({ state: 'listening' })); if (d.voice && d.n === V.n) V.s.forEach(cb => cb({ state: d.voice })); };
   const dictation = { start: async () => { const r = await H.speech.postMessage({ op: 'start' }); if (r !== true) { const e = new Error(r || 'failed'); e.code = 'not_granted'; throw e; } window.__alSpeech({ started: true }); },
     stop: async () => { await H.speech.postMessage({ op: 'stop' }); }, replay: (o = {}) => H.speech.postMessage({ op: 'replay', from: o.from || 0, over: !!o.over }),
-    record: async () => { const r = await H.speech.postMessage({ op: 'record' }); if (r !== true) { const e = new Error(r || 'failed'); e.code = 'not_granted'; throw e; } }, onPartial: cb => L.p.push(cb), onFinal: cb => L.f.push(cb), onState: cb => L.s.push(cb) };
+    record: async () => { const r = await H.speech.postMessage({ op: 'record' }); if (r !== true) { const e = new Error(r || 'failed'); e.code = 'not_granted'; throw e; } }, take: async () => { const r = await H.speech.postMessage({ op: 'take' }); return r ? new Blob([Uint8Array.from(atob(r.data), c => c.charCodeAt(0))], { type: r.type }) : null; }, onPartial: cb => L.p.push(cb), onFinal: cb => L.f.push(cb), onState: cb => L.s.push(cb) };
   // speak() answers once the voice has been asked to start. onState says when it is heard ('speaking') and when it has ended ('idle'); n leaves out word of an earlier line.
   const V = { n: 0, s: [] };
   const tts = { speak: async (text, o = {}) => { await H.speech.postMessage({ op: 'say', text: String(text), rate: o.rate || 1, voice: o.voice || '', lang: o.language || 'ar', n: ++V.n }); },
@@ -299,6 +299,21 @@ final class SpeechBridge: NSObject, WKScriptMessageHandlerWithReply, AVSpeechSyn
             player = try? AVAudioPlayer(contentsOf: take)
             if let p = player, let from = body["from"] as? Double, from > 0 { p.currentTime = min(from, p.duration) }
             return replyHandler(player?.play() ?? false, nil)
+        }
+        // The last recording as a small file, for the monthly level check, which keeps one each month (js/level-run.js).
+        if op == "take" {
+            let small = FileManager.default.temporaryDirectory.appendingPathComponent("arabic-lab-take.m4a")
+            try? FileManager.default.removeItem(at: small)
+            guard let export = AVAssetExportSession(asset: AVURLAsset(url: take), presetName: AVAssetExportPresetAppleM4A) else { return replyHandler(false, nil) }
+            export.outputURL = small; export.outputFileType = .m4a
+            export.exportAsynchronously {
+                let data = try? Data(contentsOf: small)
+                try? FileManager.default.removeItem(at: small)
+                DispatchQueue.main.async {
+                    if let d = data, !d.isEmpty { replyHandler(["type": "audio/mp4", "data": d.base64EncodedString()], nil) } else { replyHandler(false, nil) }
+                }
+            }
+            return
         }
         if op == "stop" { finishAudio(); return replyHandler(true, nil) }
         // Records without recognising anything, while the page plays something to speak along with.
