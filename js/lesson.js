@@ -210,10 +210,50 @@ const match = () => {
 /* Easier or harder, from the buttons or from one question ("Show choices"). The question on show changes at once, if it can. */
 const reask = to => { const st = cur(), t = L.typeAt(st.it, to, R.mode); if (t === st.type) return false; const { it, mode, again } = st; R.steps[R.i] = { kind: 'q', it, mode, again, type: t, stage: to }; return true; };
 
+/* ---------- leaving halfway ----------
+   A lesson, practice round or review that was left (or cut off when the app closed) is kept on this device, outside the progress, and goes on from the same
+   question. What was answered is already saved with each answer. Tests are never kept, because the break could be spent looking things up. */
+const LEFT = 'arabic-lab-left', KEEP = 3, DAYS = 7;
+const keptAll = () => { try { const x = JSON.parse(localStorage.getItem(LEFT) || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } };
+const keep = list => { try { if (list.length) localStorage.setItem(LEFT, JSON.stringify(list.slice(0, KEEP))); else localStorage.removeItem(LEFT); } catch (e) { } };
+const sessKey = s => [s.mode, s.unit || '', s.title, s.kind || '', s.easy ? 'easy' : ''].join('|');
+const canKeep = s => ['lesson', 'practice', 'review'].includes(s.mode) && s.steps.every(x => x.kind === 'intro' || (x.it && E.item(x.it.id) === x.it));
+/* A review belongs to its day: tomorrow's asks for the same words anyway. */
+const fresh = x => x && x.key && Array.isArray(x.steps) && (x.mode === 'review' ? x.day === E.today() : E.addDays(x.day, DAYS) >= E.today());
+const IDS = ['mistakes', 'kept', 'up'], PLAIN = ['title', 'mode', 'unit', 'limit', 'kind', 'easy', 'aloud', 'newIds', 'right', 'wrong', 'pts', 'graded', 'recent', 'again', 'lastType'];
+const pack = () => {
+  const at = R.i + (R.state === 'shown' ? 1 : 0), o = { key: sessKey(R), day: E.today(), t: Date.now(), i: at };
+  for (const k of PLAIN) if (R[k] !== undefined) o[k] = R[k]; for (const k of IDS) o[k] = R[k].map(x => x.id);
+  o.steps = R.steps.map(x => x.kind === 'intro' ? { k: 'intro', u: x.u.id } : { k: x.kind, id: x.it.id, ...(x.kind === 'q' ? { type: x.type, mode: x.mode, again: x.again, helped: x.helped } : {}) });
+  return o;
+};
+const unpack = o => {
+  const s = { left: true, i: o.i }, items = a => (a || []).map(E.item).filter(Boolean); for (const k of PLAIN) if (o[k] !== undefined) s[k] = o[k]; for (const k of IDS) s[k] = items(o[k]);
+  const steps = o.steps.map(x => x.k === 'intro' ? E.unit(x.u) && { kind: 'intro', u: E.unit(x.u) } : E.item(x.id) && { kind: x.k, it: E.item(x.id), ...(x.k === 'q' ? { type: x.type, mode: x.mode, again: x.again, helped: x.helped } : {}) });
+  /* A word that has gone since (a mistake taken back) is left out, and in a review so is one answered elsewhere in the meantime. */
+  const gone = x => !x || (o.mode === 'review' && x.kind === 'q' && !x.again && ((E.rec(x.it.id) || {}).last || 0) > o.t);
+  s.i = steps.slice(0, o.i).filter(Boolean).length; s.steps = [...steps.slice(0, o.i).filter(Boolean), ...steps.slice(o.i).filter(x => !gone(x))];
+  return s;
+};
+const drop = key => { const all = keptAll(), left = all.filter(x => x.key !== key); if (left.length !== all.length) keep(left); };
+const keepPlace = () => {
+  if (!R || !canKeep(R)) return false; const o = pack(); if (!o.i || o.i >= o.steps.length) { drop(o.key); return false; }
+  keep([o, ...keptAll().filter(x => x.key !== o.key && fresh(x))]); return true;
+};
+/* What was left unfinished, newest first: { key, title, mode, unit, left: questions still to come }. */
+L.unfinished = () => keptAll().filter(fresh).map(x => ({ key: x.key, title: x.title, mode: x.mode, unit: x.unit, left: x.steps.slice(x.i).filter(s => s.k === 'q').length }));
+L.carryOn = key => { const o = keptAll().find(x => x.key === key && fresh(x)); if (o) begin(unpack(o)); return !!o; };
+L.letGo = drop;
+
 const PTS = { lesson: 10, practice: 6, review: 8, check: 0 };
+/* Starting what was left halfway goes on from there. */
 L.start = sess => {
+  const o = sess.steps.length && keptAll().find(x => x.key === sessKey(sess) && fresh(x)), s = o && unpack(o);
+  if (s && s.i < s.steps.length) { begin(s); AL.toast('Carrying on from where you left it.'); } else begin(sess);
+};
+const begin = sess => {
   if (!sess.steps.length) { AL.toast(sess.mode === 'review' ? 'Nothing is due. Come back tomorrow, or learn something new.' : 'Nothing to practise here yet.'); return; }
-  R = Object.assign({ i: 0, right: 0, wrong: 0, pts: 0, graded: 0, state: 'ask', answer: null, shownAt: 0, mistakes: [], hinted: false, tries: 0, recent: [], kept: [], up: [] }, sess);
+  R = Object.assign({ i: 0, right: 0, wrong: 0, pts: 0, graded: 0, state: 'ask', answer: null, shownAt: 0, mistakes: [], hinted: false, tries: 0, recent: [], kept: [], up: [], undo: null }, sess);
   E.initTTS(); E.initDictation();
   draw();
 };
@@ -369,17 +409,18 @@ function foot(st) {
   const right = st.type === 'pair' ? st.target : it;
   const from = st.type === 'root-of' ? `<small>From <span class="ar" style="font-size:22px">${esc(it.root)}</span> ${esc(it.core)}</small>` : '';
   const msg = R.answer === 'fast' ? '<span>Too fast to have read it, so it doesn’t count.</span>' : ok ? `${I('ok')}<span>${E.shuffle(['Correct', 'Well done', 'Excellent', 'Spot on', 'أَحْسَنْتَ'])[0]}${from}${ok && it.why ? `<small>${esc(it.why)}</small>` : `<small>${esc(R.next || '')}</small>`}</span>` : `${I('x')}<span>Not quite<small>Answer: <span class="ar" style="font-size:22px">${esc(it.form || right.ar)}</span> ${it.form ? '' : `${esc(right.tr)}${right.tr ? ' · ' : ''}${esc(right.en)}`}</small>${it.why ? `<small>${esc(it.why)}</small>` : ''}${from}</span>`;
-  return `<div class="runin"><div class="fb">${msg}</div><button class="btn ${ok ? 'p' : 'b'}" data-a="next">Continue</button></div>`;
+  return `<div class="runin"><div class="fb">${msg}</div><div class="row">${L.canUndo() ? `<button class="btn undo" data-a="undo" title="Tapped the wrong one? Take the answer back">${I('back')} Undo</button>` : ''}<button class="btn ${ok ? 'p' : 'b'}" data-a="next">Continue</button></div></div>`;
 }
 
 function draw() {
   E.stopTake();
   if (!R) { layer().innerHTML = ''; return; }
   if (R.i >= R.steps.length) return finish();
-  match(); const st = cur(); if (!st.shownAt) st.shownAt = Date.now();
+  match(); const st = cur(), isNew = !st.shownAt; if (isNew) st.shownAt = Date.now();
+  if (isNew || R.state === 'shown') keepPlace();
   const pct = R.mode === 'place' ? Math.round(100 * (R.place.li + (R.steps.filter(x => x.lvl === (D.PLACEMENT[R.place.li] || {}).id && x.answered).length / 5)) / D.PLACEMENT.length) : Math.round(100 * R.i / R.steps.length);
-  layer().innerHTML = `<div class="run" role="dialog" aria-label="${esc(R.title)}">
-    <div class="runh"><button class="btn sm" data-a="quit" aria-label="Leave">${I('x')}</button><div class="bar" aria-label="Progress"><i style="width:${pct}%"></i></div>${adapts() ? `<div class="lift" role="group" aria-label="How hard the questions are"><button class="btn sm" data-a="lift" data-v="-1" ${lift() < 0 ? 'disabled' : ''}>Easier</button><button class="btn sm" data-a="lift" data-v="1" ${lift() > 0 ? 'disabled' : ''}>Harder</button></div>` : ''}</div>
+  layer().innerHTML = `<div class="run${isNew ? ' new' : ''}" role="dialog" aria-label="${esc(R.title)}">
+    <div class="runh"><button class="btn sm" data-a="quit" aria-label="Leave">${I('x')}</button>${AL.day ? AL.day.tag() : ''}<div class="bar" aria-label="Progress"><i style="width:${pct}%"></i></div>${adapts() ? `<div class="lift" role="group" aria-label="How hard the questions are"><button class="btn sm" data-a="lift" data-v="-1" ${lift() < 0 ? 'disabled' : ''}>Easier</button><button class="btn sm" data-a="lift" data-v="1" ${lift() > 0 ? 'disabled' : ''}>Harder</button></div>` : ''}${AL.focus ? AL.focus.button() : ''}</div>
     <div class="runb"><div class="runin" id="rbody">${body(st)}</div></div>
     <div class="runf ${R.state === 'shown' && st.kind === 'q' ? (R.answer === true ? 'ok' : 'bad') : ''}" id="rfoot">${foot(st)}</div></div>`;
   if (R.state === 'ask' && st.kind === 'q' && ['hear', 'hear-letter', 'hear-mark', 'pair'].includes(st.type) && !st.played) { st.played = true; setTimeout(() => E.say(st.type === 'pair' ? st.target.ar : sayText(st.it)), 250); }
@@ -389,6 +430,21 @@ function draw() {
   const f = layer().querySelector('.runb'); if (f) f.scrollTop = 0;
 }
 
+/* ---------- taking an answer back ----------
+   For a tap on the wrong button. The progress goes back to what it was before the answer. A card the learner marks themselves is simply marked again; any other
+   question has shown its answer by then, so the word comes back a few questions later instead. */
+const remember = st => {
+  const back = E.before(st.it.id), copy = {}; for (const k of ['steps', 'mistakes', 'recent', 'kept', 'up']) copy[k] = R[k].slice(); for (const k of ['i', 'right', 'wrong', 'pts', 'graded', 'lastType']) copy[k] = R[k]; copy.again = Object.assign({}, R.again);
+  return () => {
+    back(); Object.assign(R, copy, { state: 'ask', answer: null, undo: null, tries: 0 });
+    if (st.type === 'card') { st.open = true; st.shownAt = Date.now(); }
+    else { R.steps.splice(R.i, 1); R.steps.splice(Math.min(R.steps.length, R.i + 4), 0, { kind: 'q', it: st.it, type: adapts() ? null : R.mode === 'lesson' ? L.question(st.it, null, 'lesson').type : st.type, mode: R.mode, again: st.again }); }
+    E.save();
+  };
+};
+L.canUndo = () => !!(R && R.undo && R.state === 'shown');
+L.undo = () => { if (!L.canUndo()) return false; const st = cur(), card = st.type === 'card'; R.undo(); draw(); AL.toast(card ? 'Taken back. Mark it again.' : 'Taken back. It comes up again soon.'); return true; };
+
 const SKILL_OF = { 'letter-sound': 'script', form: 'script', 'in-word': 'script', 'mark-tr': 'script', hear: 'listening', 'hear-letter': 'listening', 'hear-mark': 'listening', pair: 'listening', speak: 'speaking', spell: 'writing', order: 'writing', dict: 'writing', type: 'writing', card: 'vocab', ending: 'reading', many: 'reading', gap: 'reading', ask: 'vocab', 'ar-en': 'vocab', 'en-ar': 'vocab', pattern: 'vocab' };
 const HOW = { spell: 'build', order: 'build', dict: 'hear', type: 'type', speak: 'say', card: 'card' };
 const inDays = n => n < 1 ? 'Back later today' : n === 1 ? 'Back tomorrow' : `Back in ${n} days`;
@@ -396,7 +452,8 @@ function grade(ok, extra = 0) {
   const st = cur(); if (!st || st.answered) return; const it = st.it;
   if (R.mode === 'place') { st.answered = true; if (ok) { R.right++; R.place.got[st.lvl] = (R.place.got[st.lvl] || 0) + 1; } else R.wrong++; R.answer = ok; R.state = 'shown'; R.lastPts = 0; placeAdvance(); return draw(); } const fast = Date.now() - st.shownAt < 700 && !['speak', 'spell', 'card'].includes(st.type);
   if (fast && R.mode !== 'review') { E.S().fast = (E.S().fast || 0) + 1; R.answer = 'fast'; R.lastPts = 0; R.state = 'shown'; R.wrong++; return draw(); }
-  R.answer = ok; R.state = 'shown'; R.graded++;
+  if (R.mode !== 'check') R.undo = remember(st);
+  R.answer = ok; R.state = 'shown'; R.graded++; if (AL.feel) AL.feel[ok ? 'right' : 'wrong']();
   let p = 0;
   if (R.mode === 'check') { if (ok) R.right++; else { R.wrong++; R.mistakes.push(it); } }
   else {
@@ -426,8 +483,10 @@ L.onClick = async e => {
   const a = b.dataset.a, st = cur();
   if (a === 'say') { E.initTTS(); const ok = await E.say(b.dataset.t, !!b.dataset.slow); if (!ok) AL.toast(AL.noVoice()); return true; }
   if (a === 'quit' && R.mode === 'place') { const done = R.place.passed.length; AL.modal('Stop the test?', `<p>${done ? 'You will be placed on what you have passed so far.' : 'You will start from the first unit. You can take the test later from Me → Settings.'}</p>`, [{ l: 'Keep going' }, { l: 'Stop here', c: 'b', fn: () => { R.steps.length = R.i; R.i = R.steps.length; draw(); } }]); return true; }
-  if (a === 'quit') { AL.modal('Leave this ' + (R.mode === 'check' ? 'checkpoint' : 'session') + '?', `<p>What you have answered so far is saved. ${R.mode === 'check' ? 'The checkpoint won’t count.' : ''}</p>`, [{ l: 'Keep going' }, { l: 'Leave', c: 'b', fn: () => { R = null; draw(); AL.render(); } }]); return true; }
-  if (a === 'next') { if (st.kind === 'teach') E.learn(st.it.id); R.i++; R.state = 'ask'; R.answer = null; R.tries = 0; draw(); return true; }
+  if (a === 'undo') { L.undo(); return true; }
+  if (a === 'quit' && canKeep(R)) { const kept = keepPlace(); R = null; E.quiet(); draw(); if (AL.day) AL.day.stop(); AL.render(); if (kept) AL.toast('Your place is kept. Pick it up from Path.'); return true; }
+  if (a === 'quit') { AL.modal('Leave this ' + (R.mode === 'check' ? 'checkpoint' : 'session') + '?', `<p>What you have answered so far is saved. ${R.mode === 'check' ? 'The checkpoint won’t count.' : ''}</p>`, [{ l: 'Keep going' }, { l: 'Leave', c: 'b', fn: () => { R = null; draw(); if (AL.day) AL.day.stop(); AL.render(); } }]); return true; }
+  if (a === 'next') { if (st.kind === 'teach') E.learn(st.it.id); R.i++; R.undo = null; R.state = 'ask'; R.answer = null; R.tries = 0; draw(); return true; }
   if (a === 'dunno' && R.mode === 'place' && R.state === 'ask') { st.shownAt = 0; grade(false); return true; }
   if (a === 'turn') { st.open = true; document.getElementById('rbody').innerHTML = body(st); document.getElementById('rfoot').innerHTML = foot(st); const y = layer().querySelector('[data-a=cardyes]'); if (y) y.focus(); return true; }
   if (a === 'cardyes' || a === 'cardno') { grade(a === 'cardyes'); return true; }
@@ -470,7 +529,7 @@ L.onClick = async e => {
     b.classList.remove('on'); document.getElementById('hearme').innerHTML = hearMe(st); return true;
   }
   if (a === 'skipspeak') { if (adapts() && !R.aloud) { reask(0); } else R.steps.splice(R.i, 1); R.state = 'ask'; draw(); return true; }
-  if (a === 'selfok') { E.S().selfSpeak = (E.S().selfSpeak || 0) + 1; const st2 = cur(); st2.shownAt = 0; R.answer = true; R.state = 'shown'; R.right++; R.graded++; const p = R.mode === 'check' ? 0 : 5; if (p) { E.award(p, 'Spoke: ' + st.it.en); R.pts += p; } R.lastPts = p; R.recent.push(true); R.lastType = 'speak'; E.grade(st.it.id, true, { how: 'say' }); R.next = ''; E.save(); draw(); return true; }
+  if (a === 'selfok') { E.S().selfSpeak = (E.S().selfSpeak || 0) + 1; const st2 = cur(); st2.shownAt = 0; if (AL.feel) AL.feel.right(); R.answer = true; R.state = 'shown'; R.right++; R.graded++; const p = R.mode === 'check' ? 0 : 5; if (p) { E.award(p, 'Spoke: ' + st.it.en); R.pts += p; } R.lastPts = p; R.recent.push(true); R.lastType = 'speak'; E.grade(st.it.id, true, { how: 'say' }); R.next = ''; E.save(); draw(); return true; }
   if (a === 'listen') {
     const mic = document.getElementById('mic'), heard = document.getElementById('heard'), tip = document.getElementById('speak-tip');
     if (mic.classList.contains('on')) { E.stopListening(); return true; }
@@ -522,7 +581,7 @@ function finishPlace(r) {
   draw();
 }
 function finish() {
-  const r = R; R = null;
+  const r = R; R = null; drop(sessKey(r)); if (AL.feel) AL.feel.done();
   const total = r.right + r.wrong; const pct = total ? Math.round(100 * r.right / total) : 0;
   const S = E.S(); let extra = '';
   if (r.mode === 'place') return finishPlace(r);
@@ -563,7 +622,7 @@ function finish() {
      ${r.up.length ? `<p class="mut" style="margin:12px 0 0">Learned means right on three separate days: ${r.up.slice(0, 6).map(x => `<span class="ar" style="font-size:20px">${esc(x.ar)}</span> ${esc(x.en)}`).join(' · ')}</p>` : ''}
      ${miss.length ? `<h4 style="margin-top:16px">To review</h4><div class="chips">${miss.map(x => `<span class="pill"><span class="ar" style="font-size:20px">${esc(x.ar)}</span> ${esc(x.en)}</span>`).join('')}</div>` : ''}
      ${badges.length ? `<h4 style="margin-top:16px">New badge${badges.length > 1 ? 's' : ''}</h4><div class="chips">${badges.map(b => `<span class="pill s">${esc(b.t)}</span>`).join('')}</div>` : ''}`,
-    more);
+    AL.day ? AL.day.after(more) : more);
   draw();
 }
 

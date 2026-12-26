@@ -9,7 +9,7 @@ An Arabic course for English speakers that goes from the alphabet to early B1. Y
   - **Talk partner:** runs on Claude with your own Anthropic API key (AI menu → Set Anthropic API Key; stored in Keychain), or with no key on Apple's on-device model (macOS 26+ with Apple Intelligence on). The on-device model's Arabic is noticeably weaker.
   - **Speaking:** macOS Arabic speech recognition (asks for microphone and speech permission the first time). After each try, Hear yourself plays your last attempt back; it is a temporary file on the Mac, replaced each time. Audio uses real recordings where there are some, and the Mac's Arabic voice for the rest.
   - **Where progress is saved:** Me → Settings → Choose where to save (also on the welcome screen). Stay a guest and keep it only on this Mac, or pick iCloud Drive or Google Drive and choose the same one on each Mac. The app uses the drives already signed in on the Mac, so it has no sign-in of its own. It keeps `Arabic lab progress.json` in an `Arabic lab` folder there and merges it when it opens or comes to the front. Sync → Choose Sync Folder… picks any other folder.
-  - **Releasing:** `./macapp/release.sh` builds the app and DMG on a Mac, publishes the next `build-N` release and installs it locally (needs Apple's command line tools and the `gh` CLI). GitHub Actions doesn't start Mac runners for this account, so `.github/workflows/mac-app.yml` only runs when started by hand.
+  - **Releasing:** a merge to `main` publishes the next version by itself (`.github/workflows/release.yml`), unless the Mac app's own Swift code has changed. Then the workflow says so, and `./macapp/release.sh` has to be run on a Mac: it builds the app and DMG on a Mac, publishes the next `build-N` release and installs it locally (needs Apple's command line tools and the `gh` CLI). GitHub Actions doesn't start Mac runners for this account, so `.github/workflows/mac-app.yml` only runs when started by hand.
   - **Build it yourself:** `./macapp/build.sh`, then `./macapp/dmg.sh` for a disk image.
 
 ### Windows and Android
@@ -29,7 +29,7 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 | Talk partner | Your API key, or Apple's on-device AI | Your API key | Your API key |
 | Saves to | iCloud Drive, Google Drive, any folder | iCloud Drive, Google Drive, OneDrive, Dropbox, any folder | A file in Google Drive or on the phone |
 
-**How they are released:** `./macapp/release.sh` publishes the Mac app as before. Publishing starts `.github/workflows/apps.yml`, which builds the other two from the same commit and adds them to that release. If one fails, run that workflow by hand with the release's tag. Android updates must all be signed with one key: `./androidapp/make-key.sh` makes it once on the Mac and stores it in `~/Documents/Arabic lab Android key` and in GitHub's secrets, never in this repository.
+**How they are released:** together with the Mac app, by the same merge or the same `./macapp/release.sh`. Either one starts `.github/workflows/apps.yml`, which builds the other two from the same commit and adds them to that release. If one fails, run that workflow by hand with the release's tag. Android updates must all be signed with one key: `./androidapp/make-key.sh` makes it once on the Mac and stores it in `~/Documents/Arabic lab Android key` and in GitHub's secrets, never in this repository.
 
 ## What's in it
 
@@ -37,6 +37,7 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 - **Trunk, 28 units (Fuṣḥā):** script and sounds (1–5), first conversations, roots, the order the textbooks share (6–18), then A2–B1 (19–28: time, plans, kāna/lam, linking, verb forms II–X, signs, work and study, news, conversation, verbal nouns).
 - **Branches:** A prayer and Qur'an, B Egyptian (main dialect, 5 units), C Levantine (2 units), D the body and the clinic.
 - **Question types:** read, listen, letter shapes, spell with tiles, build the sentence, dictation (on-screen Arabic keyboard), say it aloud (in every unit from Unit 6; `SAY` in `js/data.js` lists which items, and new ones go there), checkpoints at 80%.
+- **Start today** (on Path): one button runs the day's plan, one task after another. A lesson or review left halfway goes on from the same question, a wrong tap can be undone, and focus mode (F) leaves only the question on the screen. Soft sounds and small animations can be turned off in Settings.
 - **Three steps** (in the main menu): a short daily round of common words, easy Arabic and speaking, set to your own pace: what you are learning for (the Qur’an, conversation or both), minutes a day, what you like most, a word goal and a deadline, with the words a day worked out from them. Work done elsewhere in the app counts towards it. The plan and what to do alongside it have their own pages, and the Qur'an round is in the Qur'an section. Once a week it looks back and offers to keep the plan, make it lighter or do more.
 - **Learning engine:** works out how many new words a day fit your time and memory from your own answers, plans each day, shares it between everyday and Qur'anic Arabic as you choose, and adjusts once a week (by itself, only when you agree, or not at all). It is statistics that run on the device, not a neural network, and it shows how close its guesses came.
 - **Review:** one schedule for every kind of word (1, 3, 7, 16, 35, 90 days, fitted to your own memory after 300 reviews), questions that move from choices to typing and saying and follow how you are doing, Daily 5, dictation drill, speaking practice, ear training on sound pairs. Its second tab is the teacher review sheet (fill it in on the page, or in a downloaded PDF or Excel file that can be loaded back; the Mac app can also update the loaded file).
@@ -59,13 +60,17 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 |---|---|
 | `index.html` | Page shell and all CSS (cream hybrid theme, dark mode) |
 | `js/data.js` | All course content: letters, vocab by unit (`VOCAB`), `UNITS`, `PLACEMENT`, stories, grammar, verb tables, roots, sound pairs, phrasebook, register ladder, weak verbs |
-| `js/freq.js` | `AL_FREQ`: 10,000 news words by frequency (see `FREQUENCY-SOURCES.md` for licences) |
-| `js/review.js` | `AL_REVIEW`: the native-speaker review sheet, as rows to read and as the Excel file to download |
+| `js/load.js` | Loads the big files the app can open without (`js/review.js`, `js/freq-rest.js`), and what a link needs before it is pressed |
+| `js/draw.js` | `AL.draw`: draws a page again by changing only what differs |
+| `js/freq.js`, `js/freq-rest.js` | `AL_FREQ`: 10,000 news words by frequency, the first 2,000 and the rest (see `FREQUENCY-SOURCES.md` for licences) |
+| `js/review.js` | `AL_REVIEW`: the native-speaker review sheet, as rows to read and as the Excel file to download; loaded when Teacher review or Talk opens |
 | `js/review-pdf.js` | The same sheet as a fillable PDF; loaded only when it is downloaded |
 | `js/review-files.js` | Puts review answers into the PDF and Excel files, and reads them back |
 | `js/pdf-lib.min.js`, `js/fflate.min.js` | Outside libraries (MIT) for those files; loaded only when needed |
 | `js/engine.js` | State, storage and sync, the one review schedule and its timing, points, skills, audio and speech helpers |
 | `js/coach.js` | The learning engine: the pace, the weekly check-in and today's plan |
+| `js/day.js` | The Start button: running today's plan from the first task to the last, and the bar at the top while it does |
+| `js/feel.js` | Soft sounds, small animations and focus mode |
 | `js/saving.js` | Choosing where progress is saved (this device, a cloud drive or the Claude account) |
 | `js/meaning.js` | The English for an Arabic word you point at, or a phrase or verses you select. Words that only appear inside phrases are in `WORDS` in `js/data.js` |
 | `js/quran.js`, `js/quran/` | The Qur'an reader, and its texts: one file for each surah, loaded when it is opened. Made by `tools/quran/` from published sources (see `QURAN-SOURCES.md`); not to be edited by hand |
@@ -114,7 +119,7 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 | `windowsapp/` | Windows app: `Program.cs` (C#, .NET Framework 4.8 and WebView2, both part of Windows), installer script, icon |
 | `androidapp/` | Android app: `src/MainActivity.java` (plain Android, no libraries), `src/Listen.java` (Listen on the go with the screen off), build and signing-key scripts |
 | `shared/shim.js` | The page's side of the Windows and Android apps: `window.claude`, as the Mac app's `Shared.swift` gives it |
-| `macapp/` | Mac app: `main.swift` (window, menus, updates, sync folder), `Shared.swift` (Claude or on-device AI, Arabic speech, the `window.claude` shim), build and DMG scripts, icon |
+| `macapp/` | Mac app: `main.swift` (window, menus, sync folder), `Update.swift` (one-click updates), `Backups.swift` (copies of the progress), `Shared.swift` (Claude or on-device AI, Arabic speech, the `window.claude` shim), build and DMG scripts, icon |
 | `js/similar.js`, `js/tajweed.js`, `js/pray.js` | Similar verses, tajweed colours in the reader, and the prayer line by line; the data is in `js/quran/similar.js` and `js/quran/tajweed.js` |
 
 ## Tests

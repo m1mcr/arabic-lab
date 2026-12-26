@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#faf7f0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="alternate" id="webfonts">
+<script src="js/report.js"></script>
 <script src="js/look.js"></script>
 <style>
 :root{color-scheme:light dark;
@@ -652,6 +653,10 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 /* The blocks of the Library and the Qur'an section, a row always filled */
 .lib{display:flex;flex-wrap:wrap;gap:12px}.lib>*{flex:1 1 calc((100% - 12px*(var(--n) - 1))/var(--n) - 1px)}.lib>div{display:flex}.lib>div>*{flex:1}
 .libcard{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:2px 10px;padding:16px 18px}.libcard b{align-self:center;font-size:16px;line-height:1.3}.libcard .ar{margin:0;font-size:24px;line-height:1.5}.libcard .mut{grid-column:1/-1;font-size:13.5px;line-height:1.4}
+/* The Library: used last, pinned, and arranging it (js/around.js) */
+.lately{display:flex;align-items:center;gap:8px;margin:-8px 0 20px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-size:14px}.lately>*{flex:none}.lately .pill{color:inherit;text-decoration:none}.lately .pill:hover{background:var(--pan2)}.hidn{margin-top:22px}
+.lib>.toolc{display:grid}.toolc-b{grid-column:1/-1;display:flex;gap:6px;margin-top:6px}.toolc-b .btn{flex:1;padding-inline:8px}.libcard.toolc .btn[aria-pressed=true]{background:var(--lapis)!important;color:#fff}.libcard.toolc.off{background:none}.libcard.toolc.off :is(b,.ar){opacity:.55}.libcard.toolc:hover{border-color:transparent}
+.kbds{width:100%;margin-bottom:18px;border-collapse:collapse}.kbds td{padding:7px 0;border-top:1px solid var(--soft)}.kbds tr:first-child td{border:0}.kbds td+td{text-align:right;white-space:nowrap}kbd{display:inline-block;min-width:28px;padding:2px 8px;border-radius:7px;background:var(--pan);font:600 13px/1.6 var(--uif);text-align:center}
 /* Lists that open: shelves of stories, the learning engine's working */
 .shelves{display:grid;gap:10px;margin-top:28px}.shelves .shelf{margin:0}.tidy .shelves .shelf{margin:0}.shelf summary b{font-size:17px}.shelf-in{padding:4px 22px 20px}.shelf-in>:first-child{margin-top:0}.shelf-in .card{background:var(--bg)}.shelf-in>.mut:first-child{max-width:80ch;margin-bottom:16px}
 .fold summary{padding:14px 22px}
@@ -771,6 +776,30 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 .praywords{display:flex;flex-direction:row-reverse;flex-wrap:wrap;justify-content:center;gap:10px;margin:16px 0 14px;padding:0;list-style:none}.praywords li{display:grid;gap:2px;min-width:86px;padding:8px 14px;border:1px solid var(--line);border-radius:14px}.praywords .ar{font-size:24px;line-height:1.7}.praywords span+span{font-size:14px;color:var(--mut)}
 @media(max-width:720px){.prayar{font-size:30px}.praycard{padding:20px 14px}.simcard .simrow:not(:has(.simsay)){flex-direction:row;align-items:center}}
 .qpanel:has(.tjkey){max-height:min(62vh,620px);overflow:auto;overscroll-behavior:contain}
+/* One Start button (js/day.js), undo, focus mode and small movements (js/feel.js) */
+.daystart{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:12px 0 2px}.daystart .btn{min-width:150px}.daystart .mut{font-size:14px}
+.leftoff{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--pan);font-size:14px}.leftoff .row{gap:12px}
+#daybar[hidden]{display:none}#daybar{background:var(--bg);border-bottom:1px solid var(--line)}
+.daybar-in{display:flex;align-items:center;gap:6px 12px;padding:8px var(--gut)}.daybar-in>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.daybar-in .row{gap:8px;flex-wrap:nowrap}.daybar-in .btn{min-height:38px;padding:6px 14px;font-size:14px;max-width:270px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
+.dayn,.daytag{flex:none;padding:3px 10px;border-radius:99px;background:var(--pan2);color:var(--ink);font-size:13px;font-weight:700}
+#main .row:has([data-day=next]) .btn.p:not([data-day]){background:var(--card);border-color:var(--line);color:var(--ink)}
+.dayend-l{list-style:none;margin:8px 0 14px;padding:0}.dayend-l li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.dayend-l li:first-child{border-top:0}.dayend-l b{flex:1;min-width:0}.dayend-l .pn{display:grid;place-items:center;flex:none;width:24px;height:24px;border:2px solid var(--line);border-radius:50%}.dayend-l .done .pn{background:var(--sage);border-color:transparent}.dayend-l .pn .ic{width:15px;height:15px}.dayend-l .mut{font-size:14px}
+.undorow{justify-content:center;margin-top:12px}.focusb{flex:none}.focusb[aria-pressed=true]{background:var(--pan2)}
+#unfocus{display:none;position:fixed;z-index:40;top:calc(12px + env(safe-area-inset-top,0px));right:16px}
+[data-focus=on] .runh :is(.bar,.lift,.daytag){display:none}[data-focus=on] .runh{justify-content:space-between;max-width:none}[data-focus=on] .runh .btn{border-color:transparent;background:none;opacity:.6}[data-focus=on] .runh .btn:is(:hover,:focus-visible){opacity:1}
+[data-focus=on] .runb{display:grid;align-content:safe center}[data-focus=on] .runb>.runin{width:100%}[data-focus=on] .runf:not(.ok,.bad){border-color:transparent}
+[data-focus=on] body:has(#main :is(.px,.trtext).run-off) :is(header.top,#daybar,#main .phead){display:none}[data-focus=on] body:has(#main :is(.px,.trtext).run-off) #unfocus{display:inline-flex}[data-focus=on] body:has(#main :is(.px,.trtext).run-off) #main{margin-inline:auto;padding-top:64px}
+@media(min-width:1100px){#daybar{position:sticky;top:0;z-index:25;margin-left:248px}.daybar-in{padding-inline:56px}}
+@media(max-width:600px){.daystart .btn{width:100%}.daybar-in:has(.btn.p){flex-wrap:wrap}.daybar-in:has(.btn.p)>b{flex-basis:60%}.daybar-in .row{margin-left:auto}}
+@media(prefers-reduced-motion:no-preference){.run.new #rbody{animation:qin .22s ease-out}.runf:is(.ok,.bad) .fb{animation:fbin .2s ease-out}.opt.right{animation:pop .28s ease-out}.flash.open .back{animation:qin .2s ease-out}.dayend-l .done .pn{animation:pop .3s ease-out both}}
+@keyframes qin{from{opacity:0;transform:translateY(8px)}}@keyframes fbin{from{opacity:0;transform:translateY(6px)}}@keyframes pop{40%{transform:scale(1.03)}}
+[data-motion=off] *{animation:none!important;transition:none!important}
+.notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:18px}.notice h3{margin:0 0 4px}.notice p{margin:0;color:var(--mut)}.notice .row{flex:none}
+.safety .card{display:flex;flex-direction:column;align-items:flex-start}.safety .card .btn{margin-top:auto}
+.bkt{width:100%;border-collapse:collapse;margin-bottom:16px}.bkt th,.bkt td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}.bkt tbody th{text-align:left;font-weight:500}
+.reptext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;margin:0;padding:14px 24px 18px;max-height:260px;overflow:auto;user-select:text}
+.repoffer{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh2)}
+@media(max-width:600px){.wr.chk{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -791,10 +820,14 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
     <span class="chip" title="Words learned: right on three separate days"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><b id="h-pts">0</b><span class="chip-l">words learned</span></span>
   </div>
 </div></header>
+<div id="daybar" hidden role="region" aria-label="Today’s plan"></div>
 <main id="main"><p class="mut">Loading your course…</p></main>
 <div id="layer"></div>
+<button id="unfocus" class="btn sm" data-focus title="Focus mode (F)">Leave focus mode</button>
 <div id="toast" hidden role="status"></div>
 <script src="js/data.js"></script>
+<script src="js/load.js"></script>
+<script src="js/draw.js"></script>
 <script src="js/reads-data.js"></script>
 <script src="js/timed-data.js"></script>
 <script src="js/realread-data.js"></script>
@@ -805,10 +838,11 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 <script src="js/cases-data.js"></script>
 <script src="js/verbs-data.js"></script>
 <script src="js/freq.js"></script>
-<script src="js/review.js"></script>
 <script src="js/review-files.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/around.js"></script>
 <script src="js/lesson.js"></script>
+<script src="js/feel.js"></script>
 <script src="js/practice-data.js"></script>
 <script src="js/practice.js"></script>
 <script src="js/steps.js"></script>
@@ -858,12 +892,16 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 <script src="js/write.js"></script>
 <script src="js/coach.js"></script>
 <script src="js/habit.js"></script>
+<script src="js/day.js"></script>
 <script src="js/hours.js"></script>
 <script src="js/setup.js"></script>
 <script src="js/teacher.js"></script>
 <script src="js/search.js"></script>
 <script src="js/photo.js"></script>
 <script src="js/month.js"></script>
+<script src="js/backups.js"></script>
+<script src="js/check.js"></script>
+<script src="js/news.js"></script>
 <script src="js/app.js"></script>
 <script src="js/meaning.js"></script>
 <script src="js/anywhere.js"></script>

@@ -3,11 +3,9 @@
 set -e
 HERE="${0:A:h}"; ROOT="${HERE:h}"; OUT="$HERE/build"; APP="$OUT/Arabic lab.app"
 BUILD_NUM="${BUILD_NUM:-1}"   # set by GitHub Actions so the app can tell when a newer version exists
-rm -rf "$OUT"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/web/js/quran"
-swiftc -O -o "$APP/Contents/MacOS/ArabicLab" "$HERE/Shared.swift" "$HERE/Anywhere.swift" "$HERE/Photo.swift" "$HERE/main.swift" -framework Cocoa -framework WebKit -framework Security -framework Speech -framework AVFoundation -framework UserNotifications -framework Vision -framework Carbon
-cp "$ROOT/index.html" "$APP/Contents/Resources/web/"
-cp "$ROOT"/js/*.js "$APP/Contents/Resources/web/js/"; cp "$ROOT"/js/quran/*.js "$APP/Contents/Resources/web/js/quran/"
-cp "$ROOT/FREQUENCY-SOURCES.md" "$ROOT/PHOTO-SOURCES.md" "$ROOT/QURAN-SOURCES.md" "$ROOT/VOICE-SOURCES.md" "$APP/Contents/Resources/web/"
+rm -rf "$OUT"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+swiftc -O -o "$APP/Contents/MacOS/ArabicLab" "$HERE/Shared.swift" "$HERE/Anywhere.swift" "$HERE/Photo.swift" "$HERE/Backups.swift" "$HERE/Update.swift" "$HERE/main.swift" -framework Cocoa -framework WebKit -framework Security -framework Speech -framework AVFoundation -framework UserNotifications -framework Vision -framework Carbon
+"$HERE/web.sh" "$APP/Contents/Resources/web"
 # icon
 TMP="$OUT/icon"; mkdir -p "$TMP/AppIcon.iconset"
 swiftc -o "$TMP/mkicon" "$HERE/icon.swift" -framework Cocoa

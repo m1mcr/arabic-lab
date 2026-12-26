@@ -69,6 +69,8 @@ const startSteps = (list, more) => { if (list.length) go(Object.assign({ kind: '
 X.learn = (q, n) => startSteps(common(n, q));
 /* Are the cards on show Qur'an words? Then the page belongs to the Qur'an section. */
 X.ofQuran = () => !!run && (run.set === 'qur' || !!ofSurah(run.set));
+/* A round of cards that isn't finished: the day waits for it, even once the new words have all been met. */
+X.busy = () => !!run && run.kind === 'cards' && run.left.length > 0 && location.hash === '#practice';
 X.leave = () => { if (run && run.steps) run = null; };
 const face = () => run.front || front;
 
@@ -108,13 +110,14 @@ function home() {
     ${shut.length ? `<details class="card fold${open.length ? ' gapshut' : ''}"${open.length ? '' : ' open'}><summary><b>Opening later</b><span class="mut">${shut.length} more</span></summary>${wlist(shut.map(p => `<li class="wr"><div class="w-en"><b>${esc(p.t)}</b><small>After Unit ${esc(E.unit(p.req).n)}</small></div><div class="w-side">${tags(p.tag)}</div><div class="w-ar"><span class="ar">${esc(p.ar)}</span></div></li>`))}</details>` : ''}</div>`;
 }
 
+const undoRow = `<div class="row undorow"><button class="lnk" data-px="undo" title="Marked it by mistake? Take it back">Undo the last card</button></div>`;
 const pager = (n, of) => `<div class="bar pxbar" role="img" aria-label="${n} of ${of}"><i style="width:${Math.round(100 * n / of)}%"></i></div>`;
 function cards() {
   const r = run, ok = r.all.filter(c => r.first[c.key]).length;
   if (!r.left.length) {
     const miss = r.all.filter(c => !r.first[c.key]);
     return `${head('Round finished')}<div class="px"><div class="card pxend peach"><b class="num">${ok} of ${r.all.length}</b><p>recalled first time. They will come back in Review just before you would forget them.</p>
-      <div class="row">${r.steps ? AL.steps.back('p') || '<a class="btn p" href="#path">Back to today’s plan</a>' : `<button class="btn p" data-px="cards" data-k="${r.set}">Next cards</button><button class="btn" data-px="matchthese">Match these words</button>`}</div></div>
+      <div class="row">${r.steps ? AL.steps.back('p') || '<a class="btn p" href="#path">Back to today’s plan</a>' : `<button class="btn p" data-px="cards" data-k="${r.set}">Next cards</button><button class="btn" data-px="matchthese">Match these words</button>`}</div>${r.undo ? undoRow : ''}</div>
       ${miss.length ? `<div class="card"><h3>Worth another look</h3>${AL.parts.wlist(miss.map(c => AL.parts.wrow({ ar: c.ar, tr: c.tr, en: c.en })))}</div>` : ''}</div>`;
   }
   const c = r.left[0], a = `${arab(c, true)}`, en = `<span class="en">${esc(c.en)}</span>`;
@@ -124,7 +127,7 @@ function cards() {
     <div class="card flash${r.open ? ' open' : ''}"><div class="fside">${arFirst ? a : en}</div>
       ${r.open ? `<div class="fside back">${arFirst ? en : a}${c.tr ? `<span class="tr">${esc(c.tr)}</span>` : ''}</div>` : `<p class="mut">${r.say ? 'Say it in Arabic, out loud. Then check.' : arFirst ? 'What does it mean?' : 'How do you say it in Arabic?'}</p>`}
       ${r.open && c.eg ? example(c) : ''}${r.open || arFirst ? AL.parts.say(c.say || c.ar) : ''}</div>
-    <div class="row pxbtns">${r.open ? `<button class="btn" data-px="no">Still learning</button><button class="btn p" data-px="yes">${r.say ? 'I said it' : 'I knew it'}</button>` : '<button class="btn p" data-px="turn">Show the answer</button>'}</div></div>`;
+    <div class="row pxbtns">${r.open ? `<button class="btn" data-px="no">Still learning</button><button class="btn p" data-px="yes">${r.say ? 'I said it' : 'I knew it'}</button>` : '<button class="btn p" data-px="turn">Show the answer</button>'}</div>${r.undo && !r.open ? undoRow : ''}</div>`;
 }
 
 /* A verse that uses the word, from the surah's own file. */
@@ -184,7 +187,9 @@ X.strip = band => { const k = ['t1', 't2'][band]; if (!k) return ''; const l = w
 
 /* ---------- actions ---------- */
 const answer = ok => {
-  const r = run, c = r.left.shift();
+  const r = run, was = { left: r.left.slice(), first: Object.assign({}, r.first) }, badges = Object.assign({}, S().badges), back = E.before(idOf(r.left[0])), c = r.left.shift();
+  r.undo = () => { back(); S().badges = badges; Object.assign(r, was, { open: true, undo: null }); E.save(); };
+  AL.feel[ok ? 'right' : 'wrong']();
   if (!(c.key in r.first)) {
     r.first[c.key] = ok;
     if (c.item) E.grade(c.key, ok, { how: r.say ? 'say' : 'card' }); else { E.cardDone(c.key, ok, c.box, r.say ? 'say' : 'card'); AL.steps.check(!!c.box); }
@@ -192,16 +197,18 @@ const answer = ok => {
   }
   if (!ok) r.left.splice(Math.min(3, r.left.length), 0, c);
   r.open = false;
-  if (!r.left.length) { if (r.steps) E.stepDone(r.say ? 'say' : 'words', r.all.every(c => c.box)); E.award(5, 'Finished a round of flashcards'); E.checkBadges(); }
+  if (!r.left.length) { if (r.steps) E.stepDone(r.say ? 'say' : 'words', r.all.every(c => c.box)); E.award(5, 'Finished a round of flashcards'); E.checkBadges(); AL.feel.done(); }
   E.save();
 };
+/* The last card marked by mistake: put it back, turned, to be marked again. */
+X.undo = () => { if (!run || run.kind !== 'cards' || !run.undo || location.hash !== '#practice') return false; run.undo(); AL.render(); const y = document.querySelector('#main [data-px=yes]'); if (y) y.focus({ preventScroll: true }); return true; };
 const tap = (side, key) => {
   const r = run; r.bad = null;
   if (!r.sel || r.sel[0] === side) { r.sel = r.sel && r.sel[1] === key ? null : [side, key]; return; }
   if (r.sel[1] === key) {
-    r.done[key] = true;
+    r.done[key] = true; AL.feel.right();
     if (Object.keys(r.done).length === r.ar.length) { E.award(r.ar.filter(c => !r.missed[c.key]).length || 1, 'Matched pairs'); E.checkBadges(); E.save(); }
-  } else { r.bad = { [side]: key, [r.sel[0]]: r.sel[1] }; r.missed[key] = r.missed[r.sel[1]] = true; }
+  } else { AL.feel.wrong(); r.bad = { [side]: key, [r.sel[0]]: r.sel[1] }; r.missed[key] = r.missed[r.sel[1]] = true; }
   r.sel = null;
 };
 const check = () => {
@@ -210,12 +217,13 @@ const check = () => {
   const pct = Math.round(100 * c / n), was = E.gapDone(r.id, r.lv, pct), pts = pct > was ? Math.round((pct - was) / 100 * n * 4) : 0;
   if (pts) E.award(pts, 'Filled the gaps: ' + p.t);
   E.stepDone('read');
-  r.done = { c, pts }; E.checkBadges(); E.save();
+  r.done = { c, pts }; AL.feel[c === n ? 'done' : 'right'](); E.checkBadges(); E.save();
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-px]'); if (!b) return;
   const a = b.dataset.px, v = b.dataset.v, k = b.dataset.k;
   if (a === 'home') return go(null);
+  if (a === 'undo') return X.undo();
   if (a === 'stepwords') return startSteps(common(+b.dataset.n));
   if (a === 'stepsay') return startSteps(sayWords(+b.dataset.n), { say: true, front: 'en' });
   if (a === 'cards') return startCards(k);
