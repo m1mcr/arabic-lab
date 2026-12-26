@@ -63,7 +63,7 @@ const visitAll = async (page, errors) => {
   await page.evaluate(() => { location.hash = 'library'; });
   await page.waitForSelector('.libcard'); const inLibrary = await linksIn('.libcard');
   await page.evaluate(() => { location.hash = 'quranhome'; }); await page.waitForSelector('.qnow');
-  const pages = [...new Set([...tabs, ...inLibrary, ...await linksIn('.libcard'), '#teacher', '#teacher/translate', '#course', '#skills', '#badges', '#appearance', '#settings', '#plan', '#alongside', '#topics/prophets', '#search', '#search/book', '#photo', '#backups', '#check', '#new', '#month', '#timed', '#missions', '#missions/trip'])];
+  const pages = [...new Set([...tabs, ...inLibrary, ...await linksIn('.libcard'), '#teacher', '#teacher/translate', '#course', '#skills', '#badges', '#appearance', '#settings', '#plan', '#alongside', '#topics/prophets', '#search', '#search/book', '#photo', '#backups', '#check', '#new', '#month', '#level', '#timed', '#missions', '#missions/trip'])];
   assert.ok(pages.length >= 32, `only found ${pages.length} pages: ${pages.join(' ')}`);
   const problems = [];
   for (const hash of pages) {
@@ -2047,7 +2047,7 @@ test('drawing a page again gives what a new page would, and keeps what has not c
     for (const [r] of AL.parts.pages()) { location.hash = r; await new Promise(d => setTimeout(d, 30)); seen.push([r, document.querySelector('#main').innerHTML]); }
     /* Every page turned into the next one, and back. */
     const at = document.createElement('div'), want = document.createElement('div'); at.innerHTML = seen[0][1];
-    for (const [r, html] of [...seen, ...seen.slice().reverse()]) { AL.draw(at, html); want.innerHTML = html; if (at.innerHTML !== want.innerHTML) out.push(r); }
+    for (const [r, html] of [...seen, ...seen.slice().reverse()]) { AL.draw(at, html); want.innerHTML = html; if (!at.isEqualNode(want)) out.push(r); }   /* the order attributes are written in doesn't matter */
     at.innerHTML = '<button data-a="one">Go</button><input id="x" value="a"><ul><li>1</li><li>2</li></ul>'; const [b, x, ul] = at.children; x.value = 'typed';
     AL.draw(at, '<p>New</p><button data-a="two">Go</button><input id="x" value="a"><ul><li>1</li><li>3</li></ul>');
     if (at.querySelector('button') === b) out.push('a button was reused for another job'); if (at.querySelector('#x') !== x || at.querySelector('ul') !== ul) out.push('something unchanged was made again'); if (x.value !== 'a') out.push('typed text stayed');
@@ -2063,4 +2063,32 @@ test('My words fills a closed unit when it is opened, and long results come 200 
   assert.equal(await rows(0), await said(0)); assert.equal(await rows(2), 0); await page.click('.fold:nth-of-type(3) summary'); assert.equal(await rows(2), await said(2));
   await page.evaluate(() => window.AL.render()); assert.equal(await rows(2), await said(2)); await page.fill('#mq', 'a'); const n = () => page.evaluate(() => document.querySelectorAll('#main .wr').length);
   assert.equal(await n(), 200); await page.click('[data-a=wordmore]'); assert.equal(await n(), 400); assert.deepEqual(errors(), []);
+});
+
+test('the monthly level check finds a level, marks writing with Claude, and keeps the recording', async t => {
+  const { page, errors } = await openApp(t); await phone(page, { deaf: true }); await passEverything(page);
+  await page.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(), o = c.createOscillator(), d = c.createMediaStreamDestination(); o.connect(d); o.start(); return d.stream; };
+    window.AL.E.S().levels = { '2026-01-05': { r: { t: 1, l: 2, q: [['l2-room', 4]] }, x: ['l2-room'] } }; window.AL.E.save(); location.hash = 'path'; });
+  await page.click('.extras a[href="#level"]');
+  /* Reading starts at the last level. right: how many of the five to get right. */
+  const solve = async right => {
+    const picks = await page.evaluate(right => { const { E, D } = window.AL, x = D.LEVEL.TEXTS.find(x => x.t === document.querySelector('.lvask h2').innerText), el = document.querySelector('.lvtext'), said = E.bare(el ? el.innerText : window.spoken.slice(-5).join(' '));
+      return [x.lvl, Object.keys(x.gaps).map((g, i) => [g, i < right ? x.gaps[g].v.findIndex(o => said.includes(E.bare(x.lines[i][0].replace(/\{\w\}/, o.ar)))) : 3])]; }, right);
+    for (const [g, o] of picks[1]) { assert.ok(o >= 0, g); await page.click(`[data-lv=pick][data-g="${g}"][data-o="${o}"]`); }
+    await page.click('[data-lv=next]'); return picks[0];
+  };
+  await page.click('[data-lv=part][data-k=r]'); assert.deepEqual([await solve(4), await solve(5), await solve(3)], [2, 3, 4]);
+  assert.match(await page.innerText('.lvafter'), /Level 3/); assert.match(await page.innerText('.lvrows'), /Up 1 since 5 January/);
+  await page.click('[data-lv=part][data-k=l]'); const first = await page.innerText('.lvask'); assert.doesNotMatch(first, /[ء-ي]/, 'the words are only heard');
+  await page.click('[data-lv=play]'); await page.waitForSelector('[data-lv=play]:not([disabled])', { timeout: 10000 }); await solve(0); await page.click('[data-lv=quit]');
+  assert.equal(await page.evaluate(() => Object.values(window.AL.E.S().levels).pop().l), undefined, 'a part that was left isn’t marked');
+  await page.evaluate(() => { window.answers = [{ level: 9 }, { level: 2, why: 'Short sentences.', good: 'Clear.', fixes: [] }]; });
+  await page.click('[data-lv=part][data-k=w]'); await page.fill('#lvtext', 'انا في البيت'); await page.click('[data-lv=hand]');
+  await page.click('.lvafter [data-lv=mark]'); await page.waitForFunction(() => /Level 2/.test(document.querySelector('.lvafter').innerText));   /* a mark that makes no sense is refused, and can be asked for again */
+  assert.doesNotMatch(await page.evaluate(() => window.asked[0]), /Units passed/, 'the marker isn’t told what to expect');
+  await page.click('[data-lv=part][data-k=s]'); await page.click('[data-lv=talk]'); await page.waitForTimeout(400); await page.click('[data-lv=stop]'); await page.waitForSelector('[data-lv=hear]');
+  await page.click('[data-lv=quit]'); await page.waitForSelector('[data-lv=voice]', { state: 'attached' });
+  await page.reload(); await page.waitForSelector('[data-lv=voice]', { state: 'attached' });
+  await page.click('details:has([data-lv=voice]) summary'); await page.click('[data-lv=voice]'); await page.waitForFunction(() => window.AL.E.audible());
+  assert.deepEqual(errors(), []);
 });

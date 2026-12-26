@@ -155,6 +155,8 @@ const cut = (p, li, lang) => {
   return parts;
 };
 X.cut = cut;
+/* The line a gap is in, with the other gaps filled. */
+const around = (p, gi) => { const at = p.lines.findIndex((_, li) => cut(p, li, 1).includes(gi)); return at < 0 ? '' : `${cut(p, at, 1).map(x => typeof x !== 'number' ? x : x === gi ? ' ___ ' : p.gaps[x][1]).join('')} (${p.lines[at][2]})`; };
 function gaps() {
   const r = run, p = passage(r.id), lv = r.lv, inAr = lv !== '1', fillAr = lv !== '2', talk = p.lines.some(l => l[0]);
   const vow = t => p.tag === 'fusha' ? E.vow(t, { tag: 'fusha' }) : t;
@@ -171,7 +173,7 @@ function gaps() {
   let foot;
   if (r.done) foot = `<div class="card pxend ${r.done.c === order.length ? 'sage' : 'yel'}"><b class="num">${r.done.c} of ${order.length}</b><p>${r.done.c === order.length ? 'Every gap is right.' : 'The right answers and the reasons are below.'}${r.done.pts ? ` +${r.done.pts} points.` : ''}</p>
       <div class="row">${nextLv ? `<button class="btn p" data-px="gaps" data-id="${p.id}" data-v="${nextLv[0]}">Level ${nextLv[0]}: ${nextLv[1]}</button>` : '<button class="btn p" data-px="home">Choose another</button>'}<button class="btn" data-px="gaps" data-id="${p.id}" data-v="${lv}">Try again</button>${AL.steps.back()}</div></div>
-    <div class="card"><h3>Why</h3><ol class="whys">${order.map(gi => { const g = p.gaps[gi], ok = r.ans[gi] === 0; return `<li class="${ok ? 'ok' : 'bad'}"><span class="wm">${I(ok ? 'ok' : 'x')}</span><div><span class="ar">${esc(g[1])}</span> <b>${esc(g[2])}</b><p>${AL.parts.mix(g[5])}</p></div></li>`; }).join('')}</ol></div>
+    <div class="card"><h3>Why</h3><ol class="whys">${order.map(gi => { const g = p.gaps[gi], ok = r.ans[gi] === 0; return `<li class="${ok ? 'ok' : 'bad'}"><span class="wm">${I(ok ? 'ok' : 'x')}</span><div><span class="ar">${esc(g[1])}</span> <b>${esc(g[2])}</b><p>${AL.parts.mix(g[5])}</p>${ok ? '' : AL.why.box({ q: `Which word fits the gap? ${around(p, gi)}`, right: `${g[1]} “${g[2]}”`, mine: `${g[3].split('|')[r.ans[gi] - 1]} “${g[4].split('|')[r.ans[gi] - 1]}”`, about: g[5], tag: p.tag })}</div></li>`; }).join('')}</ol></div>
     <details class="card fold"><summary><b>Read it in ${inAr ? 'English' : 'Arabic'}</b></summary><div class="gtext other${inAr ? '' : ' ar'}" ${inAr ? '' : 'dir="rtl" lang="ar"'}>${p.lines.map(l => `<p>${esc(inAr ? l[2] : vow(l[1]))}</p>`).join('')}</div></details>`;
   else foot = `<div class="card gpick"><p class="mut">Gap ${no(r.at)} of ${order.length}</p><div class="gopts">${r.opts[r.at].map(o => `<button class="opt${r.ans[r.at] === o.o ? ' sel' : ''}" data-px="pick" data-v="${o.o}" aria-pressed="${r.ans[r.at] === o.o}">${fillAr ? `<span class="ar">${esc(o.t)}</span>` : esc(o.t)}</button>`).join('')}</div></div>
     <div class="row pxbtns"><button class="btn p" data-px="check" ${full ? '' : 'disabled'}>${full ? 'Check my answers' : `${order.filter(gi => gi in r.ans).length} of ${order.length} filled`}</button></div>`;

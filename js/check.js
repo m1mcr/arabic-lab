@@ -12,6 +12,7 @@ const TRY = [
   ['speak', 'Say something', 'Start a 60-second answer and speak. Your words should appear as you talk.', '#talk', ['mac', 'android']],
   ['call', 'Phone call with Claude', 'Start a call and answer once. Claude should reply, and the corrections come at the end.', '#talk', ['mac', 'windows', 'android', '']],
   ['shadow', 'Shadowing with headphones', 'Speak along with one line, then play both voices together.', '#shadow', ['mac', 'windows', 'android']],
+  ['level', 'Keep a recording', 'Open the monthly level check, start Speaking and answer the first question. Then press Hear it.', '#level', ['mac', 'windows', 'android', '']],
   ['photo', 'Read a photo', 'Photograph or choose a sign or menu in Arabic, then point at a word.', '#photo', ['mac', 'windows', 'android', '']],
   ['tajweed', 'Tajweed colours', 'Open a surah, choose Display, and turn the colours on. The letters should stay joined.', '#quran', ['mac', 'windows', 'android', '']],
   ['go', 'Listen with the screen off', 'Start Listen on the go, lock the phone and wait for three words. Then use the pause button on your headphones.', '#listen', ['android']],

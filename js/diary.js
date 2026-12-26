@@ -57,7 +57,7 @@ const marks = d => {
 };
 const own = d => `<div class="dtext" dir="auto" lang="ar">${marks(d)}</div>`;
 const better = d => `<ul class="wlist long">${d.s.map(([ar, tr, en]) => AL.parts.wrow({ ar, tr: E.showTr() ? tr : '', en })).join('')}</ul>`;
-const why = d => { const ms = AL.mistakes.ofEntry(d.id); return ms.length ? `<ul class="mlist">${ms.map(m => `<li class="mrow"><div><b>${esc(D.MISTAKES[m.k].t)}</b><p class="mut">${AL.parts.mix(m.why)}</p></div><span class="fixpair"><s class="ar" dir="auto">${esc(m.w)}</s><span class="ar" lang="ar">${esc(m.r)}</span></span>${AL.parts.say(m.r)}</li>`).join('')}</ul>` : ''; };
+const why = d => { const ms = AL.mistakes.ofEntry(d.id); return ms.length ? `<ul class="mlist">${ms.map(m => `<li class="mrow"><div><b>${esc(D.MISTAKES[m.k].t)}</b><p class="mut">${AL.parts.mix(m.why)}</p>${AL.mistakes.ask(m)}</div><span class="fixpair"><s class="ar" dir="auto">${esc(m.w)}</s><span class="ar" lang="ar">${esc(m.r)}</span></span>${AL.parts.say(m.r)}</li>`).join('')}</ul>` : ''; };
 const btn = (act, l, cls = '', id = '') => `<button class="btn ${cls}" data-di="${act}"${id ? ` data-id="${id}"` : ''}>${l}</button>`;
 const entry = d => {
   if (busy === d.id) return `<section class="card dnow" aria-busy="true"><h2>Claude is reading it…</h2>${own(d)}</section>`;

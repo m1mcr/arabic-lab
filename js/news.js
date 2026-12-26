@@ -5,6 +5,16 @@
 const E = AL.E, esc = E.esc, X = AL.news = {}, KEY = 'arabic-lab-news';
 /* on: the apps a feature is in, when it isn't in all of them. */
 const LIST = X.LIST = [
+  { id: '2026-12-26.5', title: 'Lay the app out your way', about: 'Your own order, sizes and blocks, kept through every update.', items: [
+    { t: 'Edit layout', d: 'At the foot of the main pages. Drag blocks, resize, rename or hide them, and bring in blocks from other pages.', to: '#path' },
+    { t: 'Your own menu', d: 'Put the menu in your order and hide what you don’t use. It’s in Edit layout, under Menu.' },
+  ] },
+  { id: '2026-12-26.4', title: 'See how far you’ve come', about: 'A check of your level every month, and more help with your mistakes, your handwriting and videos you like.', items: [
+    { t: 'Monthly level check', d: 'Reading, listening, writing and speaking on things you haven’t seen, with your recordings kept so you can hear yourself change.', to: '#level' },
+    { t: 'Why?', d: 'After a wrong answer, Claude explains that exact mistake, and you can ask more.' },
+    { t: 'Check my handwriting', d: 'Write on paper, take a photo, and see which letters to shape or join differently.', to: '#handcheck' },
+    { t: 'Learn from a video', d: 'Paste the transcript of a video you like, learn its key words, then watch it and answer questions.', to: '#video' },
+  ] },
   { id: '2026-12-26.3', title: 'Lighter and sturdier', about: 'Less to load, and safer when something goes wrong.', items: [
     { t: 'Opens with less to load', d: 'Mysteries and other big parts wait until you open them.' },
     { t: 'Faster Qur’an search', d: 'The first search no longer reads the whole Qur’an, only the verses it shows.', to: '#search/mercy' },

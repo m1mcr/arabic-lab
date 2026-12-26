@@ -21,7 +21,8 @@ const json = async (prompt, opts) => {
   const r = await E.ask(prompt, Object.assign({ modelTier: 'default' }, opts)), t = String(r.text), a = t.indexOf('{'), b = t.lastIndexOf('}');
   if (a < 0 || b < a) throw new Error('no answer'); return JSON.parse(t.slice(a, b + 1));
 };
-const trouble = e => e && e.code === 'rate_limited' ? 'Claude is busy. Wait a moment, then try again.' : e && e.code === 'not_granted' ? 'Claude isn’t allowed to answer here. Check your key or the page’s permissions.' : 'Couldn’t reach Claude.';
+X.json = json;
+const trouble = X.trouble = e => e && e.code === 'rate_limited' ? 'Claude is busy. Wait a moment, then try again.' : e && e.code === 'not_granted' ? 'Claude isn’t allowed to answer here. Check your key or the page’s permissions.' : 'Couldn’t reach Claude.';
 const prompt = () => `You are on a phone call with someone learning Arabic. Stay in your role and speak ${KIND[c.v]}.
 Scene: ${c.scene.p.replace('Amman', c.v === 'egy' ? 'Cairo' : 'Amman')}
 If the scene has parts, move to the next one by saying so in simple Arabic.

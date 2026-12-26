@@ -91,10 +91,14 @@ Answer ONLY with JSON: {"lines": [{"ar": "the Arabic", "en": "what it means, in 
   return { canvas: p.canvas, lines: (Array.isArray(j.lines) ? j.lines : []).map(l => ({ en: str(l && l.en), words: str(l && l.ar).split(/\s+/).map(t => ({ text: tidy(t) })).filter(w => ARABIC.test(w.text)) })).filter(l => l.words.length) };
 };
 
-/* ---------- a photo comes in ---------- */
+/* ---------- a photo comes in ----------
+   Another page can use the camera and the picker (js/handcheck.js): X.host = { on, got(canvas), draw }. While on() is true the picture goes to it and isn't read here. */
+const host = () => X.host && X.host.on() ? X.host : null;
+X.jpeg = jpeg; X.small = small;
+X.trouble = (e, other) => e && e.code === 'rate_limited' ? 'Claude is busy. Wait a moment and try again.' : e && e.code === 'not_granted' ? 'Claude isn’t allowed here yet, or its key was refused.' : /no_images/.test(e && e.message || e) ? 'The model on this Mac can’t look at photos. Choose Claude in the app’s menu to use this.' : other;
 const show = c => { if (ph && ph.url) URL.revokeObjectURL(ph.url); ph = { canvas: c, w: c.width, h: c.height, lines: null }; on = crop = null; };
 const picture = async p => { const b = await jpeg(p.canvas, .85); if (p.url) URL.revokeObjectURL(p.url); p.url = URL.createObjectURL(b); p.w = p.canvas.width; p.h = p.canvas.height; };
-const take = async (src, w, h) => { const k = Math.min(1, BIG / Math.max(w, h)), up = Math.max(w, h) < 900 ? 2 : 1, c = document.createElement('canvas'); c.width = Math.round(w * k * up); c.height = Math.round(h * k * up); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); show(c); await read(); };
+const take = async (src, w, h) => { const k = Math.min(1, BIG / Math.max(w, h)), up = Math.max(w, h) < 900 ? 2 : 1, c = document.createElement('canvas'); c.width = Math.round(w * k * up); c.height = Math.round(h * k * up); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); const g = host(); if (g) return g.got(c); show(c); await read(); };
 X.file = async f => {
   if (!f) return; let pic;
   try { pic = await createImageBitmap(f); } catch (e) { const i = new Image(); i.src = URL.createObjectURL(f); try { await i.decode(); pic = i; } catch (e2) { return AL.toast('That file isn’t a picture this app can open.'); } finally { URL.revokeObjectURL(i.src); } }
@@ -107,7 +111,7 @@ const read = async claude => {
     const same = r.canvas === p.canvas; p.lines = r.lines; p.by = claude ? 'claude' : m ? 'mac' : 'device'; if (!same) { p.canvas = r.canvas; await picture(p); }
   } catch (e) {
     if (me !== run || ph !== p) return;
-    p.error = claude ? (e && e.code === 'rate_limited' ? 'Claude is busy. Wait a moment and try again.' : e && e.code === 'not_granted' ? 'Claude isn’t allowed here yet, or its key was refused.' : /no_images/.test(e && e.message || e) ? 'The model on this Mac can’t look at photos. Choose Claude in the app’s menu to use this.' : 'Couldn’t read it with Claude. Try again.')
+    p.error = claude ? X.trouble(e, 'Couldn’t read it with Claude. Try again.')
       : E.canAI() ? 'The reader couldn’t start on this device. Claude can read the photo instead.' : 'The reader couldn’t start on this device. An update to its browser or system may fix it.';
   }
   p.busy = ''; draw();
@@ -119,7 +123,7 @@ const camOff = () => { if (cam) cam.getTracks().forEach(t => t.stop()); cam = nu
 const camOn = async () => {
   try { cam = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } } }); }
   catch (e) { const i = $('#phcam'); if (i && matchMedia('(pointer:coarse)').matches && e.name !== 'NotAllowedError') return i.click(); return AL.toast(e.name === 'NotAllowedError' ? 'Allow the camera for Arabic lab in this device’s settings, or choose a photo.' : 'No camera was found. Choose a photo instead.'); }
-  if (!/^#photo/.test(location.hash)) return camOff();
+  if (!/^#photo/.test(location.hash) && !host()) return camOff();
   draw(); const v = $('#phvideo'); if (v) { v.srcObject = cam; v.play().catch(() => {}); }
 };
 
@@ -148,9 +152,11 @@ const card = () => {
     <details class="phfix"><summary>Not what the photo says?</summary><label for="phfix" class="mut">Correct the word</label><input id="phfix" lang="ar" dir="rtl" maxlength="40" value="${esc(w.text)}"></details></div>`;
 };
 const box = (w, i, j) => w.w == null ? '' : `<button class="phw${w.unsure ? ' unsure' : ''}${on && on[0] === i && on[1] === j ? ' on' : ''}" data-phw="${i}.${j}" style="left:${(w.x * 100).toFixed(2)}%;top:${(w.y * 100).toFixed(2)}%;width:${(w.w * 100).toFixed(2)}%;height:${(w.h * 100).toFixed(2)}%" aria-label="${esc(w.text)}"></button>`;
+X.pickers = pickers;
 const text = () => ph.lines.map(l => l.words.map(w => w.text).join(' ')).join('\n');
+X.camView = () => cam ? `<div class="card phcam"><video id="phvideo" playsinline muted aria-label="Camera"></video><div class="row"><button class="btn p" data-ph="snap">Take the photo</button><button class="btn" data-ph="camoff">Cancel</button></div></div>` : '';
 const inner = () => {
-  if (cam) return `<div class="card phcam"><video id="phvideo" playsinline muted aria-label="Camera"></video><div class="row"><button class="btn p" data-ph="snap">Take the photo</button><button class="btn" data-ph="camoff">Cancel</button></div></div>`;
+  if (cam) return X.camView();
   if (!ph) return `<div class="card phdrop" id="phdrop"><h2>Photograph a sign, a menu or a page</h2><p class="mut">Then tap any word in it to see what it means. Fill the picture with the writing, and hold it straight. Printed letters work best.</p><div class="row">${pickers()}</div>
     <p class="mut ownnote">The photo stays on this device and isn’t kept.</p></div>`;
   const n = ph.lines ? ph.lines.reduce((s, l) => s + l.words.length, 0) : 0, unsure = ph.lines && ph.lines.some(l => l.words.some(w => w.unsure));
@@ -163,7 +169,7 @@ const inner = () => {
 };
 X.page = () => { setTimeout(() => { const v = $('#phvideo'); if (v && cam && !v.srcObject) { v.srcObject = cam; v.play().catch(() => {}); } });
   return `${AL.parts.pageHead('<a class="crumb" href="#own">Read your own</a>', null, 'photo', 'Read a photo', '')}${tabs('photo')}<div id="phbody">${AL.search.fresh() || ''}${inner()}</div>`; };
-const draw = () => { const b = $('#phbody'); if (!b) return; AL.search.fresh(); b.innerHTML = inner(); };
+const draw = () => { const g = host(); if (g) return g.draw(); const b = $('#phbody'); if (!/^#photo/.test(location.hash)) return; if (!b) return; AL.search.fresh(); b.innerHTML = inner(); };
 
 document.addEventListener('click', e => {
   const w = e.target.closest('[data-phw]');
@@ -183,7 +189,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'phfix' && on) { const t = tidy(e.target.value); if (ARABIC.test(t)) { Object.assign(ph.lines[on[0]].words[on[1]], { text: t, unsure: false }); draw(); } }
 });
 /* A photo can also be dropped on the page or pasted. */
-const here = () => /^#photo/.test(location.hash) && !AL.L.active(), pic = l => [...(l || [])].find(f => /^image\//.test(f.type));
+const here = () => (/^#photo/.test(location.hash) && !AL.L.active()) || !!host(), pic = l => [...(l || [])].find(f => /^image\//.test(f.type));
 document.addEventListener('dragover', e => { if (here()) e.preventDefault(); });
 document.addEventListener('drop', e => { if (!here()) return; e.preventDefault(); const f = pic(e.dataTransfer && e.dataTransfer.files); if (f) X.file(f); });
 document.addEventListener('paste', e => { const f = here() && pic(e.clipboardData && e.clipboardData.files); if (f) { e.preventDefault(); X.file(f); } });
@@ -195,5 +201,5 @@ document.addEventListener('pointerup', () => {
   if (!crop || !crop.a) return; const { a, b } = crop; if (!b || Math.abs(a[0] - b[0]) < .03 || Math.abs(a[1] - b[1]) < .02) { crop = {}; const i = $('.phcrop'); if (i) i.hidden = true; return; }
   const c = ph.canvas, x = Math.min(a[0], b[0]) * c.width, y = Math.min(a[1], b[1]) * c.height, w = Math.abs(a[0] - b[0]) * c.width, h = Math.abs(a[1] - b[1]) * c.height, o = document.createElement('canvas'); o.width = Math.round(w); o.height = Math.round(h); o.getContext('2d').drawImage(c, x, y, w, h, 0, 0, o.width, o.height); take(o, o.width, o.height);
 });
-addEventListener('hashchange', () => { if (!/^#photo/.test(location.hash)) camOff(); });
+addEventListener('hashchange', camOff);
 })(window.AL = window.AL || {});
