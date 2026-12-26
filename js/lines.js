@@ -47,7 +47,7 @@ X.family = id => {
 /* skip: the line on the page now, which doesn't need repeating. */
 X.about = (id, skip) => {
   if (!id) return ''; const f = X.family(id), seen = X.find(id).filter(x => x.line.ar !== skip).slice(0, 4);
-  return `${f.words.length ? `<div class="wfam"><h4>Same root, <span class="ar">${esc(f.root)}</span></h4><ul>${f.words.map(([ar, en]) => `<li><span class="ar">${esc(ar)}</span> ${esc(en)}</li>`).join('')}</ul></div>` : ''}
+  return `${AL.hooks ? AL.hooks.row(id) : ''}${f.words.length ? `<div class="wfam"><h4>Same root, <span class="ar">${esc(f.root)}</span></h4><ul>${f.words.map(([ar, en]) => `<li><span class="ar">${esc(ar)}</span> ${esc(en)}</li>`).join('')}</ul></div>` : ''}
     ${seen.length ? `<div class="wseen"><h4>Where you have read it</h4><ul>${seen.map(({ line, at }) => `<li><span class="ar" lang="ar">${line.toks.map(([t], i) => i === at ? `<mark>${esc(t)}</mark>` : esc(t)).join(' ')}</span><span class="mut">${esc(line.en)} <small>${esc(line.title)}</small></span></li>`).join('')}</ul></div>` : ''}`;
 };
 

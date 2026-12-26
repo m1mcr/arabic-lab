@@ -13,13 +13,16 @@
   const toBase64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(blob); });
   const coded = e => { for (const c of ['not_granted', 'rate_limited']) if (e.message.includes(c)) e.code = c; return e; };
 
-  const sample = async (prompt, opts = {}) => { try { return { text: await call('ai', 'msg', { prompt: String(prompt), maxTokens: opts.maxTokens || 2000 }) }; } catch (e) { throw coded(e); } };
+  const sample = async (prompt, opts = {}) => { try { const images = await Promise.all((opts.images || []).map(toBase64)); return { text: await call('ai', 'msg', { prompt: String(prompt), maxTokens: opts.maxTokens || 2000, images }) }; } catch (e) { throw coded(e); } };
   /* Android only: Windows has no Arabic speech recognition, so there the page records instead. */
   const L = { p: [], f: [], s: [] };
-  window.__alSpeech = d => { if (d.text != null) (d.final ? L.f : L.p).forEach(cb => cb({ text: d.text })); if (d.ended) L.s.forEach(cb => cb({ state: 'idle' })); if (d.started) L.s.forEach(cb => cb({ state: 'listening' })); };
+  window.__alSpeech = d => { if (d.text != null) (d.final ? L.f : L.p).forEach(cb => cb({ text: d.text })); if (d.ended) L.s.forEach(cb => cb({ state: 'idle' })); if (d.started) L.s.forEach(cb => cb({ state: 'listening' })); if (d.voice && d.n === V.n) V.s.forEach(cb => cb({ state: d.voice })); };
   const dictation = { start: async () => { const r = await call('speech', 'start'); if (r !== true) { const e = new Error(r || 'failed'); e.code = 'not_granted'; throw e; } window.__alSpeech({ started: true }); },
     stop: () => call('speech', 'stop'), onPartial: cb => L.p.push(cb), onFinal: cb => L.f.push(cb), onState: cb => L.s.push(cb) };
-  const tts = { speak: async (text, o = {}) => { if (!await call('speech', 'say', { text: String(text), rate: o.rate || 1 })) throw new Error('no voice'); } };
+  /* speak() answers once the voice has been asked to start. onState says when it is heard ('speaking') and when it has ended ('idle'); n leaves out word of an earlier line. */
+  const V = { n: 0, s: [] };
+  const tts = { speak: async (text, o = {}) => { if (!await call('speech', 'say', { text: String(text), rate: o.rate || 1, lang: o.language || 'ar', n: ++V.n })) throw new Error('no voice'); },
+    stop: () => { V.n++; return call('speech', 'hush'); }, onState: cb => V.s.push(cb) };
   const db = { doc: () => ({ get: async () => { const t = await call('sync', 'read'); if (!t) return { exists: false, data: () => null }; const d = JSON.parse(t); return { exists: !!d, data: () => d }; },
     set: async o => { if (!await call('sync', 'write', { text: JSON.stringify(o) })) throw new Error('write failed'); } }) };
   const downloads = { save: async ({ filename, data }) => call('sync', 'saveFile', { name: filename, base64: await toBase64(data) }) };
@@ -31,6 +34,8 @@
     write: async data => call('sync', 'reviewWrite', { base64: await toBase64(new Blob([data])) }) };
   /* One study reminder a day (js/habit.js): the page works out the next few, and the app sets them on the device in place of the last ones. */
   const reminders = { ask: () => call('remind', 'ask'), set: list => call('remind', 'set', { list }) };
+  /* Android only: Listen on the go (js/listen.js) with the screen off. wait() is timed by the app, because a hidden page's timers slow down. */
+  const listening = { start: (title, text) => call('listening', 'start', { title, text }), state: s => call('listening', 'state', { playing: s === 'playing' }), stop: () => call('listening', 'stop'), wait: ms => call('listening', 'wait', { ms }) };
   /* The app itself: { build, voice, key }, and what its menus do. */
   const app = { info: () => call('app', 'info'), setKey: () => call('app', 'setKey'), removeKey: () => call('app', 'removeKey'), updates: () => call('app', 'updates'), voice: () => call('app', 'voice') };
 
@@ -39,6 +44,7 @@
       if (cap === 'sample') return await call('ai', 'ok') ? sample : null;
       if (cap === 'dictation') return platform === 'android' && await call('speech', 'canListen') ? dictation : null;
       if (cap === 'tts') return platform === 'android' && await call('speech', 'canSay') ? tts : null;
+      if (cap === 'listening') return platform === 'android' ? listening : null;
       if (cap === 'db' || cap === 'user') { if (!await call('sync', 'status')) return null; return cap === 'db' ? db : { id: async () => platform }; }
       return { downloads, files, saving, reminders, app }[cap] || null;
     } catch (_) { return null; }

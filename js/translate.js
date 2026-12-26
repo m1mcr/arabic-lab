@@ -263,6 +263,8 @@ X.page = () => {
 /* For the checks: the models are here (or not). */
 X.ready = yes => { have = yes; };
 /* From another page: put this text in and translate it. With Claude chosen it still waits for the button. */
+/* Arabic to English on this device, or null when the translator hasn't been downloaded. For the window over other apps (js/anywhere.js). */
+X.quick = async text => { try { if (closed()) return null; await lookUp(); return have ? String(await eng.translate(plain(text), 'ar-en')).trim() || null : null; } catch (e) { return null; } };
 X.open = text => { st.text = String(text).slice(0, MOST); out = null; aim(); save(); location.hash = 'translate'; if (how() === 'device' && have) go(); };
 
 document.addEventListener('input', e => { if (e.target.id !== 'trin') return; st.text = e.target.value; typed(); });

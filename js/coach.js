@@ -46,7 +46,7 @@ X.model = () => {
 
 /* ---------- playing the schedule forward ----------
    Words are counted, not followed one by one: how many are due on each day at each level. A right answer moves its share up, a miss moves the rest down two. */
-const NOT_WORDS = ['letter', 'mark', 'pair'];
+const NOT_WORDS = ['letter', 'mark', 'pair', 'mistake', 'twin'];
 const waiting = words => {
   const t = dayNo(E.today()), out = [];
   for (const [id, r] of Object.entries(S().items)) { const it = E.item(id); if (it && !(words && NOT_WORDS.includes(it.kind))) out.push([clamp(r.lvl || 0, 0, TOP), Math.max(0, dayNo(r.due) - t)]); }

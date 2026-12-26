@@ -28,6 +28,7 @@ import android.speech.RecognitionService;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.text.InputType;
 import android.util.Base64;
 import android.view.View;
@@ -151,10 +152,12 @@ public class MainActivity extends Activity {
     // Back closes what is open, or goes to the page before, then leaves the app without closing it.
     void back() { web.evaluateJavascript("window.__alBack ? __alBack() : false", done -> { if ("true".equals(done)) return; if (web.canGoBack()) web.goBack(); else moveTaskToBack(true); }); }
     @Override public void onBackPressed() { back(); }
+    @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) { return Listen.key(e) || super.dispatchKeyEvent(e); }
     // Pick up progress saved on another device when the app comes to the front.
     @Override protected void onResume() { super.onResume(); run("window.AL && AL.E && AL.E.initSync && AL.E.initSync()"); }
     @Override protected void onStop() { super.onStop(); stopListening(); }
     @Override protected void onDestroy() {
+        Listen.stop(this);
         if (tts != null) tts.shutdown();
         if (ear != null) ear.destroy();
         web.destroy();
@@ -197,12 +200,13 @@ public class MainActivity extends Activity {
 
     class Chrome extends WebChromeClient {
         @Override public void onPermissionRequest(PermissionRequest r) {
-            boolean mic = r.getOrigin().toString().startsWith(ORIGIN) && r.getResources().length == 1 && r.getResources()[0].equals(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
-            if (!mic) { r.deny(); return; }
-            askMic(yes -> { if (yes) r.grant(r.getResources()); else r.deny(); });
+            String what = r.getOrigin().toString().startsWith(ORIGIN) && r.getResources().length == 1 ? r.getResources()[0] : "";
+            boolean mic = what.equals(PermissionRequest.RESOURCE_AUDIO_CAPTURE), camera = what.equals(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
+            if (!mic && !camera) { r.deny(); return; }
+            askFor(mic ? Manifest.permission.RECORD_AUDIO : Manifest.permission.CAMERA, yes -> { if (yes) r.grant(r.getResources()); else r.deny(); });
         }
         @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> done, FileChooserParams p) {
-            pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE), u -> done.onReceiveValue(u == null ? null : new Uri[]{u}));
+            pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType(p.getAcceptTypes().length == 1 && p.getAcceptTypes()[0].equals("image/*") ? "image/*" : "*/*").addCategory(Intent.CATEGORY_OPENABLE), u -> done.onReceiveValue(u == null ? null : new Uri[]{u}));
             return true;
         }
     }
@@ -225,13 +229,14 @@ public class MainActivity extends Activity {
     void answer(String what, JSONObject m, Reply reply) throws Exception {
         switch (what) {
             case "ai ok": reply.send(key() != null, null); break;
-            case "ai msg": work.execute(() -> ask(m.optString("prompt"), m.optInt("maxTokens", 4000), reply)); break;
+            case "ai msg": work.execute(() -> ask(m.optString("prompt"), m.optInt("maxTokens", 4000), m.optJSONArray("images"), reply)); break;
 
             case "speech canListen": reply.send(SpeechRecognizer.isRecognitionAvailable(this), null); break;
             case "speech start": askMic(yes -> { if (yes) listen(reply); else reply.send("Allow the microphone for Arabic lab in the phone’s Settings, under Apps.", null); }); break;
             case "speech stop": stopListening(); reply.send(true, null); break;
             case "speech canSay": whenTts(() -> reply.send(hasArabic(), null)); break;
-            case "speech say": whenTts(() -> reply.send(say(m.optString("text"), m.optDouble("rate", 1)), null)); break;
+            case "speech say": whenTts(() -> reply.send(say(m.optString("text"), m.optDouble("rate", 1), m.optString("lang", "ar"), m.optInt("n")), null)); break;
+            case "speech hush": if (tts != null) tts.stop(); reply.send(true, null); break;
 
             case "sync status": reply.send(prefs.getString("sync", null), null); break;
             case "sync places": work.execute(() -> places(reply)); break;
@@ -260,6 +265,11 @@ public class MainActivity extends Activity {
 
             case "remind ask": askNotes(yes -> reply.send(yes, null)); break;
             case "remind set": Reminder.set(this, m.getJSONArray("list")); reply.send(true, null); break;
+
+            case "listening start": Listen.start(this, m.optString("title"), m.optString("text")); reply.send(true, null); break;
+            case "listening state": Listen.state(this, m.optBoolean("playing")); reply.send(true, null); break;
+            case "listening stop": Listen.stop(this); reply.send(true, null); break;
+            case "listening wait": frame.postDelayed(() -> reply.send(true, null), Math.max(0, Math.min(60000, m.optLong("ms")))); break;
 
             case "app info": reply.send(new JSONObject().put("build", build()).put("key", key() != null), null); break;
             case "app setKey": setKey(reply); break;
@@ -295,11 +305,12 @@ public class MainActivity extends Activity {
         Picked then = picks.remove(code);
         if (then != null) then.file(result == RESULT_OK && data != null ? data.getData() : null);
     }
-    void askMic(Allowed then) {
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) { then.answer(true); return; }
+    void askMic(Allowed then) { askFor(Manifest.permission.RECORD_AUDIO, then); }
+    void askFor(String permission, Allowed then) {
+        if (checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) { then.answer(true); return; }
         int code = nextCode++;
         asks.put(code, then);
-        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, code);
+        requestPermissions(new String[]{permission}, code);
     }
     // Before Android 13 notifications are on from the start, so there is nothing to ask.
     void askNotes(Allowed then) {
@@ -414,12 +425,21 @@ public class MainActivity extends Activity {
         return null;
     }
     boolean hasArabic() { try { return ttsReady && arabic() != null; } catch (Exception e) { return false; } }
-    boolean say(String text, double rate) {
-        if (!hasArabic()) return false;
+    // Tells the page when line n is heard and when it has ended.
+    void voice(String n, String state) { run("window.__alSpeech && __alSpeech({voice:'" + state + "',n:" + n + "})"); }
+    boolean say(String text, double rate, String lang, int n) {
+        boolean en = lang.equals("en");
+        if (en ? !ttsReady : !hasArabic()) return false;
         stopListening();
-        tts.setLanguage(arabic());
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override public void onStart(String id) { voice(id, "speaking"); }
+            @Override public void onDone(String id) { voice(id, "idle"); }
+            @Override public void onError(String id) { voice(id, "idle"); }
+            @Override public void onStop(String id, boolean heard) { voice(id, "idle"); }
+        });
+        tts.setLanguage(!en ? arabic() : tts.isLanguageAvailable(Locale.UK) >= TextToSpeech.LANG_COUNTRY_AVAILABLE ? Locale.UK : Locale.US);
         tts.setSpeechRate((float) Math.max(0.5, Math.min(1.5, rate)));
-        return tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "say") == TextToSpeech.SUCCESS;
+        return tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, String.valueOf(n)) == TextToSpeech.SUCCESS;
     }
     void voiceSettings() {
         for (String a : new String[]{"com.android.settings.TTS_SETTINGS", TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA, android.provider.Settings.ACTION_SETTINGS})
@@ -477,13 +497,19 @@ public class MainActivity extends Activity {
 
     /* ---------- the Talk partner ----------
        The same request as the Mac app (AIBridge in macapp/Shared.swift): change both together. */
-    void ask(String prompt, int maxTokens, Reply reply) {
+    void ask(String prompt, int maxTokens, JSONArray images, Reply reply) {
         String key = key();
         if (key == null) { reply.send(null, "not_granted"); return; }
         try {
+            Object content = prompt;
+            if (images != null && images.length() > 0) {   // a photo to read (js/photo.js)
+                JSONArray all = new JSONArray();
+                for (int i = 0; i < images.length(); i++) all.put(new JSONObject().put("type", "image").put("source", new JSONObject().put("type", "base64").put("media_type", "image/jpeg").put("data", images.getString(i))));
+                content = all.put(new JSONObject().put("type", "text").put("text", prompt));
+            }
             JSONObject body = new JSONObject().put("model", "claude-opus-5-5").put("max_tokens", Math.max(1024, maxTokens + 2000))
                 .put("output_config", new JSONObject().put("effort", "low")).put("fallbacks", "default")
-                .put("messages", new JSONArray().put(new JSONObject().put("role", "user").put("content", prompt)));
+                .put("messages", new JSONArray().put(new JSONObject().put("role", "user").put("content", content)));
             HttpURLConnection c = (HttpURLConnection) new URL("https://api.anthropic.com/v1/messages").openConnection();
             c.setRequestMethod("POST"); c.setDoOutput(true); c.setConnectTimeout(20000); c.setReadTimeout(180000);
             c.setRequestProperty("Content-Type", "application/json");

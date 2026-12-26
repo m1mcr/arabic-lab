@@ -28,7 +28,7 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\shared\shim.js" LogicalName="shim.js" />
-    <Web Include="..\index.html;..\FREQUENCY-SOURCES.md;..\QURAN-SOURCES.md;..\VOICE-SOURCES.md" />
+    <Web Include="..\index.html;..\FREQUENCY-SOURCES.md;..\PHOTO-SOURCES.md;..\QURAN-SOURCES.md;..\VOICE-SOURCES.md" />
     <None Include="@(Web)" Link="web\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\js\**\*.js" Link="web\js\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

@@ -183,6 +183,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     let sync = SyncBridge()
     let speech = SpeechBridge()
     let remind = ReminderBridge()
+    let anywhere = Anywhere()
+    let photo = PhotoBridge()
 
     func applicationDidFinishLaunching(_ n: Notification) {
         buildMenu()
@@ -193,6 +195,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         cfg.userContentController.addScriptMessageHandler(sync, contentWorld: .page, name: "sync")
         cfg.userContentController.addScriptMessageHandler(speech, contentWorld: .page, name: "speech")
         cfg.userContentController.addScriptMessageHandler(remind, contentWorld: .page, name: "remind")
+        cfg.userContentController.addScriptMessageHandler(anywhere, contentWorld: .page, name: "anywhere")
+        cfg.userContentController.addScriptMessageHandler(photo, contentWorld: .page, name: "photo")
+        // Looking up Arabic from another app has to work while this window is closed or hidden.
+        if #available(macOS 14.0, *) { cfg.preferences.inactiveSchedulingPolicy = .none }
         cfg.userContentController.addUserScript(WKUserScript(source: shim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         cfg.preferences.setValue(true, forKey: "developerExtrasEnabled")
         web = WKWebView(frame: .zero, configuration: cfg)
@@ -204,11 +210,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                           backing: .buffered, defer: false)
         window.title = "Arabic lab"
+        window.isReleasedWhenClosed = false
         window.minSize = NSSize(width: 380, height: 560)
         window.contentView = web
         window.setFrameAutosaveName("MainWindow")
         if !window.setFrameUsingName("MainWindow") { window.center() }
         window.makeKeyAndOrderFront(nil)
+        anywhere.web = web
+        anywhere.openMain = { [weak self] in self?.showMain() }
+        anywhere.start()
         loadApp()
         NSApp.activate(ignoringOtherApps: true)
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) { self.checkUpdates(quiet: true) }
@@ -219,7 +229,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         web.loadFileURL(dir.appendingPathComponent("index.html"), allowingReadAccessTo: dir)
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { true }
+    // Closing the window leaves the app in the Dock, so that the shortcut goes on working in other apps. Quit ends it.
+    func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { false }
+    func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows: Bool) -> Bool { if !window.isVisible { showMain() }; return true }
+    func showMain() { if window.isMiniaturized { window.deminiaturize(nil) }; window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true) }
+    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { anywhere.pageReady() }
     // Pick up progress saved on another Mac when the app comes to the front.
     func applicationDidBecomeActive(_ n: Notification) { web?.evaluateJavaScript("window.AL && AL.E && AL.E.initSync && AL.E.initSync()", completionHandler: nil) }
     @objc func chooseSync(_ s: Any?) {
@@ -321,7 +335,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     @objc func zoomIn(_ s: Any?) { web.pageZoom = min(2, web.pageZoom + 0.1) }
     @objc func zoomOut(_ s: Any?) { web.pageZoom = max(0.6, web.pageZoom - 0.1) }
     @objc func zoomReset(_ s: Any?) { web.pageZoom = 1 }
-    @objc func go(_ s: NSMenuItem) { web.evaluateJavaScript("location.hash='\(s.representedObject as? String ?? "home")'") }
+    @objc func go(_ s: NSMenuItem) { showMain(); web.evaluateJavaScript("location.hash='\(s.representedObject as? String ?? "home")'") }
 
     func buildMenu() {
         let main = NSMenu()
@@ -333,7 +347,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         add("Edit", [item("Undo", Selector(("undo:")), "z"), item("Redo", Selector(("redo:")), "Z"), .separator(),
             item("Cut", #selector(NSText.cut(_:)), "x"), item("Copy", #selector(NSText.copy(_:)), "c"), item("Paste", #selector(NSText.paste(_:)), "v"), item("Select All", #selector(NSText.selectAll(_:)), "a")])
         let nav: [(String, String, String)] = [("Path", "path", "1"), ("Review", "review", "2"), ("Library", "library", "3"), ("Talk", "talk", "4"), ("Me", "me", "5")]
-        add("Go", nav.map { t, r, k in let i = item(t, #selector(go(_:)), k); i.representedObject = r; return i })
+        let find = item("Search Everything", #selector(go(_:)), "k"); find.representedObject = "search"
+        add("Go", nav.map { t, r, k in let i = item(t, #selector(go(_:)), k); i.representedObject = r; return i } + [.separator(), find])
         add("View", [item("Reload", #selector(reloadApp(_:)), "r"), .separator(), item("Zoom In", #selector(zoomIn(_:)), "+"), item("Zoom Out", #selector(zoomOut(_:)), "-"), item("Actual Size", #selector(zoomReset(_:)), "0"), .separator(),
             item("Enter Full Screen", #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control])])
         add("AI", [item("Set Anthropic API Key…", #selector(setKey(_:)), "k", [.command, .shift]), item("Remove API Key", #selector(removeKey(_:))), .separator(),

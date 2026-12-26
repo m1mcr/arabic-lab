@@ -40,10 +40,18 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 - **Three steps** (in the main menu): a short daily round of common words, easy Arabic and speaking, set to your own pace: what you are learning for (the Qur’an, conversation or both), minutes a day, what you like most, a word goal and a deadline, with the words a day worked out from them. Work done elsewhere in the app counts towards it. The plan and what to do alongside it have their own pages, and the Qur'an round is in the Qur'an section. Once a week it looks back and offers to keep the plan, make it lighter or do more.
 - **Learning engine:** works out how many new words a day fit your time and memory from your own answers, plans each day, shares it between everyday and Qur'anic Arabic as you choose, and adjusts once a week (by itself, only when you agree, or not at all). It is statistics that run on the device, not a neural network, and it shows how close its guesses came.
 - **Review:** one schedule for every kind of word (1, 3, 7, 16, 35, 90 days, fitted to your own memory after 300 reviews), questions that move from choices to typing and saying and follow how you are doing, Daily 5, dictation drill, speaking practice, ear training on sound pairs. Its second tab is the teacher review sheet (fill it in on the page, or in a downloaded PDF or Excel file that can be loaded back; the Mac app can also update the loaded file).
+- **Search everything** (⌘K or Ctrl K): one box, in English or Arabic, for a word's meaning, root, verb table, stories and Qur'an verses.
+- **Arabic around you:** photograph a sign or a menu and tap its words, or on the Mac select Arabic in any app and press ⇧⌘E. Either way, a word can go straight into your reviews.
+- **Your month in Arabic** (from Me): hours, words that stuck, what you finished and what to do next.
 - **Library:** my words, practice (flashcards, matching pairs, gap-fill paragraphs), reading your own text, a translator for Arabic and English, 67 graded texts (tap any word, listen-first mode, how many of the words you know), 39 of them five lines long and ten built around common words the units leave out, telling a story back three times, letters with tracing, writing letters and short words from memory, ear training on the hardest sounds with recordings of real people, word builder, sounds with how-to-say guides, roots (practice for 14 word families) and root builder, grammar (19 topics with quick checks), verb table (13 persons) with a quiz, case endings practice, verb forms I–X and weak verbs, top 10,000 news words, a page to paste your own Arabic and point at its words, phrasebook (three varieties, formal-to-street ladder), books and online courses. Its first page is a list of all of these.
 - **Qur'an:** its own section. Every surah with translations, word meanings and tafsir, reciters, verses marked as read and a daily goal; 81 topics in nine themes, such as marriage and family or the prophets, with the verses about each; prayer and two surahs word by word; the Qur'an's 500 commonest words; the words that stand out in each surah; and short surahs to learn by heart by hiding the words.
-- **Talk:** Claude as a conversation partner in Fuṣḥā, Egyptian or Levantine, 30 scenes (everyday, healthcare, university, longer stories), using only words you've unlocked.
+- **Talk:** Claude as a conversation partner in Fuṣḥā, Egyptian or Levantine, 30 scenes (everyday, healthcare, university, longer stories), using only words you've unlocked. As a phone call, where you speak, Claude answers aloud and the corrections come at the end, or typed. Also 60-second answers: a surprise question to answer aloud before the time runs out.
+- **Shadowing** (in the Library): speak along with a line, then hear both voices together.
 - **Me:** skills dashboard (script, vocabulary, reading, listening, speaking, writing), CEFR band, can-do list, appearance (eight themes, light or dark, your own colours, fonts for English, Arabic and the Qur'an), settings.
+- **Timed rereading** (from Stories): read against the clock, then answer five questions about details that change every time. A speed counts only with four right.
+- **Real-world reading:** menus, forms, tickets, signs and messages, with something to find in each. **One idea, three ways:** the same sentence in Fuṣḥā, Egyptian and Levantine, part by part, with a quiz.
+- **Missions and trip plan** (from Talk): 20 things to do in Arabic away from the app, and a two-week plan for a country and a date.
+- Similar verses side by side with a quiz, tajweed colours in the Qur'an reader, and the prayer line by line with a test
 
 ## Layout
 
@@ -83,17 +91,31 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 | `js/ears.js` | Ear training with the recordings in `js/voices.js` |
 | `js/write.js` | Writing letters and short words from memory |
 | `js/retell.js` | Telling a story back three times |
+| `js/timed-data.js`, `js/timed.js` | Timed rereading: 12 texts whose details change, and the page |
+| `js/realread-data.js`, `js/realread.js` | Real-world reading: 12 menus, forms, tickets, signs and messages |
+| `js/ideas-data.js`, `js/ideas.js` | One idea, three ways: 20 sentences in three kinds of Arabic, and the quiz |
+| `js/missions.js` | Missions and the trip plan |
 | `js/mystery-data.js`, `js/verbs-data.js` | The missing mapmaker's papers and words, the labels, and 51 more verbs. Made by `tools/mystery/build.js` from the texts in `tools/mystery/content/`; not to be edited by hand. Unchecked by a teacher |
 | `js/cases-data.js` | The 17 shorter mystery cases, with the words and pictures only they use. Made by the same script; unchecked by a teacher |
 | `js/mystery.js` | The mysteries: 18 cases in six stages, opened by passing units and read from their papers |
 | `js/lines.js` | Lines the learner has read, for “More about this word”, meanings under words, the missing-word question and reading aloud |
 | `js/labels.js`, `js/hands.js` | Words you already know, and Lettering (six styles of writing) |
+| `js/call.js` | Phone calls with Claude, and asking Claude for corrections (also for the 60-second answers) |
+| `js/minute.js`, `js/minute-data.js` | 60-second answers, and their questions. Unchecked by a teacher |
+| `js/shadow.js` | Shadowing: speaking along with a line, and hearing both voices |
+| `js/diary.js` | The Arabic diary: writing, corrections from Claude, and past entries |
+| `js/mistakes.js`, `js/mistakes-data.js` | The mistake notebook, its short lessons, and words that get mixed up side by side. The lessons are unchecked by a teacher |
+| `js/hooks.js` | Memory hooks: the learner's own picture or phrase for a word that keeps slipping |
+| `js/partners.js`, `js/partners-data.js` | Word partners: words that go together, opposites and near-twins. Unchecked by a teacher |
 | `js/app.js` | Views (Path, Review, Library and Qur'an pages, Talk, Me) and actions; boots the app |
+| `js/listen.js` | Listen on the go: hands-free practice, and marking what you knew afterwards |
+| `js/realears.js`, `js/numbers.js`, `js/noise.js` | Real-life listening: fast speech, numbers in words (unchecked by a teacher) and the background noise, made in the browser |
 | `tests/` | Automatic checks (see Tests) |
 | `windowsapp/` | Windows app: `Program.cs` (C#, .NET Framework 4.8 and WebView2, both part of Windows), installer script, icon |
-| `androidapp/` | Android app: `src/MainActivity.java` (plain Android, no libraries), build and signing-key scripts |
+| `androidapp/` | Android app: `src/MainActivity.java` (plain Android, no libraries), `src/Listen.java` (Listen on the go with the screen off), build and signing-key scripts |
 | `shared/shim.js` | The page's side of the Windows and Android apps: `window.claude`, as the Mac app's `Shared.swift` gives it |
 | `macapp/` | Mac app: `main.swift` (window, menus, updates, sync folder), `Shared.swift` (Claude or on-device AI, Arabic speech, the `window.claude` shim), build and DMG scripts, icon |
+| `js/similar.js`, `js/tajweed.js`, `js/pray.js` | Similar verses, tajweed colours in the reader, and the prayer line by line; the data is in `js/quran/similar.js` and `js/quran/tajweed.js` |
 
 ## Tests
 

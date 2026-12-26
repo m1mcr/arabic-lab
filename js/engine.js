@@ -63,8 +63,9 @@ E.personalize = () => {
    News words, Qur'an words, words looked up in stories, verb forms, case endings and words with several meanings aren't course items, but they come back in review
    like the rest. Each kind has a prefix, and its id is the prefix, a colon and the word's key: news:في. The page that owns a kind says how
    to look one up: E.source('news', { name, get: key => item or null }). E.ITEMS stays the course's own items, so use E.item(id) for any id.
-   Each kind also keeps its older record in the progress (box), which says whether it was known last time and when it was first met. */
-const KINDS = { news: 'cards', quran: 'qwords', verb: 'conj', ending: 'endings', many: 'many', story: 'swords' };
+   Each kind also keeps its older record in the progress (box), which says whether it was known last time and when it was first met.
+   saved: words saved from a photo, another app or a search (js/search.js). */
+const KINDS = { news: 'cards', quran: 'qwords', verb: 'conj', ending: 'endings', many: 'many', story: 'swords', saved: 'scards', mistake: 'fixes', partner: 'partners', twin: 'twins' };
 const SOURCES = {}, found = {};
 E.source = (kind, src) => { SOURCES[kind] = src; };
 E.kindOf = id => { const k = id.slice(0, Math.max(0, id.indexOf(':'))); return KINDS[k] ? k : 'course'; };
@@ -73,6 +74,10 @@ E.item = id => {
   const k = E.kindOf(id), src = SOURCES[k], it = src && src.get(id.slice(k.length + 1));
   return it ? found[id] = Object.assign({ id, unit: null, ext: k }, it) : null;
 };
+/* A word taken off the schedule by its page: its source answers null from now on, so what was found before must go. */
+E.forget = id => { delete found[id]; };
+/* An item whose text can change or go away (a mistake that was taken back) is looked up afresh. */
+E.unfind = id => { delete found[id]; };
 const boxId = (box, key) => Object.keys(KINDS).find(k => KINDS[k] === box) + ':' + key;
 
 /* ---------- state ---------- */
@@ -89,7 +94,9 @@ E.save = () => { S.t = Date.now(); LS.set(S); clearTimeout(saveT); saveT = setTi
 
 /* Merge another copy of the progress (another device) into this one. Safe in any order.
    Every progress field needs a rule here and a sample in tests/sync.test.js, or it is lost between devices. */
-const LOG_MAX = 400, RETENTION_MAX = 20, ANSWERS_MAX = 2000;
+const LOG_MAX = 400, RETENTION_MAX = 20, ANSWERS_MAX = 2000, MISTAKES_MAX = 400, TIMED_MAX = 60;
+/* Keep only the newest of a box, the same ones on every device. */
+E.trim = (box, max = MISTAKES_MAX) => { const all = S[box] || {}, ids = Object.keys(all); if (ids.length > max) ids.sort((a, b) => all[b].t - all[a].t || (a < b ? -1 : 1)).slice(max).forEach(k => { delete all[k]; }); };
 /* Compare as saved: undefined fields and the order of keys don't count. */
 const canon = x => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(k => [k, canon(x[k])])) : x;
 const same = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
@@ -139,12 +146,22 @@ E.merge = o => {
   const ps = S.pairStats || { n: 0, ok: 0 }, op = o.pairStats || { n: 0, ok: 0 };
   if ((op.n - ps.n || op.ok - ps.ok) > 0) put(S, 'pairStats', op);
   for (const [k, v] of Object.entries(o.stories || {})) { const m = S.stories[k] || {}; const r = { read: Math.max(m.read || 0, v.read || 0), listen: Math.max(m.listen || 0, v.listen || 0) }; if (!same(r, { read: m.read || 0, listen: m.listen || 0 })) { S.stories[k] = r; n++; } }
-  /* Words and verb forms practised on cards, and review rows translated (trans): the newest answer wins, and the day each was first met is kept. */
-  for (const box of ['cards', 'qwords', 'conj', 'endings', 'many', 'swords', 'trans']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
+  /* Words and verb forms practised on cards, review rows translated (trans), sets of similar verses and lines of the prayer (pray): the newest answer wins, and the day each was first met is kept. */
+  for (const box of ['cards', 'qwords', 'conj', 'endings', 'many', 'swords', 'scards', 'trans', 'ideas', 'fixes', 'partners', 'twins', 'similar', 'pray']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k], d = m ? v.t - m.t : 1; const c = d > 0 || (!d && v.k < m.k) ? v : m, f = m && m.f && v.f ? (m.f < v.f ? m.f : v.f) : c.f; put(S[box], k, f === c.f ? c : Object.assign({}, c, { f })); }
+  /* Words saved from outside the course (js/search.js): the later of two changes wins. */
+  for (const [k, v] of Object.entries(o.saved || {})) { const m = (S.saved = S.saved || {})[k]; if (!m || v.t > m.t || (v.t === m.t && JSON.stringify(canon(v)) > JSON.stringify(canon(m)))) { put(S.saved, k, v); delete found['saved:' + k]; } }
   for (const [d, v] of Object.entries(o.steps || {})) put(S.steps = S.steps || {}, d, Object.assign({}, S.steps[d], v));
-  /* Ear training: the copy with more answers wins. Stories told back: the most times, and the latest day. */
-  for (const [k, v] of Object.entries(o.ears || {})) { const m = (S.ears = S.ears || {})[k]; if (!m || v.n > m.n || (v.n === m.n && v.t > m.t)) put(S.ears, k, v); }
+  /* Ear training and real-life listening: the copy with more answers wins. Stories told back: the most times, and the latest day. */
+  for (const box of ['ears', 'heard']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k]; if (!m || v.n > m.n || (v.n === m.n && v.t > m.t)) put(S[box], k, v); }
   for (const [k, v] of Object.entries(o.retold || {})) { const m = (S.retold = S.retold || {})[k] || { n: 0, t: 0 }; put(S.retold, k, { n: Math.max(m.n, v.n), t: Math.max(m.t, v.t) }); }
+  /* Calls with Claude: the latest ones. Answers against the clock and shadowing: the most times, the best, and the latest day. */
+  if ((o.calls || []).length) put(S, 'calls', mergeList(S.calls, o.calls, x => x.t, 20));
+  for (const [k, v] of Object.entries(o.minute || {})) { const m = (S.minute = S.minute || {})[k] || { n: 0, w: 0, t: 0 }; put(S.minute, k, { n: Math.max(m.n, v.n), w: Math.max(m.w, v.w), t: Math.max(m.t, v.t) }); }
+  for (const [k, v] of Object.entries(o.shadow || {})) { const m = (S.shadow = S.shadow || {})[k] || { n: 0, t: 0 }; put(S.shadow, k, { n: Math.max(m.n, v.n), t: Math.max(m.t, v.t) }); }
+  /* Timed reading: every try is kept, up to TIMED_MAX a text. Real-world reading: the best share. Missions and trip steps: ticked or unticked last wins. */
+  for (const [k, v] of Object.entries(o.timed || {})) { const all = S.timed = S.timed || {}; put(all, k, mergeList(all[k], v, x => x[0], TIMED_MAX)); }
+  for (const [k, v] of Object.entries(o.real || {})) { const all = S.real = S.real || {}; put(all, k, Math.max(all[k] || 0, v)); }
+  for (const box of ['missions', 'trip']) for (const [k, v] of Object.entries(o[box] || {})) { const all = S[box] = S[box] || {}, m = all[k]; if (!m || v.t > m.t || (v.t === m.t && JSON.stringify(canon(v)) > JSON.stringify(canon(m)))) put(all, k, v); }
   /* The mystery (js/mystery.js): nothing done on either device is lost. A chapter's lists are joined, the earlier finish is kept, and of two guesses the lower number. */
   if (o.mystery) {
     const m = S.mystery || {}, both = (a, b, how) => { const r = Object.assign({}, a); for (const [k, v] of Object.entries(b || {})) r[k] = r[k] === undefined ? v : how(r[k], v); return r; };
@@ -172,6 +189,11 @@ E.merge = o => {
     r.from = newer(m.from, o.qread.from); const ends = [...new Set([...(m.ends || []), ...(o.qread.ends || [])])].sort(); if (ends.length) r.ends = ends;
     put(S, 'qread', JSON.parse(JSON.stringify(r)));
   }
+  /* Diary, mistakes, memory hooks, words mixed up and letters swapped (js/diary.js, js/mistakes.js, js/hooks.js): the one changed last wins, and one taken out stays as a mark (x). */
+  for (const box of ['diary', 'mistakes', 'hooks', 'mixups', 'slips']) for (const [k, v] of Object.entries(o[box] || {})) {
+    const m = (S[box] = S[box] || {})[k]; if (!m || v.t > m.t || (v.t === m.t && JSON.stringify(canon(v)) > JSON.stringify(canon(m)))) { put(S[box], k, v); if (box === 'mistakes') E.unfind('mistake:' + k); }
+  }
+  if (o.mistakes) E.trim('mistakes', MISTAKES_MAX);
   if (o.skipPlace) put(S, 'skipPlace', true);
   if (o.placement && (!S.placement || o.placement.at > S.placement.at)) put(S, 'placement', o.placement);
   if ((o.t || 0) > (S.t || 0)) { if (o.settings) put(S, 'settings', Object.assign({}, S.settings, o.settings)); S.t = o.t; }
@@ -337,7 +359,7 @@ E.dueItems = () => { const t = dayNo(E.today()), late = id => { const r = S.item
 E.met = () => Object.keys(S.items).filter(id => ITEMS[id]);
 const MONTH = 30;
 E.measures = () => {
-  const words = Object.keys(S.items).filter(id => { const it = E.item(id); return it && !['letter', 'mark', 'pair'].includes(it.kind); });
+  const words = Object.keys(S.items).filter(id => { const it = E.item(id); return it && !['letter', 'mark', 'pair', 'mistake', 'twin'].includes(it.kind); });
   const asked = words.filter(id => { const r = S.items[id]; return r.last && dayNo(E.today(new Date(r.last))) - dayNo(E.today(new Date(r.first))) >= MONTH; });
   /* Records from before ok was saved: a miss made a word due the same day, so a later due date means the last answer was right. */
   const kept = asked.filter(id => { const r = S.items[id]; return r.ok !== undefined ? r.ok : r.due > E.today(new Date(r.last)); });
@@ -503,6 +525,16 @@ E.claim = (w, on, box) => { const id = boxId(box, w); if (on && !E.learned(id)) 
 E.gapDone = (id, level, pct) => { const all = S.gaps = S.gaps || {}, r = all[id] = all[id] || {}, was = r[level] || 0; r[level] = Math.max(was, pct); return was; };
 /* Ear training (js/ears.js), by contrast: n answers, ok right ones, h the last 40 (1 right, 0 wrong), ms spent, t when. */
 E.earDone = (id, ok, ms) => { const all = S.ears = S.ears || {}, r = all[id] = all[id] || { n: 0, ok: 0, h: '', ms: 0 }; r.n++; if (ok) r.ok++; r.h = (r.h + (ok ? '1' : '0')).slice(-40); r.ms += ms; r.t = Date.now(); E.studied(id); };
+/* Spoken practice: the last calls with their corrections, answers to a question against the clock, and lines spoken along with. */
+const CALLS_MAX = 20;
+E.callDone = r => { S.calls = [...(S.calls || []), r].slice(-CALLS_MAX); };
+E.minuteDone = (id, words) => { const all = S.minute = S.minute || {}, r = all[id] = all[id] || { n: 0, w: 0 }; r.n++; r.w = Math.max(r.w, words); r.t = Date.now(); };
+E.shadowDone = id => { const all = S.shadow = S.shadow || {}, r = all[id] = all[id] || { n: 0 }; r.n++; r.t = Date.now(); };
+/* Timed reading (js/timed.js): [when, words a minute, right, asked, 'read' or 'skim']. One idea, three ways (js/ideas.js): known last time, when, and since which day. */
+E.timedDone = (id, x) => { const all = S.timed = S.timed || {}; all[id] = (all[id] || []).concat([x]).slice(-TIMED_MAX); };
+E.ideaDone = (id, ok) => { const all = S.ideas = S.ideas || {}, was = all[id]; all[id] = { k: ok ? 1 : 0, t: Date.now(), f: was ? was.f : E.today() }; };
+/* Real-life listening (js/realears.js), the same way, with the level reached. */
+E.heardDone = (k, ok, lvl) => { const all = S.heard = S.heard || {}, r = all[k] = all[k] || { n: 0, ok: 0, h: '' }; r.n++; if (ok) r.ok++; r.h = (r.h + (ok ? '1' : '0')).slice(-40); r.lvl = lvl; r.t = Date.now(); E.studied('heard'); };
 E.retoldDone = id => { const all = S.retold = S.retold || {}, r = all[id] = all[id] || { n: 0 }; r.n++; r.t = Date.now(); };
 /* Three steps page. steps[day] marks which of words, read and say were done that day, wherever in the app they were done. */
 E.stepsOn = day => (S.steps || {})[day] || {};
@@ -548,21 +580,25 @@ E.canPlay = () => E.audio.ok();
 E.showTr = () => { const m = S.settings.translit; if (m === 'always') return true; if (m === 'never') return false; return !E.passed('u4'); };
 
 /* ---------- audio ---------- */
-let tts = null, ttsTried = false, arVoice = null, macVoices = [];
+let tts = null, ttsTried = false, ttsNow = null, arabicVoice = null, macVoices = [];
 /* The computer voice picked in Settings. Each device has its own voices, so the choice stays on the device and isn't synced. */
 const VOICE_KEY = 'arabic-lab-voice', chosen = () => { try { return localStorage.getItem(VOICE_KEY) || ''; } catch (e) { return ''; } };
-const pickVoice = () => { try { const vs = speechSynthesis.getVoices(); arVoice = vs.find(v => /^ar/i.test(v.lang) && v.voiceURI === chosen()) || vs.find(v => /^ar/i.test(v.lang) && /Maged|Majed|Tarik|Laila|Mariam/i.test(v.name)) || vs.find(v => /^ar/i.test(v.lang)) || null; } catch (e) { arVoice = null; } };
+const pickVoice = () => { try { const vs = speechSynthesis.getVoices(); arabicVoice = vs.find(v => /^ar/i.test(v.lang) && v.voiceURI === chosen()) || vs.find(v => /^ar/i.test(v.lang) && /Maged|Majed|Tarik|Laila|Mariam/i.test(v.name)) || vs.find(v => /^ar/i.test(v.lang)) || null; } catch (e) { arabicVoice = null; } };
 try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { }
 /* The Arabic voices to choose from: in the Mac app the ones macOS lists, which include voices added by other apps, else the browser's. */
 E.voices = () => { if (macVoices.length) return macVoices; try { return speechSynthesis.getVoices().filter(v => /^ar/i.test(v.lang)).map(v => ({ id: v.voiceURI, name: v.name, lang: v.lang })); } catch (e) { return []; } };
 E.voice = id => { if (id !== undefined) { try { localStorage.setItem(VOICE_KEY, id); } catch (e) { } pickVoice(); } return E.voices().find(v => v.id === chosen()) || null; };
-E.audio = { ok: () => !!arVoice || !!tts, name: () => E.voice() ? E.voice().name : arVoice ? arVoice.name + ' (device voice)' : tts ? 'Claude voice' : 'none found' };
-E.initTTS = async () => { if (ttsTried) return; ttsTried = true; try { if (window.claude && window.claude.use) tts = await window.claude.use('tts'); } catch (e) { tts = null; } try { if (tts && tts.voices) macVoices = await tts.voices() || []; } catch (e) { } document.dispatchEvent(new Event('al-audio')); };
+E.audio = { ok: () => !!arabicVoice || !!tts, name: () => E.voice() ? E.voice().name : arabicVoice ? arabicVoice.name + ' (device voice)' : tts ? 'Claude voice' : 'none found' };
+E.initTTS = async () => { if (ttsTried) return; ttsTried = true; try { if (window.claude && window.claude.use) tts = await window.claude.use('tts'); } catch (e) { tts = null; }
+  try { if (tts && tts.onState) tts.onState(({ state }) => { const on = ttsNow; if (!on) return; if (state === 'speaking') on.start(); else if (state === 'idle' && native()) { ttsNow = null; on.end(true); } }); } catch (e) { }
+  try { if (tts && tts.voices) macVoices = await tts.voices() || []; } catch (e) { } document.dispatchEvent(new Event('al-audio')); };
 /* Real recordings: js/voices.js holds words said by people (see VOICE-SOURCES.md), and js/quran/r*.js the recitation.
    Both are loaded when first needed. A word without a recording is read by the device's voice. */
-let player = null, playing = 0, cut = null;
+let player = null, playing = 0, cut = null, under = null;
 /* Stops whatever is playing, and tells its owner if it was cut short. */
-const quiet = () => { playing++; try { speechSynthesis.cancel(); } catch (e) { } if (player) player.pause(); const c = cut; cut = null; if (c) c(); };
+const quiet = () => { playing++; try { speechSynthesis.cancel(); } catch (e) { } if (player) player.pause(); if (under) { under(); under = null; }
+  if (ttsNow) { ttsNow = null; try { if (tts && tts.stop) Promise.resolve(tts.stop()).catch(() => { }); } catch (e) { } }
+  const c = cut; cut = null; if (c) c(); };
 E.quiet = quiet;
 /* Plays one MP3, given as base64. Resolves true once it starts and false if it can't; onEnd runs if it plays to the end, onCut if another sound or E.quiet() stops it. */
 E.playClip = async (b64, rate = 1, onEnd, onCut) => {
@@ -584,7 +620,9 @@ E.playUrl = async (src, at, onCut) => {
 /* Pauses what is playing, or carries on. E.clock() is how far it has got, in seconds. */
 E.pause = on => { if (!player) return; if (on) player.pause(); else player.play().catch(() => { }); };
 E.clock = () => player ? player.currentTime : 0;
-E.audible = () => { try { if (speechSynthesis.speaking && !speechSynthesis.paused) return true; } catch (e) { } return !!player && !player.paused && !player.ended; };
+/* E.busy: set by a page that is in the middle of something hands-free, so its silences count as time in the app too (js/hours.js). */
+E.busy = false;
+E.audible = () => { if (E.busy || ttsNow || cur || rec) return true; try { if (speechSynthesis.speaking && !speechSynthesis.paused) return true; } catch (e) { } return !!player && !player.paused && !player.ended; };
 let voices = null;
 E.loadVoices = () => voices = voices || new Promise(done => {
   const el = document.createElement('script'); el.src = 'js/voices.js'; el.onload = done;
@@ -594,23 +632,47 @@ const sayKey = t => String(t).normalize('NFC').replace(/[؟،؛.!:«»ـ]/g, '')
 /* The recording of a word, as { mp3, who }, if there is one. Only once loadVoices() is done. */
 E.recording = text => { const V = window.AL_VOICES, i = V && V.say[sayKey(text)]; return i === undefined || i === false ? null : { who: V.people[V.clips[i][0]], mp3: V.clips[i][1] }; };
 E.sayKey = sayKey;
-E.say = async (text, slow) => {
-  quiet();
-  if (S.settings.voice === 'auto') {
-    const me = playing; await E.loadVoices(); if (me !== playing) return true;
-    const r = E.recording(text); if (r && await E.playClip(r.mp3, (S.settings.rate < 0.85 ? 0.85 : 1) * (slow ? 0.7 : 1))) return true;
+/* Says it, and tells on.start and on.end(whether it played to the end). Resolves like E.say. */
+const enVoice = () => { try { const vs = speechSynthesis.getVoices(); return vs.find(v => /^en[-_]GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; } catch (e) { return null; } };
+const speak = async (text, { slow, lang = 'ar', rate: pace } = {}, on) => {
+  quiet(); const me = playing, ar = lang === 'ar', voice = ar ? arabicVoice : enVoice();
+  if (ar && S.settings.voice === 'auto') {
+    await E.loadVoices(); if (me !== playing) { on.end(false); return true; }
+    const r = E.recording(text); if (r && await E.playClip(r.mp3, (pace || (S.settings.rate < 0.85 ? 0.85 : 1)) * (slow ? 0.7 : 1), () => on.end(true), () => on.end(false))) { on.start(); return true; }
   }
-  const rate = (slow ? 0.6 : 1) * (S.settings.rate || 0.85);
-  const useDevice = S.settings.voice === 'device' || (S.settings.voice === 'auto' && arVoice);
-  const mac = S.settings.voice !== 'claude' && tts && macVoices.find(v => v.id === chosen());
-  if (mac) { try { await tts.speak(text, { language: 'ar', voice: mac.id, rate: Math.max(0.5, Math.min(1.5, rate)) }); return true; } catch (e) { } }
-  if (useDevice && arVoice) {
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = arVoice; u.lang = arVoice.lang; u.rate = rate; speechSynthesis.speak(u); return true; } catch (e) { }
-  }
-  if (tts) { try { await tts.speak(text, { language: 'ar', rate: Math.max(0.7, Math.min(1.5, rate)) }); return true; } catch (e) { if (e && e.code === 'not_granted') tts = null; return false; } }
-  if (arVoice) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = arVoice; u.rate = rate; speechSynthesis.speak(u); return true; } catch (e) { } }
-  return false;
+  const rate = (slow ? 0.6 : 1) * (pace || (ar ? S.settings.rate || 0.85 : 1));
+  const useDevice = S.settings.voice === 'device' || ((S.settings.voice === 'auto' || !ar) && voice);
+  const mac = ar && S.settings.voice !== 'claude' && tts && macVoices.find(v => v.id === chosen());
+  /* The apps answer when the voice starts and send word when it ends (tts.onState). claude.ai answers when it has ended. */
+  const byTts = async opts => {
+    cut = () => on.end(false); ttsNow = on;
+    try { await tts.speak(text, Object.assign({ language: lang }, opts)); if (!native()) { if (ttsNow === on) ttsNow = null; on.end(true); } return true; }
+    catch (e) { if (ttsNow === on) ttsNow = null; if (e && e.code === 'stopped') { on.end(false); return true; } throw e; }
+  };
+  const byDevice = lang => {
+    try {
+      speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = voice; if (lang) u.lang = voice.lang; u.rate = rate;
+      cut = () => on.end(false); u.onstart = () => on.start(); u.onend = () => on.end(true); u.onerror = () => on.end(false);
+      speaking = u;   /* some browsers drop an utterance nobody holds, and its end is never told */
+      speechSynthesis.speak(u); return true;
+    } catch (e) { return false; }
+  };
+  if (mac) { try { return await byTts({ voice: mac.id, rate: Math.max(0.5, Math.min(1.5, rate)) }); } catch (e) { } }
+  if (useDevice && voice && byDevice(true)) return true;
+  if (tts) { try { return await byTts({ rate: Math.max(0.7, Math.min(1.5, rate)) }); } catch (e) { if (e && e.code === 'not_granted') tts = null; on.end(false); return false; } }
+  if (voice && byDevice()) return true;
+  on.end(false); return false;
 };
+let speaking = null;
+E.say = (text, slow) => speak(text, { slow }, { start: () => { }, end: () => { } });
+/* Says it and waits for the end. opts: slow, lang ('ar', or 'en'), rate (1 is normal, in place of the setting) and onStart. Resolves true once it has all been said, false if there is no voice or something cut it short.
+   A voice that never reports its end is given up on after a time that fits the text. */
+E.sayDone = (text, opts = {}) => new Promise(done => {
+  let over = false, begun = false; const end = ok => { if (over) return; over = true; clearTimeout(t); done(ok); };
+  const t = setTimeout(() => end(begun), (5000 + String(text).length * 220) / Math.min(1, (opts.rate || S.settings.rate || 0.85) * (opts.slow ? 0.6 : 1)));
+  const on = { start: () => { if (begun || over) return; begun = true; if (opts.onStart) opts.onStart(); }, end };
+  speak(text, opts, on).then(ok => { if (!ok) end(false); }).catch(() => end(false));
+});
 
 /* ---------- speech to text ---------- */
 let dict = null, dictTried = false, cur = null;
@@ -627,34 +689,50 @@ E.initDictation = async () => {
 };
 E.canDictate = () => !!dict;
 E.stopListening = () => { if (cur) cur.finish(); };
-/* Listen once. Calls back with the text so far; resolves with the final text. Must be called from a click. */
-E.listen = (onPartial, onState) => new Promise((resolve, reject) => {
+/* Listen once. Calls back with the text so far; resolves with the final text. Must be called from a click on claude.ai (it rejects with no_gesture).
+   Without opts it stops after ten seconds, or once a phrase has settled. With opts: quiet is the silence, in milliseconds, that ends a turn once there are words
+   (0 for never), wait is how long to wait for the first word, and max is the longest it can take. */
+let dictLang = { language: 'ar' };
+E.listen = (onPartial, onState, opts) => new Promise((resolve, reject) => {
   if (!dict) return reject({ code: 'unavailable' });
   if (cur) cur.finish();
   E.stopTake();
   quiet();   /* so the example isn't what gets heard */
-  let text = '', done = false, timer = null;
+  let text = '', soft = '', done = false, timer = null, last = null;
+  const all = () => (text + ' ' + soft).replace(/\s+/g, ' ').trim(), arm = ms => { clearTimeout(timer); if (ms) timer = setTimeout(me.finish, ms); };
+  /* The Mac sometimes starts its guess afresh after a pause: keep what it had. */
+  const afresh = t => { const a = soft.split(/\s+/), b = t.split(/\s+/); return a.length > 2 && b.length <= a.length / 2 && E.norm(a[0]) !== E.norm(b[0]); };
   const me = {
-    partial: t => { if (!done) onPartial && onPartial((text + ' ' + t).trim()); },
-    final: t => { if (done) return; text += ' ' + t; onPartial && onPartial(text.trim()); clearTimeout(timer); timer = setTimeout(me.finish, 1500); },
+    partial: t => { if (done) return; t = String(t || '').trim(); if (soft && t && afresh(t)) text += ' ' + soft; soft = t; onPartial && onPartial(all()); if (opts && all()) arm(opts.quiet); },
+    final: t => { if (done) return; text += ' ' + (t || ''); soft = ''; onPartial && onPartial(all()); arm(opts ? opts.quiet : 1500); },
     state: (st, reason) => { onState && onState(st, reason); if (st === 'idle' && !done) setTimeout(me.finish, 250); },
-    finish: () => { if (done) return; done = true; clearTimeout(timer); if (cur === me) cur = null; try { dict.stop().catch(() => { }); } catch (e) { } resolve(text.trim()); },
+    finish: () => { if (done) return; done = true; clearTimeout(timer); clearTimeout(last); if (cur === me) cur = null; try { dict.stop().catch(() => { }); } catch (e) { } resolve(all()); },
   };
   cur = me;
-  let p; try { p = dict.start(); } catch (e) { cur = null; return reject(e); }
-  Promise.resolve(p).catch(e => { if (!done) { done = true; cur = null; reject(e || { code: 'failed' }); } });
-  timer = setTimeout(me.finish, 10000);
+  const fail = e => { if (done) return; done = true; clearTimeout(timer); clearTimeout(last); if (cur === me) cur = null; reject(e || { code: 'failed' }); };
+  const start = () => { try { return Promise.resolve(dict.start(dictLang)); } catch (e) { return Promise.reject(e); } };
+  start().catch(e => { if (!dictLang || !e || e.code !== 'unavailable' || done) throw e; dictLang = undefined; return start(); }).catch(fail);
+  arm(opts ? opts.wait : 10000); if (opts && opts.max) last = setTimeout(me.finish, opts.max);
 });
 
 /* ---------- hearing yourself ----------
    The Mac app keeps the last attempt while it listens. Where there is no speech recognition (Windows, browsers), or it doesn't
    keep the attempt (Android), the page records instead.
    Either way only the last attempt is kept, on this device, and it is never saved with progress or sent anywhere by the app. */
-let rec = null, take = null, noMic = false;
+let rec = null, take = null, blob = null, noMic = false;
 E.canReplay = () => !!(dict && dict.replay);
 E.canRecord = () => { try { return (!dict || native() && !dict.replay) && !noMic && !!navigator.mediaDevices.getUserMedia && !!window.MediaRecorder; } catch (e) { return false; } };
-/* Records until E.stopTake(), or for max milliseconds. Resolves true once there is something to play. */
-E.recordTake = async (max = 10000) => {
+/* Can the learner be recorded at all, also where speech recognition is what usually listens? */
+E.canTake = () => E.canRecord() || !!(dict && dict.record);
+/* Records until E.stopTake(), or for max milliseconds. Resolves true once there is something to play. onStart is called when the recording has begun:
+   what the page plays from then on (E.sayDone) is spoken along with. */
+E.recordTake = async (max = 10000, onStart) => {
+  if (!E.canRecord() && dict && dict.record) {   /* the Mac app records by itself */
+    E.stopListening(); E.stopTake(); quiet(); let stop; const me = rec = { stop: () => { me.off = true; if (stop) stop(); } };
+    try { await dict.record(); } catch (e) { if (rec === me) rec = null; throw e; }
+    if (!me.off) { if (onStart) onStart(); await new Promise(ok => { stop = ok; setTimeout(ok, max); }); }
+    if (rec === me) rec = null; await dict.stop(); return !me.off || !!stop;
+  }
   E.stopListening(); E.stopTake(); quiet();
   let stream; const me = rec = { stop: () => { me.off = true; } };
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { if (rec === me) rec = null; noMic = true; throw e; }
@@ -665,9 +743,9 @@ E.recordTake = async (max = 10000) => {
       const m = new MediaRecorder(stream), parts = [];
       const timer = setTimeout(() => me.stop(), max);
       m.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
-      m.onstop = () => { clearTimeout(timer); end(); if (rec === me) rec = null; if (take) URL.revokeObjectURL(take); take = parts.length ? URL.createObjectURL(new Blob(parts, { type: m.mimeType })) : null; resolve(!!take); };
+      m.onstop = () => { clearTimeout(timer); end(); if (rec === me) rec = null; if (take) URL.revokeObjectURL(take); blob = parts.length ? new Blob(parts, { type: m.mimeType }) : null; take = blob && URL.createObjectURL(blob); resolve(!!take); };
       me.stop = () => { if (m.state !== 'inactive') m.stop(); };
-      m.start();
+      m.start(); if (onStart) onStart();
     } catch (e) { end(); if (rec === me) rec = null; reject(e); }
   });
 };
@@ -675,6 +753,22 @@ E.stopTake = () => { if (rec) rec.stop(); };
 E.replay = async () => {
   quiet();
   try { if (E.canReplay()) return await dict.replay(); if (!take) return false; player = new Audio(take); await player.play(); return true; } catch (e) { return false; }
+};
+
+/* Plays the last recording from a point in seconds without stopping what else is playing, so two voices can be heard together. */
+let ctx = null, sound = null;
+/* Gets it ready first, so that it starts at once. */
+E.readyTake = async () => {
+  if (E.canReplay() || !blob || sound && sound.of === blob) return;
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') await ctx.resume(); const of = blob; sound = { of, a: await ctx.decodeAudioData(await of.arrayBuffer()) }; } catch (e) { sound = null; }
+};
+E.takeOver = async (from = 0) => {
+  if (E.canReplay()) return dict.replay({ from, over: true });
+  const me = playing; await E.readyTake(); if (!sound || me !== playing) return false;
+  try {
+    const a = sound.a, src = ctx.createBufferSource(); src.buffer = a; src.connect(ctx.destination); src.start(0, Math.min(from, a.duration)); under = () => { try { src.stop(); } catch (e) { } };
+    return true;
+  } catch (e) { return false; }
 };
 
 /* ---------- Claude as tutor and conversation partner ---------- */

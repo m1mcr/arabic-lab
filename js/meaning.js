@@ -123,7 +123,7 @@ const wordAt = (x, y) => {
 };
 const tipFor = r => {
   const c = r.startContainer, el = c.nodeType === 3 ? c.parentElement : c, x = inSura(el) || book().word(r.toString(), story(el)); if (!x) return hideTip();
-  tip.innerHTML = `<b>${esc(x.en)}</b>${showTr() && x.tr ? `<span class="tr">${esc(x.tr)}</span>` : ''}${x.from ? `<small>from <span lang="ar" dir="rtl">${esc(x.from.ar)}</span>, ${esc(x.from.en)}</small>` : ''}${x.dict ? '<small>From a dictionary, not checked</small>' : ''}${!inSura(el) && AL.senses ? AL.senses.also(r.toString(), x.en) : ''}`;
+  tip.innerHTML = `<b>${esc(x.en)}</b>${showTr() && x.tr ? `<span class="tr">${esc(x.tr)}</span>` : ''}${x.from ? `<small>from <span lang="ar" dir="rtl">${esc(x.from.ar)}</span>, ${esc(x.from.en)}</small>` : ''}${x.dict ? '<small>From a dictionary, not checked</small>' : ''}${!inSura(el) && AL.senses ? AL.senses.also(r.toString(), x.en) : ''}${AL.tajweed ? AL.tajweed.about(el.closest('.w')) : ''}`;
   mark(r); place(tip, r.getBoundingClientRect());
 };
 document.addEventListener('pointermove', e => {

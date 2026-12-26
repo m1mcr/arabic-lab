@@ -22,8 +22,8 @@ const pool = (it, kind) => {
 const ALIKE = [['r-skn-2', 'r-skn-5']];
 const alike = (a, b) => { const s = E.senses(a.en); return E.senses(b.en).some(x => s.includes(x)) || ALIKE.some(p => p.includes(a.id) && p.includes(b.id)); };
 const options = (it, key, n = 4, kinds) => {
-  const out = [it]; const seenVals = new Set([E.norm(it[key]) || it[key]]);
-  for (const x of E.shuffle(it.rivals ? it.rivals() : pool(it, kinds))) {
+  const out = [it], mixed = AL.mistakes && !kinds ? AL.mistakes.rival(it) : null; const seenVals = new Set([E.norm(it[key]) || it[key]]);
+  for (const x of (mixed ? [mixed] : []).concat(E.shuffle(it.rivals ? it.rivals() : pool(it, kinds)))) {
     const v = key === 'ar' ? E.norm(x.ar) : x[key]; if (!v || seenVals.has(v)) continue;
     if (key === 'en' && x.en.toLowerCase() === it.en.toLowerCase()) continue;
     if ((it.kind === 'root' || it.ext) && alike(it, x)) continue;
@@ -44,6 +44,7 @@ L.typesFor = (it, mode) => {
   else if (it.kind === 'root') { t.push('ar-en', 'pattern', 'hear'); if (sayable(it, mode)) t.push('speak'); }
   else if (it.kind === 'qword') t.push('in-ayah', 'ar-en', 'en-ar');
   else if (it.kind === 'ending' || it.kind === 'many') t.push(it.kind);
+  else if (it.ask) t.push('ask');   /* it brings its own question: { prompt, html, opts: [{ id, ar or en }], key } */
   else if (it.kind === 'verb') t.push('ar-en', 'en-ar');
   else if (it.kind === 'quran') t.push('ar-en', 'en-ar');
   else {
@@ -60,12 +61,12 @@ L.typesFor = (it, mode) => {
    A word starts with choices. Once it has been right on two separate days it is built from tiles, and from three it is typed or said, or for
    Qur'an words, whose spelling isn't today's, recalled before the card is turned. A miss takes it back down two levels, and so back to choices.
    A word that can't be asked a certain way is asked the nearest easier way. */
-const STAGES = [['letter-sound', 'hear-letter', 'form', 'in-word', 'mark-tr', 'hear-mark', 'pair', 'ar-en', 'en-ar', 'hear', 'pattern', 'in-ayah', 'ending', 'many', 'gap'], ['spell', 'order'], ['type', 'dict', 'speak', 'card']];
+const STAGES = [['letter-sound', 'hear-letter', 'form', 'in-word', 'mark-tr', 'hear-mark', 'pair', 'ar-en', 'en-ar', 'hear', 'pattern', 'in-ayah', 'ending', 'many', 'gap', 'ask'], ['spell', 'order'], ['type', 'dict', 'speak', 'card']];
 L.stage = it => { const n = (E.rec(it.id) || {}).lvl || 0; return n >= 3 ? 2 : n === 2 ? 1 : 0; };
 const recallTypes = (it, mode) => {
   const t = L.typesFor(it, mode).filter(x => x !== 'dict' || E.canPlay());
   if (['quran', 'qword'].includes(it.kind)) t.push('card');
-  else if (['word', 'root', 'news', 'verb', 'story'].includes(it.kind) && it.typed !== false && L.canDict(it)) t.push('type');
+  else if (['word', 'root', 'news', 'verb', 'story', 'mistake', 'partner', 'twin'].includes(it.kind) && it.typed !== false && L.canDict(it)) t.push('type');
   return t;
 };
 L.typeAt = (it, stage, mode, last) => {
@@ -75,6 +76,7 @@ L.typeAt = (it, stage, mode, last) => {
 };
 /* Dictation: hear it, type it. Only for short items once the alphabet units are done, and only words written in letters the keyboard has. */
 const KB = ['ض','ص','ث','ق','ف','غ','ع','ه','خ','ح','ج','د','ش','س','ي','ب','ل','ا','ت','ن','م','ك','ط','ذ','ء','ئ','ؤ','ر','ى','ة','و','ز','ظ','أ','إ','آ'];
+L.KB = KB;
 L.canDict = it => it && it.ar && E.passed('u4') && !it.ar.includes('…') && it.ar.trim().split(/\s+/).length <= 4 && E.letters(it.ar).length >= 2 && E.letters(it.ar).every(c => KB.includes(c) || c === 'ٱ');
 /* Letter-by-letter comparison on the bare spelling: which letters of the answer the learner got, in order (longest common subsequence). */
 L.dictDiff = (typed, target) => {
@@ -237,7 +239,7 @@ function body(st) {
 }
 
 function teach(it) {
-  let h = `<div class="teach"><p class="prompt">New ${it.kind === 'letter' ? 'letter' : it.kind === 'mark' ? 'mark' : it.kind === 'pair' ? 'sound pair' : it.kind === 'root' ? 'word from a root' : 'word'} ${tag(it.tag)}</p>`;
+  let h = `<div class="teach"><p class="prompt">New ${it.what ? it.what : it.kind === 'letter' ? 'letter' : it.kind === 'mark' ? 'mark' : it.kind === 'pair' ? 'sound pair' : it.kind === 'root' ? 'word from a root' : 'word'} ${tag(it.tag)}</p>`;
   if (it.kind === 'letter') {
     const f = D.forms(it.ar);
     h += `<span class="ar">${esc(it.ar)}</span><h3>${esc(it.name)} <span class="tr">· ${esc(it.tr)}</span></h3><div class="row" style="justify-content:center">${audioBtns(it.ar)}</div>
@@ -281,6 +283,7 @@ function ask(st) {
   }
   if (!st.opts && it.choose && ['ar-en', 'en-ar'].includes(t)) st.opts = it.choose(t === 'ar-en');
   if (!st.opts && t === 'gap') { st.gap = AL.lines.gap(it); if (st.gap) st.opts = st.gap.opts; else st.type = 'ar-en'; }
+  if (!st.opts && t === 'ask') { st.own = it.ask(); st.opts = st.own.opts; }
   if (!st.opts && t === 'many') st.opts = E.shuffle(it.choices).map(en => ({ id: en === it.en ? it.id : '', en }));
   if (!st.opts && t === 'ending') st.opts = it.forms.map(ar => ({ id: ar === it.form ? it.id : '', ar }));
   if (!st.opts && ['gap', 'ar-en', 'en-ar', 'hear', 'letter-sound', 'hear-letter', 'mark-tr', 'hear-mark', 'pattern', 'in-ayah', 'form', 'in-word'].includes(t)) {
@@ -291,6 +294,7 @@ function ask(st) {
   const T = st.type;
   if (T === 'ar-en') h = `<p class="prompt">What does this mean?</p><div class="qbig"><span class="ar">${esc(shownAr(it))}</span>${trLine(it)}${audioBtns(sayText(it), true)}</div>${optHtml(st.opts, 'en')}`;
   else if (T === 'many') h = `<p class="prompt">What does the highlighted word mean here?</p><div class="qbig"><span class="ar esent" lang="ar">${it.line}</span>${trLine(it)}${audioBtns(sayText(it), true)}</div>${optHtml(st.opts, 'en')}`;
+  else if (T === 'ask') h = `<p class="prompt">${st.own.prompt}</p>${st.own.html}${optHtml(st.opts, st.own.key || 'ar')}`;
   else if (T === 'gap') h = `<p class="prompt">Which word is missing from this line you have read?</p>${AL.lines.gapHtml(st.gap)}${optHtml(st.opts, 'ar')}`;
   else if (T === 'ending') h = `<p class="prompt">Which ending does the highlighted word need?</p><div class="qbig"><span class="ar esent" lang="ar">${it.line}</span><p class="mut">${esc(it.en)}</p></div>${optHtml(st.opts, 'ar')}`;
   else if (T === 'card') h = `<p class="prompt">Say what it means, then check</p><div class="qbig"><span class="ar">${esc(shownAr(it))}</span>${trLine(it)}${audioBtns(sayText(it), true)}${st.open ? `<div class="en turned">${esc(it.en)}</div>${it.tr ? `<div class="tr">${esc(it.tr)}</div>` : ''}` : ''}</div>`;
@@ -323,7 +327,7 @@ function ask(st) {
       h = `<p class="prompt">${ask}</p><div class="qbig"><span class="ar dres" style="font-size:clamp(34px,7vw,54px)">${shown}</span><div class="ar" style="font-size:24px;margin-top:4px">${esc(shownAr(it))}</div>${trLine(it, true)}<div style="font-weight:700;margin-top:6px">${esc(it.en)}</div><div style="margin-top:8px">${audioBtns(it.ar)}</div></div>
         <p class="mut" style="text-align:center">You typed: <span class="ar" style="font-size:22px">${esc(st.typed || '—')}</span>${R.answer === true ? '' : ` · ${d.hit.size} of ${d.n} letters right${d.extra ? `, ${d.extra} extra` : ''}`}. ${R.answer === true ? '' : ' Letters in red are the ones you missed.'}</p>`;
     } else {
-      h = `<p class="prompt">${ask}${it.tag === 'egy' ? ' ' + tag('egy') : ''}</p><div class="qbig">${heard ? audioBtns(it.ar) : `<div class="en">${esc(it.en)}</div>`}</div>
+      h = `<p class="prompt">${ask}${it.tag === 'egy' ? ' ' + tag('egy') : ''}</p><div class="qbig">${heard ? audioBtns(it.ar) : it.typeHtml || `<div class="en">${esc(it.en)}</div>`}</div>
         <input id="dictin" class="dictin" type="text" lang="ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${heard ? 'Type the Arabic you hear' : 'Type it in Arabic'}" value="${esc(st.typed || '')}">
         <div class="kb" role="group" aria-label="Arabic keyboard">${KB.map(c => `<button class="key" data-a="key" data-k="${c}">${c}</button>`).join('')}<button class="key wide" data-a="key" data-k=" ">space</button><button class="key wide" data-a="key" data-k="⌫" aria-label="Delete">⌫</button></div>
         <p class="mut" id="dtip" role="status" style="text-align:center;font-size:14px">${st.tip ? `<b>${st.tip}</b> ` : ''}No need for vowel marks, and أ/ا or ة/ه both count. ${E.showTr() || !heard ? '' : 'Stuck? Play it slowly first.'}</p>`;
@@ -341,8 +345,9 @@ function ask(st) {
         : E.canRecord() ? `<button class="mic" id="mic" data-a="take" aria-label="Record yourself">${I('mic')}</button><p class="mut" style="text-align:center" id="speak-tip">Listen first, then tap the microphone, say it, and tap again to stop. Nothing scores you here, so compare the two yourself.</p>`
         : `<div class="note">Say it aloud three times, copying the audio. Speech recognition isn’t available here (it works in Chrome and in the Claude desktop app), so this one is on your honour.</div>`}<div class="row" id="hearme" style="justify-content:center">${hearMe(st)}</div>`;
   }
-  if (R.mode !== 'check' && R.mode !== 'place' && !E.showTr() && it.tr && !['speak', 'pair', 'mark-tr', 'letter-sound', 'dict', 'type', 'in-family', 'ending', 'gap'].includes(T) && !st.open && st.state !== 'hinted') h += `<div class="row" style="justify-content:center;margin-top:14px"><button class="btn sm" data-a="hint">Show transliteration</button></div>`;
+  if (R.mode !== 'check' && R.mode !== 'place' && !E.showTr() && it.tr && !['speak', 'pair', 'mark-tr', 'letter-sound', 'dict', 'type', 'in-family', 'ending', 'gap', 'ask'].includes(T) && !st.open && st.state !== 'hinted') h += `<div class="row" style="justify-content:center;margin-top:14px"><button class="btn sm" data-a="hint">Show transliteration</button></div>`;
   if (st.state === 'hinted') h += `<p class="tr" style="text-align:center;margin-top:12px">${esc(it.tr)}</p>`;
+  if (AL.hooks && R.mode !== 'check' && R.mode !== 'place') h += AL.hooks.inLesson(st, R.state === 'shown' ? R.answer : null);
   return h;
 }
 
@@ -384,7 +389,7 @@ function draw() {
   const f = layer().querySelector('.runb'); if (f) f.scrollTop = 0;
 }
 
-const SKILL_OF = { 'letter-sound': 'script', form: 'script', 'in-word': 'script', 'mark-tr': 'script', hear: 'listening', 'hear-letter': 'listening', 'hear-mark': 'listening', pair: 'listening', speak: 'speaking', spell: 'writing', order: 'writing', dict: 'writing', type: 'writing', card: 'vocab', ending: 'reading', many: 'reading', gap: 'reading', 'ar-en': 'vocab', 'en-ar': 'vocab', pattern: 'vocab' };
+const SKILL_OF = { 'letter-sound': 'script', form: 'script', 'in-word': 'script', 'mark-tr': 'script', hear: 'listening', 'hear-letter': 'listening', 'hear-mark': 'listening', pair: 'listening', speak: 'speaking', spell: 'writing', order: 'writing', dict: 'writing', type: 'writing', card: 'vocab', ending: 'reading', many: 'reading', gap: 'reading', ask: 'vocab', 'ar-en': 'vocab', 'en-ar': 'vocab', pattern: 'vocab' };
 const HOW = { spell: 'build', order: 'build', dict: 'hear', type: 'type', speak: 'say', card: 'card' };
 const inDays = n => n < 1 ? 'Back later today' : n === 1 ? 'Back tomorrow' : `Back in ${n} days`;
 function grade(ok, extra = 0) {
@@ -407,7 +412,8 @@ function grade(ok, extra = 0) {
   const was = Object.assign({}, E.rec(it.id));
   if (ok && was.last && Date.now() - was.last >= 7 * 864e5) R.kept.push(it);
   E.grade(it.id, ok, { how: HOW[st.type] || 'pick', helped: !!st.helped });
-  const r = E.rec(it.id); if (ok && r.lvl === 3 && (was.lvl || 0) < 3) R.up.push(it);
+  if (!ok && AL.mistakes) AL.mistakes.missed(it, st);
+  const r = E.rec(it.id); if (ok && r.lvl === 3 && (was.lvl || 0) < 3) { R.up.push(it); if (AL.mistakes) AL.mistakes.fixed(it); }
   R.next = R.mode === 'check' ? '' : inDays(Math.round((new Date(r.due) - new Date(E.today())) / 864e5));
   E.skill(SKILL_OF[st.type] || 'vocab', ok);
   if (p) { E.award(p, 'Correct: ' + it.en); R.pts += p; }
@@ -438,7 +444,7 @@ L.onClick = async e => {
     const o = st.opts[+b.dataset.i];
     const isRight = x => st.type === 'pair' ? x === st.target : x.id === (st.answerId || st.it.id), ok = isRight(o);
     layer().querySelectorAll('.opt').forEach((el, i) => { if (isRight(st.opts[i])) el.classList.add('right'); else if (el === b) el.classList.add('wrong'); });
-    setTimeout(() => grade(ok), 250); return true;
+    st.picked = o; setTimeout(() => grade(ok), 250); return true;
   }
   if (a === 'tile') { const i = +b.dataset.i; st.tiles[i].used = true; st.built.push(i); document.getElementById('rbody').innerHTML = body(st); document.getElementById('rfoot').innerHTML = foot(st); return true; }
   if (a === 'untile') { const i = st.built.pop(); if (i != null) st.tiles[i].used = false; document.getElementById('rbody').innerHTML = body(st); document.getElementById('rfoot').innerHTML = foot(st); return true; }

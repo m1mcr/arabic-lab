@@ -102,6 +102,9 @@ final class AIBridge: NSObject, WKScriptMessageHandlerWithReply {
         guard op == "msg", let prompt = body["prompt"] as? String else { return replyHandler(nil, "bad request") }
         let maxTokens = (body["maxTokens"] as? Int) ?? 4000
         let provider = AIBridge.provider
+        // A photo for Claude to read (js/photo.js). Apple's on-device model takes words only.
+        let images = (body["images"] as? [String]) ?? []
+        if provider == "apple" && !images.isEmpty { return replyHandler(nil, "no_images") }
         if provider == "apple" { return OnDevice.respond(prompt, maxTokens: maxTokens) { t, e in replyHandler(t, e) } }
         guard provider == "claude", let key = Keychain.get() else { return replyHandler(nil, "not_granted") }
         var req = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!)
@@ -111,12 +114,16 @@ final class AIBridge: NSObject, WKScriptMessageHandlerWithReply {
         req.setValue(key, forHTTPHeaderField: "x-api-key")
         req.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version")
         req.setValue("server-side-fallback-2026-07-01", forHTTPHeaderField: "anthropic-beta")
+        var content: Any = prompt
+        if !images.isEmpty {
+            content = images.map { ["type": "image", "source": ["type": "base64", "media_type": "image/jpeg", "data": $0]] as [String: Any] } + [["type": "text", "text": prompt]]
+        }
         let payload: [String: Any] = [
             "model": "claude-opus-5-5",
             "max_tokens": max(1024, maxTokens + 2000),
             "output_config": ["effort": "low"],   // fast, natural replies for live role-play
             "fallbacks": "default",               // re-run on a fallback model if a safety classifier declines
-            "messages": [["role": "user", "content": prompt]]
+            "messages": [["role": "user", "content": content]]
         ]
         req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
         URLSession.shared.dataTask(with: req) { data, resp, err in
@@ -147,12 +154,17 @@ let shim = """
 (function(){
   const H = window.webkit.messageHandlers;
   const wrapErr = e => { const s = String(e && e.message || e); const er = new Error(s); if (s.includes('not_granted')) er.code = 'not_granted'; if (s.includes('rate_limited')) er.code = 'rate_limited'; return er; };
-  const sample = async (prompt, opts = {}) => { try { const t = await H.ai.postMessage({ op: 'msg', prompt: String(prompt), maxTokens: opts.maxTokens || 2000 }); return { text: t }; } catch (e) { throw wrapErr(e); } };
+  const toBase64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(blob); });
+  const sample = async (prompt, opts = {}) => { try { const images = await Promise.all((opts.images || []).map(toBase64)), t = await H.ai.postMessage({ op: 'msg', prompt: String(prompt), maxTokens: opts.maxTokens || 2000, images }); return { text: t }; } catch (e) { throw wrapErr(e); } };
   const L = { p: [], f: [], s: [] };
-  window.__alSpeech = d => { if (d.text != null) (d.final ? L.f : L.p).forEach(cb => cb({ text: d.text })); if (d.ended) L.s.forEach(cb => cb({ state: 'idle' })); if (d.started) L.s.forEach(cb => cb({ state: 'listening' })); };
+  window.__alSpeech = d => { if (d.text != null) (d.final ? L.f : L.p).forEach(cb => cb({ text: d.text })); if (d.ended) L.s.forEach(cb => cb({ state: 'idle' })); if (d.started) L.s.forEach(cb => cb({ state: 'listening' })); if (d.voice && d.n === V.n) V.s.forEach(cb => cb({ state: d.voice })); };
   const dictation = { start: async () => { const r = await H.speech.postMessage({ op: 'start' }); if (r !== true) { const e = new Error(r || 'failed'); e.code = 'not_granted'; throw e; } window.__alSpeech({ started: true }); },
-    stop: async () => { await H.speech.postMessage({ op: 'stop' }); }, replay: () => H.speech.postMessage({ op: 'replay' }), onPartial: cb => L.p.push(cb), onFinal: cb => L.f.push(cb), onState: cb => L.s.push(cb) };
-  const tts = { speak: async (text, o = {}) => { await H.speech.postMessage({ op: 'say', text: String(text), rate: o.rate || 1, voice: o.voice || '' }); }, voices: () => H.speech.postMessage({ op: 'voices' }) };
+    stop: async () => { await H.speech.postMessage({ op: 'stop' }); }, replay: (o = {}) => H.speech.postMessage({ op: 'replay', from: o.from || 0, over: !!o.over }),
+    record: async () => { const r = await H.speech.postMessage({ op: 'record' }); if (r !== true) { const e = new Error(r || 'failed'); e.code = 'not_granted'; throw e; } }, onPartial: cb => L.p.push(cb), onFinal: cb => L.f.push(cb), onState: cb => L.s.push(cb) };
+  // speak() answers once the voice has been asked to start. onState says when it is heard ('speaking') and when it has ended ('idle'); n leaves out word of an earlier line.
+  const V = { n: 0, s: [] };
+  const tts = { speak: async (text, o = {}) => { await H.speech.postMessage({ op: 'say', text: String(text), rate: o.rate || 1, voice: o.voice || '', lang: o.language || 'ar', n: ++V.n }); },
+    stop: () => { V.n++; return H.speech.postMessage({ op: 'hush' }); }, onState: cb => V.s.push(cb), voices: () => H.speech.postMessage({ op: 'voices' }) };
   const db = { doc: () => ({ get: async () => { const t = await H.sync.postMessage({ op: 'read' }); if (!t) return { exists: false, data: () => null }; const d = JSON.parse(t); return { exists: !!d, data: () => d }; },
     set: async (o) => { const ok = await H.sync.postMessage({ op: 'write', text: JSON.stringify(o) }); if (!ok) throw new Error('write failed'); } }) };
   const downloads = { save: async ({ filename, data }) => {
@@ -162,6 +174,9 @@ let shim = """
   const saving = { places: () => H.sync.postMessage({ op: 'places' }), use: id => H.sync.postMessage({ op: 'use', id }), choose: () => H.sync.postMessage({ op: 'choose' }), off: () => H.sync.postMessage({ op: 'off' }) };
   // One study reminder a day (js/habit.js): the page works out the next few, and they replace the last ones set.
   const reminders = { ask: () => H.remind.postMessage({ op: 'ask' }), set: list => H.remind.postMessage({ op: 'set', list }) };
+  // Looking up Arabic selected in other apps (Anywhere.swift), and reading the Arabic in a photo (Photo.swift).
+  const anywhere = { info: () => H.anywhere.postMessage({ op: 'info' }), show: text => H.anywhere.postMessage({ op: 'show', text }), keys: () => H.anywhere.postMessage({ op: 'keys' }) };
+  const photo = { read: base64 => H.photo.postMessage({ op: 'read', base64 }) };
   // The review sheet file someone loaded: read it, and write the app's answers back into it.
   const toBytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
   const files = {
@@ -179,6 +194,8 @@ let shim = """
       if (cap === 'files') return files;
       if (cap === 'saving') return saving;
       if (cap === 'reminders') return reminders;
+      if (cap === 'anywhere') return anywhere;
+      if (cap === 'photo') return await H.photo.postMessage({ op: 'ok' }) ? photo : null;
       if (cap === 'db' || cap === 'user') { const st = await H.sync.postMessage({ op: 'status' }); if (!st) return null; return cap === 'db' ? db : { id: async () => 'mac' }; }
     } catch (_) {}
     return null; } };
@@ -217,13 +234,17 @@ final class ReminderBridge: NSObject, WKScriptMessageHandlerWithReply {
 }
 
 // Arabic speech recognition (speaking practice and Talk) and Arabic text-to-speech.
-final class SpeechBridge: NSObject, WKScriptMessageHandlerWithReply {
+final class SpeechBridge: NSObject, WKScriptMessageHandlerWithReply, AVSpeechSynthesizerDelegate {
     weak var web: WKWebView?
     private let engine = AVAudioEngine()
     private var req: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
     private let rec = SFSpeechRecognizer(locale: Locale(identifier: "ar-SA")) ?? SFSpeechRecognizer(locale: Locale(identifier: "ar"))
     private let synth = AVSpeechSynthesizer()
+    // The line being said and its number, so the page hears when that one starts and ends, and nothing about an earlier one.
+    private var saying: AVSpeechUtterance?
+    private var sayingN = 0
+    private var round = 0   // so a late answer from an earlier try doesn't stop the one after it
     // The last attempt, kept so the learner can hear themselves. One temporary file, replaced each time.
     private let take = FileManager.default.temporaryDirectory.appendingPathComponent("arabic-lab-take.caf")
     private var takeFile: AVAudioFile?
@@ -234,6 +255,17 @@ final class SpeechBridge: NSObject, WKScriptMessageHandlerWithReply {
         guard let data = try? JSONSerialization.data(withJSONObject: d), let s = String(data: data, encoding: .utf8) else { return }
         DispatchQueue.main.async { self.web?.evaluateJavaScript("window.__alSpeech && window.__alSpeech(\(s))", completionHandler: nil) }
     }
+    private func voice(_ u: AVSpeechUtterance, _ state: String) {
+        DispatchQueue.main.async {
+            guard u === self.saying else { return }
+            if state == "idle" { self.saying = nil }
+            self.send(["voice": state, "n": self.sayingN])
+        }
+    }
+    func speechSynthesizer(_ s: AVSpeechSynthesizer, didStart u: AVSpeechUtterance) { voice(u, "speaking") }
+    func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { voice(u, "idle") }
+    func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) { voice(u, "idle") }
+
     func userContentController(_ uc: WKUserContentController, didReceive message: WKScriptMessage,
                                replyHandler: @escaping (Any?, String?) -> Void) {
         guard let body = message.body as? [String: Any], let op = body["op"] as? String else { return replyHandler(nil, "bad request") }
@@ -246,17 +278,34 @@ final class SpeechBridge: NSObject, WKScriptMessageHandlerWithReply {
         if op == "say" {
             let u = AVSpeechUtterance(string: body["text"] as? String ?? "")
             let wanted = body["voice"] as? String ?? ""
-            u.voice = (wanted.isEmpty ? nil : AVSpeechSynthesisVoice(identifier: wanted)) ?? AVSpeechSynthesisVoice.speechVoices().first { $0.language.hasPrefix("ar") && $0.quality != .default } ?? AVSpeechSynthesisVoice(language: "ar-SA")
+            let english = body["lang"] as? String == "en"
+            u.voice = english ? AVSpeechSynthesisVoice(language: "en-GB") : (wanted.isEmpty ? nil : AVSpeechSynthesisVoice(identifier: wanted)) ?? AVSpeechSynthesisVoice.speechVoices().first { $0.language.hasPrefix("ar") && $0.quality != .default } ?? AVSpeechSynthesisVoice(language: "ar-SA")
             u.rate = Float(min(1.5, max(0.5, (body["rate"] as? Double) ?? 1))) * AVSpeechUtteranceDefaultSpeechRate
-            synth.stopSpeaking(at: .immediate); synth.speak(u)
+            synth.delegate = self
+            synth.stopSpeaking(at: .immediate)
+            saying = u; sayingN = body["n"] as? Int ?? 0
+            synth.speak(u)
             return replyHandler(true, nil)
         }
+        if op == "hush" { synth.stopSpeaking(at: .immediate); return replyHandler(true, nil) }
         if op == "replay" {
-            synth.stopSpeaking(at: .immediate)
+            // over: played under the computer voice, so both are heard together (Shadowing).
+            if !(body["over"] as? Bool ?? false) { synth.stopSpeaking(at: .immediate) }
             player = try? AVAudioPlayer(contentsOf: take)
+            if let p = player, let from = body["from"] as? Double, from > 0 { p.currentTime = min(from, p.duration) }
             return replyHandler(player?.play() ?? false, nil)
         }
         if op == "stop" { finishAudio(); return replyHandler(true, nil) }
+        // Records without recognising anything, while the page plays something to speak along with.
+        if op == "record" {
+            AVCaptureDevice.requestAccess(for: .audio) { ok in
+                DispatchQueue.main.async {
+                    guard ok else { return replyHandler("Allow microphone access for Arabic lab in System Settings › Privacy & Security.", nil) }
+                    do { self.cleanup(); try self.openMic(nil); replyHandler(true, nil) } catch { self.cleanup(); replyHandler("The microphone isn’t available.", nil) }
+                }
+            }
+            return
+        }
         guard op == "start" else { return replyHandler(nil, "unknown op") }
         SFSpeechRecognizer.requestAuthorization { st in
             DispatchQueue.main.async {
@@ -277,28 +326,34 @@ final class SpeechBridge: NSObject, WKScriptMessageHandlerWithReply {
         r.shouldReportPartialResults = true
         if rec.supportsOnDeviceRecognition { r.requiresOnDeviceRecognition = true }
         req = r
+        let me = round
+        try openMic(r)
+        task = rec.recognitionTask(with: r) { [weak self] res, err in
+            DispatchQueue.main.async {
+                guard let self = self, me == self.round else { return }
+                if let res = res { self.send(["text": res.bestTranscription.formattedString, "final": res.isFinal]) }
+                if err != nil || (res?.isFinal ?? false) { self.cleanup(); self.send(["ended": true]) }
+            }
+        }
+    }
+    private func openMic(_ r: SFSpeechAudioBufferRecognitionRequest?) throws {
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         synth.stopSpeaking(at: .immediate); player?.stop()
         try? FileManager.default.removeItem(at: take)
         takeFile = try? AVAudioFile(forWriting: take, settings: format.settings)
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] b, _ in
-            r.append(b)
+            r?.append(b)
             guard let self = self else { return }
             self.takeLock.lock(); try? self.takeFile?.write(from: b); self.takeLock.unlock()
         }
         engine.prepare()
         try engine.start()
-        task = rec.recognitionTask(with: r) { [weak self] res, err in
-            guard let self = self else { return }
-            if let res = res { self.send(["text": res.bestTranscription.formattedString, "final": res.isFinal]) }
-            if err != nil || (res?.isFinal ?? false) { self.cleanup(); self.send(["ended": true]) }
-        }
     }
     private func finishAudio() {
         if engine.isRunning { engine.stop(); engine.inputNode.removeTap(onBus: 0) }
         takeLock.lock(); takeFile = nil; takeLock.unlock()   // closes the file, so it can be played
         req?.endAudio()
     }
-    private func cleanup() { finishAudio(); task?.cancel(); task = nil; req = nil }
+    private func cleanup() { round += 1; finishAudio(); task?.cancel(); task = nil; req = nil }
 }
