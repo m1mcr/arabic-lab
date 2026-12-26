@@ -49,5 +49,5 @@ document.addEventListener('click', e => {
   const to = a === 'know' ? [...document.querySelectorAll('[data-sw=know]')].find(x => x.dataset.k === b.dataset.k) : a === 'all' ? document.querySelectorAll('[data-sw=know]')[cards(at()).length - Q.surahWords.surahs[at()].only.length + FIRST] : null; if (to) to.focus({ preventScroll: true });
 });
 document.addEventListener('change', e => { if (e.target.id === 'swpick') location.hash = `surahwords/${e.target.value}`; });
-window.addEventListener('hashchange', () => { all = false; }, true);
+window.addEventListener('hashchange', () => { if (!AL.place.returning()) all = false; }, true);
 })(window.AL = window.AL || {});
