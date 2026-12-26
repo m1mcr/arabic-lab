@@ -4,17 +4,18 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { storage } = require('./load');
 
 const DAY = 864e5;
-const src = ['data.js', 'engine.js', 'coach.js'].map(f => new vm.Script(fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), { filename: f }));
+const src = ['data.js', 'store.js', 'engine.js', 'coach.js'].map(f => new vm.Script(fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), { filename: f }));
 /* A learner with a plan, and a clock the test can move. */
 const learner = (saved = {}, plan = { why: 'both', min: 20, like: 'even' }) => {
   const clock = { at: new Date(2026, 5, 15, 9).getTime() };
   class FakeDate extends Date { constructor(...a) { if (a.length) super(...a); else super(clock.at); } static now() { return clock.at; } }
   const store = { 'arabic-lab-v1': JSON.stringify(Object.assign({ app: 'arabic-lab', v: 1 }, saved)) };
-  const win = { localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }, document: { dispatchEvent() { }, addEventListener() { } }, Event: class { }, CustomEvent: class { }, setTimeout: () => 0, clearTimeout() { }, console, Date: FakeDate };
-  win.window = win; vm.createContext(win); src[0].runInContext(win); src[1].runInContext(win);
-  win.AL.steps = { plan: () => plan, split: () => [.4, .3, .3], MINUTES: [10, 15, 20, 30, 45, 60] }; src[2].runInContext(win);
+  const win = { localStorage: storage(store), document: { dispatchEvent() { }, addEventListener() { } }, Event: class { }, CustomEvent: class { }, setTimeout: () => 0, clearTimeout() { }, console, Date: FakeDate };
+  win.window = win; vm.createContext(win); src[0].runInContext(win); src[1].runInContext(win); src[2].runInContext(win);
+  win.AL.steps = { plan: () => plan, split: () => [.4, .3, .3], MINUTES: [10, 15, 20, 30, 45, 60] }; src[3].runInContext(win);
   const { E, coach } = win.AL; E.source('news', { get: k => ({ kind: 'news', ar: k, en: k }) });
   return { E, coach, clock, plan, S: E.S() };
 };

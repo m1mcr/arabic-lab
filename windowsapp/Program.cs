@@ -227,8 +227,10 @@ namespace ArabicLab
     {
         const string Origin = "https://arabiclab.example";
         static readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(180) };
-        readonly WebView2 web = new WebView2 { Dock = DockStyle.Fill };
+        WebView2 web = new WebView2 { Dock = DockStyle.Fill };
         readonly MenuStrip menu = new MenuStrip();
+        string at;       // the page on screen, to come back to after a crash
+        bool stopped; List<DateTime> stops = new List<DateTime>();
         string picked;   // the last review sheet chosen; linked once the page has read it
 
         public Main()
@@ -276,10 +278,32 @@ namespace ArabicLab
             core.NavigationStarting += (s, e) => { if (!Ours(e.Uri)) { e.Cancel = true; Open(e.Uri); } };
             core.NewWindowRequested += (s, e) => { e.Handled = true; Open(e.Uri); };
             core.PermissionRequested += (s, e) => { if (Ours(e.Uri) && (e.PermissionKind == CoreWebView2PermissionKind.Microphone || e.PermissionKind == CoreWebView2PermissionKind.Camera || e.PermissionKind == CoreWebView2PermissionKind.ClipboardRead)) e.State = CoreWebView2PermissionState.Allow; };
-            core.ProcessFailed += (s, e) => { if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) web.Reload(); };
+            core.SourceChanged += (s, e) => { if (Ours(core.Source)) at = core.Source; };
+            core.NavigationCompleted += (s, e) => { if (stopped && e.IsSuccess) { stopped = false; Run("window.AL && AL.report && AL.report.note('The page stopped and was opened again')"); } };
+            // Not from inside WebView2's own call: the page's control may have to be replaced.
+            core.ProcessFailed += (s, e) => { var kind = e.ProcessFailedKind; if (kind == CoreWebView2ProcessFailedKind.RenderProcessExited || kind == CoreWebView2ProcessFailedKind.BrowserProcessExited) BeginInvoke(new Action(() => Recover(kind == CoreWebView2ProcessFailedKind.BrowserProcessExited))); };
             string shim; using (var r = new StreamReader(typeof(Main).Assembly.GetManifestResourceStream("shim.js"))) shim = r.ReadToEnd();
             await core.AddScriptToExecuteOnDocumentCreatedAsync(shim.Replace("__PLATFORM__", "windows"));
-            core.Navigate(Origin + "/index.html");
+            core.Navigate(at ?? Origin + "/index.html");
+        }
+        // The page's process ended. The same page is opened again. One that stops again and again is given up for the first page, and then
+        // for a question, so that it can't go round for ever. When the whole of WebView2 ended, its control is dead and a new one takes its place.
+        async void Recover(bool all)
+        {
+            try
+            {
+                stopped = true; stops = stops.Where(t => DateTime.UtcNow - t < TimeSpan.FromMinutes(1)).ToList(); stops.Add(DateTime.UtcNow);
+                if (stops.Count > 2) at = null;
+                if (stops.Count > 3)
+                {
+                    if (MessageBox.Show(this, "Arabic lab’s page keeps stopping. Your progress is saved on this PC.\n\nTry again? If it goes on, restart the PC.", Text, MessageBoxButtons.RetryCancel) != DialogResult.Retry) { Close(); return; }
+                    stops.Clear();
+                }
+                if (!all) { if (at != null) web.CoreWebView2.Reload(); else web.CoreWebView2.Navigate(Origin + "/index.html"); return; }
+                var old = web; web = new WebView2 { Dock = DockStyle.Fill }; Controls.Remove(old); old.Dispose();
+                Controls.Add(web); Controls.SetChildIndex(web, 0); await Start();
+            }
+            catch (Exception x) { MessageBox.Show(this, "Arabic lab’s page stopped and couldn’t be opened again. Close the app and open it again.\n\n" + x.Message, Text); }
         }
         static bool Ours(string uri) => uri.StartsWith(Origin + "/");
         static void Open(string uri)

@@ -292,6 +292,7 @@ test('ticks saved by Preview on the Mac are read from the PDF', async t => {
   const { page, errors } = await openApp(t);
   /* Preview writes the value as text, and leaves AS showing the box as it was before. */
   const rows = await page.evaluate(async () => {
+    await window.AL.load.file('review');
     const F = window.AL.reviewFiles, f = await F.pdf({ rows: { E1: { v: 'correct' }, E3: { v: 'change' } }, who: {} });
     const { PDFDocument, PDFName, PDFString } = window.PDFLib, doc = await PDFDocument.load(f.data);
     const set = { E1_correct: 'Off', E2_unsure: 'Yes' };
@@ -568,7 +569,7 @@ test('flashcards: a missed card comes back, and the round is remembered', async 
     await page.click(i ? '[data-px=yes]' : '[data-px=no]');
   }
   assert.match(await page.innerText('.pxend'), /9 of 10/);
-  assert.deepEqual(await page.evaluate(() => { const c = Object.values(JSON.parse(localStorage.getItem('arabic-lab-v1')).cards); return [c.length, c.filter(x => x.k).length]; }), [10, 9]);
+  assert.deepEqual(await page.evaluate(() => { const c = Object.values(window.AL.mkStore(localStorage).load().cards); return [c.length, c.filter(x => x.k).length]; }), [10, 9]);
   await page.click('[data-px=matchthese]');
   assert.equal(await page.locator('.pair-t').count(), 12);
   assert.deepEqual(errors(), []);
@@ -1154,8 +1155,8 @@ test('Translate: the engine starts, the models are asked for first, and a file t
 
 test('Translate: the direction follows the text, an old answer never replaces a new one, and the text stays out of the progress', async t => {
   const { page, errors } = await openApp(t);
-  await page.evaluate(() => {
-    const A = window.AL.translate; window.asked = [];
+  await page.evaluate(async () => {
+    await window.AL.load.file('translate'); const A = window.AL.translate; window.asked = [];
     A.engine.translate = async (text, pair) => { window.asked.push([text, pair]); await new Promise(r => setTimeout(r, text === 'slow' ? 700 : 10)); return pair === 'en-ar' ? `كتاب ${text}` : `<b>English</b> of ${text}`; };
     A.ready(true); location.hash = 'translate';
   });
@@ -1380,7 +1381,7 @@ test('a session gets easier after misses and harder after a good run, and the le
   await due(page, ids, 2); await run();
   await page.click('[data-a=lift][data-v="-1"]');
   assert.equal(await stage(), 0); assert.ok(await page.isDisabled('[data-a=lift][data-v="-1"]'));
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('arabic-lab-v1')).settings.lift), -1);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('arabic-lab-v2')).settings.lift), -1);
   assert.deepEqual(errors(), []);
 });
 
@@ -1626,7 +1627,7 @@ test('every case can be solved from its papers, from the first word to the last'
 
 test('the plan for the day and the card on Path never offer the mystery twice', async t => {
   const { page, errors } = await openApp(t); await passEverything(page);
-  await page.evaluate(() => { const { D, E } = window.AL; E.S().mystery = { c: { 1: { w: [D.MYSTERY.chapters[0].find[0][0]], t: Date.now() } } }; });   /* begun, so Path has a card for it */
+  await page.evaluate(async () => { const { D, E } = window.AL; await window.AL.load.file('mystery'); E.S().mystery = { c: { 1: { w: [D.MYSTERY.chapters[0].find[0][0]], t: Date.now() } } }; });   /* begun, so Path has a card for it */
   for (const day of [0, 1]) {
     await page.evaluate(day => { const { E } = window.AL, S = E.S(); if (!day) { S.settings.plan = { why: 'talk', min: 20, like: 'even', target: 0, by: '', words: 0, look: E.today() }; } else { const real = E.today; E.today = d => real(d || new Date(Date.now() + 864e5)); } location.hash = 'path'; window.AL.render(); }, day);
     assert.equal(await page.locator('#main [data-ms=open]').count(), 1, `day ${day}`);
@@ -1681,9 +1682,9 @@ test('hours count while the app is used or playing, and stop when it is left alo
   const { page, errors } = await openApp(t);
   await page.clock.install(); await page.evaluate(() => { window.AL.E.S().skipPlace = true; }); await page.reload();
   const total = () => page.evaluate(() => { window.AL.hours.count(); return window.AL.hours.sums().total; });
-  const saved = await page.evaluate(() => localStorage.getItem('arabic-lab-v1'));
+  const saved = await page.evaluate(() => localStorage.getItem('arabic-lab-v2'));
   await page.clock.runFor(60e3); let n = await total(); assert.ok(n >= 59 && n <= 62, `a minute: ${n}`);
-  assert.equal(await page.evaluate(() => localStorage.getItem('arabic-lab-v1')), saved, 'counting never saves the progress');
+  assert.equal(await page.evaluate(() => localStorage.getItem('arabic-lab-v2')), saved, 'counting never saves the progress');
   await page.clock.runFor(20 * 60e3); n = await total(); assert.ok(n >= 165 && n <= 200, `stops after three minutes: ${n}`);
   await page.evaluate(() => { window.AL.E.audible = () => true; location.hash = 'surah/112'; }); await page.clock.runFor(10 * 60e3); const m = await total(); assert.ok(Math.abs(m - n - 600) < 20, `counts while playing: ${m - n}`);
   assert.ok(await page.evaluate(() => window.AL.hours.sums().parts.quran) > 580);
@@ -1841,7 +1842,7 @@ test('where the app can’t hear Arabic, a call is typed, and a browser records 
 
 test('a reading speed counts only when the questions about this reading are right', async t => {
   const { page, errors } = await openApp(t); await passEverything(page);
-  await page.evaluate(() => { location.hash = 'stories'; }); await page.click('a[href="#timed"]');
+  await page.evaluate(() => { location.hash = 'stories'; }); await page.click('a[href="#timed"]'); await page.waitForSelector('[data-tm=open]');
   const lines = () => page.evaluate(() => window.AL.D.TIMED.length); assert.ok(await lines() >= 12);
   await page.click('[data-tm=open][data-s=t-day]');
   const read = async right => {
@@ -1936,7 +1937,7 @@ test('fast speech: right words in the right order, and the joins are explained',
 
 test('numbers: prices, times and phone numbers are typed in figures, and the level moves', async t => {
   const { page, errors } = await openApp(t); await withVoice(page);
-  await page.evaluate(() => { window.asks = []; const N = window.AL.numbers, ask = N.ask; N.ask = (...a) => { const q = ask(...a), last = window.asks.at(-1); if (!last || last[1] !== q.is) window.asks.push([a[2], q.is]); return q; /* the page asks again for the same number twice running */ }; location.hash = 'realears'; });
+  await page.evaluate(async () => { await window.AL.load.file('realears'); window.asks = []; const N = window.AL.numbers, ask = N.ask; N.ask = (...a) => { const q = ask(...a), last = window.asks.at(-1); if (!last || last[1] !== q.is) window.asks.push([a[2], q.is]); return q; /* the page asks again for the same number twice running */ }; location.hash = 'realears'; });
   await page.click('[data-a=rl-tab][data-v=numbers]');
   for (const type of ['price', 'time', 'phone']) {
     await page.click(`[data-a=rl-type][data-v=${type}]`); await page.evaluate(() => { window.asks = []; }); await page.click('[data-rl=start]');
@@ -1952,7 +1953,7 @@ test('numbers: prices, times and phone numbers are typed in figures, and the lev
 
 test('background noise plays under a recording, gets louder when right, and never touches the review schedule', async t => {
   const { page, errors } = await openApp(t); await withVoice(page); await passEverything(page);
-  await page.evaluate(() => { const Z = window.AL.noise; window.beds = []; window.clips = 0; Z.start = async (p, l) => { window.beds.push([p, l]); }; Z.play = async mp3 => { if (mp3) window.clips++; }; window.was = JSON.stringify(window.AL.E.S().items); location.hash = 'realears'; });
+  await page.evaluate(async () => { await window.AL.load.file('realears'); const Z = window.AL.noise; window.beds = []; window.clips = 0; Z.start = async (p, l) => { window.beds.push([p, l]); }; Z.play = async mp3 => { if (mp3) window.clips++; }; window.was = JSON.stringify(window.AL.E.S().items); location.hash = 'realears'; });
   await page.click('[data-a=rl-tab][data-v=noise]'); await page.click('[data-rl=start]');
   for (let i = 0; i < 8; i++) {
     await page.waitForSelector('.vqopts .opt:enabled'); await page.waitForFunction(i => window.clips > i, i); assert.equal(await page.locator('.vqopts .opt').count(), 4);
@@ -1967,7 +1968,7 @@ test('background noise plays under a recording, gets louder when right, and neve
 test('similar verses: every set compares and asks fairly, and a round is kept', async t => {
   const { page, errors } = await openApp(t);
   const r = await page.evaluate(async () => {
-    const X = window.AL.similar, Q = window.AL_QURAN, bad = []; let n = 0;
+    const X = window.AL.similar, Q = window.AL_QURAN, bad = []; let n = 0; await window.AL.load.file('similar');
     await Promise.all(Q.surahs.map(s => window.AL.quran.load(s.id)));
     for (const x of X.sets) {
       if (x.refs.length < 2 || x.refs.some(v => { const [s, a] = v.split(':').map(Number); return !Q.text[s].ar[a - 1]; })) bad.push(x.id);

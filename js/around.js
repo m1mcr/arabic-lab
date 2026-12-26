@@ -50,7 +50,10 @@ document.addEventListener('click', e => {
   } else if (up) { leave(); leaving = true; const was = location.hash; setTimeout(() => { leaving = false; if (location.hash === was) reach(at.get(key())); }); }   /* back to a list inside the same page */
 }, true);
 /* Reloading the app keeps the place too. P.first comes before the first page is drawn. */
-window.addEventListener('pagehide', () => { leave(); try { sessionStorage.setItem(KEY, JSON.stringify([...at].slice(-60))); } catch (e) { } });
+const store = () => { try { sessionStorage.setItem(KEY, JSON.stringify([...at].slice(-60))); } catch (e) { } };
+window.addEventListener('pagehide', () => { leave(); store(); });
+/* A crash gives no warning, so the place is also stored once scrolling stops. The apps then open the same address again. */
+let settle = 0; window.addEventListener('scroll', () => { clearTimeout(settle); settle = setTimeout(store, 1000); }, { passive: true });
 P.first = () => {
   try { JSON.parse(sessionStorage.getItem(KEY) || '[]').forEach(([k, y]) => at.set(k, y)); } catch (e) { }
   const n = performance.getEntriesByType('navigation')[0]; returning = !!n && n.type !== 'navigate' && at.size > 0; mark(); AL.tools.used(route());

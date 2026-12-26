@@ -5,8 +5,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { storage } = require('./load');
 
-const src = ['data.js', 'engine.js', 'habit.js'].map(f => [f, fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8')]);
+const src = ['data.js', 'store.js', 'engine.js', 'habit.js'].map(f => [f, fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8')]);
 const copy = x => JSON.parse(JSON.stringify(x));
 const D = n => `2026-12-${String(n).padStart(2, '0')}`;
 
@@ -16,7 +17,7 @@ const device = (saved = {}, when = new Date(2026, 11, 25, 10)) => {
   class Clock extends Date { constructor(...a) { if (a.length) super(...a); else super(now); } static now() { return now; } }
   const heard = [];
   const win = {
-    localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } }, Date: Clock,
+    localStorage: storage(store), Date: Clock,
     document: { dispatchEvent: e => heard.push(e.type), addEventListener() { } }, Event: class { constructor(t) { this.type = t; } }, CustomEvent: class { constructor(t) { this.type = t; } }, setTimeout: () => 0, clearTimeout() { }, console,
   };
   win.window = win; vm.createContext(win); win.AL = { L: { active: () => false } };

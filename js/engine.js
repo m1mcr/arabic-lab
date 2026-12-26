@@ -81,7 +81,6 @@ E.unfind = id => { delete found[id]; };
 const boxId = (box, key) => Object.keys(KINDS).find(k => KINDS[k] === box) + ':' + key;
 
 /* ---------- state ---------- */
-const KEY = 'arabic-lab-v1';
 const fresh = () => ({ app: 'arabic-lab', v: 1, t: 0, points: 0, earned: 0, lost: 0, items: {}, units: {}, days: {}, freezes: 0, usedFreezes: [], badges: {}, log: [], speakPasses: 0, pairStats: { n: 0, ok: 0 }, skills: {}, stories: {}, answers: [],
   settings: { translit: 'auto', voice: 'auto', rate: 0.85, goal: 60, ai: true } });
 let S = fresh();
@@ -91,19 +90,34 @@ E.S = () => S;
 let held = null;
 E.hold = fn => { if (held) return fn(); held = new Map(); try { return fn(); } finally { held = null; } };
 E.once = (k, fn) => { if (!held) return fn(); if (!held.has(k)) held.set(k, fn()); return held.get(k); };
-/* E.trouble says what is wrong with saving on this device: 'unreadable' (the saved progress was there but damaged) or 'full' (no room to save). Path shows it (js/backups.js). */
+/* E.trouble says what is wrong with saving on this device: 'unreadable' (some or all of the saved progress was there but damaged) or 'full' (no room to save).
+   Path shows it (js/backups.js). */
 E.trouble = '';
-const LS = {
-  get() { let raw = null; try { raw = localStorage.getItem(KEY); return JSON.parse(raw || 'null'); } catch (e) { if (raw) { E.trouble = 'unreadable'; try { localStorage.setItem(KEY + '-damaged', raw); } catch (e) { } } return null; } },
-  set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); if (E.trouble === 'full') E.trouble = ''; } catch (e) { if (E.trouble !== 'full') { E.trouble = 'full'; document.dispatchEvent(new Event('al-trouble')); } } } };
+/* Saved in pieces (js/store.js). whole1: they didn't fit beside the old entry, so everything stays in that one entry until they do. */
+let whole1 = false, before = null; const box = AL.mkStore((() => { try { return localStorage; } catch (e) { return { length: 0, getItem: () => null, removeItem() { }, setItem() { throw e; } }; } })());
+const keep = () => {
+  const put = () => whole1 ? box.old.save(S) : box.save(S);
+  try { try { put(); } catch (e) { if (whole1 || !box.free()) throw e; before = null; put(); } if (E.trouble === 'full') E.trouble = ''; }
+  catch (e) { if (E.trouble !== 'full') { E.trouble = 'full'; document.dispatchEvent(new Event('al-trouble')); } }
+};
 const whole = o => Object.assign(fresh(), o, { settings: Object.assign(fresh().settings, o.settings || {}) });
-const load0 = LS.get(); if (load0 && load0.app === 'arabic-lab') S = whole(load0);
+try {
+  const now = box.load(), raw = box.old.raw(); if (box.bad.length) E.trouble = 'unreadable'; if (now) S = whole(now);
+  if (raw) {
+    try { before = JSON.parse(raw); } catch (e) { if (!now) E.trouble = 'unreadable'; try { box.old.aside(raw); box.old.drop(); } catch (e) { } }
+    if (!before || before.app !== 'arabic-lab') before = null;
+    else if (!now) { S = whole(before); whole1 = !box.move(S); before = null; E.oldEntry = !whole1; }
+  }
+} catch (e) { }   /* this browser keeps nothing: the progress lasts until the page is closed */
+E.readySave = () => { try { box.ready(); } catch (e) { } };
+/* The old entry goes once a copy of the progress has been made. */
+E.dropOld = () => { if (!whole1) try { box.old.drop(); } catch (e) { } E.oldEntry = false; };
 
 let saveT = null;
-E.save = () => { S.t = Date.now(); LS.set(S); clearTimeout(saveT); saveT = setTimeout(remoteSave, 2500); document.dispatchEvent(new Event('al-save')); };
+E.save = () => { S.t = Date.now(); keep(); clearTimeout(saveT); saveT = setTimeout(remoteSave, 2500); document.dispatchEvent(new Event('al-save')); };
 
 /* Merge another copy of the progress (another device) into this one. Safe in any order.
-   Every progress field needs a rule here and a sample in tests/sync.test.js, or it is lost between devices. */
+   Every progress field needs a rule here and a sample in tests/progress.js, or it is lost between devices. */
 const LOG_MAX = 400, RETENTION_MAX = 20, ANSWERS_MAX = 2000, MISTAKES_MAX = 400, TIMED_MAX = 60;
 /* Keep only the newest of a box, the same ones on every device. */
 E.trim = (box, max = MISTAKES_MAX) => { const all = S[box] || {}, ids = Object.keys(all); if (ids.length > max) ids.sort((a, b) => all[b].t - all[a].t || (a < b ? -1 : 1)).slice(max).forEach(k => { delete all[k]; }); };
@@ -273,7 +287,7 @@ const connect = async chosen => {
     const snap = await d.doc(remoteDoc).get();
     if (!current()) return;
     E.sync.place = p ? p.name : '';
-    if (snap && snap.exists && E.merge(snap.data(), { anyway: chosen })) { LS.set(S); document.dispatchEvent(new Event('al-remote')); }
+    if (snap && snap.exists && E.merge(snap.data(), { anyway: chosen })) { keep(); document.dispatchEvent(new Event('al-remote')); }
     db = d; E.sync.err = ''; await remoteSave();
   } catch (e) {
     if (!current()) return;
@@ -827,5 +841,7 @@ E.levelSummary = () => {
   const words = E.knownWords().slice(0, 160).map(x => `${E.bare(x.ar)} (${x.en})`).join(', ');
   return `Units passed: ${passed.join('; ') || 'none yet'}. Words and phrases the learner has met: ${words || 'only the alphabet so far'}.`;
 };
+/* An old entry beside the pieces: it wasn't cleared away yet, or an older version of the app was used here since. Nothing in it may be lost. */
+if (before) { E.merge(before); before = null; E.oldEntry = true; keep(); }
 
 })(window.AL = window.AL || {});

@@ -48,6 +48,9 @@ final class Anywhere: NSObject, WKScriptMessageHandler, WKScriptMessageHandlerWi
         if let t = waiting { waiting = nil; show(t, moved: false) }
     }
 
+    // The page's process ended. What is asked for now waits until the page is back.
+    func pageGone() { ready = false }
+
     func show(_ text: String, moved: Bool = true) {
         if moved { at = NSEvent.mouseLocation }
         guard ready, let web = web else { waiting = text; return }

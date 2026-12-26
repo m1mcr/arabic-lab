@@ -2,7 +2,7 @@
    They come in six stages, three storylines to choose from in each, harder from stage to stage. A stage opens when its unit in STAGES is passed, and nothing
    else opens one: no points, no setting, no other page. The missing mapmaker is one of the first three and has twelve chapters; the others have two parts each.
    In each chapter the learner works out the new words from the papers, spots a grammar pattern in lines just read, proves what happened with a line
-   from the papers, puts a puzzle together, and writes back. The words then join the ordinary reviews. Words: js/mystery-data.js and js/cases-data.js (generated).
+   from the papers, puts a puzzle together, and writes back. The words then join the ordinary reviews. Words: js/mystery-index.js; papers: js/mystery-data.js and js/cases-data.js (generated).
    Progress is S.mystery: c[chapter] = { w: words confirmed, s: patterns and drills, p: proofs, z: puzzle, r: replies, g: the guess at the end, d: when finished },
    where a chapter is 1 to 12 for the mapmaker and case.part for the rest (bag.1), x[extra paper] = when read, h = best round for each lettering style (js/hands.js),
    l = best score for each set of labels (js/labels.js). */
@@ -18,7 +18,7 @@ const STAGES = [
   ['u17', 'Orders and habits', 'What people do, will do and must not do.'],
   ['u22', 'Because, if, when', 'Longer sentences, and less help with the words. The last proof can be in either part.'],
   ['u26', 'On the record', 'Newspapers, reports and officials who would rather not say who did it.']];
-const CASES = [{ id: 'map', stage: 1, t: NAME, ar: 'رَسَّامُ الْخَرَائِط', i: 'map', about: 'Alexandria, 1961. The mapmaker Yusuf Haddad locks his shop and is never seen in the city again. All that is left is a box of papers.', parts: M.chapters, extras: M.extras }, ...M.cases];
+const CASES = [{ id: 'map', stage: 1, t: NAME, ar: 'رَسَّامُ الْخَرَائِط', i: 'map', about: 'Alexandria, 1961. The mapmaker Yusuf Haddad locks his shop and is never seen in the city again. All that is left is a box of papers.', parts: M.chapters, get extras() { return M.extras; } }, ...M.cases];
 const byN = {}, story = {}; CASES.forEach(k => k.parts.forEach((c, i) => { byN[c.n] = c; story[c.n] = { k, i }; }));
 const caseOf = c => story[c.n].k, pos = c => story[c.n].i, long = k => k.parts.length > 2, stageOpen = s => E.passed(STAGES[s - 1][0]), unitN = s => E.unit(STAGES[s - 1][0]).n, partOf = c => `${long(caseOf(c)) ? 'Chapter' : 'Part'} ${pos(c) + 1}`;
 const chapter = n => byN[n], got = n => ((S().mystery || {}).c || {})[n] || {}, extra = id => ((S().mystery || {}).x || {})[id];
@@ -29,9 +29,11 @@ X.store = store;
 const open = n => { const { k, i } = story[n]; return stageOpen(k.stage) && (!i || !!got(k.parts[i - 1].n).d); }, solved = k => k.parts.every(c => got(c.n).d), begun = k => k.parts.some(c => got(c.n).w), current = k => k.parts.find(c => !got(c.n).d), pic = i => i ? `<svg class="ic mpic" viewBox="0 0 24 24" aria-hidden="true">${M.pics[i]}</svg>` : '';
 const line = id => { const [p, n] = id.split('.'); for (const c of Object.values(byN)) { const x = c.papers.find(y => y.id === p); if (x) return x.lines[n - 1]; } return null; };
 const paperOf = id => Object.values(byN).flatMap(c => c.papers).find(p => p.id === id.split('.')[0]);
+/* js/mystery-index.js has every part's name, words and size (questions of each step). The papers, questions and pictures come in with the page (js/load.js):
+   until then nothing may be asked of a part but its size. */
 const drills = c => c.spot.flatMap((s, i) => [String(i), ...s.drills.map((_, j) => `${i}.${j}`)]);
-const stepsOf = c => STEPS.map((_, i) => i).filter(i => i !== 3 || c.puzzle);   /* some parts have no puzzle */
-const stage = c => { const r = got(c.n); return (r.w || []).length < c.find.length ? 0 : (r.s || []).length < drills(c).length ? 1 : (r.p || []).length < c.prove.length ? 2 : c.puzzle && !r.z ? 3 : (r.r || []).length < c.reply.length ? 4 : 5; };
+const stepsOf = c => STEPS.map((_, i) => i).filter(i => i !== 3 || c.z);   /* some parts have no puzzle */
+const stage = c => { const r = got(c.n), [w, s, p, a] = c.size; return (r.w || []).length < w ? 0 : (r.s || []).length < s ? 1 : (r.p || []).length < p ? 2 : c.z && !r.z ? 3 : (r.r || []).length < a ? 4 : 5; };
 
 /* ---------- its words in the review schedule ----------
    A word keeps the id it has in the course if it is there, so nothing is learned twice; otherwise it is a story word (js/reads.js). */
@@ -51,16 +53,16 @@ const tag = c => c.n === EGY ? 'egy' : 'fusha', shown = (ar, t) => t === 'egy' ?
 
 /* For js/lines.js: the papers whose words are all worked out. */
 const readable = () => CASES.flatMap(k => k.parts).filter(c => stage(c) > 0);
-X.readKey = () => readable().length + ',' + M.extras.filter(x => extra(x.id)).length;
-X.readLines = () => readable().flatMap(c => c.papers.map(p => [p, tag(c)])).concat(M.extras.filter(x => extra(x.id)).map(x => [x, 'fusha'])).flatMap(([p, t]) => p.lines.filter(l => !l.ar.includes('←')).map(l => ({ title: p.t, ar: l.ar, tr: l.tr, en: l.en, tag: t, toks: l.w.map(w => [w[0], w[1] ? wordId(w[1]) : null, w[2]]) })));
-X.metWords = () => { const s = new Set(readable().flatMap(c => c.papers).flatMap(p => p.lines).flatMap(l => l.w.map(w => w[1]))); return [...s].filter(Boolean).map(k => M.words[k]); };
+X.readKey = () => M.whole ? readable().length + ',' + M.extras.filter(x => extra(x.id)).length : '';
+X.readLines = () => !M.whole ? [] : readable().flatMap(c => c.papers.map(p => [p, tag(c)])).concat(M.extras.filter(x => extra(x.id)).map(x => [x, 'fusha'])).flatMap(([p, t]) => p.lines.filter(l => !l.ar.includes('←')).map(l => ({ title: p.t, ar: l.ar, tr: l.tr, en: l.en, tag: t, toks: l.w.map(w => [w[0], w[1] ? wordId(w[1]) : null, w[2]]) })));
+X.metWords = () => { if (!M.whole) return []; const s = new Set(readable().flatMap(c => c.papers).flatMap(p => p.lines).flatMap(l => l.w.map(w => w[1]))); return [...s].filter(Boolean).map(k => M.words[k]); };
 
 /* What to do next, for Path and Three steps: { t, about, go }, or null. A case already begun comes first, then the cases of the newest stage with one not begun. */
 X.next = () => {
   const on = CASES.filter(k => stageOpen(k.stage)), last = k => Math.max(0, ...k.parts.map(c => got(c.n).d || 0)), k = on.filter(k => begun(k) && !solved(k)).sort((a, b) => last(b) - last(a))[0];
   if (k) {
     const c = current(k), r = got(c.n), st = stage(c), n = `${partOf(c)} of ${k.parts.length}`;
-    return { t: `${k.t}${long(k) ? `: ${c.t}` : ''}`, about: r.w ? `${n}. Next: ${(st === 3 ? c.puzzle.t : STEPS[st]).toLowerCase()}.` : `${n}. ${c.about}`, begun: true, ar: c.ar, go: `data-ms="open" data-n="${c.n}"` };
+    return { t: `${k.t}${long(k) ? `: ${c.t}` : ''}`, about: r.w ? `${n}. Next: ${(st === 3 ? c.z : STEPS[st]).toLowerCase()}.` : `${n}. ${c.about}`, begun: true, ar: c.ar, go: `data-ms="open" data-n="${c.n}"` };
   }
   const fresh = on.filter(k => !begun(k)), s = Math.max(0, ...fresh.map(k => k.stage)), xs = fresh.filter(k => k.stage === s); if (!xs.length) return null;
   return { t: xs.length > 1 ? `${xs.length} cases to choose from` : xs[0].t, about: xs.length > 1 ? `Stage ${s}: ${xs.map(k => k.t).join(', ')}.` : xs[0].about, begun: false, ar: xs[0].ar, go: 'data-ms="cases"' };

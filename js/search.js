@@ -132,7 +132,8 @@ const everySurah = tick => loaded = loaded || (async () => {
 /* The published spelling writes some long vowels as a small mark, so each word is kept as it is and as it is spelt today. */
 const today = w => E.norm(AL.practice.voiced(w));
 const transKey = () => { const t = S().settings.quranTrans; return Q().sources[t] && Q().text[1][t] ? t : Object.keys(Q().trans)[0]; };
-X.verses = async (text, tick) => {
+/* The long way, reading every surah. Only for when the small lists below can't be had or can't answer. */
+X.versesRead = async (text, tick) => {
   const q = ask(text); if (q.ar ? q.a.length < 2 : q.e.length < 3) return []; if (!await everySurah(tick)) return null;
   if (!verses) { verses = []; for (let s = 1; s <= 114; s++) Q().text[s].ar.forEach((ar, i) => verses.push([s, i + 1, ar.split(' ').filter(w => ARABIC.test(w))]));   /* pause marks stand alone and aren't words */ }
   const t = transKey(), out = [], many = q.n.split(' '), forms = [q.a, q.n];
@@ -144,6 +145,42 @@ X.verses = async (text, tick) => {
     const pair = Q().text[v[0]].pairs[v[1]]; if (at.length) out.push({ s: v[0], a: v[1], at: pair === undefined ? at : at.map(i => i > pair ? i - 1 : i) });
   }
   return out;
+};
+
+/* js/quran/find-ar.js and find-<translation>.js say which verses a word is in, so that a search reads about 0.4 MB and not 7. They are made by
+   tools/quran/search-index.js, and give the same verses in the same order as the long way (tests/search.test.js). */
+const ABC = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).filter(c => !'"\\<'.includes(c)).join(''), DIGIT = {}; [...ABC].forEach((c, i) => { DIGIT[c] = i; });
+const numbers = s => { const out = []; for (let i = 0; i < s.length; i++) { const d = DIGIT[s[i]]; out.push(d < 60 ? d : d < 90 ? 60 + (d - 60) * 90 + DIGIT[s[++i]] : 2760 + (d - 90) * 8464 + DIGIT[s[++i]] * 92 + DIGIT[s[++i]]); } return out; };
+const lists = {}, coming = {};
+const listOf = k => lists[k] ? Promise.resolve(lists[k]) : coming[k] = coming[k] || AL.load.script(`quran/find-${k}`).then(() => {
+  const d = Q().find && Q().find[k]; delete coming[k]; if (!d) return null; delete Q().find[k];
+  const verses = d.verses.split('\n'), words = d.words.split(' ');
+  return lists[k] = k === 'ar' ? { words: words.map(w => { const [a, b] = w.split('/'); return b === undefined ? [a, a] : [a, b]; }), verses: verses.map(numbers), pairs: d.pairs } : { at: new Map(words.map((w, i) => [w, i])), verses };
+});
+/* Verse number i of the whole Qur'an, counted from 0, as [surah, verse]. */
+let starts = null; const placeOf = i => { if (!starts) { let n = 0; starts = Q().surahs.map(x => (n += x.n) - x.n); } let s = 113; while (starts[s] > i) s--; return [s + 1, i - starts[s] + 1]; };
+const findArabic = (q, L) => {
+  const many = q.n.split(' '), forms = [q.a, q.n], out = [];
+  /* Which spellings answer each word asked for. */
+  const ok = many.map(f => { const y = new Uint8Array(L.words.length); L.words.forEach((ws, i) => { if (ws.some(w => many.length > 1 ? w === f : has(w, forms))) y[i] = 1; }); return y; });
+  L.verses.forEach((ws, v) => {
+    const at = []; for (let i = 0; i < ws.length; i++) if (ok.every((y, k) => y[ws[i + k]])) at.push(...many.map((_, k) => i + k));
+    if (!at.length) return; const [s, a] = placeOf(v), pair = (L.pairs[s] || {})[a];
+    out.push({ s, a, at: pair === undefined ? at : at.map(i => i > pair ? i - 1 : i) });
+  });
+  return out;
+};
+const versesOf = (L, w) => { const i = L.at.get(w); let n = 0; return i === undefined ? [] : numbers(L.verses[i]).map(d => n += d); };
+/* Reads the surahs these verses are in. */
+const surahsFor = async list => { const need = [...new Set(list.map(v => v.s))].filter(s => !Q().text[s]); for (let i = 0; i < need.length; i += 6) await Promise.all(need.slice(i, i + 6).map(s => AL.quran.load(s))); return list.every(v => Q().text[v.s]); };
+X.verses = async text => {
+  const q = ask(text); if (q.ar ? q.a.length < 2 : q.e.length < 3) return [];
+  const t = transKey(), words = q.ar ? [] : q.e.match(/\p{L}+/gu); if (!q.ar && !words) return X.versesRead(text);
+  const L = await listOf(q.ar ? 'ar' : t); if (!L) return X.versesRead(text); if (q.ar) return findArabic(q, L);
+  const sets = words.map(w => versesOf(L, w)), both = sets.slice(1).map(x => new Set(x)), list = sets[0].filter(v => both.every(x => x.has(v))).map(v => { const [s, a] = placeOf(v); return { s, a, at: [] }; });
+  if (words[0] === q.e) return list;
+  /* More than one word: these verses have them all, and their text says whether they stand together. */
+  return await surahsFor(list) ? list.filter(v => q.re.test(Q().text[v.s][t][v.a - 1].replace(/\[\d+\]/g, ''))) : null;
 };
 
 /* ---------- what a piece of Arabic means ----------
@@ -201,8 +238,10 @@ const EG = [['book', 'English'], ['kitāb', 'Latin letters'], ['كتاب', 'Arab
 const start = () => { const r = recent(); return `${r.length ? `<div class="sec sres"><h2>Your last searches</h2><div class="chips">${r.map(q => `<a class="pill" href="${link(q)}" ${ARABIC.test(q) ? 'lang="ar"' : ''}>${esc(q)}</a>`).join('')}</div></div>` : ''}
   <div class="sec sres"><h2>What you can type</h2><div class="card"><ul class="plain segs">${EG.map(([q, w]) => `<li><a href="${link(q)}" ${ARABIC.test(q) ? 'class="ar" lang="ar"' : ''}>${esc(q)}</a><span class="mut">${w}</span></li>`).join('')}</ul></div></div>`; };
 
-const drawVerses = (list, q) => {
-  const box = $('#sverses'); if (!box) return;
+const drawVerses = async (list, q) => {
+  let box = $('#sverses'); if (!box) return; const me = run;
+  /* Only the surahs of the verses about to be shown. */
+  if (list && !list.slice(0, shown.verses ? 60 : 3).every(v => Q().text[v.s])) { const ok = await surahsFor(list.slice(0, shown.verses ? 60 : 3)); box = $('#sverses'); if (me !== run || !box) return; if (!ok) list = null; }
   if (list === null) { box.innerHTML = sec('In the Qur’an', '<p class="mut">Some of the Qur’an’s files didn’t load. <button class="lnk" data-again="1">Try again</button></p>'); return; }
   if (!list.length) { box.innerHTML = ''; return; }
   box.innerHTML = sec('In the Qur’an', more('verses', list, 3, v => `<div class="card sverse">${AL.quran.example(v.s, v.a, v.at, q.ar ? null : q.re)}</div>`), `${list.length.toLocaleString()} ${list.length === 1 ? 'verse' : 'verses'}${q.ar ? '' : ' in translation'}`);
@@ -210,8 +249,8 @@ const drawVerses = (list, q) => {
 let got = null;   /* the verses found for the text on the page */
 const verseSearch = async () => {
   const me = ++run, t = text, q = ask(t); if (got && got.t === t) return drawVerses(got.list, q); got = null; if (q.ar ? q.a.length < 2 : q.e.length < 3) return;
-  await new Promise(r => setTimeout(r, loaded ? 150 : 600)); if (me !== run || !$('#sverses')) return;
-  $('#sverses').innerHTML = sec('In the Qur’an', '<p class="mut" role="status">Looking through 114 surahs…</p>');
+  await new Promise(r => setTimeout(r, 150)); if (me !== run || !$('#sverses')) return;
+  $('#sverses').innerHTML = sec('In the Qur’an', '<p class="mut" role="status">Looking through the Qur’an…</p>');
   const list = await X.verses(t); if (me !== run) return; got = { t, list }; drawVerses(list, q);
 };
 const draw = () => { const b = $('#sres'); if (b) { b.innerHTML = results(); verseSearch(); } };
@@ -235,7 +274,7 @@ document.addEventListener('click', e => {
   const m = e.target.closest('[data-more]'); if (m) { shown[m.dataset.more] = true; if (m.dataset.more === 'verses' && got) drawVerses(got.list, ask(text)); else draw(); return; }
   if (e.target.closest('[data-again]')) { got = null; return verseSearch(); }
   const w = e.target.closest('[data-realtext]'); if (w) return AL.realread.open(w.dataset.realtext);
-  if (e.target.closest('[data-totr]')) return AL.translate.open(text);
+  if (e.target.closest('[data-totr]')) return AL.load.then('translate', () => AL.translate.open(text));
 });
 /* A new page starts its own list, so the numbers on its buttons are its own. */
 X.fresh = () => { held = []; };

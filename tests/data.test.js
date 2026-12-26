@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const load = require('./load');
 
-const { AL, AL_FREQ } = load('js/data.js', 'js/reads-data.js', 'js/freq.js', 'js/freq-rest.js', 'js/engine.js', 'js/practice-data.js');
+const { AL, AL_FREQ } = load('js/data.js', 'js/reads-data.js', 'js/freq.js', 'js/freq-rest.js', 'js/store.js', 'js/engine.js', 'js/practice-data.js');
 const { D, E } = AL;
 D.UNITS.forEach(u => E.buildUnit(u, {}));
 
@@ -314,7 +314,7 @@ test('every Qur’an topic has a name, a group and real verses', () => {
 });
 
 test('the short texts open in course order, and every word of theirs can be looked up and reviewed', () => {
-  const { AL: { D, E, reads } } = load('js/data.js', 'js/reads-data.js', 'js/freq.js', 'js/engine.js', 'js/practice-data.js', 'js/reads.js');
+  const { AL: { D, E, reads } } = load('js/data.js', 'js/reads-data.js', 'js/freq.js', 'js/store.js', 'js/engine.js', 'js/practice-data.js', 'js/reads.js');
   D.UNITS.forEach(u => E.buildUnit(u, {})); E.knowsNews = () => false; /* js/app.js has the real one */
   const short = D.STORIES.filter(s => s.set === 'short');
   assert.equal(short.length, 39);
@@ -330,7 +330,7 @@ test('the short texts open in course order, and every word of theirs can be look
 });
 
 test('the mystery: every word is explained, and every answer is there', () => {
-  const { AL: { D: { MYSTERY: M, LABELS } } } = load('js/data.js', 'js/verbs-data.js', 'js/mystery-data.js', 'js/cases-data.js');
+  const { AL: { D: { MYSTERY: M, LABELS } } } = load('js/data.js', 'js/verbs-data.js', 'js/mystery-index.js', 'js/mystery-data.js', 'js/cases-data.js');
   /* The mapmaker's chapters are numbered 1 to 12; each shorter case's parts are counted on their own, from 1000 up, so “not later than” works in both. */
   const parts = M.cases.flatMap((k, i) => k.parts.map((c, j) => ({ ...c, n: 1000 + i * 10 + j, id: c.n }))), whole = [...M.chapters, ...parts], sameCase = (a, b) => a < 1000 ? b < 1000 : Math.floor(a / 10) === Math.floor(b / 10);
   const problems = [], papers = [...whole.flatMap(c => c.papers.map(p => [c.n, p])), ...M.extras.map(p => [p.after, p])];

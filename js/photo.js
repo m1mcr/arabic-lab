@@ -129,7 +129,7 @@ X.tabs = tabs;
 const pickers = again => `${canCam() || matchMedia('(pointer:coarse)').matches ? `<button class="btn${again ? ' sm' : ' p'}" data-ph="cam">Take a photo</button>` : ''}<button class="btn${again ? ' sm' : canCam() ? '' : ' p'}" data-ph="pick">${again ? 'Choose another' : 'Choose a photo'}</button><input type="file" id="phfile" accept="image/*" hidden><input type="file" id="phcam" accept="image/*" capture="environment" hidden>`;
 /* A word the app has no meaning for: the translator on this device is asked first, if it is there, and Claude only when the learner presses the button. */
 const asked = {};
-const what = t => { const p = AL.search.look(t).parts[0] || { ar: t, en: '' }, a = asked[t]; if (p.en) return p; if (a && a.en) return Object.assign({}, p, a); if (!a) { asked[t] = { tried: 1 }; AL.translate.quick(t).then(en => { if (en && !ARABIC.test(en)) { asked[t] = { en: en.replace(/[.!]$/, ''), by: 'device' }; draw(); } }, () => {}); } return Object.assign({}, p, { busy: a && a.busy }); };
+const what = t => { const p = AL.search.look(t).parts[0] || { ar: t, en: '' }, a = asked[t]; if (p.en) return p; if (a && a.en) return Object.assign({}, p, a); if (!a) { asked[t] = { tried: 1 }; AL.load.file('translate').then(ok => ok ? AL.translate.quick(t) : null).then(en => { if (en && !ARABIC.test(en)) { asked[t] = { en: en.replace(/[.!]$/, ''), by: 'device' }; draw(); } }, () => {}); } return Object.assign({}, p, { busy: a && a.busy }); };
 const askWord = async t => {
   const line = ph.lines[on[0]].words.map(w => w.text).join(' '); asked[t] = { busy: 1 }; draw();
   try {

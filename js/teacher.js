@@ -155,7 +155,6 @@ const runView = () => {
 };
 
 X.page = head => {
-  if (!window.AL_REVIEW || !AL.reviewFiles) return `${head('teacher', 'Teacher review')}<p class="mut">The review sheet didn’t load.</p>`;
   const m = mode(), s = cur(); if (m === 'check') run = null;
   if (run) return `<header class="phead"><div class="ptop"><button class="crumb" data-rv="stop">Translate into English</button></div><h1>${esc(s.name)}, stage ${run.stage + 1}</h1></header>${runView()}`;
   return `${head('teacher', 'Teacher review', m === 'check' ? 'The Arabic in this app that a native speaker still needs to check, from single words up to whole stories. Answers are saved as you go.' : 'The same Arabic as practice for you: read it and say what it means in English.')}

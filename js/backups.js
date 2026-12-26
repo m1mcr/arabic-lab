@@ -66,6 +66,8 @@ const daily = async () => {
 };
 const later = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 5000 }) : f => setTimeout(f, 1500);
 later(X.daily);
+/* The first time the progress is saved in pieces (js/store.js), a copy is made before the old entry goes. */
+if (E.oldEntry) later(async () => { if (await X.before('update')) E.dropOld(); });
 /* The app can stay open for days: the next day's copy is made at the first change of that day. */
 document.addEventListener('al-save', () => { if (done !== E.today()) later(X.daily); });
 /* The Mac app waits for this before it closes to update. */
@@ -130,8 +132,9 @@ document.addEventListener('change', async e => {
 X.notice = () => {
   const say = (h, p, btn) => `<div class="card notice" role="status"><div><h3>${h}</h3><p>${p}</p></div><div class="row">${btn}</div></div>`;
   if (E.trouble === 'full') return say('Your progress isn’t being saved', 'This device has no room left for it. Save a copy as a file now, then free some space and open Arabic lab again.', '<button class="btn sm p" data-bk="save">Save a copy as a file</button><button class="btn sm" data-report>Report it</button>');
-  if (!nothing(E.S())) return '';
+  const part = !nothing(E.S()); if (part && E.trouble !== 'unreadable') return '';
   if (!X.state.names) { if (!X.state.err) inTurn(load).then(n => { if (n.length && ['', '#path'].includes(location.hash)) AL.render(); }).catch(e => { X.state.err = String(e && e.message || e); }); return ''; }
+  if (part) return !latest().length ? '' : say('Part of your progress couldn’t be read', 'The rest is safe. There are copies of it: look at the newest one and add what’s missing.', '<button class="btn sm p" data-bk="newest">Look at the newest</button><a class="btn sm" href="#backups">All the copies</a>');
   /* After starting again on purpose, the copies are only on their own page. */
   if (!latest().length || (E.S().era && E.trouble !== 'unreadable')) return '';
   return say(E.trouble === 'unreadable' ? 'Your progress couldn’t be read' : 'Your progress is missing here', 'There are copies of it. Look at the newest one to put it back.', '<button class="btn sm p" data-bk="newest">Look at the newest</button><a class="btn sm" href="#backups">All the copies</a>');

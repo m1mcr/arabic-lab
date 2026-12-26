@@ -1,5 +1,5 @@
 /* Arabic lab: words you already know (#labels). Names and borrowed words to read from the letters alone, in five sets that go alongside the first
-   units. Each set ends with a word from the missing mapmaker's box that its letters are enough to read. The words are D.LABELS (js/mystery-data.js). */
+   units. Each set ends with a word from the missing mapmaker's box that its letters are enough to read. The words are D.LABELS (js/mystery-index.js). */
 (function (AL) {
 const D = AL.D, E = AL.E, esc = E.esc, I = AL.L.I, X = AL.labels = {}, best = i => ((E.S().mystery || {}).l || {})[i];
 let run = null;

@@ -94,6 +94,8 @@ public class MainActivity extends Activity {
     final Map<Integer, Picked> picks = new HashMap<>();
     final Map<Integer, Allowed> asks = new HashMap<>();
     int nextCode = 1;
+    final List<Long> stops = new ArrayList<>();   // when the page's process ended, in the last minute
+    boolean stopped;
     Uri pickedReview;
 
     @Override protected void onCreate(Bundle state) {
@@ -111,7 +113,7 @@ public class MainActivity extends Activity {
             });
         }
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
-        makeWeb();
+        makeWeb(ORIGIN + "/index.html");
         checkWebView();
         tts = new TextToSpeech(this, s -> { ttsReady = s == TextToSpeech.SUCCESS; ttsDone = true; for (Runnable r : ttsWaiting) r.run(); ttsWaiting.clear(); });
         frame.postDelayed(() -> checkUpdates(true), 4000);
@@ -125,7 +127,7 @@ public class MainActivity extends Activity {
             .setPositiveButton("Update", (d, w) -> open(Uri.parse("https://play.google.com/store/apps/details?id=" + p.packageName))).setNegativeButton("Not now", null).show();
     }
 
-    void makeWeb() {
+    void makeWeb(String page) {
         boolean debug = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         WebView.setWebContentsDebuggingEnabled(debug);
         web = new WebView(this);
@@ -139,7 +141,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
         frame.addView(web);
-        web.loadUrl(ORIGIN + "/index.html");
+        web.loadUrl(page);
     }
 
     boolean dark() { return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES; }
@@ -191,10 +193,21 @@ public class MainActivity extends Activity {
             open(r.getUrl());
             return true;
         }
-        // Android can stop the page to free memory. Start it again rather than close the app.
+        // Android can stop the page to free memory. Open the same page again rather than close the app. One that stops again and again is given
+        // up for the first page, and then for a question, so that it can't go round for ever.
         @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
-            frame.removeView(v); v.destroy(); makeWeb();
+            String first = ORIGIN + "/index.html", was = v.getUrl();
+            frame.removeView(v); v.destroy(); stopped = true;
+            long now = android.os.SystemClock.elapsedRealtime();
+            stops.removeIf(t -> now - t > 60000); stops.add(now);
+            makeWeb(stops.size() < 3 && was != null && was.startsWith(first) ? was : stops.size() < 4 ? first : "about:blank");
+            if (stops.size() > 3 && !isFinishing()) new AlertDialog.Builder(MainActivity.this).setTitle("Arabic lab’s page keeps stopping")
+                .setMessage("Your progress is saved on this phone. Try again. If it goes on, restart the phone.").setCancelable(false)
+                .setPositiveButton("Try again", (b, w) -> { stops.clear(); web.loadUrl(first); }).setNegativeButton("Close", (b, w) -> finish()).show();
             return true;
+        }
+        @Override public void onPageFinished(WebView v, String url) {
+            if (stopped && url.startsWith(ORIGIN)) { stopped = false; run("window.AL && AL.report && AL.report.note('The page stopped and was opened again')"); }
         }
     }
 

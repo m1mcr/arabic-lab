@@ -5,6 +5,12 @@
 const E = AL.E, esc = E.esc, X = AL.news = {}, KEY = 'arabic-lab-news';
 /* on: the apps a feature is in, when it isn't in all of them. */
 const LIST = X.LIST = [
+  { id: '2026-12-26.3', title: 'Lighter and sturdier', about: 'Less to load, and safer when something goes wrong.', items: [
+    { t: 'Opens with less to load', d: 'Mysteries and other big parts wait until you open them.' },
+    { t: 'Faster Qur’an search', d: 'The first search no longer reads the whole Qur’an, only the verses it shows.', to: '#search/mercy' },
+    { t: 'Lighter saving', d: 'Only what you changed is saved, so it stays quick as your progress grows.' },
+    { t: 'Recovers by itself', d: 'If the page crashes, the app opens it again where you were.', on: ['mac', 'windows', 'android'] },
+  ] },
   { id: '2026-12-26.2', title: 'Smoother and safer', about: 'Less waiting and fewer menus, and your progress is backed up by itself.', items: [
     { t: 'Start today', d: 'One button on Path runs your whole day, one task after another.', to: '#path' },
     { t: 'Leave halfway', d: 'Leave a lesson or review whenever you like, and pick it up from the same question on this device.' },

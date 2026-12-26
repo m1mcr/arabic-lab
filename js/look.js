@@ -101,7 +101,8 @@ const loadFont = id => {
 
 /* ---------- putting it on the page ---------- */
 const look = () => (AL.E ? AL.E.S().settings.look : saved()) || {};
-const saved = () => { try { return JSON.parse(localStorage.getItem('arabic-lab-v1')).settings.look; } catch (e) { return null; } };   /* before engine.js is there */
+/* Before engine.js is there: from the head of the saved progress (js/store.js), or the one entry it was in before. */
+const saved = () => { for (const k of ['arabic-lab-v2', 'arabic-lab-v1']) try { return JSON.parse(localStorage.getItem(k)).settings.look; } catch (e) { } return null; };
 /* Is dark showing now? The Android app says which the phone uses in data-theme. */
 const dark = () => { const m = look().mode; return +(m === 'dark' || (m !== 'light' && (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches))); };
 let set = [], was = '';
