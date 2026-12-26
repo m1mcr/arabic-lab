@@ -53,6 +53,10 @@ const items = p => p.evaluate(() => Object.keys(AL.E.S().items).sort().join());
   await p.evaluate(() => { AL.E.initTTS(); AL.E.initDictation(); });
   check(await p.evaluate(async () => { setTimeout(() => AL.E.stopTake(), 1500); try { return await AL.E.recordTake(); } catch (e) { return String(e); } }) === true, 'the microphone records, for Hear yourself');
   check(await p.evaluate(() => AL.E.canRecord()), 'speaking practice offers to record');
+  /* Copies of the progress: a file on the PC and one in the drive, read back whole, and no other file can be reached. */
+  const copies = await p.evaluate(async () => { const b = await claude.use('backups'); await AL.backups.before('back'); const n = (await b.list()).find(x => x.endsWith('back.json')); const text = n && await b.read(n); const bad = await b.read('../settings.json').then(() => 'read', () => 'refused'); return { n, items: text && Object.keys(JSON.parse(text).items).length, now: Object.keys(AL.E.S().items).length, bad }; });
+  check(copies.items === copies.now && copies.bad === 'refused', 'a copy of the progress is kept and can be read back'); console.log(JSON.stringify(copies));
+  check(fs.existsSync(require('node:path').join(require('node:path').dirname(saved), 'Backups', copies.n || '-')), 'and there is one in the drive');
   check((await p.evaluate(async () => (await claude.use('app')).info())).build === Number(process.env.TEST_BUILD || 1), 'the app knows its build number');
   /* The study reminder: Windows keeps it, and shows it at its time. */
   const inHistory = () => ps(`[Windows.UI.Notifications.ToastNotificationManager,Windows.UI.Notifications,ContentType=WindowsRuntime] | Out-Null; ([Windows.UI.Notifications.ToastNotificationManager]::History.GetHistory('ArabicLab.App') | % { $_.Content.GetXml() }) -join ' '`);

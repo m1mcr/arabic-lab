@@ -86,8 +86,18 @@ const fresh = () => ({ app: 'arabic-lab', v: 1, t: 0, points: 0, earned: 0, lost
   settings: { translit: 'auto', voice: 'auto', rate: 0.85, goal: 60, ai: true } });
 let S = fresh();
 E.S = () => S;
-const LS = { get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { } } };
-const load0 = LS.get(); if (load0 && load0.app === 'arabic-lab') S = Object.assign(fresh(), load0, { settings: Object.assign(fresh().settings, load0.settings || {}) });
+/* While a page is being drawn the progress doesn't change, so anything slow that is worked out from it is worked out once: E.once(name, fn).
+   At any other time E.once just runs fn. */
+let held = null;
+E.hold = fn => { if (held) return fn(); held = new Map(); try { return fn(); } finally { held = null; } };
+E.once = (k, fn) => { if (!held) return fn(); if (!held.has(k)) held.set(k, fn()); return held.get(k); };
+/* E.trouble says what is wrong with saving on this device: 'unreadable' (the saved progress was there but damaged) or 'full' (no room to save). Path shows it (js/backups.js). */
+E.trouble = '';
+const LS = {
+  get() { let raw = null; try { raw = localStorage.getItem(KEY); return JSON.parse(raw || 'null'); } catch (e) { if (raw) { E.trouble = 'unreadable'; try { localStorage.setItem(KEY + '-damaged', raw); } catch (e) { } } return null; } },
+  set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); if (E.trouble === 'full') E.trouble = ''; } catch (e) { if (E.trouble !== 'full') { E.trouble = 'full'; document.dispatchEvent(new Event('al-trouble')); } } } };
+const whole = o => Object.assign(fresh(), o, { settings: Object.assign(fresh().settings, o.settings || {}) });
+const load0 = LS.get(); if (load0 && load0.app === 'arabic-lab') S = whole(load0);
 
 let saveT = null;
 E.save = () => { S.t = Date.now(); LS.set(S); clearTimeout(saveT); saveT = setTimeout(remoteSave, 2500); document.dispatchEvent(new Event('al-save')); };
@@ -123,8 +133,17 @@ const itemWins = (r, m) => {
 /* Verses read, four characters for each verse of a surah: a number in base 36, or 0000 if it was never marked. The number grows with time
    (one step of 2 every ten minutes), and an odd one means the mark was taken off, so the bigger number is always the newer one. */
 const mergeRead = (a, b) => { let r = ''; for (let i = 0; i < Math.max(a.length, b.length); i += 4) { const x = a.slice(i, i + 4) || '0000', y = b.slice(i, i + 4) || '0000'; r += x > y ? x : y; } return r; };
-E.merge = o => {
+/* Merging only ever adds, so going back to an earlier copy, or starting again, would be undone by the next device that syncs. Both
+   therefore begin a new era: a copy from a later era replaces this one whole, and a copy from an earlier era is left out.
+   anyway: merge it whatever its era, for progress the person chose to bring in, or a place they have just chosen to save in. */
+E.merge = (o, { anyway } = {}) => {
   if (!o || o.app !== 'arabic-lab') return 0; let n = 0;
+  if (!anyway && (o.era || 0) !== (S.era || 0)) {
+    if ((o.era || 0) < (S.era || 0)) { if ((o.t || 0) > S.era && E.beforeReplace) E.beforeReplace('sync', o); return 0; }
+    if (E.beforeReplace) E.beforeReplace('sync', E.snapshot());
+    takeOver(o); return 1;
+  }
+  if ((o.era || 0) > (S.era || 0)) { S.era = o.era; n++; }
   const put = (box, k, v) => { if (v !== undefined && !same(box[k], v)) { box[k] = v; n++; } };
   for (const [id, r] of Object.entries(o.items || {})) { const m = S.items[id]; if (!m || itemWins(r, m)) { S.items[id] = r; n++; } }
   for (const [id, r] of Object.entries(o.units || {})) put(S.units, id, JSON.parse(JSON.stringify(mergeUnit(S.units[id] || {}, r))));
@@ -200,8 +219,21 @@ E.merge = o => {
   return n;
 };
 E.snapshot = () => JSON.parse(JSON.stringify(S));
-/* Starting again clears the learning, not a teacher's review answers or the hours spent. */
-E.reset = () => { const { review, time } = S; S = fresh(); if (review) S.review = review; if (time) S.time = time; E.save(); };
+/* Put another copy in the place of this one. A teacher's review answers and the hours spent aren't learning, so those of both are kept. */
+const takeOver = o => {
+  const { review, time } = S, era = o.era; S = whole(JSON.parse(JSON.stringify(o)));
+  for (const k of Object.keys(found)) delete found[k];
+  E.merge({ app: 'arabic-lab', era, review, time }); adopt();
+};
+/* Starting again clears the learning, not the review answers or the hours. */
+E.reset = () => { takeOver(Object.assign(fresh(), { era: Date.now() })); E.save(); };
+/* Go back to an earlier copy exactly as it was (js/backups.js), on every device that shares this progress. Resolves when it has been saved everywhere it can be now. */
+E.goBack = async o => {
+  if (!o || o.app !== 'arabic-lab') return false;
+  takeOver(Object.assign({}, o, { era: Date.now() })); E.save(); await E.flush(); return true;
+};
+/* Save to the cloud now instead of in a moment: before the app closes to update. */
+E.flush = async () => { clearTimeout(saveT); await remoteSave(); };
 
 /* Answers on the Teacher review page, kept by the date of the sheet because its row numbers can change when it is made again.
    Each answer has the time it was given, and a cleared one stays as a blank, so the newest wins between devices. */
@@ -225,7 +257,7 @@ const remoteSave = async () => {
   try { await to.doc(remoteDoc).set(JSON.parse(JSON.stringify(S))); if (db === to) { E.sync.at = Date.now(); E.sync.err = ''; } }
   catch (e) { if (db === to) E.sync.err = `Couldn’t save to your ${native() ? 'cloud folder' : 'account'} just now. Your progress is safe on this device.`; }
 };
-const connect = async () => {
+const connect = async chosen => {
   const run = ++syncRun, current = () => run === syncRun;
   const off = () => { db = null; Object.assign(E.sync, { mode: 'device', err: '', place: '' }); };
   if (!window.claude || !window.claude.use || onlyHere()) return off();
@@ -239,7 +271,7 @@ const connect = async () => {
     const snap = await d.doc(remoteDoc).get();
     if (!current()) return;
     E.sync.place = p ? p.name : '';
-    if (snap && snap.exists && E.merge(snap.data())) { LS.set(S); document.dispatchEvent(new Event('al-remote')); }
+    if (snap && snap.exists && E.merge(snap.data(), { anyway: chosen })) { LS.set(S); document.dispatchEvent(new Event('al-remote')); }
     db = d; E.sync.err = ''; await remoteSave();
   } catch (e) {
     if (!current()) return;
@@ -247,7 +279,7 @@ const connect = async () => {
   }
 };
 const state = () => JSON.stringify([E.sync.mode, E.sync.place, E.sync.err]);
-E.initSync = async () => { const was = state(); await connect(); if (state() !== was) document.dispatchEvent(new Event('al-sync')); };
+E.initSync = async chosen => { const was = state(); await connect(chosen === true); if (state() !== was) document.dispatchEvent(new Event('al-sync')); };
 /* The cloud drives set up on this device, and the one in use: { current, name, places: [{ id, name, detail }] }. Not in a browser. */
 E.places = async () => { const s = native() ? await window.claude.use('saving') : null; return s ? s.places() : null; };
 /* Change where progress is saved: 'device', 'account' (claude.ai), 'folder' (pick one) or the id of a cloud drive.
@@ -258,7 +290,7 @@ E.saveTo = async where => {
   try {
     if (native()) { const s = await window.claude.use('saving'); done = !!await (where === 'device' ? s.off() : where === 'folder' ? s.choose() : s.use(where)); }
     else { if (where === 'device') localStorage.setItem(ONLY_HERE, '1'); else localStorage.removeItem(ONLY_HERE); done = true; }
-  } finally { await E.initSync(); }
+  } finally { await E.initSync(done); }
   return done;
 };
 

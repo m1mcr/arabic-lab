@@ -10,7 +10,7 @@ const D = AL.D, E = AL.E, esc = E.esc;
 const X = AL.coach = {};
 const S = () => E.S(), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
-const dayNo = key => { const [y, m, d] = key.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+const days = {}, dayNo = key => { if (days[key] === undefined) { const [y, m, d] = key.split('-').map(Number); days[key] = Math.round(Date.UTC(y, m - 1, d) / 864e5); } return days[key]; };
 const EASY = { why: 'both', min: 20, like: 'even' };
 const plan = () => AL.steps && AL.steps.plan() || null;
 
@@ -47,11 +47,11 @@ X.model = () => {
 /* ---------- playing the schedule forward ----------
    Words are counted, not followed one by one: how many are due on each day at each level. A right answer moves its share up, a miss moves the rest down two. */
 const NOT_WORDS = ['letter', 'mark', 'pair', 'mistake', 'twin'];
-const waiting = words => {
+const waiting = words => E.once('waiting' + !!words, () => {
   const t = dayNo(E.today()), out = [];
   for (const [id, r] of Object.entries(S().items)) { const it = E.item(id); if (it && !(words && NOT_WORDS.includes(it.kind))) out.push([clamp(r.lvl || 0, 0, TOP), Math.max(0, dayNo(r.due) - t)]); }
   return out;
-};
+});
 /* reviews[d] is how many reviews day d brings; kept is how many of the words would be remembered at the end. n new words are met every day. */
 X.ahead = (n, days, off = 0, words = waiting()) => {
   const due = Array.from({ length: TOP + 1 }, () => new Float64Array(days + 1)), reviews = [], gap = [], right = []; let later = 0;

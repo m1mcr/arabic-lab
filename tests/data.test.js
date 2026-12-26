@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const load = require('./load');
 
-const { AL, AL_FREQ } = load('js/data.js', 'js/reads-data.js', 'js/freq.js', 'js/engine.js', 'js/practice-data.js');
+const { AL, AL_FREQ } = load('js/data.js', 'js/reads-data.js', 'js/freq.js', 'js/freq-rest.js', 'js/engine.js', 'js/practice-data.js');
 const { D, E } = AL;
 D.UNITS.forEach(u => E.buildUnit(u, {}));
 

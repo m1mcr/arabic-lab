@@ -36,6 +36,7 @@ const bareEn = s => String(s || '').toLowerCase().replace(/[’‘]/g, "'").repl
 const noAl = n => n.replace(/^ال(?=..)/, '');
 let words = null, phrases = null;
 const build = () => {
+  AL.load.file('freq');   /* already here, or on its way: see al-file below */
   if (words) return; words = []; phrases = []; const seen = new Map();
   const put = (ar, tr, en, more, rank) => {
     if (!ar || !en || ar.includes('…')) return; const n = E.norm(ar); if (!n) return; const many = /\s/.test(n), key = n + '|' + bareEn(E.senses(en)[0] || en), was = seen.get(key);
@@ -221,6 +222,7 @@ X.page = () => {
 };
 let wait = 0;
 const typed = () => { const v = $('#sq').value.trim(); if (v === text) return; text = v; shown = {}; run++; history.replaceState(history.state, '', v ? link(v) : '#search'); AL.place.renamed(); draw(); clearTimeout(wait); wait = setTimeout(() => text === v && remember(v), 1500); };
+document.addEventListener('al-file', e => { if (e.detail !== 'freq' || !words) return; words = null; if ($('#sres') && text) draw(); });
 let lag = 0; document.addEventListener('input', e => { if (e.target.id === 'sq') { clearTimeout(lag); lag = setTimeout(() => $('#sq') && typed(), 120); } });
 document.addEventListener('keydown', e => {
   if (e.target.id === 'sq' && e.key === 'Enter') { typed(); remember(text); if (matchMedia('(pointer:coarse)').matches) e.target.blur(); }

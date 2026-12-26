@@ -156,26 +156,6 @@ final class SyncBridge: NSObject, WKScriptMessageHandlerWithReply {
     }
 }
 
-// Updates: new versions are built by GitHub Actions and published as a DMG on the repository's Releases page.
-let kRepo = "m1mcr/arabic-lab"
-let kDmgURL = "https://github.com/\(kRepo)/releases/latest/download/Arabic-lab.dmg"
-enum Updater {
-    static var current: Int { Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0") ?? 0 }
-    // Calls back with the newest build number, or nil if it can't tell (offline, or the repository is private).
-    static func latest(_ done: @escaping (Int?) -> Void) {
-        var req = URLRequest(url: URL(string: "https://api.github.com/repos/\(kRepo)/releases/latest")!)
-        req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        req.timeoutInterval = 15
-        URLSession.shared.dataTask(with: req) { data, _, _ in
-            var n: Int? = nil
-            if let data = data, let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let tag = j["tag_name"] as? String {
-                n = Int(tag.filter { $0.isNumber })
-            }
-            DispatchQueue.main.async { done(n) }
-        }.resume()
-    }
-}
-
 final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, NSMenuItemValidation {
     var window: NSWindow!
     var web: WKWebView!
@@ -185,6 +165,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     let remind = ReminderBridge()
     let anywhere = Anywhere()
     let photo = PhotoBridge()
+    let backups = BackupBridge()
+    let about = AppBridge()
+    let updater = Updater()
 
     func applicationDidFinishLaunching(_ n: Notification) {
         buildMenu()
@@ -197,6 +180,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         cfg.userContentController.addScriptMessageHandler(remind, contentWorld: .page, name: "remind")
         cfg.userContentController.addScriptMessageHandler(anywhere, contentWorld: .page, name: "anywhere")
         cfg.userContentController.addScriptMessageHandler(photo, contentWorld: .page, name: "photo")
+        cfg.userContentController.addScriptMessageHandler(backups, contentWorld: .page, name: "backups")
+        cfg.userContentController.addScriptMessageHandler(about, contentWorld: .page, name: "app")
+        backups.cloud = { [weak self] in self?.sync.folder }
+        about.checkUpdates = { [weak self] in self?.checkUpdates(quiet: false) }
         // Looking up Arabic from another app has to work while this window is closed or hidden.
         if #available(macOS 14.0, *) { cfg.preferences.inactiveSchedulingPolicy = .none }
         cfg.userContentController.addUserScript(WKUserScript(source: shim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
@@ -204,6 +191,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = self
         speech.web = web
+        updater.web = web
         web.uiDelegate = self
         web.allowsMagnification = true
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1200, height: 860),
@@ -235,7 +223,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     func showMain() { if window.isMiniaturized { window.deminiaturize(nil) }; window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true) }
     func webView(_ w: WKWebView, didFinish n: WKNavigation!) { anywhere.pageReady() }
     // Pick up progress saved on another Mac when the app comes to the front.
-    func applicationDidBecomeActive(_ n: Notification) { web?.evaluateJavaScript("window.AL && AL.E && AL.E.initSync && AL.E.initSync()", completionHandler: nil) }
+    func applicationDidBecomeActive(_ n: Notification) {
+        web?.evaluateJavaScript("window.AL && AL.E && AL.E.initSync && AL.E.initSync()", completionHandler: nil)
+        if Date().timeIntervalSince(lastLook) > 12 * 3600 { checkUpdates(quiet: true) }
+    }
     @objc func chooseSync(_ s: Any?) {
         web.evaluateJavaScript("AL.E.saveTo('folder').then(() => AL.render())", completionHandler: nil)
     }
@@ -305,32 +296,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         return true
     }
     @objc func checkUpdatesMenu(_ s: Any?) { checkUpdates(quiet: false) }
+    // Quietly: a few seconds after opening, then when the app comes to the front and the last look was half a day ago. Never in the middle of a lesson.
+    private var lastLook = Date()
     func checkUpdates(quiet: Bool) {
+        if updater.busy { return }
+        lastLook = Date()
         let skip = UserDefaults.standard.integer(forKey: "SkipBuild")
-        Updater.latest { n in
+        Updater.latest { r in
             let cur = Updater.current
-            guard let n = n else {
+            guard let r = r else {
                 if !quiet {
                     let al = NSAlert(); al.messageText = "Couldn’t check for updates"
                     al.informativeText = "You can download the newest version from the Releases page on GitHub."
                     al.addButton(withTitle: "Open Releases Page"); al.addButton(withTitle: "Cancel")
-                    if al.runModal() == .alertFirstButtonReturn { NSWorkspace.shared.open(URL(string: "https://github.com/\(kRepo)/releases/latest")!) }
+                    if al.runModal() == .alertFirstButtonReturn { NSWorkspace.shared.open(URL(string: kReleases)!) }
                 }
                 return
             }
-            if n > cur && (!quiet || n != skip) {
-                let al = NSAlert(); al.messageText = "A new version is available"
-                al.informativeText = "Build \(n) is ready (you have build \(cur)). Download it, open the DMG and drag the app into Applications, replacing this one. Your progress is kept."
-                al.addButton(withTitle: "Download"); al.addButton(withTitle: "Later")
-                if quiet { al.addButton(withTitle: "Skip This Version") }
-                let r = al.runModal()
-                if r == .alertFirstButtonReturn { NSWorkspace.shared.open(URL(string: kDmgURL)!) }
-                else if r == .alertThirdButtonReturn { UserDefaults.standard.set(n, forKey: "SkipBuild") }
-            } else if !quiet {
-                let al = NSAlert(); al.messageText = "You’re up to date"; al.informativeText = "Build \(cur) is the newest version."; al.runModal()
+            if r.build <= cur {
+                if !quiet { let al = NSAlert(); al.messageText = "You’re up to date"; al.informativeText = "Build \(cur) is the newest version."; al.runModal() }
+                return
+            }
+            if !quiet { return self.offer(r, quiet: false) }
+            if r.build == skip { return }
+            self.web.evaluateJavaScript("!!(window.AL && AL.L && AL.L.active())") { busy, _ in
+                if busy as? Bool == true { self.lastLook = .distantPast } else { self.offer(r, quiet: true) }
             }
         }
     }
+    func offer(_ r: Release, quiet: Bool) {
+        if updater.busy { return }
+        let al = NSAlert(); al.messageText = "A new version is available"
+        al.informativeText = "Build \(r.build) is ready (you have build \(Updater.current)). Arabic lab closes, updates itself and opens again. Your progress is kept, and copied first."
+        al.addButton(withTitle: "Update and Restart"); al.addButton(withTitle: "Later")
+        if quiet { al.addButton(withTitle: "Skip This Version") }
+        let a = al.runModal()
+        if a == .alertFirstButtonReturn { updater.install(r) }
+        else if a == .alertThirdButtonReturn { UserDefaults.standard.set(r.build, forKey: "SkipBuild") }
+    }
+    @objc func reportProblem(_ s: Any?) { showMain(); web.evaluateJavaScript("AL.report.open()", completionHandler: nil) }
     @objc func reloadApp(_ s: Any?) { web.reload() }
     @objc func zoomIn(_ s: Any?) { web.pageZoom = min(2, web.pageZoom + 0.1) }
     @objc func zoomOut(_ s: Any?) { web.pageZoom = max(0.6, web.pageZoom - 0.1) }
@@ -356,6 +360,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             item("Prefer On-Device AI", #selector(togglePreferOnDevice(_:))), item("About On-Device AI…", #selector(aboutOnDevice(_:)))])
         add("Sync", [item("Choose Sync Folder…", #selector(chooseSync(_:))), item("Show Sync File", #selector(revealSync(_:))), item("Stop Syncing", #selector(stopSync(_:)))])
         let w = NSMenu(title: "Window"); w.addItem(item("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m")); let wi = NSMenuItem(); wi.submenu = w; main.addItem(wi); NSApp.windowsMenu = w
+        let new = item("What’s New", #selector(go(_:))); new.representedObject = "new"
+        let check = item("Check This Mac", #selector(go(_:))); check.representedObject = "check"
+        let copies = item("Copies of Your Progress", #selector(go(_:))); copies.representedObject = "backups"
+        add("Help", [item("Report a Problem…", #selector(reportProblem(_:))), .separator(), new, check, copies])
         NSApp.mainMenu = main
     }
 }
