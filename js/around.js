@@ -99,7 +99,7 @@ K.any = () => matchMedia('(hover:hover) and (pointer:fine)').matches;
 K.label = () => { if (K.any()) tabs().forEach((a, i) => { a.title = chord(i + 1); }); };
 K.show = () => {
   const row = (what, ...ks) => `<tr><td>${what}</td><td>${ks.map(k => `<kbd>${k}</kbd>`).join(' ')}</td></tr>`, sec = (h, rows) => `<h3>${h}</h3><table class="kbds"><tbody>${rows.join('')}</tbody></table>`;
-  AL.modal('Keyboard shortcuts', sec('Go to', [...tabs().map((a, i) => row(esc(a.textContent.trim()), chord(i + 1))), row('Search', mac() ? '⌘K' : 'Ctrl K'), row('Back', mac() ? '⌘[' : 'Alt ←')]) + sec('In a lesson', [row('Choose an answer', '1', '2', '3', '4'), row('Check, then carry on', mac() ? '↩' : 'Enter')]) + sec('Anywhere', [row('This list', '?')]));
+  AL.modal('Keyboard shortcuts', sec('Go to', [...tabs().map((a, i) => row(esc(a.textContent.trim()), chord(i + 1))), row('Search', mac() ? '⌘K' : 'Ctrl K'), row('Back', mac() ? '⌘[' : 'Alt ←')]) + sec('In a lesson', [row('Choose an answer', '1', '2', '3', '4'), row('Check, then carry on', mac() ? '↩' : 'Enter'), row('Undo the last answer', mac() ? '⌘Z' : 'Ctrl Z'), row('Focus mode on or off', 'F')]) + sec('Anywhere', [row('This list', '?')]));
 };
 document.addEventListener('keydown', e => {
   if (e.defaultPrevented || e.isComposing || AL.L.active() || $('.veil')) return;

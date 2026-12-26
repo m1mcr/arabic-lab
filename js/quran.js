@@ -334,7 +334,8 @@ const barEnd = () => document.querySelector('.qtop').getBoundingClientRect().hei
 let arrived = false; window.addEventListener('hashchange', () => { arrived = false; });
 const jump = (a, asked) => { if (arrived) return; arrived = true; going++; if (a && (asked || !AL.place.returning())) setTimeout(() => hold('v' + a, () => barEnd() + 4)); };
 ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => going++, { passive: true }));
-const topVerse = () => { const line = barEnd() + 20; return [...document.querySelectorAll('.vs')].find(v => v.getBoundingClientRect().bottom > line); };
+/* None while a surah is still loading. */
+const topVerse = () => { if (!document.querySelector('.qtop')) return; const line = barEnd() + 20; return [...document.querySelectorAll('.vs')].find(v => v.getBoundingClientRect().bottom > line); };
 window.addEventListener('scroll', () => {
   clearTimeout(idle); idle = setTimeout(() => {
     const w = AL.L.active() ? null : where(), v = w && topVerse(); if (!v) return; const a = +v.dataset.v, was = S().quran, pick = document.querySelector('#qverse');

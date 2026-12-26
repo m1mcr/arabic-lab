@@ -12,7 +12,7 @@ let server, browser, base, slow = 0;
 test.before(async () => {
   server = http.createServer((req, res) => {
     const file = path.join(ROOT, req.url === '/' ? 'index.html' : path.normalize(decodeURIComponent(req.url.split('?')[0])));
-    fs.readFile(file, (err, body) => setTimeout(() => { res.writeHead(err ? 404 : 200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }); res.end(err ? '' : body); }, /js\/quran\/\d/.test(req.url) ? slow : 0));
+    fs.readFile(file, (err, body) => setTimeout(() => { res.writeHead(err ? 404 : 200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }); res.end(err ? '' : body); }, /js\/quran\/[a-z]?\d/.test(req.url) ? slow : 0));
   });
   await new Promise(done => server.listen(0, '127.0.0.1', done));
   base = `http://127.0.0.1:${server.address().port}/`;
@@ -64,6 +64,11 @@ test('after going back, scrolling is the learner’s again', async t => {
   await page.mouse.wheel(0, -1000); await page.waitForTimeout(500); assert.ok(Math.abs(await y(page) - 5000) < 5);
 });
 
+test('scrolling just before a surah that is slow to load breaks nothing', async t => {
+  const page = await openApp(t); await go(page, 'library'); slow = 1200; t.after(() => { slow = 0; });
+  await down(page, 300); await go(page, 'surah/36'); await page.waitForTimeout(800); assert.equal(await page.$('.qtop'), null, 'still loading'); await page.waitForSelector('.qtop');
+});
+
 const names = (page, sel) => page.$$eval(sel, as => as.map(a => a.getAttribute('href').slice(1)));
 test('Library tools can be pinned, hidden and put back', async t => {
   const page = await openApp(t); await go(page, 'library'); const all = await names(page, '.libcard'); assert.equal(await page.$('.lately'), null); assert.equal(await page.$('.g-pin'), null);
@@ -84,7 +89,7 @@ test('the tools used last are listed, newest first, without the pinned ones, and
 test('every main page opens from the keyboard, except while typing or in a lesson', async t => {
   const page = await openApp(t); const tabs = await names(page, '#tabs a'), at = () => page.evaluate(() => location.hash.slice(1)); await page.focus('body');
   for (let i = 0; i < tabs.length; i++) { await page.keyboard.press(`Alt+Digit${i + 1}`); await y(page); assert.equal(await at(), tabs[i]); }
-  await page.keyboard.press('Shift+?'); assert.equal(await page.$$eval('.kbds kbd', k => k.length), 15); await page.keyboard.press('Alt+Digit1'); assert.equal(await at(), 'me', 'not behind the list'); await page.keyboard.press('Escape');
+  await page.keyboard.press('Shift+?'); assert.equal(await page.$$eval('.kbds kbd', k => k.length), 17); await page.keyboard.press('Alt+Digit1'); assert.equal(await at(), 'me', 'not behind the list'); await page.keyboard.press('Escape');
   await go(page, 'search'); await page.waitForFunction(() => document.activeElement.id === 'sq'); await page.keyboard.press('Alt+Digit1'); await page.keyboard.type('?'); assert.equal(await page.$('.veil'), null); assert.match(await at(), /^search/);
   await go(page, 'review'); await page.evaluate(() => { AL.L.start(AL.L.pairs()); document.activeElement.blur(); }); assert.ok(await page.evaluate(() => AL.L.active())); await page.keyboard.press('Alt+Digit1'); assert.equal(await at(), 'review');
 });
