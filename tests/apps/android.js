@@ -113,9 +113,13 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
   check(asleep && gone.hidden >= 12 && gone.longest < 10000 && !gone.told.length, 'Listen on the go keeps its pace with the screen off');
   check(/ArabicLab:listen/.test(sh('dumpsys power')) && sh('dumpsys activity services').includes(`${PKG}/.Listen`), 'and Android knows it is playing');
   const said = () => p.evaluate(() => heard.length);
-  sh('input keyevent 127'); await wait(2500); let n0 = await said(); console.log('told:', JSON.stringify(await p.evaluate(() => told))); if (!await p.evaluate(() => told.length)) console.log(sh('dumpsys media_session').slice(0, 5000), sh('logcat -d -t 3000 | grep -iE "MediaSession|media key" | tail -20; settings get secure user_setup_complete')); await wait(8000); check(await said() === n0, 'the headphones’ pause button pauses it');
-  sh('input keyevent 126'); await wait(6000); check(await said() > n0, 'and the play button carries on');
+  /* Real headphone buttons reach Android's media service, which passes them to whoever is playing. A key typed by `input` with the screen off doesn't: Android offers it to the window in front, and there is none. So the service is asked directly here, and `input` is used below, with the app in front. */
+  const last = () => p.evaluate(() => told.length ? told[told.length - 1][1] : ''); let n0, off;
+  sh('cmd media_session dispatch pause'); await wait(2500); n0 = await said(); off = await last(); await wait(8000); check(off === 'pause' && await said() === n0, 'the headphones’ pause button pauses it with the screen off'); if (off !== 'pause') console.log('told:', JSON.stringify(await p.evaluate(() => told)), sh('dumpsys media_session').slice(0, 5000));
+  sh('cmd media_session dispatch play'); await wait(6000); check(await last() === 'play' && await said() > n0, 'and the play button carries on');
   sh('input keyevent 224'); await wait(500); sh('wm dismiss-keyguard'); await wait(1500);
+  sh('input keyevent 127'); await wait(2500); n0 = await said(); off = await last(); await wait(5000); check(off === 'pause' && await said() === n0, 'the pause button also works with the app in front');
+  sh('input keyevent 126'); await wait(5000); check(await last() === 'play' && await said() > n0, 'and so does the play button');
   sh('cmd statusbar expand-notifications'); await wait(2000); shot('14-listen-notification'); sh('cmd statusbar collapse'); await wait(1000);
   await p.evaluate(() => { window.__alListen('stop'); }); await wait(1500); shot('15-listen-end');
   check(await p.evaluate(() => !!document.querySelector('[data-lgo=save]')) && !sh('dumpsys activity services').includes(`${PKG}/.Listen`), 'stopping shows the words and ends the notification');
