@@ -45,7 +45,8 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 - **Your month in Arabic** (from Me): hours, words that stuck, what you finished and what to do next.
 - **Library:** my words, practice (flashcards, matching pairs, gap-fill paragraphs), reading your own text, a translator for Arabic and English, 67 graded texts (tap any word, listen-first mode, how many of the words you know), 39 of them five lines long and ten built around common words the units leave out, telling a story back three times, letters with tracing, writing letters and short words from memory, ear training on the hardest sounds with recordings of real people, word builder, sounds with how-to-say guides, roots (practice for 14 word families) and root builder, grammar (19 topics with quick checks), verb table (13 persons) with a quiz, case endings practice, verb forms I–X and weak verbs, top 10,000 news words, a page to paste your own Arabic and point at its words, phrasebook (three varieties, formal-to-street ladder), books and online courses. Its first page is a list of all of these.
 - **Qur'an:** its own section. Every surah with translations, word meanings and tafsir, reciters, verses marked as read and a daily goal; 81 topics in nine themes, such as marriage and family or the prophets, with the verses about each; prayer and two surahs word by word; the Qur'an's 500 commonest words; the words that stand out in each surah; and short surahs to learn by heart by hiding the words.
-- **Talk:** Claude as a conversation partner in Fuṣḥā, Egyptian or Levantine, 30 scenes (everyday, healthcare, university, longer stories), using only words you've unlocked.
+- **Talk:** Claude as a conversation partner in Fuṣḥā, Egyptian or Levantine, 30 scenes (everyday, healthcare, university, longer stories), using only words you've unlocked. As a phone call, where you speak, Claude answers aloud and the corrections come at the end, or typed. Also 60-second answers: a surprise question to answer aloud before the time runs out.
+- **Shadowing** (in the Library): speak along with a line, then hear both voices together.
 - **Me:** skills dashboard (script, vocabulary, reading, listening, speaking, writing), CEFR band, can-do list, appearance (eight themes, light or dark, your own colours, fonts for English, Arabic and the Qur'an), settings.
 
 ## Layout
@@ -91,6 +92,9 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 | `js/mystery.js` | The mysteries: 18 cases in six stages, opened by passing units and read from their papers |
 | `js/lines.js` | Lines the learner has read, for “More about this word”, meanings under words, the missing-word question and reading aloud |
 | `js/labels.js`, `js/hands.js` | Words you already know, and Lettering (six styles of writing) |
+| `js/call.js` | Phone calls with Claude, and asking Claude for corrections (also for the 60-second answers) |
+| `js/minute.js`, `js/minute-data.js` | 60-second answers, and their questions. Unchecked by a teacher |
+| `js/shadow.js` | Shadowing: speaking along with a line, and hearing both voices |
 | `js/app.js` | Views (Path, Review, Library and Qur'an pages, Talk, Me) and actions; boots the app |
 | `tests/` | Automatic checks (see Tests) |
 | `windowsapp/` | Windows app: `Program.cs` (C#, .NET Framework 4.8 and WebView2, both part of Windows), installer script, icon |

@@ -1736,3 +1736,104 @@ test('the month adds up its days, words that stuck and what was finished', async
   });
   assert.match(text.all, /1 h 5 min on Arabic, over 1 day\./); assert.deepEqual(text.stuck, [text.id[0]]); assert.deepEqual(text.slipped, [text.id[2]]); assert.deepEqual(text.units, ['u1']); assert.match(text.all, /Solved “The bag nobody claimed”/); assert.ok(!BROKEN.test(text.all)); assert.deepEqual(errors(), []);
 });
+
+/* The app as it is on the Mac: Claude, speech recognition and a voice, all played by the test. window.hear says what the learner says next, and window.answers what Claude answers. */
+const phone = async (page, how = {}) => {
+  await page.addInitScript(how => {
+    const L = { p: [], f: [], s: [] }, V = []; window.asked = []; window.spoken = []; window.hear = []; window.answers = []; window.recorded = 0; window.over = [];
+    const dictation = { start: async () => { if (how.press && !window.pressed) { const e = new Error('no_gesture'); e.code = 'no_gesture'; throw e; } window.pressed = false; const t = window.hear.shift(); setTimeout(() => { if (t) { L.p.forEach(f => f({ text: t.split(' ')[0] })); L.f.forEach(f => f({ text: t })); } if (t !== null) L.s.forEach(f => f({ state: 'idle' })); }, 20); }, stop: async () => { },
+      onPartial: f => L.p.push(f), onFinal: f => L.f.push(f), onState: f => L.s.push(f), replay: async o => { window.over.push(o || {}); return true; }, record: async () => { window.recorded++; } };
+    const tts = { speak: async t => { window.spoken.push(t); setTimeout(() => V.forEach(f => f({ state: 'speaking' })), 5); setTimeout(() => V.forEach(f => f({ state: 'idle' })), how.slow || 30); }, stop: async () => { }, onState: f => V.push(f), voices: async () => [{ id: 'x', name: 'X', lang: 'ar' }] };
+    const sample = async p => { window.asked.push(p); const a = window.answers.shift(); if (!a) throw new Error('nothing'); return { text: JSON.stringify(a) }; };
+    window.claude = { native: true, use: async k => ({ dictation: how.deaf ? null : dictation, tts, sample }[k] || null) };
+  }, how);
+  await page.reload(); await page.waitForFunction(() => window.AL.E.canAI());
+};
+const LINE = (ar, more) => Object.assign({ ar, tr: 'tr', en: 'english', end: false, next: { ar: 'نَعَمْ', tr: 'naʿam', en: 'yes' } }, more);
+const FIXES = { good: 'You answered at once.', fixes: [{ n: 1, said: 'انا يريد قهوة', wrong: 'يريد', ar: 'أُرِيدُ قَهْوَةً', tr: 'urīdu qahwa', en: 'I want a coffee', right: 'أُرِيدُ', rightTr: 'urīdu', rightEn: 'I want', type: 'verb', why: '“I” takes a different start.', other: 'يُرِيدُ' }], better: [{ ar: 'مِنْ فَضْلِكَ', tr: 'min faḍlika', en: 'please' }] };
+
+test('a phone call goes back and forth by itself, corrects nothing until the end, and keeps the corrections', async t => {
+  const { page, errors } = await openApp(t); await phone(page);
+  await passEverything(page);
+  await page.evaluate(F => { window.answers = [{ ar: 'أَهْلًا', tr: 'ahlan', en: 'Welcome', next: null }, { ar: 'تَفَضَّلْ', tr: 'tafaḍḍal', en: 'Here you are' }, F]; window.hear = ['انا يريد قهوة', null]; window.AL.mistakes = { add: (l, o) => { window.kept = [l, o]; return l.length; } }; location.hash = 'talk'; }, FIXES);
+  await page.click('[data-a=scen][data-s=cafe]');
+  await page.waitForFunction(() => window.spoken.length === 2 && document.querySelector('.cface.listen'));
+  assert.deepEqual(await page.evaluate(() => window.spoken), ['أَهْلًا', 'تَفَضَّلْ']);
+  assert.match(await page.evaluate(() => window.asked[1]), /Learner: انا يريد قهوة/);
+  assert.equal(await page.locator('.cline').count(), 0, 'the words are hidden until they are asked for');
+  await page.click('[data-call=words]'); assert.match(await page.innerText('.cline'), /تَفَضَّلْ/);
+  await page.click('[data-call=hint]'); assert.match(await page.innerText('.chint'), /Here you are/);
+  assert.doesNotMatch(await page.innerText('.callcard'), /أُرِيدُ/);
+  await page.click('[data-call=end]'); await page.waitForSelector('.cfixes');
+  assert.match(await page.innerText('.callcard'), /One thing to put right[\s\S]*أُرِيدُ قَهْوَةً/);
+  assert.match(await page.evaluate(() => window.asked[2]), /speech recognition/);
+  const [list, from] = await page.evaluate(() => window.kept); assert.deepEqual(from, { from: 'call', kind: 'egy' }); assert.equal(list[0].right, 'أُرِيدُ'); assert.ok(list[0].line.includes(list[0].right));
+  assert.equal(await page.evaluate(() => window.AL.E.S().calls.length), 1); assert.equal(await page.evaluate(() => window.AL.E.busy), false);
+  await page.click('[data-call=practise]'); await page.waitForSelector('.shline'); assert.match(await page.innerText('.shline'), /قَهْوَةً/);
+  await page.click('[data-sh=stop]'); await page.waitForSelector('[data-call=close]'); await page.click('[data-call=close]');
+  assert.match(await page.innerText('.cscript summary'), /At a café, one correction/);
+  assert.deepEqual(errors(), []);
+});
+
+test('a call waits for a press where it must, goes on hold when you leave, and survives Claude not answering', async t => {
+  const { page, errors } = await openApp(t); await phone(page, { press: true });
+  await passEverything(page);
+  await page.evaluate(L => { window.answers = [L, L]; location.hash = 'talk'; }, LINE('مَرْحَبًا'));
+  await page.click('[data-a=scen][data-s=cafe]'); await page.waitForSelector('.cface.tap');
+  await page.evaluate(() => { window.pressed = true; window.hear = ['مرحبا']; }); await page.click('[data-call=answer]');
+  await page.waitForFunction(() => window.spoken.length === 2 && document.querySelector('.cface.tap'));
+  await page.evaluate(() => { location.hash = 'me'; }); await page.waitForTimeout(50); await page.evaluate(() => { location.hash = 'talk'; });
+  await page.waitForSelector('.cface.paused'); await page.click('[data-call=resume]'); await page.waitForSelector('.cface.tap');
+  await page.click('[data-call=type]'); await page.fill('#callin', 'شكرا'); await page.press('#callin', 'Enter');
+  await page.waitForSelector('.cface.lost'); await page.evaluate(L => { window.answers = [L]; }, LINE('عَفْوًا', { end: true })); await page.click('[data-call=resume]');
+  await page.waitForSelector('[data-call=mark]'); assert.match(await page.innerText('.cscript'), /Everything/);   /* the goodbye ended the call, and the corrections failed */
+  await page.evaluate(F => { window.answers = [{ good: '', fixes: [], better: [] }]; }); await page.click('[data-call=mark]'); await page.waitForSelector('[data-call=close]');
+  assert.match(await page.innerText('.callcard'), /nothing to put right/);
+  assert.deepEqual(errors(), []);
+});
+
+test('60-second answers: a surprise question, the clock, the words heard, corrections, and a second try', async t => {
+  const { page, errors } = await openApp(t); await phone(page);
+  await page.evaluate(() => { location.hash = 'talk'; }); await page.click('[data-a=way][data-v=minute]');
+  assert.match(await page.innerText('.minute'), /opens in Unit 6/);
+  await passEverything(page);
+  await page.click('[data-min=new]'); await page.waitForFunction(() => window.spoken.length === 1);
+  await page.evaluate(() => { window.hear = ['انا يريد قهوة', 'مع السكر', null]; }); await page.click('[data-min=go]');
+  await page.waitForFunction(() => /السكر/.test(document.querySelector('#minheard').textContent)); assert.match(await page.innerText('#mintime'), /^(1:00|0:5\d)$/);
+  await page.evaluate(() => { const now = Date.now; Date.now = () => now() + 58000; }); await page.waitForSelector('[data-min=again]', { timeout: 5000 });
+  assert.match(await page.innerText('.minute'), /60 seconds and 5 words/);
+  await page.evaluate(F => { window.answers = [F]; }, FIXES); await page.click('[data-min=check]'); await page.waitForSelector('.cfixes');
+  assert.equal(await page.evaluate(() => Object.values(window.AL.E.S().minute)[0].w), 5);
+  await page.evaluate(() => { window.hear = ['اريد قهوة', null]; }); await page.click('[data-min=again]'); await page.waitForSelector('#mintime'); await page.waitForTimeout(80); await page.click('[data-min=end]');
+  assert.match(await page.innerText('.minute'), /3 fewer than the first time/);
+  assert.deepEqual(errors(), []);
+});
+
+test('shadowing records you under the voice, then plays both in step', async t => {
+  const { page, errors } = await openApp(t); await phone(page);
+  await passEverything(page); await page.evaluate(() => { location.hash = 'shadow'; });
+  await page.click('[data-sh=story] >> nth=0');
+  assert.equal(await page.isDisabled('[data-sh=both]'), true);
+  await page.click('[data-sh=listen]'); await page.waitForSelector('[data-sh=along].p:enabled');
+  await page.click('[data-sh=along]'); await page.waitForSelector('[data-sh=both].p:enabled'); assert.equal(await page.evaluate(() => window.recorded), 1);
+  await page.click('[data-sh=both]'); await page.waitForFunction(() => window.over.length === 1);
+  const o = await page.evaluate(() => window.over[0]); assert.equal(o.over, true); assert.ok(o.from > .8 && o.from < 1.6, `started ${o.from} s into the recording`);
+  await page.waitForSelector('[data-sh=next].p');
+  while (await page.locator('[data-sh=next]').count()) await page.click('[data-sh=next]');
+  assert.match(await page.innerText('.pxend'), /1 of \d/); assert.equal(await page.evaluate(() => Object.keys(window.AL.E.S().shadow).length), 1);
+  assert.deepEqual(errors(), []);
+});
+
+test('where the app can’t hear Arabic, a call is typed, and a browser records and plays both voices itself', async t => {
+  const { page, errors } = await openApp(t); await phone(page, { deaf: true });
+  await passEverything(page);
+  await page.evaluate(L => { window.answers = [L]; location.hash = 'talk'; }, LINE('مَرْحَبًا'));
+  await page.click('[data-a=scen][data-s=cafe]'); await page.waitForSelector('#callin'); assert.match(await page.innerText('.cnote'), /can’t hear Arabic/);
+  await page.click('[data-call=end]'); await page.waitForSelector('[data-a=scen]');
+  /* A microphone made of a tone. */
+  await page.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(), o = c.createOscillator(), d = c.createMediaStreamDestination(); o.connect(d); o.start(); return d.stream; };
+    const go = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (w, at) { window.over.push(at); return go.call(this, w, at); }; location.hash = 'shadow'; });
+  await page.click('[data-sh=phrases]'); await page.click('[data-sh=along]'); await page.waitForSelector('[data-sh=both]:enabled', { timeout: 8000 });
+  await page.click('[data-sh=both]'); await page.waitForFunction(() => window.over.length === 1); assert.ok(await page.evaluate(() => window.over[0] > .8));
+  assert.deepEqual(errors(), []);
+});

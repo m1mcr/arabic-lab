@@ -707,6 +707,17 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 .mafter{margin:10px 0 0}.mnext{list-style:none;margin:0;padding:0;display:grid;gap:12px}.mnext li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:center}.mnext p{margin:2px 0 0}
 @media(max-width:760px){.mtop{grid-template-columns:1fr;padding:22px 20px}.mtop .say{font-size:21px}.mdid{columns:1}}@media(max-width:480px){.mnext li{grid-template-columns:1fr}}
 @media print{.mnav,.mnext .btn{display:none}}
+/* Spoken conversations and shadowing: phone calls, 60-second answers, speaking along */
+.callcard,.minute,.shcard{padding:24px 26px;text-align:center}.callcard>.row,.minute .row,.shsteps{justify-content:center}.ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;text-align:start}.ctop h2{margin:0}.ctop .over{margin:0 0 2px}.ctime{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.cface{width:112px;height:112px;margin:28px auto 16px;border-radius:50%;display:grid;place-items:center;background:var(--pan);color:var(--ink)}.cface .ic{width:42px;height:42px}.cface.speak{background:var(--lapis);color:var(--on-l,#fff)}.cface.listen,.cface.tap,.cface.type{background:var(--yel)}
+@media(prefers-reduced-motion:no-preference){.cface.speak,.cface.listen,.cface.ring{animation:cring 1.8s ease-out infinite}}@keyframes cring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--orange) 45%,transparent)}100%{box-shadow:0 0 0 24px transparent}}
+.cstate{margin:0 0 14px;font-size:18px;font-weight:700}.cheard{min-height:1.8em;margin:0 0 12px;font-size:26px;line-height:1.7;text-align:center}.cline .ar{display:block;font-size:30px;line-height:1.7}.cline{margin:0 0 16px}.cline .tr{display:block}
+.chint{max-width:620px;margin:16px auto 0;padding:12px 18px;border-radius:14px;background:var(--pan);text-align:start}.chint p{margin:4px 0}.chint .ar{font-size:24px;line-height:1.7}.cmore{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);gap:8px}.cnote{margin:16px 0 0}.card .btn.chang:not(.p){color:var(--bad,#b3261e)}#callin{flex:1;min-width:200px;max-width:460px}
+.callcard h3,.minmore h3{margin:22px 0 4px;text-align:start}.cfixes,.cgood,.callcard .cfixes+*,.callcard h3+*,.minmore,.callcard>p{text-align:start}.callcard>.cstate,.callcard>.cheard,.callcard>.cnote{text-align:center}.cfixes{margin:0;padding:0;list-style:none}.cfixes li{padding:14px 0;border-top:1px solid var(--line)}.cfixes li:first-child{border-top:0}.cfixes p{margin:4px 0}.cfix-s .ar{font-size:20px}.cfix-r{display:flex;justify-content:space-between;align-items:center;gap:14px}.cfix-r .ar{display:block;font-size:26px;line-height:1.7}.cfix-r .tr{display:block}
+.cgood{padding:12px 16px;border-radius:12px;background:var(--sage)}.tidy .cscript{margin-top:16px}.cscript summary{cursor:pointer;font-weight:600}.cscript[open] summary{margin-bottom:12px}.cscript .msg{margin-top:10px;width:fit-content}.cscript .msg.me{margin-inline-start:auto;font-size:20px}
+.mask-q{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap}.mask-q .ar{font-size:clamp(28px,4.5vw,38px);line-height:1.7}.minute .num{font-size:22px}.minmore{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}.minown{display:block}.minown textarea{display:block;width:100%;margin:8px 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:20px}.minmore .row{justify-content:flex-start}
+.shline{margin:10px 0 24px}.shline span{display:block}.shline .ar{font-size:clamp(30px,5vw,42px);line-height:1.8}.shsteps{display:flex;flex-wrap:wrap;gap:10px}.shsteps .btn{min-width:150px}.shcard .cmore{justify-content:center}.wlist+.row{margin-top:16px}
+@media(max-width:640px){.callcard,.minute,.shcard{padding:20px 18px}.cface{width:92px;height:92px;margin-top:20px}.shsteps .btn{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -765,6 +776,10 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 <script src="js/labels.js"></script>
 <script src="js/hands.js"></script>
 <script src="js/retell.js"></script>
+<script src="js/minute-data.js"></script>
+<script src="js/call.js"></script>
+<script src="js/minute.js"></script>
+<script src="js/shadow.js"></script>
 <script src="js/ears.js"></script>
 <script src="js/write.js"></script>
 <script src="js/coach.js"></script>
