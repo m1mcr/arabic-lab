@@ -1936,7 +1936,7 @@ test('fast speech: right words in the right order, and the joins are explained',
 
 test('numbers: prices, times and phone numbers are typed in figures, and the level moves', async t => {
   const { page, errors } = await openApp(t); await withVoice(page);
-  await page.evaluate(() => { window.asks = []; const N = window.AL.numbers, ask = N.ask; N.ask = (...a) => { const q = ask(...a); window.asks.push([a[2], q.is]); return q; }; location.hash = 'realears'; });
+  await page.evaluate(() => { window.asks = []; const N = window.AL.numbers, ask = N.ask; N.ask = (...a) => { const q = ask(...a), last = window.asks.at(-1); if (!last || last[1] !== q.is) window.asks.push([a[2], q.is]); return q; /* the page asks again for the same number twice running */ }; location.hash = 'realears'; });
   await page.click('[data-a=rl-tab][data-v=numbers]');
   for (const type of ['price', 'time', 'phone']) {
     await page.click(`[data-a=rl-type][data-v=${type}]`); await page.evaluate(() => { window.asks = []; }); await page.click('[data-rl=start]');

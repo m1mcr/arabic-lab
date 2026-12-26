@@ -339,7 +339,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     @objc func zoomIn(_ s: Any?) { web.pageZoom = min(2, web.pageZoom + 0.1) }
     @objc func zoomOut(_ s: Any?) { web.pageZoom = max(0.6, web.pageZoom - 0.1) }
     @objc func zoomReset(_ s: Any?) { web.pageZoom = 1 }
-    @objc func go(_ s: NSMenuItem) { showMain(); web.evaluateJavaScript("location.hash='\(s.representedObject as? String ?? "home")'") }
+    @objc func go(_ s: NSMenuItem) { showMain(); web.evaluateJavaScript("AL.place.go('\(s.representedObject as? String ?? "path")')") }
+    @objc func goBack(_ s: Any?) { showMain(); web.evaluateJavaScript("history.back()") }
 
     func buildMenu() {
         let main = NSMenu()
@@ -350,9 +351,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             item("Quit Arabic lab", #selector(NSApplication.terminate(_:)), "q")])
         add("Edit", [item("Undo", Selector(("undo:")), "z"), item("Redo", Selector(("redo:")), "Z"), .separator(),
             item("Cut", #selector(NSText.cut(_:)), "x"), item("Copy", #selector(NSText.copy(_:)), "c"), item("Paste", #selector(NSText.paste(_:)), "v"), item("Select All", #selector(NSText.selectAll(_:)), "a")])
-        let nav: [(String, String, String)] = [("Path", "path", "1"), ("Review", "review", "2"), ("Library", "library", "3"), ("Talk", "talk", "4"), ("Me", "me", "5")]
+        let nav: [(String, String, String)] = [("Path", "path", "1"), ("Three Steps", "steps", "2"), ("Review", "review", "3"), ("Library", "library", "4"), ("Qur’an", "quranhome", "5"), ("Talk", "talk", "6"), ("Me", "me", "7")]   // the order of the menu in index.html
         let find = item("Search Everything", #selector(go(_:)), "k"); find.representedObject = "search"
-        add("Go", nav.map { t, r, k in let i = item(t, #selector(go(_:)), k); i.representedObject = r; return i } + [.separator(), find])
+        add("Go", nav.map { t, r, k in let i = item(t, #selector(go(_:)), k); i.representedObject = r; return i } + [.separator(), find, item("Back", #selector(goBack(_:)), "[")])
         add("View", [item("Reload", #selector(reloadApp(_:)), "r"), .separator(), item("Zoom In", #selector(zoomIn(_:)), "+"), item("Zoom Out", #selector(zoomOut(_:)), "-"), item("Actual Size", #selector(zoomReset(_:)), "0"), .separator(),
             item("Enter Full Screen", #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control])])
         add("AI", [item("Set Anthropic API Key…", #selector(setKey(_:)), "k", [.command, .shift]), item("Remove API Key", #selector(removeKey(_:))), .separator(),

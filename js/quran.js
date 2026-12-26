@@ -332,9 +332,10 @@ const hold = (id, want) => {
 const barEnd = () => document.querySelector('.qtop').getBoundingClientRect().height + parseFloat(getComputedStyle(document.querySelector('.qtop')).top);
 /* To the verse in the address, once: drawing the same page again leaves you where you are. */
 let arrived = false; window.addEventListener('hashchange', () => { arrived = false; });
-const jump = a => { if (arrived) return; arrived = true; going++; if (a) setTimeout(() => hold('v' + a, () => barEnd() + 4)); };
+const jump = (a, asked) => { if (arrived) return; arrived = true; going++; if (a && (asked || !AL.place.returning())) setTimeout(() => hold('v' + a, () => barEnd() + 4)); };
 ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => going++, { passive: true }));
-const topVerse = () => { const line = barEnd() + 20; return [...document.querySelectorAll('.vs')].find(v => v.getBoundingClientRect().bottom > line); };
+/* None while a surah is still loading. */
+const topVerse = () => { if (!document.querySelector('.qtop')) return; const line = barEnd() + 20; return [...document.querySelectorAll('.vs')].find(v => v.getBoundingClientRect().bottom > line); };
 window.addEventListener('scroll', () => {
   clearTimeout(idle); idle = setTimeout(() => {
     const w = AL.L.active() ? null : where(), v = w && topVerse(); if (!v) return; const a = +v.dataset.v, was = S().quran, pick = document.querySelector('#qverse');
@@ -398,7 +399,7 @@ document.addEventListener('click', e => {
 document.addEventListener('toggle', e => { const w = where(); if (e.target.id === 'qshelf') shelf = e.target.open; else if (e.target.id === 'qintro' && w) introOpen[w.s] = e.target.open; }, true);
 document.addEventListener('change', e => { if (e.target.id !== 'qwho') return; set().reciter = e.target.value; E.save(); stop(); AL.render(); const to = document.querySelector('#qwho'); if (to) to.focus({ preventScroll: true }); });
 /* A passage chosen in the introduction: the panel closes, and the page goes to its first verse even if the address already names it. */
-document.addEventListener('click', e => { const l = e.target.closest('[data-part-at]'); if (!l) return; const here = location.hash === l.getAttribute('href'); if (context) { context = false; introOpen[where().s] = false; if (here) AL.render(); } if (here) { arrived = false; jump(+l.dataset.partAt); } });
+document.addEventListener('click', e => { const l = e.target.closest('[data-part-at]'); if (!l) return; const here = location.hash === l.getAttribute('href'); if (context) { context = false; introOpen[where().s] = false; if (here) AL.render(); } if (here) { arrived = false; jump(+l.dataset.partAt, true); } });
 /* Reciters became known, or a download began, ended or was removed. Only the reader's pages show them. */
 const onReader = () => !AL.L.active() && /^#surah(\/|$)/.test(location.hash) && document.querySelector('.qbar,#qlist');
 document.addEventListener('al-reciters', () => { if (!onReader()) return; const f = document.activeElement && document.activeElement.dataset.a; if (!where() || held === going) AL.render(); else settle(); const to = f && !(document.activeElement || {}).dataset?.a && document.querySelector(`#main [data-a=${f}]`); if (to) to.focus({ preventScroll: true }); });
@@ -406,7 +407,7 @@ document.addEventListener('al-download', e => { const d = e.detail, x = document
 /* Before the page opens: a surah picked from the list to learn starts with the learning tools showing. */
 document.addEventListener('click', e => { if (e.target.closest('[data-hifz]')) { learn = true; panel = voice = context = false; hide = 'none'; } const h = e.target.closest('.h-rest .w,.h-all .w'); if (h) h.classList.toggle('seen'); }, true);
 document.addEventListener('input', e => { if (e.target.id === 'qfind') { find = e.target.value; document.querySelector('#qlist').innerHTML = list(); } });
-document.addEventListener('change', e => { if (e.target.id !== 'qverse') return; const w = where(), h = url(w.s, e.target.value); if (location.hash === h) { arrived = false; jump(+e.target.value); } else location.hash = h; });
+document.addEventListener('change', e => { if (e.target.id !== 'qverse') return; const w = where(), h = url(w.s, e.target.value); if (location.hash === h) { arrived = false; jump(+e.target.value, true); } else location.hash = h; });
 
 /* One verse with its translation, for a flashcard or a search: word i of verse a stands out (or each word in a list of them), and so does what re finds in the translation. */
 const example = (s, a, i, re) => {
@@ -415,5 +416,5 @@ const example = (s, a, i, re) => {
   const said = T[t][a - 1].replace(/\[\d+\]/g, ''), m = re && re.exec(said), from = m ? m.index + (m[1] || '').length : 0, to = m ? m.index + m[0].length : 0;
   return `<div class="ayah" lang="ar">${box.innerHTML}</div><p>${m ? `${marks(said.slice(0, from))}<mark>${marks(said.slice(from, to))}</mark>${marks(said.slice(to))}` : marks(said)}</p><small class="mut"><a href="${url(s, a)}">${esc(x.tr)} ${s}:${a}</a> · ${esc(Q.sources[t].title)}</small>`;
 };
-AL.quran = { now, ahead: s => load(s).then(() => { const w = where(); if (!(w && w.s === s)) delete failed[s]; }), one: (s, v) => going1() && run.s === s && run.v === v ? stop() : listen(s, v, true), done: doneSoFar, heart, example, texts, tafsir, size, url, byHeart, listen: s => { if (going1() && run.s === s) return stop(); const p = document.querySelector('#qverse'); return where() && single() ? listen(s, p ? +p.value : 1, true) : listen(s, s === 1 ? 1 : 0); }, view: () => { const w = where(); return w ? surah(w) : home(); }, file, load };
+AL.quran = { now, ahead: s => load(s).then(() => { const w = where(); if (!(w && w.s === s)) delete failed[s]; }), one: (s, v) => going1() && run.s === s && run.v === v ? stop() : listen(s, v, true), done: doneSoFar, heart, example, texts, tafsir, size, url, byHeart, listen: s => { if (going1() && run.s === s) return stop(); const p = document.querySelector('#qverse'); return where() && single() ? listen(s, p ? +p.value : 1, true) : listen(s, s === 1 ? 1 : 0); }, view: () => { const w = where(); return w ? surah(w) : home(); }, file, load, hold };
 })(window.AL = window.AL || {});

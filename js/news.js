@@ -16,6 +16,11 @@ const LIST = X.LIST = [
     { t: 'Report a problem', d: 'One button copies what went wrong, ready to paste into your chat with Claude.', do: 'report' },
     { t: 'Updates in one click', d: 'Choose Update and restart, and the new version puts itself in place.', on: ['mac'] },
     { t: 'What’s new', d: 'This page, after every update, with a link to try each feature.' },
+    { t: 'Back to where you were', d: 'Go back to a page or a long list and it opens at the same place.' },
+    { t: 'Pinned tools', d: 'Press Arrange in the Library to keep your favourites at the top.', to: '#library' },
+    { t: 'Hidden tools', d: 'Arrange also hides the ones you never use. Search still finds them.', to: '#library' },
+    { t: 'Recently used', d: 'The last few tools you opened, in a row at the top of the Library.', to: '#library' },
+    { t: 'Keyboard shortcuts', d: 'Open any main page from the keyboard. Press ? for the list.', on: ['', 'mac', 'windows'] },
     { t: 'Check this device', d: 'See what works here, and try the few things only you can test.', to: '#check' },
   ] },
   { id: '2026-12-26', title: 'Twenty-five new features', about: 'New ways to look things up, listen, speak, and hold on to what you learn.', items: [

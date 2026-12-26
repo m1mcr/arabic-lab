@@ -48,7 +48,8 @@ AL.render = () => {
   if (r === 'me') drawHist(); if (r === 'appearance') AL.look.opened();
   if (top === 'path') document.querySelectorAll('.rail').forEach(rl => { const n = rl.querySelector('.node.cur') || [...rl.querySelectorAll('.node.done')].pop(); if (n) rl.scrollLeft = Math.max(0, n.parentElement.offsetLeft - 24); });
 };
-window.addEventListener('hashchange', () => { AL.render(); window.scrollTo(0, 0); });
+/* To the top, or back to where you were (js/around.js). */
+window.addEventListener('hashchange', () => { AL.render(); if (!AL.load.missing(route())) AL.place.show(); });
 
 /* ---------- Path ---------- */
 const ring = (p, c) => `<svg class="rg" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" stroke="${c}" stroke-dasharray="${(188.5 * p).toFixed(1)} 200"/></svg>`;
@@ -196,9 +197,10 @@ const QURG = [
   ['Learn', [['quransteps', 'Three steps', '٣', 'A short daily round: learn, read, recite'], ['qwords', 'Qur’an words', '٪', 'The commonest words, and how many you know'], ['surahwords', 'Words of a surah', 'كلمات', 'Learn them before you read it'], ['byheart', 'Learn by heart', 'حفظ', 'Listen, read along, then hide the words'], ['similar', 'Similar verses', '≈', 'Tell apart verses that are nearly the same']]],
 ];
 const LIB = LIBG.flatMap(([, items]) => items.map(x => x[0])), QUR = QURG.flatMap(([, items]) => items.map(x => x[0]));
+AL.tools.setup(LIBG);
 const libHead = (r, lead) => {
   if (QUR.includes(r)) { const all = QURG.flatMap(([, xs]) => xs); return pageHead('<a class="crumb" href="#quranhome">Qur’an</a>', all, r, all.find(x => x[0] === r)[1], lead, 'More of the Qur’an'); }
-  const [g, items] = LIBG.find(([, xs]) => xs.some(x => x[0] === r)); return pageHead('<a class="crumb" href="#library">Library</a>', items, r, items.find(x => x[0] === r)[1], lead, `More in ${g}`);
+  const [g, items] = LIBG.find(([, xs]) => xs.some(x => x[0] === r)); return pageHead('<a class="crumb" href="#library">Library</a>', AL.tools.near(items, r), r, items.find(x => x[0] === r)[1], lead, `More in ${g}`);
 };
 /* A section’s pages as cards, group by group. tints: a colour for each group. now: a line about where you are on a page. */
 const cards = (groups, tints, now) => groups.map(([g, items], i) => `<section class="sec g-${tints[i]}"><h2>${g}</h2><div class="lib" style="--n:${items.length % 3 && items.length !== 5 ? Math.min(4, items.length) : 3}">${items.map(([k, l, ar, about]) => `<a class="card libcard" href="#${k}"><b>${esc(l)}</b><span class="ar" aria-hidden="true">${ar}</span><span class="mut">${now[k] || esc(about)}</span></a>`).join('')}</div></section>`).join('');
@@ -209,8 +211,7 @@ AL.parts = { pages, pageHead, libHead, vowBar: () => vowBar(), newWords: st => n
 function library() {
   const met = E.met().length, open = D.STORIES.filter(E.storyOpen).length;
   const now = { mywords: `${met} met`, stories: `${open} of ${D.STORIES.length} open`, letters: `${Object.keys(D.LETTERS).filter(c => E.seen('L' + c)).length} of 28 learned` };
-  return `${pageHead('', null, 'library', 'Library', 'Look things up, read and practise in your own time.')}
-  ${cards(LIBG, ['practise', 'speak', 'script', 'grammar', 'texts'], now)}`;
+  return AL.tools.page(cards, now);
 }
 /* ---------- Qur’an ---------- */
 function quranhome() {
@@ -815,6 +816,7 @@ function settings() {
   <div class="sec"><h2>Safety and updates</h2><div class="grid g2 safety">${AL.backups.card()}${AL.report.card()}${AL.check.card()}<div class="card"><h3>What’s new</h3><p>What changed in each update, with a link to try it.</p><a class="btn sm" href="#new">See what’s new</a></div></div></div>
   ${appCard()}${AL.anywhere && AL.anywhere.info() ? `<div class="sec"><h2>In other apps</h2>${AL.anywhere.card()}</div>` : ''}
   <div class="sec"><h2>Your level</h2><div class="card row" style="justify-content:space-between;gap:16px;flex-wrap:wrap"><p style="margin:0;max-width:56ch">${S().placement ? `Last level test: ${new Date(S().placement.at).toLocaleDateString()}, ${esc(S().placement.score)} right. It placed you at ${S().placement.level ? esc((D.PLACEMENT.find(x => x.id === S().placement.level) || {}).label || 'the start') : 'the start'}.` : 'You haven’t taken the level test.'} Retaking it can skip units you already know; it never takes progress away.</p><button class="btn p" data-a="place">Take the level test</button></div></div>
+  ${AL.keys.any() ? '<div class="sec"><h2>Keyboard</h2><div class="card row" style="justify-content:space-between;gap:16px"><p style="margin:0">Open any main page from the keyboard. Press ? to see how.</p><button class="btn sm" data-keys="1">See the shortcuts</button></div></div>' : ''}
   <div class="sec"><h2>About this course</h2><div class="card"><p>Built from a review of Duolingo, Busuu, Pimsleur, Rosetta Stone, Memrise, Kaleela, Qur’an-word apps and dialect apps. <a href="${RESEARCH}" target="_blank" rel="noopener">Read the research</a>.</p><p class="mut">Qur’anic text was typed for study: check it against a printed muṣḥaf.</p>${voiceCredits()}<button class="btn sm" data-a="reset">Start again from zero</button></div></div>`;
 }
 /* The people heard in the app. Their licences ask for credit, so this stays reachable. */
@@ -968,7 +970,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-a=tryvoice
 document.addEventListener('al-audio', () => { if (['settings', 'talk'].includes(route()) && !L.active()) AL.render(); });
 
 if (E.checkBadges().length) E.save();
-AL.render();
+AL.place.first(); AL.render(); AL.place.show(); AL.keys.label();
 revFiles().then(f => f && f.name()).then(n => { if (n) { revLink = n; if (route() === 'teacher') AL.render(); } }).catch(() => { });
 setTimeout(() => { E.initSync(); E.initAI(); E.initDictation(); E.initTTS(); }, 50);
 })(window.AL = window.AL || {});

@@ -653,6 +653,10 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 /* The blocks of the Library and the Qur'an section, a row always filled */
 .lib{display:flex;flex-wrap:wrap;gap:12px}.lib>*{flex:1 1 calc((100% - 12px*(var(--n) - 1))/var(--n) - 1px)}.lib>div{display:flex}.lib>div>*{flex:1}
 .libcard{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:2px 10px;padding:16px 18px}.libcard b{align-self:center;font-size:16px;line-height:1.3}.libcard .ar{margin:0;font-size:24px;line-height:1.5}.libcard .mut{grid-column:1/-1;font-size:13.5px;line-height:1.4}
+/* The Library: used last, pinned, and arranging it (js/around.js) */
+.lately{display:flex;align-items:center;gap:8px;margin:-8px 0 20px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-size:14px}.lately>*{flex:none}.lately .pill{color:inherit;text-decoration:none}.lately .pill:hover{background:var(--pan2)}.hidn{margin-top:22px}
+.lib>.toolc{display:grid}.toolc-b{grid-column:1/-1;display:flex;gap:6px;margin-top:6px}.toolc-b .btn{flex:1;padding-inline:8px}.libcard.toolc .btn[aria-pressed=true]{background:var(--lapis)!important;color:#fff}.libcard.toolc.off{background:none}.libcard.toolc.off :is(b,.ar){opacity:.55}.libcard.toolc:hover{border-color:transparent}
+.kbds{width:100%;margin-bottom:18px;border-collapse:collapse}.kbds td{padding:7px 0;border-top:1px solid var(--soft)}.kbds tr:first-child td{border:0}.kbds td+td{text-align:right;white-space:nowrap}kbd{display:inline-block;min-width:28px;padding:2px 8px;border-radius:7px;background:var(--pan);font:600 13px/1.6 var(--uif);text-align:center}
 /* Lists that open: shelves of stories, the learning engine's working */
 .shelves{display:grid;gap:10px;margin-top:28px}.shelves .shelf{margin:0}.tidy .shelves .shelf{margin:0}.shelf summary b{font-size:17px}.shelf-in{padding:4px 22px 20px}.shelf-in>:first-child{margin-top:0}.shelf-in .card{background:var(--bg)}.shelf-in>.mut:first-child{max-width:80ch;margin-bottom:16px}
 .fold summary{padding:14px 22px}
@@ -836,6 +840,7 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 <script src="js/freq.js"></script>
 <script src="js/review-files.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/around.js"></script>
 <script src="js/lesson.js"></script>
 <script src="js/feel.js"></script>
 <script src="js/practice-data.js"></script>

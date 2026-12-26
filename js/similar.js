@@ -151,5 +151,5 @@ document.addEventListener('click', e => {
   const to = document.querySelector({ next: '.opts .opt,[data-sim=again]', pick: '[data-sim=next]', stop: '[data-sim=start]', top: '.simset .snum', more: `.simlist li:nth-child(${count - STEP + 1}) a` }[a]); if (to) to.focus({ preventScroll: true });
 });
 document.addEventListener('change', e => { if (e.target.id === 'simpick') location.hash = `similar/${e.target.value}`; });
-window.addEventListener('hashchange', () => { run = null; first = null; count = STEP; }, true);
+window.addEventListener('hashchange', () => { run = null; first = null; if (!AL.place.returning()) count = STEP; }, true);
 })(window.AL = window.AL || {});
