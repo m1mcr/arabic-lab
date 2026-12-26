@@ -808,6 +808,12 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 .lvt{border-collapse:collapse;font-size:14px}.lvt th,.lvt td{padding:8px 14px 8px 0;text-align:start;font-weight:500;white-space:nowrap}.lvt tbody tr{border-top:1px solid var(--line)}.lvt tbody th{font-weight:700}
 .lvpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.lvpair.one{grid-template-columns:minmax(0,1fr)}.lvpair .over,.lvpair .mut{margin:0 0 6px}.lvafter{margin-bottom:20px}.lvafter.sage{background:var(--sage)}.lvafter .fold{margin-top:10px}
 @media(max-width:640px){.lvrows li{grid-template-columns:minmax(0,1fr) 150px}.lvrows li>div{grid-column:1/-1}.lvpair{grid-template-columns:minmax(0,1fr)}}
+/* Why? and Check my handwriting */
+.whybox{margin-top:10px}.px .whybox{text-align:center}.whys .whybox,.mrow .whybox,.sq .whybox{text-align:left}.whyb[aria-expanded=true]{background:var(--pan2)}.whybox>.whyb{min-height:0;padding:6px 14px;font-size:14px}
+.whyp,.whyq{scroll-margin-top:84px}.run .whyp,.run .whyq{scroll-margin-top:12px}.whyp{margin:16px auto 0;padding:16px 18px;border-radius:14px;background:var(--pan);text-align:left;font-size:16px;line-height:1.6;outline:none}.whyp p,.tidy .whyp p{margin:0 0 10px;color:var(--ink);font-size:16px}.whyp .ar{font-size:1.4em;line-height:1.6}.whyp .mut{color:var(--mut)}.whyq,.tidy .whyp .whyq{margin:16px 0 10px;font-weight:700}.whyf{margin:14px 0 8px;flex-wrap:nowrap}.whyf input{flex:1;min-width:0}
+.hcbody{display:grid;gap:16px}.hcbody .card{margin:0}.hctask .chead{flex-wrap:wrap;gap:10px 20px}.hcwords{list-style:none;margin:8px 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:10px 36px;direction:rtl}.hcwords li{text-align:center}.hcwords .ar{display:block;font-size:clamp(38px,7vw,54px);line-height:1.7}.hcwords small{direction:ltr;unicode-bidi:isolate}#hcown{width:100%;margin-top:8px;font-size:24px}
+.hcpic{display:block;max-width:100%;max-height:420px;border-radius:12px;margin:0 0 14px}.hcres h2{outline:none}.hcfaults{list-style:none;margin:0 0 18px;padding:0}.hcfaults li{display:flex;align-items:flex-start;gap:20px;padding:14px 0;border-top:1px solid var(--soft)}.hcfaults li>div{flex:1;min-width:0}.hcfaults b .ar{font-size:24px}.hcfaults small{display:block}.tidy .hcfaults p{margin:4px 0 0}.hcform{flex:0 0 92px;text-align:center;font-size:52px;line-height:1.5;border-radius:14px;background:var(--pan)}
+@media(max-width:600px){.hcfaults li{gap:14px}.hcform{flex-basis:72px;font-size:42px}}
 </style>
 </head>
 <body>
@@ -876,6 +882,7 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 <script src="js/mystery.js"></script>
 <script src="js/labels.js"></script>
 <script src="js/hands.js"></script>
+<script src="js/why.js"></script>
 <script src="js/hooks.js"></script>
 <script src="js/mistakes.js"></script>
 <script src="js/diary.js"></script>

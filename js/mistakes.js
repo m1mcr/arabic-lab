@@ -132,7 +132,7 @@ const runPage = () => {
   const done = st.pick !== null, ok = done && st.opts[st.pick] === st.it, ar = st.way === 'en';   /* way: what is shown */
   return `${head}<div class="px run-off">${bar}<div class="card vqask"><p class="mut">${ar ? 'Which one is this?' : 'What does this mean?'}</p>${ar ? `<b class="en">${esc(st.it.en)}</b>` : `<span class="ar big">${esc(st.it.ar)}</span>`}</div>
     <div class="opts vqopts">${st.opts.map((o, i) => `<button class="opt pair-t${!done ? '' : o === st.it ? ' right' : i === st.pick ? ' wrong' : ''}" data-mk="pick" data-i="${i}" ${done ? 'disabled' : ''}>${ar ? `<span class="ar">${esc(o.ar)}</span>` : esc(o.en)}</button>`).join('')}</div>
-    ${done ? `${ok ? '' : sideBySide(st.p)}<div class="row pxbtns"><button class="btn p" data-mk="next">${r.at + 1 < r.steps.length ? ok ? 'Right. Next' : 'Next' : 'See how you did'}</button></div>` : ''}</div>`;
+    ${done ? `${ok ? '' : `${sideBySide(st.p)}${AL.why.box({ q: ar ? `Which is the Arabic for “${st.it.en}”?` : `What does ${st.it.ar} mean?`, right: AL.why.word(st.it), mine: AL.why.word(st.opts[st.pick]), about: 'These two are on the learner’s list of words they mix up.', tag: st.it.tag })}`}<div class="row pxbtns"><button class="btn p" data-mk="next">${r.at + 1 < r.steps.length ? ok ? 'Right. Next' : 'Next' : 'See how you did'}</button></div>` : ''}</div>`;
 };
 const finish = () => {
   const t = E.today(); run.pairs.forEach(p => { const m = mix()[p.k] = Object.assign({ n: 0 }, mix()[p.k]); if (!run.miss.has(p.k) && m.d !== t) { m.r = (m.r || 0) + 1; m.d = t; m.t = Date.now(); } });
@@ -142,7 +142,9 @@ const finish = () => {
 /* ---------- the page ---------- */
 const FROM = { diary: 'your diary', call: 'a call', minute: 'a 60-second answer', talk: 'Talk', level: 'a level check' };
 const strike = (w, r) => `<span class="fixpair"><s class="ar" lang="ar" dir="auto">${esc(w)}</s><span class="ar" lang="ar">${esc(r)}</span></span>`;
-const row = m => `<li class="mrow"><div><b>${esc(m.en || m.le)}</b><p class="mut">${AL.parts.mix(m.why)}</p><small class="mut">${esc(T[m.k].t)} · from ${FROM[m.f] || 'your practice'}${m.n > 1 ? ` · ${m.n} times` : ''}${isFixed(m) ? ' · put right' : ''} <button class="lnk" data-mk="drop" data-id="${m.id}">Not a mistake?</button></small></div>${m.w ? strike(m.w, m.r) : `<span class="ar">${esc(m.r)}</span>`}${AL.parts.say(m.r)}</li>`;
+/* Asking about a mistake already kept: here and under a diary entry. */
+X.ask = m => AL.why.box({ q: `They wrote or said something in their own words. The right sentence is: ${m.l} (${m.le || m.en})`, right: `${m.r}${m.en ? ` “${m.en}”` : ''}`, mine: m.w || 'They left it out.', about: m.why, tag: m.g });
+const row = m => `<li class="mrow"><div><b>${esc(m.en || m.le)}</b><p class="mut">${AL.parts.mix(m.why)}</p><small class="mut">${esc(T[m.k].t)} · from ${FROM[m.f] || 'your practice'}${m.n > 1 ? ` · ${m.n} times` : ''}${isFixed(m) ? ' · put right' : ''} <button class="lnk" data-mk="drop" data-id="${m.id}">Not a mistake?</button></small>${X.ask(m)}</div>${m.w ? strike(m.w, m.r) : `<span class="ar">${esc(m.r)}</span>`}${AL.parts.say(m.r)}</li>`;
 let more = false;
 const home = head => {
   const list = all(), left = open(), pats = X.patterns(), mx = mixed(), looks = lookalikes(Math.max(0, 4 - mx.length)), shown = more ? list : list.slice(0, 8);

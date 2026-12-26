@@ -30,14 +30,14 @@ X.page = () => {
   const q = next(p), all = tasks(p), right = all.filter(x => ans[x.i] === true).length;
   const task = q ? `<div class="card rrtask"><p class="over">${q.i + 1} of ${all.length}</p><h2>${esc(q.q)}</h2>${q.opts ? `<div class="chips">${order(q).map(o => `<button class="btn" data-rr="pick" data-o="${o}">${esc(q.opts[o])}</button>`).join('')}</div>` : '<p class="mut">Tap it on the page.</p>'}</div>`
     : `<div class="card pxend sage"><b class="num">${right} of ${all.length}</b><p>${right === all.length ? 'You found everything.' : 'Now tap the lines to see what they mean, then try again.'}</p><div class="row"><button class="btn${right === all.length ? '' : ' p'}" data-rr="open" data-p="${p.id}">Again</button><button class="btn${right === all.length ? ' p' : ''}" data-rr="back">Another one</button>${AL.steps.back()}</div></div>`;
-  const last = X.said ? `<p class="rrsaid ${X.said.ok ? 'ok' : 'no'}" role="status">${X.said.ok ? '✓ Right.' : `✗ Not that one. ${esc(X.said.why)}`}</p>` : '';
+  const last = X.said ? `<p class="rrsaid ${X.said.ok ? 'ok' : 'no'}" role="status">${X.said.ok ? '✓ Right.' : `✗ Not that one. ${esc(X.said.why)}`}</p>${AL.why.box(X.said.ask)}` : '';
   return `<header class="phead"><div class="ptop"><button class="crumb" data-rr="back">Real-world reading</button></div><div class="chead"><div>${AL.parts.tags(p.tag)}<h1>${esc(p.t)}</h1></div></div></header>
   <div class="px">${last}${task}
   <div class="ctls"><button class="btn sm${marks ? ' b' : ''}" data-rr="marks" aria-pressed="${marks}">Vowel marks</button>${q ? `<button class="btn sm${help ? ' b' : ''}" data-rr="help" aria-pressed="${help}">${help ? 'Tapping shows meanings' : 'Tap for meanings'}</button>` : ''}</div>
   <div class="rr rr-${p.look}${q && !help ? ' run-off' : ''}" dir="rtl">${p.lines.map((l, i) => lineHtml(p, l, i)).join('')}</div></div>`;
 };
-const answer = (p, q, ok, why) => {
-  ans[q.i] = ok; X.said = { ok, why }; E.skill('reading', ok); E.studied();
+const answer = (p, q, ok, why, mine) => {
+  ans[q.i] = ok; X.said = { ok, why, ask: ok ? null : { q: `They looked at a ${p.t.toLowerCase()} and had to find: ${q.q}`, right: why, mine, about: `What is on it: ${p.lines.map(l => `${l[1]} (${l[3]})${l[4] ? ` ${l[4]} (${l[6]})` : ''}`).join('; ')}`, tag: p.tag } }; E.skill('reading', ok); E.studied();
   if (!next(p)) { const pct = Math.round(100 * tasks(p).filter(x => ans[x.i]).length / p.qs.length), all = E.S().real = E.S().real || {}, was = all[p.id] || 0; all[p.id] = Math.max(was, pct); if (pct > was) E.award(Math.round((pct - was) / 10), 'Read: ' + p.t); E.stepDone('read'); help = true; tap = null; }
   E.save();
 };
@@ -48,8 +48,8 @@ document.addEventListener('click', e => {
   else if (a === 'back') { at = null; window.scrollTo(0, 0); }
   else if (a === 'marks') marks = !marks;
   else if (a === 'help') { help = !help; tap = null; }
-  else if (a === 'pick') answer(p, q, +b.dataset.o === 0, `It was “${q.opts[0]}”.`);
-  else if (a === 'line') { const i = +b.dataset.i; if (help || !q) tap = tap === i ? null : i; else if (q.line !== null) answer(p, q, i === q.line, `It was “${p.lines[q.line][3]}”: ${E.bare(p.lines[q.line][1])}`); else return; }
+  else if (a === 'pick') answer(p, q, +b.dataset.o === 0, `It was “${q.opts[0]}”.`, q.opts[+b.dataset.o]);
+  else if (a === 'line') { const i = +b.dataset.i; if (help || !q) tap = tap === i ? null : i; else if (q.line !== null) answer(p, q, i === q.line, `It was “${p.lines[q.line][3]}”: ${E.bare(p.lines[q.line][1])}`, `${p.lines[i][1]} “${p.lines[i][3]}”`); else return; }
   const y = window.scrollY; AL.render(); if (a !== 'open' && a !== 'back') window.scrollTo(0, y);
   if (a === 'marks' || a === 'help') document.querySelector(`[data-rr=${a}]`).focus({ preventScroll: true });
 });

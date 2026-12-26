@@ -388,6 +388,7 @@ function ask(st) {
   if (R.mode !== 'check' && R.mode !== 'place' && !E.showTr() && it.tr && !['speak', 'pair', 'mark-tr', 'letter-sound', 'dict', 'type', 'in-family', 'ending', 'gap', 'ask'].includes(T) && !st.open && st.state !== 'hinted') h += `<div class="row" style="justify-content:center;margin-top:14px"><button class="btn sm" data-a="hint">Show transliteration</button></div>`;
   if (st.state === 'hinted') h += `<p class="tr" style="text-align:center;margin-top:12px">${esc(it.tr)}</p>`;
   if (AL.hooks && R.mode !== 'check' && R.mode !== 'place') h += AL.hooks.inLesson(st, R.state === 'shown' ? R.answer : null);
+  if (R.state === 'shown' && R.answer === false && R.mode !== 'place') h += AL.why.panel(AL.why.lesson(st));
   return h;
 }
 
@@ -409,7 +410,7 @@ function foot(st) {
   const right = st.type === 'pair' ? st.target : it;
   const from = st.type === 'root-of' ? `<small>From <span class="ar" style="font-size:22px">${esc(it.root)}</span> ${esc(it.core)}</small>` : '';
   const msg = R.answer === 'fast' ? '<span>Too fast to have read it, so it doesn’t count.</span>' : ok ? `${I('ok')}<span>${E.shuffle(['Correct', 'Well done', 'Excellent', 'Spot on', 'أَحْسَنْتَ'])[0]}${from}${ok && it.why ? `<small>${esc(it.why)}</small>` : `<small>${esc(R.next || '')}</small>`}</span>` : `${I('x')}<span>Not quite<small>Answer: <span class="ar" style="font-size:22px">${esc(it.form || right.ar)}</span> ${it.form ? '' : `${esc(right.tr)}${right.tr ? ' · ' : ''}${esc(right.en)}`}</small>${it.why ? `<small>${esc(it.why)}</small>` : ''}${from}</span>`;
-  return `<div class="runin"><div class="fb">${msg}</div><div class="row">${L.canUndo() ? `<button class="btn undo" data-a="undo" title="Tapped the wrong one? Take the answer back">${I('back')} Undo</button>` : ''}<button class="btn ${ok ? 'p' : 'b'}" data-a="next">Continue</button></div></div>`;
+  return `<div class="runin"><div class="fb">${msg}</div><div class="row">${L.canUndo() ? `<button class="btn undo" data-a="undo" title="Tapped the wrong one? Take the answer back">${I('back')} Undo</button>` : ''}${R.answer === false ? AL.why.btn(AL.why.lesson(st)) : ''}<button class="btn ${ok ? 'p' : 'b'}" data-a="next">Continue</button></div></div>`;
 }
 
 function draw() {
