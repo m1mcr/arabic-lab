@@ -801,7 +801,7 @@ test('the Qur’an has its own section: a tab, a page of its own, and every Qur�
   const cards = () => page.$$eval('.libcard', as => as.map(a => a.getAttribute('href')));
   await page.click('#tabs a[data-r=quranhome]'); await page.waitForSelector('.qnow');
   assert.match(await page.innerText('.qnow'), /Start reading[^]*Al-Faatiha[^]*0 of 10/);
-  const inside = await cards(); assert.deepEqual(inside, ['#surah', '#topics', '#quran', '#quransteps', '#qwords', '#surahwords', '#byheart']);
+  const inside = await cards(); assert.deepEqual(inside, ['#surah', '#topics', '#quran', '#quransteps', '#qwords', '#surahwords', '#byheart', '#similar']);
   /* Every one of them, a surah, a topic and the Qur'an flashcards keep the Qur'an tab lit, and lead back. */
   await go('quransteps'); await page.click('[data-a=stepskip]'); await page.waitForSelector('.stepc');
   for (const h of [...inside.map(x => x.slice(1)), 'surah/112', 'topics/12', 'surahwords/12']) { await go(h); await page.waitForTimeout(30); assert.equal(await tab(), 'quranhome', h); }
@@ -1690,5 +1690,65 @@ test('hours count while the app is used or playing, and stop when it is left alo
   await page.evaluate(() => { const { E } = window.AL; E.S().time.phone = { d: { '2026-01-05': 7200 }, p: { read: 7200 } }; E.S().study = { '2026-01-06': { s: 600, d: 1 } }; location.hash = 'me'; });
   await page.waitForSelector('.hours'); const text = await page.innerText('.hours'); assert.match(text, /2 h 2\d min[\s\S]*5 January 2026/); assert.match(text, /Stories and listening/); assert.doesNotMatch(text, BROKEN);
   assert.deepEqual(await page.evaluate(() => [0, 40, 1500, 3600, 11100, 475200].map(window.AL.hours.say)), ['0 min', 'Under a minute', '25 min', '1 h', '3 h 5 min', '132 hours']);
+  assert.deepEqual(errors(), []);
+});
+
+test('similar verses: every set compares and asks fairly, and a round is kept', async t => {
+  const { page, errors } = await openApp(t);
+  const r = await page.evaluate(async () => {
+    const X = window.AL.similar, Q = window.AL_QURAN, bad = []; let n = 0;
+    await Promise.all(Q.surahs.map(s => window.AL.quran.load(s.id)));
+    for (const x of X.sets) {
+      if (x.refs.length < 2 || x.refs.some(v => { const [s, a] = v.split(':').map(Number); return !Q.text[s].ar[a - 1]; })) bad.push(x.id);
+      for (const q of X.asks(x)) { n++; if (q.opts.filter(o => o === q.right).length !== 1 || q.opts.length < 2) bad.push(`${x.id} ${q.r}`); }
+    }
+    return { bad, n, ids: new Set(X.sets.map(x => x.id)).size === X.sets.length };
+  });
+  assert.deepEqual(r.bad, []); assert.ok(r.n > 2000); assert.ok(r.ids);
+  await page.evaluate(() => { location.hash = 'similar/2:35'; }); await page.click('.simrow'); await page.waitForSelector('.simset .diff');
+  assert.match(await page.innerText('#main'), /Two verses side by side[^]*2:35[^]*7:19/);
+  /* The verses are the published text, whatever is marked. */
+  assert.ok(await page.evaluate(() => document.querySelector('.simset .ayah').textContent.startsWith(window.AL_QURAN.text[2].ar[34])));
+  await page.click('[data-sim=start]');
+  for (let i = 0; i < 4; i++) { await page.waitForSelector('.opts .opt'); await page.click('.opts .opt >> nth=0'); assert.equal(await page.locator('.opt.right').count(), 1); await page.click('[data-sim=next]'); if (await page.locator('.pxend').count()) break; }
+  assert.match(await page.innerText('.pxend'), /right first time/);
+  assert.equal(await page.evaluate(() => Object.keys(window.AL.E.S().similar).length), 1);
+  /* While learning by heart, the reader leads to them. */
+  await page.evaluate(() => { location.hash = 'similar/114'; }); await page.waitForSelector('#simpick'); assert.doesNotMatch(await page.innerText('#main'), BROKEN);
+  assert.deepEqual(errors(), []);
+});
+
+test('tajweed colours: off to begin with, painted on whole letters without changing the text, and gone while words are hidden', async t => {
+  const { page, errors } = await openApp(t), painted = () => page.evaluate(() => [...CSS.highlights].filter(([k, v]) => /^tj-/.test(k) && v.size).map(([k]) => k).sort());
+  const bad = await page.evaluate(async () => {
+    const X = window.AL.tajweed, Q = window.AL_QURAN, out = [], MARK = /[\u064b-\u065f\u0670\u06d6-\u06dc\u06df-\u06e8\u06ea-\u06ed]/;
+    await Promise.all([X.load(), ...Q.surahs.map(s => window.AL.quran.load(s.id))]);
+    for (const s of Q.surahs) for (let a = 1; a <= s.n; a++) { const v = Q.text[s.id].ar[a - 1]; for (const [g, from, to] of X.places(s.id, a)) if (!X.RULES.some(r => r[0] === g) || to > v.length || MARK.test(v[from]) || (v[to] && MARK.test(v[to]))) out.push(`${s.id}:${a} ${g} ${from}`); }
+    return out;
+  });
+  assert.deepEqual(bad, []);
+  await page.evaluate(() => { location.hash = 'surah/2'; }); await page.waitForSelector('#v5'); const before = await page.innerText('#v5 .ayah'); assert.deepEqual(await painted(), []);
+  await page.evaluate(() => { window.AL.E.S().settings.quranTaj = 'all'; window.AL.render(); }); await page.waitForFunction(() => [...CSS.highlights].some(([k, v]) => /^tj-/.test(k) && v.size));
+  assert.ok((await painted()).length > 4); assert.equal(await page.innerText('#v5 .ayah'), before);
+  await page.evaluate(() => { window.AL.E.S().settings.quranTaj = 'q'; window.AL.render(); }); await page.waitForTimeout(100); assert.deepEqual(await painted(), ['tj-q']);
+  assert.deepEqual(errors(), []);
+});
+
+test('the prayer line by line: every word has a meaning, the lines run in order, and the test is kept', async t => {
+  const { page, errors } = await openApp(t);
+  assert.deepEqual(await page.evaluate(() => { const P = window.AL.pray, D = window.AL.D; return [D.PRAYER.filter(x => x.id !== 'a-basmala' && (P.GLOSS[x.id] || []).length !== x.ar.split(' ').length).map(x => x.id), D.PRAYER.filter(x => x.id !== 'a-basmala' && !P.IDS.includes(x.id)).map(x => x.id), P.IDS.filter(i => !/^1:[1-7]$/.test(i) && !D.PRAYER.some(x => x.id === i))]; }), [[], [], []]);
+  await page.evaluate(() => { location.hash = 'quran'; }); await page.click('a[href="#quran/line"]'); await page.waitForSelector('.simlist'); assert.equal(await page.getAttribute('#tabs a[aria-current]', 'data-r'), 'quranhome');
+  await page.click('a[href="#quran/line/1"].btn'); let n = 1;
+  for (; ; n++) { await page.waitForSelector('.praywords li'); assert.doesNotMatch(await page.innerText('#main'), BROKEN); if (!await page.locator('#praynext').count()) break; await page.click('#praynext'); await page.waitForFunction(h => location.hash === h && document.querySelector('.praycard'), `#quran/line/${n + 1}`); }
+  assert.equal(n, 25);
+  /* al-Fātiḥa is the published text, and the test hides every meaning until asked. */
+  await page.evaluate(() => { location.hash = 'quran/line/3'; }); await page.waitForFunction(() => document.querySelector('.prayar.ofq')); assert.equal(await page.textContent('.prayar'), await page.evaluate(() => window.AL_QURAN.text[1].ar[1]));
+  await page.evaluate(() => { const { E } = window.AL; E.grade('a-ruku', true); location.hash = 'quran/line'; }); await page.click('[data-pray=test]');
+  assert.equal(await page.locator('.prayen,.praywords,.praycard .tr').count(), 0);
+  const reps = () => page.evaluate(() => window.AL.E.S().items['a-ruku'].reps), was = await reps();
+  for (let i = 0; i < 24; i++) { await page.click('[data-pray=show]'); await page.waitForSelector('.prayen'); await page.click(i === 1 ? '[data-pray=no]' : '[data-pray=yes]'); }
+  assert.match(await page.innerText('.pxend'), /23 of 24/); assert.equal(await reps(), was + 1, 'a line on the review schedule is graded there too');
+  assert.equal(await page.evaluate(() => Object.values(window.AL.E.S().pray).filter(x => x.k).length), 23);
+  await page.click('[data-pray=stop]'); assert.match(await page.innerText('.learnbar'), /23 of 24/);
   assert.deepEqual(errors(), []);
 });

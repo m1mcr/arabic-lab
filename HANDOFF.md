@@ -90,3 +90,6 @@ An English speaker learning Arabic from zero.
 - New progress fields must be added to the merge in `engine.js` and to the sample progress in `tests/sync.test.js`. Run `npm test` before releasing (`npm ci` first, once), or check that GitHub’s Checks passed on `main`.
 - A synced copy is only written after it has been read and merged (`connect` in `engine.js`). Keep it that way: a copy that can’t be read must raise an error, never look like “no copy yet”, or a new device wipes it.
 - After changing Standard Arabic, check it against the books' OCR before publishing.
+- Tajweed colours (`js/tajweed.js`, a choice under Display in the reader) paint with the browser's highlights. Never wrap single letters in elements: that breaks the joins and the text. They go off while words are hidden for learning by heart. Not yet seen on a Mac, Windows or Android.
+- Similar verses (`#similar`, `js/similar.js`): the sets are data, and everything said about a difference is worked out from the verses. Don't write reasons for a difference. Sets are named after their verses, so `similar` in the progress survives a new version of the data.
+- Prayer line by line (`#quran/line`, `js/pray.js`) is a second way through the Prayer page. Each line in `PRAYER` needs one meaning per word in `GLOSS`, or the checks fail.

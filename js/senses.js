@@ -18,7 +18,7 @@ document.addEventListener('click', async e => {
   try { await load(); } catch (err) { return; }
   const x = w.isConnected && Q.senses[key(w.textContent)]; if (!x) return;
   const [n, ...list] = x, r = document.createRange(); r.selectNodeContents(w);
-  AL.meaning.card(r, `<div class="mbody"><div class="here"><span class="ar" lang="ar">${esc(w.textContent)}</span><span><small class="mut">In this verse</small><b>${esc(w.dataset.en)}</b>${AL.meaning.showTr() ? `<span class="tr">${esc(w.dataset.tr)}</span>` : ''}</span></div>
+  AL.meaning.card(r, `<div class="mbody"><div class="here"><span class="ar" lang="ar">${esc(w.textContent)}</span><span><small class="mut">In this verse</small><b>${esc(w.dataset.en)}</b>${AL.meaning.showTr() ? `<span class="tr">${esc(w.dataset.tr)}</span>` : ''}${AL.tajweed.about(w)}</span></div>
     <p class="mut">This word comes ${times(n)} in the Qur’an. It is translated as:</p>
     <ul class="senses">${list.map(([en, c, s, a]) => `<li><b>${esc(en)}</b><small>${times(c)} · <a href="#surah/${s}/${a}">see ${s}:${a}</a></small></li>`).join('')}</ul></div>
     <p class="mut">Some of these are different meanings, and some are only different wording. Quranic Arabic Corpus, corpus.quran.com</p><div class="row"><button class="btn sm" data-mean="x">Close</button></div>`);

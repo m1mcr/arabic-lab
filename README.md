@@ -44,6 +44,7 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 - **Qur'an:** its own section. Every surah with translations, word meanings and tafsir, reciters, verses marked as read and a daily goal; 81 topics in nine themes, such as marriage and family or the prophets, with the verses about each; prayer and two surahs word by word; the Qur'an's 500 commonest words; the words that stand out in each surah; and short surahs to learn by heart by hiding the words.
 - **Talk:** Claude as a conversation partner in Fuṣḥā, Egyptian or Levantine, 30 scenes (everyday, healthcare, university, longer stories), using only words you've unlocked.
 - **Me:** skills dashboard (script, vocabulary, reading, listening, speaking, writing), CEFR band, can-do list, appearance (eight themes, light or dark, your own colours, fonts for English, Arabic and the Qur'an), settings.
+- Similar verses side by side with a quiz, tajweed colours in the Qur'an reader, and the prayer line by line with a test
 
 ## Layout
 
@@ -94,6 +95,7 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 | `androidapp/` | Android app: `src/MainActivity.java` (plain Android, no libraries), build and signing-key scripts |
 | `shared/shim.js` | The page's side of the Windows and Android apps: `window.claude`, as the Mac app's `Shared.swift` gives it |
 | `macapp/` | Mac app: `main.swift` (window, menus, updates, sync folder), `Shared.swift` (Claude or on-device AI, Arabic speech, the `window.claude` shim), build and DMG scripts, icon |
+| `js/similar.js`, `js/tajweed.js`, `js/pray.js` | Similar verses, tajweed colours in the reader, and the prayer line by line; the data is in `js/quran/similar.js` and `js/quran/tajweed.js` |
 
 ## Tests
 

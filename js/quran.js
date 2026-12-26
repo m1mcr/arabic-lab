@@ -163,7 +163,7 @@ const now = () => {
   return `<div class="grid g2 qnow"><a class="card yel goon" href="${at ? url(at.s, at.a) : url(1)}"><span><small>${at ? 'Carry on reading' : 'Start reading'}</small><b>${esc(x.tr)}${at ? `, verse ${at.a}` : ''}</b></span><span class="ar" lang="ar" aria-hidden="true">${esc(x.ar)}</span></a>
     <a class="card goon" href="#surah"><span><small>Verses read today</small><b>${st.n === ALL ? 'You have read the whole Qur’an' : `${st.today} of ${g}`}</b></span><span class="mut">${st.n.toLocaleString()} of ${ALL.toLocaleString()} in all</span></a></div>`;
 };
-const doneSoFar = () => { const n = AL.practice.quran().filter(AL.practice.known).length, h = SHORT.filter(E.hifz).length; return { qwords: n ? `${n} known` : '', byheart: h ? `${h} of ${SHORT.length} known` : '' }; };
+const doneSoFar = () => { const n = AL.practice.quran().filter(AL.practice.known).length, h = SHORT.filter(E.hifz).length; const v = AL.similar.tally(); return { similar: v ? `${v} ${v === 1 ? 'set' : 'sets'} right` : '', qwords: n ? `${n} known` : '', byheart: h ? `${h} of ${SHORT.length} known` : '' }; };
 /* Hiding only changes how the words look; the text on the page stays exactly as published. */
 let learn = false, hide = 'none';
 const learnPanel = s => { const r = E.hifz(s); return `<div class="card qpanel">
@@ -213,10 +213,11 @@ const display = () => {
     ${row('Under each word', seg('Under each word', [['none', 'Nothing'], ['en', 'Meaning'], ['tr', 'Transliteration'], ['both', 'Both']], under(), 'qunder', 'v'))}
     ${row('While you listen', seg('While you listen', [['en', 'Meaning under each word'], ['none', 'Arabic only']], set().quranSay === 'none' ? 'none' : 'en', 'qsayen', 'v'))}
     ${row('When you point at a word', seg('When you point at a word', [['tr', 'Meaning and transliteration'], ['en', 'Meaning only']], set().hoverTr === false ? 'en' : 'tr', 'qhover', 'v'))}
+    ${AL.tajweed.panel()}
     ${row('Arabic size', seg('Arabic size', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], size(), 'qsize', 'v'))}
   </div>`;
 };
-const SETS = { qform: 'quranIntro', qheads: 'quranHeads', qsayen: 'quranSay', qtrans: 'quranTrans', qunder: 'quranUnder', qsize: 'quranSize' };
+const SETS = { qform: 'quranIntro', qheads: 'quranHeads', qsayen: 'quranSay', qtrans: 'quranTrans', qunder: 'quranUnder', qtaj: 'quranTaj', qsize: 'quranSize' };
 
 /* ---------- a surah ---------- */
 const LETTER = /[ء-يٱ]/;
@@ -265,7 +266,7 @@ const block = (s, a) => {
   const open = opened.has(`${s}:${a}`);
   return `<article class="vs" id="v${a}" data-v="${a}"><div class="vtop"><span class="snum">${s}:${a}</span>${RECITED(s) ? `<button class="play sm" data-a="qsay" data-v="${a}" aria-label="${single() ? `Play verse ${a}` : `Play from verse ${a}`}">${I('play')}</button>` : ''}</div>
     ${texts(s, a)}
-    <button class="btn sm" data-a="qtaf" data-v="${a}" aria-expanded="${open}">Tafsir</button> ${readBox(s, a)}${open ? tafsir(s, a) : ''}</article>`;
+    <button class="btn sm" data-a="qtaf" data-v="${a}" aria-expanded="${open}">Tafsir</button> ${readBox(s, a)}${learn ? AL.similar.link(s, a) : ''}${open ? tafsir(s, a) : ''}</article>`;
 };
 const credits = () => { const s = Q.sources, link = x => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.site)}</a>`;
   return `<details class="card fold about qsrc"><summary><b>Where the text comes from</b></summary>
@@ -299,13 +300,15 @@ const intro = ({ s, x, a }) => {
 /* A short heading above the first verse of each passage. Ours, not part of the text, so it can be switched off and is hidden while learning by heart. */
 const heads = () => set().quranHeads !== 'none' && !learn;
 const headAt = (s, v) => { const p = heads() && AL.intros.all[s].parts.find(p => p[0] === v); return p ? `<h2 class="qpart">${esc(p[1])}</h2>` : ''; };
+const paint = () => { const w = where(); AL.tajweed.paint(w && Q.text[w.s] && w.s, learn && hide !== 'none'); };
+document.addEventListener('al-tajweed', paint);
 const surah = ({ s, x, a }) => {
   const T = Q.text[s], near = (n, l) => Q.surahs[n - 1] ? `<a href="${url(n)}">${l === 'prev' ? '‹ ' : ''}${esc(Q.surahs[n - 1].tr)}${l === 'next' ? ' ›' : ''}</a>` : '<span></span>';
   const head = `<header class="phead"><div class="ptop"><div class="qback"><a class="crumb" href="#surah">All surahs</a>${AL.topics.back()}</div><nav class="sub qnear" aria-label="Next to this surah">${near(s - 1, 'prev')}${near(s + 1, 'next')}</nav></div>
     <div class="qhead"><div><h1>${esc(x.tr)}</h1><p class="lead">${esc(x.en)} · ${x.n} verses · Revealed in ${x.place}</p></div><span class="ar" lang="ar" aria-hidden="true">${esc(x.ar)}</span></div></header>`;
   if (failed[s]) return `${head}<div class="card"><p>This surah didn’t load. Check your connection and try again.</p><button class="btn b" data-a="qretry">Try again</button></div>`;
   if (!T) { load(s).then(() => { const w = where(); if (w && w.s === s) AL.render(); }); return `${head}<div class="card"><p class="mut">Opening the surah…</p></div>`; }
-  R.load(); jump(a); setTimeout(mark); const r = R.who();
+  R.load(); jump(a); setTimeout(mark); setTimeout(paint); const r = R.who();
   return `${head}<div class="qtop"><div class="ctls qbar"><label>Verse <select id="qverse" aria-label="Go to verse">${T.ar.map((_, i) => `<option${i + 1 === (a || 1) ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></label>${RECITED(s) ? `<button class="btn b sm" data-a="qlisten" aria-pressed="false">${I('play')} Listen</button>${AL.parts.seg('What to play', [['surah', 'Whole surah'], ['verse', 'Verse by verse']], single() ? 'verse' : 'surah', 'qplay', 'v')}` : ''}${r ? `<button class="btn sm" data-a="qvoice" aria-expanded="${voice}" aria-controls="qvoice"><span class="sr">Reciter: </span>${esc(r.name)}</button>` : ''}<button class="btn sm" data-a="qpanel" aria-expanded="${panel}" aria-controls="qpanel">Display</button><button class="btn sm" data-a="qcontext" aria-expanded="${context}" aria-controls="qintro">Context</button><a class="btn sm" href="#surahwords/${s}">Key words</a><button class="btn sm" data-a="qlearn" aria-expanded="${learn}">Learn by heart</button><span class="mut hint">Point at a word, or tap it, for its meaning.</span></div>${panel ? display() : ''}${voice && r ? voicePanel(s) : ''}${learn ? learnPanel(s) : ''}${context ? `<div class="card qpanel qintro" id="qintro" tabindex="0" role="region" aria-label="About this surah"><div class="hifz-in">${about({ s, x })}</div></div>` : ''}</div>
     ${AL.steps.reading(learn)}${context ? '' : intro({ s, x, a })}
     <div class="card quran z-${size()} u-${under()}${learn ? ` h-${hide}` : ''}">${T.basmala ? `<div class="ayah basmala" lang="ar">${verse(T.basmala, Q.basmala.en, Q.basmala.tr)}</div>` : ''}${T.ar.map((_, i) => headAt(s, i + 1) + block(s, i + 1)).join('')}</div>
@@ -411,5 +414,5 @@ const example = (s, a, i) => {
   box.innerHTML = verse(T.ar[a - 1], T.wen[a - 1], T.wtr[a - 1], T.pairs[a]); box.querySelectorAll('.w')[i].classList.add('hit');
   return `<div class="ayah" lang="ar">${box.innerHTML}</div><p>${marks(T[t][a - 1].replace(/\[\d+\]/g, ''))}</p><small class="mut"><a href="${url(s, a)}">${esc(x.tr)} ${s}:${a}</a> · ${esc(Q.sources[t].title)}</small>`;
 };
-AL.quran = { now, done: doneSoFar, heart, example, texts, tafsir, size, url, byHeart, listen: s => { if (going1() && run.s === s) return stop(); const p = document.querySelector('#qverse'); return where() && single() ? listen(s, p ? +p.value : 1, true) : listen(s, s === 1 ? 1 : 0); }, view: () => { const w = where(); return w ? surah(w) : home(); }, file, load };
+AL.quran = { now, one: (s, v) => going1() && run.s === s && run.v === v ? stop() : listen(s, v, true), done: doneSoFar, heart, example, texts, tafsir, size, url, byHeart, listen: s => { if (going1() && run.s === s) return stop(); const p = document.querySelector('#qverse'); return where() && single() ? listen(s, p ? +p.value : 1, true) : listen(s, s === 1 ? 1 : 0); }, view: () => { const w = where(); return w ? surah(w) : home(); }, file, load };
 })(window.AL = window.AL || {});
