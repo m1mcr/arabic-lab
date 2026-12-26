@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#faf7f0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="alternate" id="webfonts">
+<script src="js/report.js"></script>
 <script src="js/look.js"></script>
 <style>
 :root{color-scheme:light dark;
@@ -789,6 +790,12 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 @media(prefers-reduced-motion:no-preference){.run.new #rbody{animation:qin .22s ease-out}.runf:is(.ok,.bad) .fb{animation:fbin .2s ease-out}.opt.right{animation:pop .28s ease-out}.flash.open .back{animation:qin .2s ease-out}.dayend-l .done .pn{animation:pop .3s ease-out both}}
 @keyframes qin{from{opacity:0;transform:translateY(8px)}}@keyframes fbin{from{opacity:0;transform:translateY(6px)}}@keyframes pop{40%{transform:scale(1.03)}}
 [data-motion=off] *{animation:none!important;transition:none!important}
+.notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:18px}.notice h3{margin:0 0 4px}.notice p{margin:0;color:var(--mut)}.notice .row{flex:none}
+.safety .card{display:flex;flex-direction:column;align-items:flex-start}.safety .card .btn{margin-top:auto}
+.bkt{width:100%;border-collapse:collapse;margin-bottom:16px}.bkt th,.bkt td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}.bkt tbody th{text-align:left;font-weight:500}
+.reptext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;margin:0;padding:14px 24px 18px;max-height:260px;overflow:auto;user-select:text}
+.repoffer{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh2)}
+@media(max-width:600px){.wr.chk{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -815,6 +822,8 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 <button id="unfocus" class="btn sm" data-focus title="Focus mode (F)">Leave focus mode</button>
 <div id="toast" hidden role="status"></div>
 <script src="js/data.js"></script>
+<script src="js/load.js"></script>
+<script src="js/draw.js"></script>
 <script src="js/reads-data.js"></script>
 <script src="js/timed-data.js"></script>
 <script src="js/realread-data.js"></script>
@@ -825,7 +834,6 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 <script src="js/cases-data.js"></script>
 <script src="js/verbs-data.js"></script>
 <script src="js/freq.js"></script>
-<script src="js/review.js"></script>
 <script src="js/review-files.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/lesson.js"></script>
@@ -886,6 +894,9 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 <script src="js/search.js"></script>
 <script src="js/photo.js"></script>
 <script src="js/month.js"></script>
+<script src="js/backups.js"></script>
+<script src="js/check.js"></script>
+<script src="js/news.js"></script>
 <script src="js/app.js"></script>
 <script src="js/meaning.js"></script>
 <script src="js/anywhere.js"></script>

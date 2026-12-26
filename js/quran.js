@@ -233,7 +233,7 @@ const verse = (text, en, tr, pair) => {
   }
   return out.map(w => `<span class="w" data-en="${esc(w.en)}" data-tr="${esc(w.tr)}">${esc(w.t)}</span>`).join(' ');
 };
-const num = n => n.toLocaleString('ar-EG', { useGrouping: false });
+const nums = [], num = n => nums[n] || (nums[n] = n.toLocaleString('ar-EG', { useGrouping: false }));
 /* The numbers that point to a translator's notes are drawn small. */
 const marks = s => esc(s).replace(/\[(\d+)\]/g, '<sup>$1</sup>'), notes = s => marks(s.trim()).replace(/\s*\r?\n\s*/g, '<br>');
 const opened = new Set();
@@ -415,5 +415,5 @@ const example = (s, a, i, re) => {
   const said = T[t][a - 1].replace(/\[\d+\]/g, ''), m = re && re.exec(said), from = m ? m.index + (m[1] || '').length : 0, to = m ? m.index + m[0].length : 0;
   return `<div class="ayah" lang="ar">${box.innerHTML}</div><p>${m ? `${marks(said.slice(0, from))}<mark>${marks(said.slice(from, to))}</mark>${marks(said.slice(to))}` : marks(said)}</p><small class="mut"><a href="${url(s, a)}">${esc(x.tr)} ${s}:${a}</a> · ${esc(Q.sources[t].title)}</small>`;
 };
-AL.quran = { now, one: (s, v) => going1() && run.s === s && run.v === v ? stop() : listen(s, v, true), done: doneSoFar, heart, example, texts, tafsir, size, url, byHeart, listen: s => { if (going1() && run.s === s) return stop(); const p = document.querySelector('#qverse'); return where() && single() ? listen(s, p ? +p.value : 1, true) : listen(s, s === 1 ? 1 : 0); }, view: () => { const w = where(); return w ? surah(w) : home(); }, file, load };
+AL.quran = { now, ahead: s => load(s).then(() => { const w = where(); if (!(w && w.s === s)) delete failed[s]; }), one: (s, v) => going1() && run.s === s && run.v === v ? stop() : listen(s, v, true), done: doneSoFar, heart, example, texts, tafsir, size, url, byHeart, listen: s => { if (going1() && run.s === s) return stop(); const p = document.querySelector('#qverse'); return where() && single() ? listen(s, p ? +p.value : 1, true) : listen(s, s === 1 ? 1 : 0); }, view: () => { const w = where(); return w ? surah(w) : home(); }, file, load };
 })(window.AL = window.AL || {});

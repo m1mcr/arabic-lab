@@ -63,7 +63,7 @@ const visitAll = async (page, errors) => {
   await page.evaluate(() => { location.hash = 'library'; });
   await page.waitForSelector('.libcard'); const inLibrary = await linksIn('.libcard');
   await page.evaluate(() => { location.hash = 'quranhome'; }); await page.waitForSelector('.qnow');
-  const pages = [...new Set([...tabs, ...inLibrary, ...await linksIn('.libcard'), '#teacher', '#teacher/translate', '#course', '#skills', '#badges', '#appearance', '#settings', '#plan', '#alongside', '#topics/prophets', '#search', '#search/book', '#photo', '#month', '#timed', '#missions', '#missions/trip'])];
+  const pages = [...new Set([...tabs, ...inLibrary, ...await linksIn('.libcard'), '#teacher', '#teacher/translate', '#course', '#skills', '#badges', '#appearance', '#settings', '#plan', '#alongside', '#topics/prophets', '#search', '#search/book', '#photo', '#backups', '#check', '#new', '#month', '#timed', '#missions', '#missions/trip'])];
   assert.ok(pages.length >= 32, `only found ${pages.length} pages: ${pages.join(' ')}`);
   const problems = [];
   for (const hash of pages) {
@@ -73,7 +73,9 @@ const visitAll = async (page, errors) => {
       return new Promise(done => {
         const read = () => done({ text: document.querySelector('#main').innerText, current: document.querySelectorAll('#tabs a[aria-current]').length });
         if (location.hash === h) return read();
-        window.addEventListener('hashchange', () => setTimeout(read), { once: true });
+        /* Teacher review waits for its file; the page before it, emptied above, stays until then. */
+        const drawn = (left = 200) => document.querySelector('#main').firstElementChild || !left ? read() : setTimeout(drawn, 25, left - 1);
+        window.addEventListener('hashchange', () => setTimeout(drawn), { once: true });
         location.hash = h;
       });
     }, hash);
@@ -178,7 +180,7 @@ test('the teacher review sheet shows every part', async t => {
 
 test('one stage as a PDF and one kind of Arabic as Excel hold the answers so far, and load back', async t => {
   const { page, errors } = await openApp(t);
-  await page.evaluate(() => { window.AL.E.reviewSet('L1', { v: 'change', n: 'أهلين <b>' }); window.AL.E.reviewSet('E1', { v: 'correct' }); window.AL.E.reviewWho('name', 'منى'); location.hash = 'teacher'; });
+  await page.evaluate(async () => { await window.AL.load.file('review'); window.AL.E.reviewSet('L1', { v: 'change', n: 'أهلين <b>' }); window.AL.E.reviewSet('E1', { v: 'correct' }); window.AL.E.reviewWho('name', 'منى'); location.hash = 'teacher'; });
   await page.click('[data-a=revtab][data-t=lev]');
   for (const [button, name] of [['pdf', 'Arabic Lab, Levantine, stage 1.pdf'], ['xlsx', 'Arabic Lab, Levantine.xlsx']]) {
     const [d] = await Promise.all([page.waitForEvent('download'), page.click(`[data-rv=${button}]`)]);
@@ -200,7 +202,7 @@ test('one stage as a PDF and one kind of Arabic as Excel hold the answers so far
 
 test('translating into English: a match is right, another wording is for the learner to judge, and misses come first next time', async t => {
   const { page, errors } = await openApp(t);
-  await page.evaluate(() => { window.AL.E.reviewSet('L1', { v: 'change', n: 'Say marḥaba' }); location.hash = 'teacher/translate'; });
+  await page.evaluate(async () => { await window.AL.load.file('review'); window.AL.E.reviewSet('L1', { v: 'change', n: 'Say marḥaba' }); location.hash = 'teacher/translate'; });
   await page.click('[data-a=revtab][data-t=lev]'); await page.click('[data-rv=start]');
   const qs = await page.evaluate(() => window.AL.teacher.tasks(window.AL.teacher.spaces().find(s => s.id === 'lev'), 0).slice(0, 10));
   assert.equal(qs[0].ref, 'L1');
@@ -225,7 +227,7 @@ test('translating into English: a match is right, another wording is for the lea
 
 test('before a tutor call, rows from the teacher review can be checked, whatever has been learned', async t => {
   const { page, errors } = await openApp(t);
-  await page.evaluate(() => { location.hash = 'talk'; });
+  await page.evaluate(() => { location.hash = 'talk'; }); await page.waitForSelector('.tcall .card');
   assert.match(await page.innerText('.tcall'), /appear here by themselves/);
   assert.equal(await page.locator('.tasks>li').count(), 5);
   await page.click('[data-a=trtutor][data-v=lev]');
@@ -236,7 +238,7 @@ test('before a tutor call, rows from the teacher review can be checked, whatever
   await page.click('.tcall a[href="#teacher"]'); await page.waitForSelector('.tstages');
   assert.match(await page.innerText('[data-a=revtab][data-t=lev]'), /1 of 134/);
   /* A learned word is first on the list, and shows what the teacher said about it. */
-  await page.evaluate(() => { const { E } = window.AL; E.applyPlacement(['c1']); E.save(); location.hash = 'talk'; });
+  await page.evaluate(() => { const { E } = window.AL; E.applyPlacement(['c1']); E.save(); location.hash = 'talk'; }); await page.waitForSelector('.tcall .card');
   await page.click('[data-a=trtutor][data-v=lev]');
   assert.ok(await page.locator('.tcall .wlist .wr').count() > 5);
   assert.deepEqual(errors(), []);
@@ -2020,4 +2022,44 @@ test('the prayer line by line: every word has a meaning, the lines run in order,
   assert.equal(await page.evaluate(() => Object.values(window.AL.E.S().pray).filter(x => x.k).length), 23);
   await page.click('[data-pray=stop]'); assert.match(await page.innerText('.learnbar'), /23 of 24/);
   assert.deepEqual(errors(), []);
+});
+
+test('the review list and the rare words are not loaded at first, and come in when they are needed', async t => {
+  const { page, errors } = await openApp(t), asked = []; page.on('request', r => asked.push(new URL(r.url()).pathname));
+  await page.reload(); await page.waitForSelector('#main h1, #main h2'); assert.ok(!asked.some(u => /review\.js|freq-rest/.test(u)), 'a big file was loaded before the page was drawn');
+  await page.waitForFunction(() => window.AL_FREQ.length === 10000); assert.ok(!asked.includes('/js/review.js'));
+  await page.evaluate(() => { location.hash = 'review'; }); await page.hover('a[href="#teacher"]'); await page.waitForFunction(() => window.AL_REVIEW);
+  await page.click('a[href="#teacher"]'); await page.waitForSelector('.tset'); assert.deepEqual(errors(), []);
+});
+
+test('a big file that can’t be read says so, and opens on the next try', async t => {
+  const { page } = await openApp(t); let down = true; await page.route('**/js/review.js', r => down ? r.abort() : r.continue());
+  await page.evaluate(() => { location.hash = 'review'; }); await page.waitForSelector('.duecard'); await page.evaluate(() => { location.hash = 'teacher'; });
+  await page.waitForFunction(() => /didn’t load/.test(document.querySelector('#main').innerText)); down = false;
+  await page.evaluate(() => { location.hash = 'review'; }); await page.waitForSelector('.duecard'); await page.evaluate(() => { location.hash = 'teacher'; }); await page.waitForSelector('.tset');
+});
+
+test('drawing a page again gives what a new page would, and keeps what has not changed', async t => {
+  const { page, errors } = await openApp(t); await passEverything(page);
+  const bad = await page.evaluate(async () => {
+    const { AL } = window, out = [], seen = []; await Promise.all([AL.load.file('review'), AL.load.file('freq')]);
+    for (const [r] of AL.parts.pages()) { location.hash = r; await new Promise(d => setTimeout(d, 30)); seen.push([r, document.querySelector('#main').innerHTML]); }
+    /* Every page turned into the next one, and back. */
+    const at = document.createElement('div'), want = document.createElement('div'); at.innerHTML = seen[0][1];
+    for (const [r, html] of [...seen, ...seen.slice().reverse()]) { AL.draw(at, html); want.innerHTML = html; if (at.innerHTML !== want.innerHTML) out.push(r); }
+    at.innerHTML = '<button data-a="one">Go</button><input id="x" value="a"><ul><li>1</li><li>2</li></ul>'; const [b, x, ul] = at.children; x.value = 'typed';
+    AL.draw(at, '<p>New</p><button data-a="two">Go</button><input id="x" value="a"><ul><li>1</li><li>3</li></ul>');
+    if (at.querySelector('button') === b) out.push('a button was reused for another job'); if (at.querySelector('#x') !== x || at.querySelector('ul') !== ul) out.push('something unchanged was made again'); if (x.value !== 'a') out.push('typed text stayed');
+    return out;
+  });
+  assert.deepEqual(bad, []); await page.evaluate(() => { location.hash = 'top'; }); await page.fill('#tq', 'كتاب'); await page.waitForFunction(() => document.querySelectorAll('.news .wr').length === 3);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'tq'); assert.deepEqual(errors(), []);
+});
+
+test('My words fills a closed unit when it is opened, and long results come 200 at a time', async t => {
+  const { page, errors } = await openApp(t); await passEverything(page); await page.evaluate(() => { location.hash = 'mywords'; }); await page.waitForSelector('.fold');
+  const rows = i => page.evaluate(i => document.querySelectorAll('.fold')[i].querySelectorAll('.wr').length, i), said = i => page.evaluate(i => parseInt(document.querySelectorAll('.fold')[i].querySelector('.mut').textContent.split('· ').pop()), i);
+  assert.equal(await rows(0), await said(0)); assert.equal(await rows(2), 0); await page.click('.fold:nth-of-type(3) summary'); assert.equal(await rows(2), await said(2));
+  await page.evaluate(() => window.AL.render()); assert.equal(await rows(2), await said(2)); await page.fill('#mq', 'a'); const n = () => page.evaluate(() => document.querySelectorAll('#main .wr').length);
+  assert.equal(await n(), 200); await page.click('[data-a=wordmore]'); assert.equal(await n(), 400); assert.deepEqual(errors(), []);
 });

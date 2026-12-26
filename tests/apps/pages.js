@@ -1,5 +1,5 @@
 /* What the Windows and Android checks share: open every page in the real app and look for problems. */
-const HASHES = ['path', 'course', 'steps', 'review', 'teacher', 'library', 'quranhome', 'talk', 'me', 'skills', 'badges', 'settings'];
+const HASHES = ['path', 'course', 'steps', 'review', 'teacher', 'library', 'quranhome', 'talk', 'me', 'skills', 'badges', 'settings', 'backups', 'check', 'new'];
 exports.visit = async (page, shot) => {
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.waitForFunction(() => window.AL && AL.render && document.querySelector('#main').innerText.length > 40);

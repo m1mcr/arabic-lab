@@ -204,6 +204,8 @@ const again = () => { root.classList.add('recolour'); clearTimeout(fading); fadi
 
 if (root) {
   apply();
+  /* The web fonts, asked for from here so that a slow or missing connection never holds the page back. */
+  const web = document.querySelector('#webfonts'); if (web) web.rel = 'stylesheet';
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { apply(); redraw(); });
   new MutationObserver(() => { apply(); redraw(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   document.addEventListener('al-save', apply); document.addEventListener('al-remote', apply);
