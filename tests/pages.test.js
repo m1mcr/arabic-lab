@@ -63,7 +63,7 @@ const visitAll = async (page, errors) => {
   await page.evaluate(() => { location.hash = 'library'; });
   await page.waitForSelector('.libcard'); const inLibrary = await linksIn('.libcard');
   await page.evaluate(() => { location.hash = 'quranhome'; }); await page.waitForSelector('.qnow');
-  const pages = [...new Set([...tabs, ...inLibrary, ...await linksIn('.libcard'), '#teacher', '#teacher/translate', '#course', '#skills', '#badges', '#appearance', '#settings', '#plan', '#alongside', '#topics/prophets', '#search', '#search/book', '#photo', '#month'])];
+  const pages = [...new Set([...tabs, ...inLibrary, ...await linksIn('.libcard'), '#teacher', '#teacher/translate', '#course', '#skills', '#badges', '#appearance', '#settings', '#plan', '#alongside', '#topics/prophets', '#search', '#search/book', '#photo', '#month', '#timed', '#missions', '#missions/trip'])];
   assert.ok(pages.length >= 32, `only found ${pages.length} pages: ${pages.join(' ')}`);
   const problems = [];
   for (const hash of pages) {
@@ -1836,4 +1836,60 @@ test('where the app can’t hear Arabic, a call is typed, and a browser records 
   await page.click('[data-sh=phrases]'); await page.click('[data-sh=along]'); await page.waitForSelector('[data-sh=both]:enabled', { timeout: 8000 });
   await page.click('[data-sh=both]'); await page.waitForFunction(() => window.over.length === 1); assert.ok(await page.evaluate(() => window.over[0] > .8));
   assert.deepEqual(errors(), []);
+});
+
+test('a reading speed counts only when the questions about this reading are right', async t => {
+  const { page, errors } = await openApp(t); await passEverything(page);
+  await page.evaluate(() => { location.hash = 'stories'; }); await page.click('a[href="#timed"]');
+  const lines = () => page.evaluate(() => window.AL.D.TIMED.length); assert.ok(await lines() >= 12);
+  await page.click('[data-tm=open][data-s=t-day]');
+  const read = async right => {
+    await page.click('[data-tm=go]'); const text = await page.innerText('.trtext .ar'); await page.click('[data-tm=done]');
+    assert.equal(await page.locator('.trtext').count(), 0); assert.doesNotMatch(await page.innerText('.px'), /[ء-ي]/, 'no Arabic is left to look at');
+    /* Answers from what was on the page, compared without vowel marks. */
+    const picks = await page.evaluate(({ text, right }) => { const { E, D } = window.AL, x = D.TIMED.find(x => x.id === 't-day'), said = E.norm(text); return [...new Set([...document.querySelectorAll('[data-tm=pick]')].map(b => b.dataset.g))].map((g, i) => { const n = x.lines.find(l => l[0].includes(`{${g}}`))[0], v = x.gaps[g].v.findIndex(o => said.includes(E.norm(n.replace(`{${g}}`, o.ar).replace(/\{(\w+)\}/g, '')))); return [g, i < right ? v : (v + 1) % 3]; }); }, { text, right });
+    assert.equal(picks.length, 5);
+    for (const [g, o] of picks) { assert.ok(o >= 0, g); await page.click(`[data-tm=pick][data-g="${g}"][data-o="${o}"]`); }
+    await page.click('[data-tm=check]'); return text;
+  };
+  const first = await read(5); assert.match(await page.innerText('.pxend'), /words a minute, with 5 of 5/); assert.equal(await page.evaluate(() => window.AL.timed.counted().length), 1);
+  const second = await read(3); assert.match(await page.innerText('.pxend'), /doesn’t count/); assert.equal(await page.evaluate(() => window.AL.timed.counted().length), 1); assert.notEqual(first, second, 'the details changed');
+  assert.equal(await page.evaluate(() => window.AL.E.S().timed['t-day'].length), 2);
+  /* Skimming: the text goes by itself. */
+  await page.evaluate(() => { window.AL.E.S().timed['t-day'][0][1] = 400; }); await page.click('[data-tm=skim]'); await page.waitForSelector('[data-tm=pick]', { timeout: 15000 });
+  await page.click('[data-tm=stop]'); assert.doesNotMatch(await page.innerText('#main'), BROKEN); assert.deepEqual(errors(), []);
+});
+
+test('real-world reading: every piece can be finished, by tapping and by choosing', async t => {
+  const { page, errors } = await openApp(t); await passEverything(page); await page.evaluate(() => { location.hash = 'realread'; }); await page.waitForSelector('.rrcard');
+  for (const p of await page.evaluate(() => window.AL.D.REAL.map(p => ({ id: p.id, qs: p.qs })))) {
+    await page.click(`[data-rr=open][data-p="${p.id}"]`);
+    for (const [q, a] of p.qs) { assert.equal(await page.innerText('.rrtask h2'), q); await page.click(typeof a === 'number' ? `[data-rr=line][data-i="${a}"]` : '[data-rr=pick][data-o="0"]'); }
+    assert.match(await page.innerText('.pxend'), /You found everything/, p.id); await page.click('[data-rr=line] >> nth=1'); assert.ok(await page.locator('.rrwhat').count()); assert.doesNotMatch(await page.innerText('#main'), BROKEN); await page.click('.crumb');
+  }
+  assert.equal(await page.evaluate(() => Object.values(window.AL.E.S().real).every(x => x === 100)), true); assert.deepEqual(errors(), []);
+});
+
+test('one idea, three ways: the parts match up, and the quiz has one right answer', async t => {
+  const { page, errors } = await openApp(t); await passEverything(page); await page.evaluate(() => { location.hash = 'phrases'; }); await page.click('[data-a=ptab][data-p=ideas]');
+  assert.equal(await page.locator('.idcard').count(), await page.evaluate(() => window.AL.D.IDEAS.length)); await page.click('#idea-station .idkey .idp >> nth=0'); assert.equal(await page.locator('.idrows .idp.on').count(), 3);
+  assert.deepEqual(await page.evaluate(() => { const { D, E, ideas } = window.AL; return D.IDEAS.filter(x => new Set(['fusha', 'egy', 'lev'].map(k => E.norm(ideas.plain(x, k)))).size < 3).map(x => x.id); }), [], 'two kinds spelled the same');
+  await page.click('[data-wy=quiz]'); for (let i = 0; i < 8; i++) { await page.click('[data-wy=pick] >> nth=0'); assert.equal(await page.locator('.opt.right').count(), 1); await page.click('[data-wy=next]'); }
+  assert.match(await page.innerText('.pxend'), /of 8/); assert.equal(await page.evaluate(() => Object.keys(window.AL.E.S().ideas).length), 8); assert.deepEqual(errors(), []);
+});
+
+test('missions are ticked off, and a trip plan fits the days there are', async t => {
+  const { page, errors } = await openApp(t); await passEverything(page); await page.evaluate(() => { location.hash = 'talk'; }); await page.click('a[href="#missions"]');
+  /* Every phrase named in a mission or a step exists, in at least one kind of Arabic, and so do the readings. */
+  assert.deepEqual(await page.evaluate(() => { const { missions: X, D } = window.AL, out = []; for (const m of [...X.LIST, ...X.STEPS]) { for (const p of m.say) if (!['fusha', 'egy', 'lev'].some(k => X.phrase(p, k))) out.push(p); if (m.real && !D.REAL.some(r => r.id === m.real)) out.push(m.real); if (m.mission && !X.LIST.some(x => x.id === m.mission)) out.push(m.mission); } return out; }), []);
+  for (const m of await page.evaluate(() => window.AL.missions.LIST.map(m => m.id))) { await page.click(`[data-mi=open][data-m="${m}"]`); assert.doesNotMatch(await page.innerText('.msnb'), BROKEN, m); }
+  await page.click('[data-mi=open][data-m=drink]'); await page.click('[data-mi=hide]'); assert.ok(await page.locator('[data-mi=peek]').count() >= 3); await page.click('[data-mi=done][data-how=stuck]');
+  assert.deepEqual(await page.evaluate(() => window.AL.missions.done().map(m => [m.id, m.how])), [['drink', 'stuck']]); await page.click('[data-mi=undo]'); assert.equal(await page.evaluate(() => window.AL.missions.done().length), 0);
+  await page.click('nav.sub a[href="#missions/trip"]'); await page.waitForSelector('#tripf');
+  const spread = days => page.evaluate(days => { const { E, missions: X } = window.AL, date = E.addDays(E.today(), days); return X.plan({ to: 'egypt', date, from: E.today() }).map(s => [s.day >= E.today(), s.day < date]).flat().every(Boolean); }, days);
+  for (const n of [1, 2, 5, 13, 14, 15, 60]) assert.ok(await spread(n), `${n} days`);
+  await page.selectOption('#trip-to', 'jordan'); await page.fill('#trip-date', await page.evaluate(() => window.AL.E.addDays(window.AL.E.today(), 5))); await page.click('#tripf .btn.p');
+  assert.match(await page.innerText('.triphead'), /5 days to go[\s\S]*Jordan[\s\S]*Levantine/i); assert.equal(await page.locator('.tripl li').count(), 14); await page.click('[data-mi=step]'); assert.match(await page.innerText('#tripstep'), /Step 2/i);
+  await page.click('[data-mi=see][data-i="3"]'); await page.click('[data-mi=read]'); await page.waitForSelector('.rr-form'); await page.evaluate(() => { location.hash = 'talk'; }); await page.waitForSelector('a[href="#missions/trip"]');
+  assert.doesNotMatch(await page.innerText('#main'), BROKEN); assert.deepEqual(errors(), []);
 });

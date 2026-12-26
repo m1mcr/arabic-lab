@@ -48,6 +48,9 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 - **Talk:** Claude as a conversation partner in Fuṣḥā, Egyptian or Levantine, 30 scenes (everyday, healthcare, university, longer stories), using only words you've unlocked. As a phone call, where you speak, Claude answers aloud and the corrections come at the end, or typed. Also 60-second answers: a surprise question to answer aloud before the time runs out.
 - **Shadowing** (in the Library): speak along with a line, then hear both voices together.
 - **Me:** skills dashboard (script, vocabulary, reading, listening, speaking, writing), CEFR band, can-do list, appearance (eight themes, light or dark, your own colours, fonts for English, Arabic and the Qur'an), settings.
+- **Timed rereading** (from Stories): read against the clock, then answer five questions about details that change every time. A speed counts only with four right.
+- **Real-world reading:** menus, forms, tickets, signs and messages, with something to find in each. **One idea, three ways:** the same sentence in Fuṣḥā, Egyptian and Levantine, part by part, with a quiz.
+- **Missions and trip plan** (from Talk): 20 things to do in Arabic away from the app, and a two-week plan for a country and a date.
 
 ## Layout
 
@@ -87,6 +90,10 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 | `js/ears.js` | Ear training with the recordings in `js/voices.js` |
 | `js/write.js` | Writing letters and short words from memory |
 | `js/retell.js` | Telling a story back three times |
+| `js/timed-data.js`, `js/timed.js` | Timed rereading: 12 texts whose details change, and the page |
+| `js/realread-data.js`, `js/realread.js` | Real-world reading: 12 menus, forms, tickets, signs and messages |
+| `js/ideas-data.js`, `js/ideas.js` | One idea, three ways: 20 sentences in three kinds of Arabic, and the quiz |
+| `js/missions.js` | Missions and the trip plan |
 | `js/mystery-data.js`, `js/verbs-data.js` | The missing mapmaker's papers and words, the labels, and 51 more verbs. Made by `tools/mystery/build.js` from the texts in `tools/mystery/content/`; not to be edited by hand. Unchecked by a teacher |
 | `js/cases-data.js` | The 17 shorter mystery cases, with the words and pictures only they use. Made by the same script; unchecked by a teacher |
 | `js/mystery.js` | The mysteries: 18 cases in six stages, opened by passing units and read from their papers |
