@@ -56,7 +56,7 @@ const HOME = () => inQ() ? '#quransteps' : '#steps';
 const NAMES = { words: 'Common words', read: 'Easy Arabic', say: 'Say it aloud' };
 
 /* "on" is true while an activity opened from this page is showing, so that activity can lead back here. */
-X.back = cls => X.on ? `<a class="btn ${cls || ''}" href="${HOME()}">Back to your three steps</a>` : '';
+X.back = cls => AL.day.on() ? AL.day.back() : X.on ? `<a class="btn ${cls || ''}" href="${HOME()}">Back to your three steps</a>` : '';
 X.links = r => X.on && ['practice', 'stories', 'retell', 'surah'].includes(r);
 
 /* ---------- what each step offers today ---------- */
@@ -88,7 +88,7 @@ const quran = () => {
 /* For the learning engine's plan of the day. */
 X.text = reading; X.verse = quran;
 /* Shown in the reader when it was opened from here. */
-X.reading = learning => { if (!X.on) return '';
+X.reading = learning => { if (!X.on || AL.day.on()) return '';   /* the day's bar says it instead */
   if (learning && inQ()) { const said = did(E.today()).say; return `<div class="note stepread"><span>${said ? '<b>Step 3 is done for today.</b> Recite as much more as you like.' : '<b>Today’s reciting: about ' + pace().mins.say + ' minutes.</b> Listen, repeat, then hide the words.'}</span><div class="row">${said ? '' : '<button class="btn p sm" data-a="steprecite">I’ve recited today</button>'}${X.back('sm')}</div></div>`; }
   const done = did(E.today()).read;
   return `<div class="note stepread"><span>${done ? '<b>Step 2 is done for today.</b> Read on as long as you like.' : `<b>Today’s reading: about ${pace().mins.read} minutes.</b> A few verses understood is better than a page rushed.`}</span><div class="row">${done ? '' : '<button class="btn p sm" data-a="stepread">I’ve done my reading</button>'}${X.back('sm')}</div></div>`; };

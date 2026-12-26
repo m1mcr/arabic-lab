@@ -328,6 +328,18 @@ E.grade = (id, ok, { how = 'pick', helped = false } = {}) => {
   const box = KINDS[E.kindOf(id)];
   if (box) { const all = S[box] = S[box] || {}, k = id.slice(id.indexOf(':') + 1), was = all[k]; all[k] = { k: ok ? 1 : 0, t: now, f: was ? was.f : t }; }
 };
+/* Taking an answer back: called before the answer, it keeps what the answer can change and returns a function that puts it back. Only the word itself is kept
+   from items, because the rest is large and no answer touches it. */
+E.before = id => {
+  const box = KINDS[E.kindOf(id)], key = id.slice(id.indexOf(':') + 1), copy = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x)), t = E.today();
+  const small = ['points', 'earned', 'lost', 'log', 'skills', 'pairStats', 'mixups', 'slips', 'speakPasses', 'selfSpeak', 'fast'], was = small.map(k => [k, copy(S[k])]), answers = S.answers, parts = [['items', id], ['study', t], ['days', t], ['steps', t]].concat(box ? [[box, key]] : []).concat(id.startsWith('mistake:') ? [['mistakes', key]] : []).map(([b, k]) => [b, k, copy((S[b] || {})[k]), !!S[b]]);
+  return () => {
+    for (const [k, v] of was) if (v === undefined) delete S[k]; else S[k] = v;
+    S.answers = answers;
+    for (const [b, k, v, had] of parts) if (v !== undefined) (S[b] = S[b] || {})[k] = v; else if (!had) delete S[b]; else if (S[b]) delete S[b][k];
+    document.dispatchEvent(new CustomEvent('al-points', { detail: { n: 0, why: '' } }));
+  };
+};
 /* Words practised before they had a place on the schedule get one, worked out only from what was saved, so two devices agree:
    a word known last time starts at level 2, a missed one at the beginning. An answer given since then in an older version of the app, on
    another device, is counted here too. Those already overdue are spread out, so they don't all come at once. */
