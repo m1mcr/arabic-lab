@@ -6,14 +6,15 @@ const D = AL.D, E = AL.E, esc = E.esc, I = AL.L.I, X = AL.search = {}, S = () =>
 const ARABIC = /[ء-يٱ]/, $ = s => document.querySelector(s);
 
 /* ---------- saved words ----------
-   A word saved from a photo, another app or a search that isn't in the course. saved[key] is { ar, tr, en, t, off }, and its place in the schedule is
-   items['saved:' + key]. The key is the plain spelling and a number when the same spelling was saved with another meaning. off: 1 is a word taken off again. */
+   A word saved from a photo, another app or a search that isn't in the course. saved[key] is { ar, tr, en, t, off, g }, and its place in the schedule is
+   items['saved:' + key]. The key is the plain spelling and a number when the same spelling was saved with another meaning. off: 1 is a word taken off again.
+   g: egy, lev or other when it isn't Fuṣḥā (words from a video, js/video.js). */
 const plainKey = ar => E.norm(ar).replace(/\s+/g, '_');
 const inList = () => Object.entries(S().saved || {}).filter(([, x]) => !x.off);
 E.source('saved', { get: key => {
   const x = (S().saved || {})[key]; if (!x || x.off) return null;
   /* Other words to choose from: the rest that were saved, then common words. */
-  return { kind: 'story', tag: 'fusha', ar: x.ar, tr: x.tr || '', en: x.en, rivals: () => [...inList().filter(([k]) => k !== key).map(([k, y]) => ({ id: 'saved:' + k, ar: y.ar, tr: y.tr || '', en: y.en })),
+  return { kind: 'story', tag: x.g === 'other' ? '' : x.g || 'fusha', ar: x.ar, tr: x.tr || '', en: x.en, rivals: () => [...inList().filter(([k]) => k !== key).map(([k, y]) => ({ id: 'saved:' + k, ar: y.ar, tr: y.tr || '', en: y.en })),
     ...Object.entries(D.TOP).slice(0, 200).map(([r, y]) => ({ id: 'news:' + window.AL_FREQ[r - 1][0], ar: y.ar, tr: '', en: y.en }))] };
 } });
 /* A long dictionary entry is cut to its first two meanings on a card. */
@@ -24,7 +25,7 @@ X.idOf = x => x.id && E.item(x.id) ? x.id : 'saved:' + savedKey(x);
 X.isSaved = x => { const id = X.idOf(x); return !!S().items[id] && !!E.item(id); };
 X.save = x => {
   if (!x || !x.ar || !x.en) return false; const id = X.idOf(x);
-  if (id.startsWith('saved:')) { const k = id.slice(6); (S().saved = S().saved || {})[k] = { ar: x.ar.trim(), tr: x.tr || '', en: short(x.en), t: Date.now() }; }
+  if (id.startsWith('saved:')) { const k = id.slice(6); (S().saved = S().saved || {})[k] = { ar: x.ar.trim(), tr: x.tr || '', en: short(x.en), t: Date.now(), ...(x.g && x.g !== 'fusha' ? { g: x.g } : {}) }; E.unfind(id); }
   E.learn(id); E.save(); return true;
 };
 /* Only a word saved this way can be taken off again; a course word stays where the course put it. */
@@ -99,7 +100,7 @@ const lines = (q, forms) => {
   return { open, shut: shut.size };
 };
 /* Pages by name, by what they are for, and by a few other words people use for them. */
-const ALSO = { listen: 'hands free walking driving audio podcast', realears: 'numbers prices phone fast noise', shadow: 'repeat pronunciation', timed: 'speed fast skim comprehension test', realread: 'menu form ticket message', missions: 'challenge task trip travel holiday', diary: 'journal write writing', mistakes: 'errors corrections wrong', partners: 'collocations opposites', similar: 'mutashabihat memorise', settings: 'name voice save sync cloud goal options api key', appearance: 'theme colour color dark light font', month: 'recap summary report', engine: 'pace plan ai', me: 'progress hours time level streak statistics stats', own: 'paste text photo camera picture', photo: 'camera picture sign menu ocr scan', handcheck: 'handwriting writing pen paper photo camera letters', translate: 'translator translation', practice: 'flashcards matching gaps quiz', teacher: 'tutor correct check review sheet pdf', ears: 'listening hear', verbs: 'conjugation tense', stories: 'read reading', surah: 'quran koran recitation tafsir', quran: 'salah pray fatiha', topics: 'theme subject', talk: 'chat conversation speak claude', review: 'due repetition revise', course: 'units lessons', letters: 'alphabet', books: 'courses videos textbooks' };
+const ALSO = { listen: 'hands free walking driving audio podcast', realears: 'numbers prices phone fast noise', shadow: 'repeat pronunciation', timed: 'speed fast skim comprehension test', realread: 'menu form ticket message', missions: 'challenge task trip travel holiday', diary: 'journal write writing', mistakes: 'errors corrections wrong', partners: 'collocations opposites', similar: 'mutashabihat memorise', settings: 'name voice save sync cloud goal options api key', appearance: 'theme colour color dark light font', month: 'recap summary report', engine: 'pace plan ai', me: 'progress hours time level streak statistics stats', own: 'paste text photo camera picture', video: 'youtube transcript subtitles captions film watch', photo: 'camera picture sign menu ocr scan', handcheck: 'handwriting writing pen paper photo camera letters', translate: 'translator translation', practice: 'flashcards matching gaps quiz', teacher: 'tutor correct check review sheet pdf', ears: 'listening hear', verbs: 'conjugation tense', stories: 'read reading', surah: 'quran koran recitation tafsir', quran: 'salah pray fatiha', topics: 'theme subject', talk: 'chat conversation speak claude', review: 'due repetition revise', course: 'units lessons', letters: 'alphabet', books: 'courses videos textbooks' };
 const pagesFor = q => {
   if (q.ar || q.e.length < 2) return []; const all = AL.parts.pages ? AL.parts.pages() : [];
   const at = ([k, l, about]) => { const name = l.toLowerCase().replace(/[’']/g, ''), e = q.e.replace(/'/g, ''); return name === e ? 4 : name.split(/\s+/).some(w => w.startsWith(e)) || name.startsWith(e) ? 3 : (ALSO[k] || '').split(' ').some(w => w === e || (e.length > 3 && w.startsWith(e))) ? 2 : 0; };
@@ -186,6 +187,8 @@ X.verses = async text => {
 /* ---------- what a piece of Arabic means ----------
    X.look(text) gives { parts: [{ ar, tr, en, dict, id, root, phrase }], whole }. A part with no en is a word the app doesn't know. */
 const matchId = p => { build(); const n = E.norm(p.ar), en = bareEn(E.senses(p.en)[0] || p.en); const x = words.find(w => w.id && (w.n === n || w.a === noAl(n)) && (w.en === p.en || bareEn(E.senses(w.en)[0] || w.en) === en)); return x ? x.id : null; };
+/* The course's own word for { ar, en }, if it has one: its id, or null. */
+X.idFor = matchId;
 X.look = text => {
   const r = AL.meaning.read(String(text));
   return { whole: r.whole, parts: r.parts.map(p => Object.assign({ ar: p.ar, tr: p.tr || '', en: p.en || '', dict: !!p.dict, phrase: !!p.phrase, from: p.from || null }, p.en && !p.phrase ? { id: matchId(p), root: rootOf(E.norm(p.ar)) || (p.from ? rootOf(E.norm(p.from.ar)) : '') } : {})) };

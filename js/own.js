@@ -11,18 +11,23 @@ const sample = () => AL.D.STORIES[0].lines.map(l => l[1]).join('\n');
 
 /* Under a word there is only room for its first meaning. Pointing at the word shows it all. */
 const short = en => { const s = en.replace(/\s*\([^)]*\)/g, '').split(/[;,]/)[0].trim() || en; return s.length > 32 ? s.slice(0, 30).trim() + '…' : s; };
-const word = (w, unknown) => {
+const word = (w, unknown, given) => {
   if (!ARABIC.test(w)) return esc(w);
+  const g = given && given(w); if (g) return `<span class="ow" data-own="${esc(short(g.en))}" data-en="${esc(g.en)}" data-tr="${esc(g.tr || '')}">${esc(w)}</span>`;
   const x = AL.meaning.word(w); if (!x) unknown.add(w.replace(/[^ء-يٱً-ْٰ]/g, ''));
   return `<span class="ow${x ? '' : ' no'}" data-own="${esc(x ? short(x.en) : '')}">${esc(w)}</span>`;
 };
+/* One line of a text, with whatever goes beside it (js/video.js shows transcripts with it too). unknown collects the words without a meaning.
+   given(word) can answer with its own { en, tr }, which wins over the dictionary. */
+X.short = short;
+X.line = (l, unknown, side, given) => { const ar = ARABIC.test(l); return `<div class="oline"><p ${ar ? 'class="ar" lang="ar" dir="rtl"' : 'dir="auto"'}>${l.trim().split(/\s+/).map(w => word(w, unknown, given)).join(' ')}</p>${side !== undefined ? side : ar ? AL.parts.say(l.trim(), 'Play this line') : ''}</div>`; };
 X.page = () => {
   const head = AL.parts.libHead('own', 'Paste a message, a news story or anything else in Arabic. Then point at a word, or tap it, to see what it means.') + AL.photo.tabs('own');
   if (typing) return `${head}<div class="card"><label for="owntext"><b>Your text</b></label><textarea id="owntext" dir="auto" lang="ar" maxlength="${MOST}" placeholder="Paste or type Arabic here">${esc(text)}</textarea>
     <div class="row"><button class="btn p" data-own-a="read">Read it</button>${text ? '' : '<button class="btn" data-own-a="sample">Try an example</button>'}</div><p class="mut ownnote">The text stays on this device.</p></div>`;
   if (!AL.meaning) { setTimeout(AL.render); return head; }   /* meaning.js loads last */
   const unknown = new Set(), lines = text.split(/\n+/).filter(l => l.trim());
-  const html = lines.map(l => { const ar = ARABIC.test(l); return `<div class="oline"><p ${ar ? 'class="ar" lang="ar" dir="rtl"' : 'dir="auto"'}>${l.trim().split(/\s+/).map(w => word(w, unknown)).join(' ')}</p>${ar ? AL.parts.say(l.trim(), 'Play this line') : ''}</div>`; }).join('');
+  const html = lines.map(l => X.line(l, unknown)).join('');
   const all = text.split(/\s+/).filter(w => ARABIC.test(w)).length, no = [...html.matchAll(/class="ow no"/g)].length;
   return `${head}
   <div class="ctls ownbar"><button class="btn sm" data-own-a="edit">Change the text</button><button class="btn sm${under ? ' b' : ''}" data-own-a="under" aria-pressed="${under}">Meanings under the words</button><button class="btn sm" data-own-a="translate">Translate all of it</button><span class="mut hint">${all ? `Meanings for ${all - no} of ${all} words` : 'There is no Arabic in this text.'}</span></div>

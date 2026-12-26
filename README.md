@@ -51,6 +51,7 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 - **Check my handwriting** (in the Library): write on paper, take a photo, and Claude says which letters to shape or join differently, beside the printed shape to aim for.
 - **Shadowing** (in the Library): speak along with a line, then hear both voices together.
 - **Me:** skills dashboard (script, vocabulary, reading, listening, speaking, writing), CEFR band, can-do list, appearance (eight themes, light or dark, your own colours, fonts for English, Arabic and the Qur'an), settings.
+- **Learn from a video** (in the Library): paste the transcript of a video you like, learn its key words, watch it, then answer questions. Claude picks the words and writes the questions, or the app does it on the device.
 - **Timed rereading** (from Stories): read against the clock, then answer five questions about details that change every time. A speed counts only with four right.
 - **Real-world reading:** menus, forms, tickets, signs and messages, with something to find in each. **One idea, three ways:** the same sentence in Fuṣḥā, Egyptian and Levantine, part by part, with a quiz.
 - **Missions and trip plan** (from Talk): 20 things to do in Arabic away from the app, and a two-week plan for a country and a date.
@@ -80,6 +81,7 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 | `js/quran/topics.js`, `js/topics.js` | Which verses belong to each topic, made by `tools/quran/topics.py` (see `QURAN-SOURCES.md`), and the Qur'an by topic page |
 | `js/quran/words.js`, `js/qwords.js` | The 500 words the Qur'an uses most, made by `tools/quran/words.py`, and the page that teaches them and shows how much of the Qur'an they cover |
 | `js/own.js` | Read your own: paste any Arabic text and point at its words |
+| `js/video.js` | Learn from a video: reading a pasted transcript, its key words, and the questions. Loaded when the page opens |
 | `js/verbquiz.js`, `js/endings.js` | The quiz on the Verb table page, and the Case endings page (sentences: `ENDINGS` in `js/practice-data.js`) |
 | `js/voices.js` | Words said by people instead of the computer voice, loaded on the first sound. Made by `tools/voices/words.py` (see `VOICE-SOURCES.md`); not to be edited by hand |
 | `js/recite.js` | Reciters of the whole Qur'an: choosing one, lighting up each word, and surahs kept for offline use. Its data, `js/quran/reciters.js` and `js/quran/t-*.js`, is made by `tools/reciters/times.py` |

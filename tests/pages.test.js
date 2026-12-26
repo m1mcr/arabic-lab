@@ -2047,7 +2047,7 @@ test('drawing a page again gives what a new page would, and keeps what has not c
     for (const [r] of AL.parts.pages()) { location.hash = r; await new Promise(d => setTimeout(d, 30)); seen.push([r, document.querySelector('#main').innerHTML]); }
     /* Every page turned into the next one, and back. */
     const at = document.createElement('div'), want = document.createElement('div'); at.innerHTML = seen[0][1];
-    for (const [r, html] of [...seen, ...seen.slice().reverse()]) { AL.draw(at, html); want.innerHTML = html; if (at.innerHTML !== want.innerHTML) out.push(r); }
+    for (const [r, html] of [...seen, ...seen.slice().reverse()]) { AL.draw(at, html); want.innerHTML = html; if (!at.isEqualNode(want)) out.push(r); }   /* the order attributes are written in doesn't matter */
     at.innerHTML = '<button data-a="one">Go</button><input id="x" value="a"><ul><li>1</li><li>2</li></ul>'; const [b, x, ul] = at.children; x.value = 'typed';
     AL.draw(at, '<p>New</p><button data-a="two">Go</button><input id="x" value="a"><ul><li>1</li><li>3</li></ul>');
     if (at.querySelector('button') === b) out.push('a button was reused for another job'); if (at.querySelector('#x') !== x || at.querySelector('ul') !== ul) out.push('something unchanged was made again'); if (x.value !== 'a') out.push('typed text stayed');
