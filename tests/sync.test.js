@@ -32,7 +32,7 @@ const sync = (a, b) => {
 
 /* One of everything the app saves. */
 const full = () => ({
-  t: NOW, points: 90, earned: 120, lost: 30, speakPasses: 3, freezes: 1, fast: 4, selfSpeak: 2, skipPlace: true,
+  era: NOW - DAY, t: NOW, points: 90, earned: 120, lost: 30, speakPasses: 3, freezes: 1, fast: 4, selfSpeak: 2, skipPlace: true,
   items: { 'La': { lvl: 2, reps: 5, lapses: 1, due: '2026-12-20', first: NOW - DAY, last: NOW - MIN, upDay: '2026-12-19' } },
   units: {
     u1: { passed: NOW - 9 * DAY, best: 90, tries: 1, refresh: NOW - DAY },
@@ -268,4 +268,18 @@ test('timed readings add up, and the last tick on a mission wins', () => {
   const b = { timed: { x: [[NOW, 52, 4, 5, 'read']] }, real: { menu: 40 }, missions: { hello: { on: 0, t: NOW } } };
   const { E } = sync(a, b), s = copy(E.S());
   assert.deepEqual(s.timed.x.map(r => r[1]), [40, 52]); assert.equal(s.real.menu, 60); assert.equal(s.missions.hello.on, 0);
+});
+
+test('going back to an earlier copy, or starting again, reaches every device and isn’t undone by one that hasn’t heard', () => {
+  const now = { t: NOW, earned: 50, points: 50, items: { La: { lvl: 2, reps: 5, last: NOW }, Lb: { lvl: 1, reps: 1, last: NOW } }, time: { a: { d: { '2026-12-20': 900 }, p: {} } }, review: { x: { rows: { E1: { v: 'correct', n: '', t: 1 } }, who: {} } } };
+  const A = device(now), B = device(now);
+  A.E.goBack({ app: 'arabic-lab', v: 1, t: 1, earned: 10, points: 10, items: { La: { lvl: 1, reps: 1, last: 1 } } });
+  assert.deepEqual([Object.keys(A.state().items), A.state().earned], [['La'], 10]);
+  assert.equal(A.state().time.a.d['2026-12-20'], 900); assert.equal(A.state().review.x.rows.E1.v, 'correct');
+  assert.equal(A.merge(B.state()), 0, 'the other device’s older progress stays out');
+  const kept = []; B.E.beforeReplace = (why, s) => kept.push([why, Object.keys(s.items).length]);
+  assert.equal(B.merge(A.state()), 1); assert.deepEqual(B.state(), A.state()); assert.deepEqual(kept, [['sync', 2]]);
+  B.E.reset(); A.merge(B.state()); assert.deepEqual(A.state().items, {});
+  /* Progress someone chose to bring in counts whatever its era. */
+  A.E.merge(copy({ app: 'arabic-lab', ...now }), { anyway: true }); assert.equal(Object.keys(A.state().items).length, 2);
 });

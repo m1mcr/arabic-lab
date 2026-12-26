@@ -40,6 +40,7 @@ const tapText = async re => { for (let i = 0; i < 15; i++) { const n = seen(re);
   shot('1-first');
   check(await p.evaluate(() => claude.platform === 'android' && claude.native), 'the page knows it is in the Android app');
   await p.evaluate(() => { AL.E.applyPlacement(AL.D.UNITS.map(u => u.id)); AL.E.award(50, 'Check'); AL.E.save(); AL.render(); });
+  check(await p.evaluate(async () => { const { E, backups } = AL, was = E.snapshot(); E.S().items.La = { lvl: 1, reps: 1, last: 1, due: '2099-01-01' }; await backups.before('add'); const n = backups.state.names; E.S().items = was.items; return !!n && n.some(x => x.endsWith('add.json')); }), 'copies of the progress are kept in the app');
   const problems = await visit(p, async h => { await wait(250); shot('page-' + h); }); console.log(problems.join('\n')); check(!problems.length, 'every page opens and none is wider than the screen');
 
   await translate(p); shot('1b-translate');
