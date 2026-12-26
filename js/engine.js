@@ -220,12 +220,14 @@ const takeOver = o => {
   for (const k of Object.keys(found)) delete found[k];
   E.merge({ app: 'arabic-lab', era, review, time }); adopt();
 };
+/* Always later than the one before, also when the clocks of two devices differ. */
+const newEra = () => Math.max(Date.now(), (S.era || 0) + 1);
 /* Starting again clears the learning, not the review answers or the hours. */
-E.reset = () => { takeOver(Object.assign(fresh(), { era: Date.now() })); E.save(); };
+E.reset = () => { takeOver(Object.assign(fresh(), { era: newEra() })); E.save(); };
 /* Go back to an earlier copy exactly as it was (js/backups.js), on every device that shares this progress. Resolves when it has been saved everywhere it can be now. */
 E.goBack = async o => {
   if (!o || o.app !== 'arabic-lab') return false;
-  takeOver(Object.assign({}, o, { era: Date.now() })); E.save(); await E.flush(); return true;
+  takeOver(Object.assign({}, o, { era: newEra() })); E.save(); await E.flush(); return true;
 };
 /* Save to the cloud now instead of in a moment: before the app closes to update. */
 E.flush = async () => { clearTimeout(saveT); await remoteSave(); };
