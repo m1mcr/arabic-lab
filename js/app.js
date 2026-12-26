@@ -27,6 +27,7 @@ document.addEventListener('al-points', () => hud());
 
 const ROUTES = ['path', 'course', 'steps', 'plan', 'alongside', 'review', 'mistakes', 'library', 'quranhome', 'quransteps', 'mywords', 'diary', 'partners', 'practice', 'stories', 'timed', 'mystery', 'retell', 'own', 'many', 'translate', 'letters', 'write', 'build', 'sounds', 'ears', 'listen', 'realears', 'labels', 'hands', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'byheart', 'similar', 'phrases', 'realread', 'books', 'shadow', 'teacher', 'talk', 'missions', 'me', 'skills', 'badges', 'appearance', 'settings', 'engine', 'start', 'search', 'photo', 'month'];
 const route = () => { const h = location.hash.slice(1).split('/')[0]; return ROUTES.includes(h) ? h : 'path'; };
+let noFile = null, drawn = null;   /* the address of the page on the screen */
 AL.render = () => {
   if (L.active()) return;
   const r = route(); if (r !== 'steps' && r !== 'quransteps' && !AL.steps.links(r)) AL.steps.on = false;
@@ -34,9 +35,13 @@ AL.render = () => {
   const top = AL.steps.links(r) ? AL.steps.q ? 'quranhome' : 'steps' : ['plan', 'alongside'].includes(r) ? 'steps' : r === 'missions' ? 'talk' : r === 'timed' ? 'library' : r === 'teacher' || r === 'mistakes' ? 'review' : r === 'course' ? 'path' : ['start', 'month'].includes(r) || ME.some(x => x[0] === r) ? 'me' : QUR.includes(r) || (r === 'practice' && AL.practice.ofQuran()) ? 'quranhome' : LIB.includes(r) || ['search', 'photo'].includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud(); AL.surahWords.need();
+  /* A page that can't be drawn yet: the one before it stays until the file is here. If the file can't be read, the page says so. */
+  const need = AL.load.missing(r); if (need && noFile !== need) { AL.load.file(need).then(ok => { if (!ok) noFile = need; if (route() === r) { AL.render(); if (AL.place) AL.place.show(); else window.scrollTo(0, 0); } noFile = null; }); return; }
   const v = { path, course, steps: AL.steps.page, plan: AL.steps.planPage, alongside: AL.steps.alongside, quransteps: AL.steps.quranPage, diary: AL.diary.page, mistakes: () => AL.mistakes.page(reviewHead), partners: AL.partners.page, review, library, quranhome, mywords, practice: AL.practice.page, stories, timed: AL.timed.page, realread: AL.realread.page, missions: AL.missions.page, mystery: AL.mystery.page, labels: AL.labels.page, hands: AL.hands.page, retell: AL.retell.page, write: AL.write.page, ears: AL.ears.page, shadow: AL.shadow.page, listen: AL.listen.page, realears: AL.realears.page, own: AL.own.page, many: AL.senses.page, translate: AL.translate.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, byheart: AL.quran.heart, similar: AL.similar.page, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings, engine: AL.coach.page, start: AL.setup.page, search: AL.search.page, photo: AL.photo.page, month: AL.month.page }[r];
   main().className = r === 'path' ? '' : 'tidy';
-  main().innerHTML = v();
+  /* A new address gets a new page; the same one is changed where it differs. */
+  const html = E.hold(v), addr = location.hash; if (addr === drawn && main().firstElementChild) AL.draw(main(), html); else main().innerHTML = html;
+  drawn = addr;
   if (r === 'letters') setupPad(); if (r === 'write') AL.write.setup();
   /* On a narrow screen a row of choices scrolls sideways: bring the chosen one into view. */
   document.querySelectorAll('nav.sub,.seg').forEach(x => { const on = x.querySelector('[aria-current],[aria-pressed=true]'); if (on && x.scrollWidth > x.clientWidth) x.scrollLeft = on.offsetLeft - x.offsetLeft - (x.clientWidth - on.offsetWidth) / 2; });
@@ -409,7 +414,7 @@ async function saveFile(filename, bytes, type) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
-let wordQ = '', wordF = 'all'; const folds = {};
+let wordQ = '', wordF = 'all', wordShow = 200; const folds = {}; let foldRows = {};   /* the rows of a closed fold are made when it is opened */
 function mywords() {
   const S0 = S();
   let list = Object.keys(S0.items).map(E.item).filter(x => x && x.kind !== 'pair');
@@ -422,10 +427,11 @@ function mywords() {
   const groups = D.UNITS.map(u => [u, list.filter(x => x.unit === u.id)]).filter(g => g[1].length).reverse();
   Object.keys(KIND).forEach(k => { const xs = list.filter(x => x.ext === k); if (xs.length) groups.push([{ id: k, title: KIND[k] }, xs]); });
   const rest = list.filter(x => !x.ext && !E.unit(x.unit)); if (rest.length) groups.push([{ id: 'other', title: 'Other words' }, rest]);
-  const every = !!q || wordF !== 'all';
+  const every = !!q || wordF !== 'all', found = list.length; foldRows = {};
+  if (every) { let left = wordShow; groups.forEach(g => { g[2] = g[1].length; g[1] = g[1].slice(0, left); left -= g[1].length; }); }
   return `${libHead('mywords', `Every letter, word and phrase you have met: ${total} so far. The bar is how well you know it, and it grows each day you get it right.`)}
   <div class="ctls"><input type="search" id="mq" placeholder="Search English or Arabic" value="${esc(wordQ)}" aria-label="Search my words">${seg('Which words', [['all', 'All'], ['weak', 'Weakest'], ['due', 'Due today']], wordF, 'wf', 'f')}</div>${vowBar()}
-  ${groups.map(([u, xs], i) => { const open = every || (u.id in folds ? folds[u.id] : !i); return `<details class="card fold"${open ? ' open' : ''}><summary${every ? '' : ` data-fold="${u.id}"`}><b>${esc(u.title)}</b><span class="mut">${u.n ? `Unit ${esc(u.n)} · ` : ''}${xs.length} item${xs.length === 1 ? '' : 's'}</span></summary>${wlist(xs.map(row), 'sided')}</details>`; }).join('')
+  ${groups.filter(g => g[1].length).map(([u, xs, n = xs.length], i) => { const html = () => wlist(xs.map(row), 'sided'), open = every || (u.id in folds ? folds[u.id] : !i); return `<details class="card fold"${open ? ' open' : ''}><summary${every ? '' : ` data-fold="${u.id}"`}><b>${esc(u.title)}</b><span class="mut">${u.n ? `Unit ${esc(u.n)} · ` : ''}${n} item${n === 1 ? '' : 's'}</span></summary>${open ? html() : (foldRows[u.id] = html, '')}</details>`; }).join('') + (every && found > wordShow ? `<div class="tfoot"><button class="btn" data-a="wordmore">Show more</button><span class="mut">${(found - wordShow).toLocaleString()} left</span></div>` : '')
     || `<div class="card"><p class="mut">${total ? 'Nothing matches.' : 'Nothing yet: the words you meet in lessons collect here.'}</p></div>`}`;
 }
 let suraSel = 'fatiha', wordSel = null;
@@ -509,29 +515,32 @@ function forms() {
 /* ---------- Top 10,000 news words ---------- */
 let topBand = 0, topQ = '', topNew = false, topShow = 100, knownSet = null, knownAt = -1;
 const BANDS = [[1, 100], [101, 500], [501, 1000], [1001, 2000], [2001, 5000], [5001, 10000]];
-const freqKnown = () => {
+const freqKnown = () => E.once('known', () => {
   const n = Object.keys(S().items).length; if (knownSet && knownAt === n) return knownSet;
   knownSet = new Set(); knownAt = n;
   Object.keys(S().items).forEach(id => { const it = E.ITEMS[id]; if (!it || ['letter', 'mark', 'pair'].includes(it.kind) || it.tag === 'egy' || it.tag === 'lev') return; E.norm(it.ar).split(' ').forEach(w => { if (w.length > 1) { knownSet.add(w); knownSet.add(w.replace(/^ال/, '')); } }); });
   return knownSet;
-};
-const isKnown = (ar, K) => { const k = E.norm(ar); return K.has(k) || K.has(k.replace(/^ال/, '')) || K.has(k.replace(/^و/, '')) || K.has(k.replace(/^وال/, '')); };
+});
+const knownAs = (k, K) => K.has(k) || K.has(k.replace(/^ال/, '')) || K.has(k.replace(/^و/, '')) || K.has(k.replace(/^وال/, '')), isKnown = (ar, K) => knownAs(E.norm(ar), K);
+/* The plain spelling of word i of the list, worked out once. */
+const plain = [], plainOf = i => plain[i] || (plain[i] = E.norm(window.AL_FREQ[i][0]));
 E.knowsNews = ar => isKnown(ar, freqKnown());
-E.topCoverage = top => { const F = window.AL_FREQ || []; const K = freqKnown(); let c = 0; for (let i = 0; i < Math.min(top, F.length); i++) if (isKnown(F[i][0], K)) c++; return c; };
+E.topCoverage = top => { const F = window.AL_FREQ || []; const K = freqKnown(); let c = 0; for (let i = 0; i < Math.min(top, F.length); i++) if (knownAs(plainOf(i), K)) c++; return c; };
 function topWords() {
   const F = window.AL_FREQ || []; const K = freqKnown();
   const top = libHead('top', 'The words that appear most often in Arabic news, ranked: how much of real written Arabic you already cover, and which common words to learn next.');
   if (!F.length) return `${top}<p class="mut">The word list didn’t load.</p>`;
   const [a, b] = BANDS[topBand]; const q = topQ.trim(), qa = E.norm(q), ql = q.toLowerCase();
-  let rows = []; F.forEach((r, i) => { const rank = i + 1; if (q ? !((qa && E.norm(r[0]).includes(qa)) || (!qa && r[1].toLowerCase().includes(ql))) : (rank < a || rank > b)) return; const kn = isKnown(r[0], K); if (topNew && kn) return; rows.push([rank, r, kn]); });
-  const total = rows.length; rows = rows.slice(0, topShow);
+  let rows = []; F.forEach((r, i) => { const rank = i + 1; if (q ? !((qa && plainOf(i).includes(qa)) || (!qa && r[1].toLowerCase().includes(ql))) : (rank < a || rank > b)) return; const kn = knownAs(plainOf(i), K); if (topNew && kn) return; rows.push([rank, r, kn]); });
+  const total = rows.length, short = !AL.load.has('freq') && (q || topBand > 3); rows = rows.slice(0, topShow);
+  if (short) AL.load.file('freq').then(ok => { if (!ok) AL.toast('The rest of the words didn’t load. Check your connection and try again.'); });
   const cov = [100, 500, 1000, 2000].map(n => [n, E.topCoverage(n)]);
   return `${top}
   <div class="grid covgrid">${cov.map(([n, c]) => `<div class="card"><div class="mut">Top ${n.toLocaleString()}</div><b class="num">${c}</b> <span class="mut">known</span><div class="bar"><i style="width:${Math.round(100 * c / n)}%"></i></div></div>`).join('')}</div>
   ${topQ.trim() ? '' : AL.practice.strip(topBand)}
   <div class="ctls"><input type="search" id="tq" placeholder="Search all 10,000" value="${esc(topQ)}" aria-label="Search the word list">${q ? '' : seg('Rank', BANDS.map(([x, y], i) => [i, `${x.toLocaleString()}–${y.toLocaleString()}`]), topBand, 'topband', 'i')}
     <button class="btn sm ${topNew ? 'b' : ''}" data-a="topnew" aria-pressed="${topNew}">Only words I don’t know</button></div>
-  <div class="card">${rows.length ? wlist(rows.map(([rank, r, kn]) => `<li class="wr"><span class="w-lead rank">${rank}</span><div class="w-en">${r[1] ? mix(r[1]) : '<span class="mut">meaning not in the dictionary</span>'}</div>${kn ? '<div class="w-side have">✓ <span>known</span></div>' : ''}<div class="w-ar"><span class="ar">${esc(r[0])}</span></div>${say(r[0])}</li>`), 'news') : '<p class="mut">No words match.</p>'}
+  <div class="card">${rows.length ? wlist(rows.map(([rank, r, kn]) => `<li class="wr"><span class="w-lead rank">${rank}</span><div class="w-en">${r[1] ? mix(r[1]) : '<span class="mut">meaning not in the dictionary</span>'}</div>${kn ? '<div class="w-side have">✓ <span>known</span></div>' : ''}<div class="w-ar"><span class="ar">${esc(r[0])}</span></div>${say(r[0])}</li>`), 'news') : `<p class="mut">${short ? 'Opening the words…' : 'No words match.'}</p>`}
   ${total > topShow ? `<div class="tfoot"><button class="btn" data-a="topmore">Show more</button><span class="mut">${(total - topShow).toLocaleString()} left</span></div>` : ''}</div>
   <details class="card fold about"><summary><b>About this list</b></summary><p>It counts word forms in news text (2020–2022), so it leans to politics and the economy, and the same word can appear with and without al-. The words are unvowelled, as in newspapers. The meanings of the first 500 were written for this course and are waiting for a teacher’s check. The rest were extracted by machine from English Wiktionary and no one has checked them: one can belong to a different word spelled the same way. “Known” counts the Standard Arabic words in your lessons, so dialect words aren’t matched.</p><p class="mut">Ranks: Leipzig Corpora Collection (CC BY 4.0). Meanings: Wiktionary contributors (CC BY-SA 4.0); this list is shared under the same licence.</p></details>`;
 }
@@ -839,7 +848,8 @@ document.addEventListener('click', async e => {
   else if (a === 'glevel') { gLevel = b.dataset.l; AL.render(); }
   else if (a === 'sceng') { scenG = b.dataset.g; AL.render(); }
   else if (a === 'scenback') { chat = { scen: null, msgs: [], busy: false }; AL.render(); }
-  else if (a === 'wf') { wordF = b.dataset.f; AL.render(); }
+  else if (a === 'wf') { wordF = b.dataset.f; wordShow = 200; AL.render(); }
+  else if (a === 'wordmore') { wordShow += 200; AL.render(); }
   else if (a === 'zero') { S().skipPlace = true; E.save(); AL.render(); }
   else if (a === 'daily') L.start(L.review(5));
   else if (a === 'fullrev') L.start(L.review(15));
@@ -909,7 +919,7 @@ document.addEventListener('click', async e => {
   else if (a === 'reset') AL.modal('Start again from zero?', '<p>This clears every word learned, your points, streak and badges on this device and your account. Your hours stay. It can’t be undone.</p>', [{ l: 'Cancel' }, { l: 'Erase my progress', c: 'b', fn: () => { E.reset(); AL.render(); AL.toast('Progress cleared.'); } }]);
 });
 /* Which folds are open, so a redraw keeps them that way. */
-document.addEventListener('click', e => { const f = e.target.closest('summary[data-fold]'); if (f) folds[f.dataset.fold] = !f.parentElement.open; });
+document.addEventListener('click', e => { const f = e.target.closest('summary[data-fold]'); if (!f) return; const k = f.dataset.fold; folds[k] = !f.parentElement.open; if (folds[k] && foldRows[k] && !f.nextElementSibling) f.insertAdjacentHTML('afterend', foldRows[k]()); });
 document.addEventListener('change', e => {
   if (e.target.id === 'revfile') { const f = e.target.files[0]; e.target.value = ''; if (f) revLoad(f); return; }
   if (e.target.dataset && (e.target.dataset.rev || e.target.dataset.revwho)) return revNow();
@@ -925,7 +935,7 @@ document.addEventListener('input', e => {
   if (e.target.dataset.rev) { E.reviewSet(e.target.dataset.rev, { n: e.target.value }); return revLater(); }
   if (e.target.dataset.revwho) { E.reviewWho(e.target.dataset.revwho, e.target.value); return revLater(); }
   if (e.target.id === 'tq') { topQ = e.target.value; topShow = 100; const pos = e.target.selectionStart; AL.render(); const n = $('#tq'); n.focus(); n.setSelectionRange(pos, pos); return; }
-  if (e.target.id === 'mq') { wordQ = e.target.value; const pos = e.target.selectionStart; AL.render(); const n = $('#mq'); n.focus(); n.setSelectionRange(pos, pos); return; }
+  if (e.target.id === 'mq') { wordQ = e.target.value; wordShow = 200; const pos = e.target.selectionStart; AL.render(); const n = $('#mq'); n.focus(); n.setSelectionRange(pos, pos); return; }
   if (e.target.id === 'pq') { phraseQ = e.target.value; const pos = e.target.selectionStart; AL.render(); const n = $('#pq'); n.focus(); n.setSelectionRange(pos, pos); }
 });
 document.addEventListener('submit', e => {
@@ -942,6 +952,8 @@ document.addEventListener('keydown', e => {
 });
 /* Progress from another device redraws the page, but not under someone who is typing in the review sheet. */
 document.addEventListener('al-remote', () => { const f = document.activeElement; if (f && f.dataset && (f.dataset.rev || f.dataset.revwho)) return; AL.render(); });
+/* The rest of the word list came in while a page that shows it was open. */
+document.addEventListener('al-file', e => { if (e.detail === 'freq' && ['top', 'own', 'photo'].includes(route()) && !(document.activeElement || {}).matches?.('textarea')) AL.render(); });
 window.addEventListener('pagehide', revNow);
 document.addEventListener('change', e => { if (e.target.id !== 'pcvoice') return; E.voice(e.target.value); AL.render(); const to = $('#pcvoice'); if (to) to.focus({ preventScroll: true }); });
 document.addEventListener('click', e => { if (e.target.closest('[data-a=tryvoice]')) E.say('أَهْلًا وَسَهْلًا، كَيْفَ حَالُكَ الْيَوْمَ؟').then(ok => { if (!ok) AL.toast(AL.noVoice()); }); });

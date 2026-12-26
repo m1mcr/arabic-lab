@@ -180,7 +180,7 @@ const askRows = sp => {
 const asking = () => picks[tutor] = picks[tutor] || askRows(tutor);
 const newest = () => E.knownWords().filter(x => x.speak || x.kind === 'word').slice(-24).reverse();
 X.call = variety => {
-  if (!window.AL_REVIEW || !AL.reviewFiles) return '';
+  if (!window.AL_REVIEW) { AL.load.file('review').then(ok => { const x = document.querySelector('#tcall'); if (x) x.outerHTML = ok ? X.call(variety) : ''; }); return '<div class="sec tcall" id="tcall"><h2>Before your tutor call</h2><p class="mut">Opening your lists…</p></div>'; }
   tutor = tutor || variety; const a = E.review().rows, prep = newest(), ask = asking(), some = E.met().length > 0;
   const said = x => { const r = rowOf(x), v = r && a[r[0]]; return !v || !v.v ? '' : v.v === 'correct' ? '<span class="have">Checked by a teacher</span>' : v.v === 'change' ? `A teacher would change this${v.n ? ': ' + br(v.n) : ''}` : 'A teacher wasn’t sure'; };
   return `<div class="sec tcall"><div class="chead"><h2>Before your tutor call</h2><button class="btn sm" data-rv="copy">Copy as a list</button></div><p class="lead">Two short lists to bring: words to practise saying, and Arabic from this app to have checked.</p>

@@ -11,7 +11,7 @@ const extra = () => {
   return out;
 };
 let memo = {}, stamp = '';
-const now = () => { const s = E.S(), k = [Object.keys(s.items).length, Object.keys(s.stories || {}).length, Object.values(s.cards || {}).filter(c => c.k).length].join(); if (k !== stamp) { stamp = k; memo = { met: extra() }; } return memo; };
+const now = () => E.once('reads', () => { const s = E.S(), k = [Object.keys(s.items).length, Object.keys(s.stories || {}).length, Object.values(s.cards || {}).filter(c => c.k).length].join(); if (k !== stamp) { stamp = k; memo = { met: extra() }; } return memo; });
 /* Out of 100. Names aren't counted, since nobody has to learn them. */
 X.pct = st => {
   const m = now(); if (m[st.id] !== undefined) return m[st.id];

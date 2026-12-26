@@ -59,8 +59,10 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 |---|---|
 | `index.html` | Page shell and all CSS (cream hybrid theme, dark mode) |
 | `js/data.js` | All course content: letters, vocab by unit (`VOCAB`), `UNITS`, `PLACEMENT`, stories, grammar, verb tables, roots, sound pairs, phrasebook, register ladder, weak verbs |
-| `js/freq.js` | `AL_FREQ`: 10,000 news words by frequency (see `FREQUENCY-SOURCES.md` for licences) |
-| `js/review.js` | `AL_REVIEW`: the native-speaker review sheet, as rows to read and as the Excel file to download |
+| `js/load.js` | Loads the big files the app can open without (`js/review.js`, `js/freq-rest.js`), and what a link needs before it is pressed |
+| `js/draw.js` | `AL.draw`: draws a page again by changing only what differs |
+| `js/freq.js`, `js/freq-rest.js` | `AL_FREQ`: 10,000 news words by frequency, the first 2,000 and the rest (see `FREQUENCY-SOURCES.md` for licences) |
+| `js/review.js` | `AL_REVIEW`: the native-speaker review sheet, as rows to read and as the Excel file to download; loaded when Teacher review or Talk opens |
 | `js/review-pdf.js` | The same sheet as a fillable PDF; loaded only when it is downloaded |
 | `js/review-files.js` | Puts review answers into the PDF and Excel files, and reads them back |
 | `js/pdf-lib.min.js`, `js/fflate.min.js` | Outside libraries (MIT) for those files; loaded only when needed |

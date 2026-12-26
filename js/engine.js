@@ -86,6 +86,11 @@ const fresh = () => ({ app: 'arabic-lab', v: 1, t: 0, points: 0, earned: 0, lost
   settings: { translit: 'auto', voice: 'auto', rate: 0.85, goal: 60, ai: true } });
 let S = fresh();
 E.S = () => S;
+/* While a page is being drawn the progress doesn't change, so anything slow that is worked out from it is worked out once: E.once(name, fn).
+   At any other time E.once just runs fn. */
+let held = null;
+E.hold = fn => { if (held) return fn(); held = new Map(); try { return fn(); } finally { held = null; } };
+E.once = (k, fn) => { if (!held) return fn(); if (!held.has(k)) held.set(k, fn()); return held.get(k); };
 const LS = { get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { } } };
 const load0 = LS.get(); if (load0 && load0.app === 'arabic-lab') S = Object.assign(fresh(), load0, { settings: Object.assign(fresh().settings, load0.settings || {}) });
 

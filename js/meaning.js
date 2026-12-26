@@ -85,7 +85,8 @@ if (typeof document === 'undefined' || !AL.E) return;
 /* ---------- on the page ---------- */
 const E = AL.E, D = AL.D, esc = E.esc;
 const AR = '.ar,.ayah,.stext', OFF = '.run,.run-off,input,textarea,[aria-hidden=true],.logo,#mean,#means';
-let M = null; const book = () => M || (M = AL.mkMeaning(D, E.norm, window.AL_FREQ));
+let M = null; const book = () => { if (!M) { M = AL.mkMeaning(D, E.norm, window.AL_FREQ); AL.load.file('freq'); } return M; };
+document.addEventListener('al-file', e => { if (e.detail === 'freq') M = null; });   /* the rest of the word list is here (js/load.js) */
 const showTr = () => E.S().settings.hoverTr !== false;
 const arabicIn = el => el && !el.closest(OFF) ? el.closest(AR) : null;
 const story = el => { const b = el.closest('[data-story]'); const st = b && D.STORIES.find(x => x.id === b.dataset.story); return st ? st.g : null; };
