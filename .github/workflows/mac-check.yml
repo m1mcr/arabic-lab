@@ -1,0 +1,22 @@
+# Builds the Mac app on one of GitHub's Macs when its own files change, to check that it compiles. Publishes nothing.
+name: Mac app check
+on:
+  push:
+    branches: ['**']
+    paths: [macapp/**, .github/workflows/mac-check.yml]
+permissions:
+  contents: read
+concurrency:
+  group: mac-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: |
+          swiftc --version
+          BUILD_NUM=60000 ./macapp/build.sh
+          ./macapp/dmg.sh
