@@ -387,3 +387,22 @@ test('every review row has one place in the stages, and stories stay whole', () 
   const odd = spaces.flatMap(s => s.rows).map(X.task).filter(q => q && (!/[ء-ي]/.test(q.ar) || /\n|✗|^(Note|Root|Used)/.test(q.ar + q.en) || !X.right(q.en, q.en)));
   assert.equal(odd.map(q => q.ref).join(' '), '', 'rows that can’t be asked as a translation');
 });
+
+test('timed texts, real-world reading and the three-way sentences are complete', () => {
+  const { AL: { D } } = load('js/data.js', 'js/timed-data.js', 'js/realread-data.js', 'js/ideas-data.js');
+  const units = new Set(D.UNITS.map(u => u.id)), problems = [], bad = (where, ...xs) => { if (!xs.every(text)) problems.push(`${where}: something is empty`); };
+  none(repeats([...D.TIMED, ...D.REAL, ...D.IDEAS].map(x => x.id)), 'ids used twice');
+  for (const x of D.TIMED) {
+    if (!units.has(x.req)) problems.push(`${x.id}: unit`);
+    const gaps = Object.keys(x.gaps); if (gaps.length < 7) problems.push(`${x.id}: too few details to ask five that differ`);
+    x.lines.forEach((l, i) => { const names = l.map(s => (s.match(/\{\w+\}/g) || []).join()); if (new Set(names).size !== 1) problems.push(`${x.id} line ${i}: gaps differ: ${names}`); bad(x.id, ...l); if (LATIN.test(l[0].replace(/\{\w+\}/g, ''))) problems.push(`${x.id} line ${i}: Latin letters`); });
+    gaps.forEach(g => { const n = x.lines.filter(l => l[0].includes(`{${g}}`)).length, v = x.gaps[g].v; if (n !== 1 || v.length !== 3) problems.push(`${x.id} ${g}: in ${n} lines, ${v.length} choices`); if (new Set(v.map(o => o.say)).size !== 3 || new Set(v.map(o => o.ar)).size !== 3) problems.push(`${x.id} ${g}: two choices the same`); v.forEach(o => { bad(x.id + ' ' + g, o.ar, o.tr, o.en, o.say); if (!ARABIC.test(o.ar) || LATIN.test(o.ar)) problems.push(`${x.id} ${g}: ${o.ar}`); }); });
+  }
+  for (const p of D.REAL) {
+    if (!units.has(p.req)) problems.push(`${p.id}: unit`);
+    p.lines.forEach((l, i) => { if (![4, 7].includes(l.length) || LATIN.test(l[1] + (l[4] || ''))) problems.push(`${p.id} line ${i}`); bad(p.id, ...l); });
+    p.qs.forEach(([q, a]) => { bad(p.id, q); if (Array.isArray(a) ? new Set(a).size !== 3 : !p.lines[a] || p.lines[a][0] === 'h') problems.push(`${p.id}: ${q}`); });
+  }
+  for (const x of D.IDEAS) { const n = x.parts.length; for (const k of ['fusha', 'egy', 'lev']) { const s = x.say[k]; if (new Set(s.map(p => p.n)).size !== s.length || s.some(p => !(p.n >= 1 && p.n <= n) || !ARABIC.test(p.ar) || LATIN.test(p.ar) || !text(p.tr))) problems.push(`${x.id} ${k}`); } }
+  none(problems, 'reading and sentences');
+});

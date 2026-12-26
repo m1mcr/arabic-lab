@@ -46,6 +46,7 @@ const full = () => ({
   ears: { h: { n: 30, ok: 21, h: '1101', ms: 90000, t: NOW } }, retold: { 's-hello': { n: 2, t: NOW - DAY } },
   mystery: { c: { 1: { w: ['bab', 'miftah'], s: ['0'], p: [0], z: 1, r: [0], g: 1, d: NOW - DAY }, 'bag.1': { w: ['haqiba'], s: ['0'] } }, x: { lp1: NOW - DAY }, h: { kufi: 7 }, l: { 0: 6 } },
   retention: [{ at: NOW - DAY, pct: 64, n: 14, flagged: ['u1'] }],
+  timed: { 't-day': [[NOW - DAY, 48, 5, 5, 'read'], [NOW, 71, 3, 5, 'skim']] }, real: { menu: 80 }, ideas: { go: { k: 1, t: NOW, f: '2026-12-21' } }, missions: { hello: { on: 1, t: NOW - DAY, how: 'stuck' }, taxi: { on: 0, t: NOW } }, trip: { '2027-03-01:0': { on: 1, t: NOW } },
   review: { '2026-12-24': { rows: { E1: { v: 'change', n: 'x', t: NOW } }, who: { name: { v: 'A', t: NOW } } } },
   quran: { s: 2, a: 255, at: NOW - MIN }, qwords: { 'مِن': { k: 1, t: NOW, f: '2026-12-19' } }, swords: { 'fusha:قطه': { k: 1, t: NOW, f: '2026-12-21' } }, many: { 'عَيْن:1': { k: 1, t: NOW, f: '2026-12-21' } }, endings: { 'prep:0': { k: 1, t: NOW, f: '2026-12-21' } }, conj: { 'study:past:0': { k: 0, t: NOW, f: '2026-12-20' } },
   trans: { E1: { k: 1, t: NOW }, P74: { k: 0, t: NOW - DAY } },
@@ -253,4 +254,11 @@ test('one kind of Arabic first closes the others, but never a unit already begun
   assert.deepEqual(open('fusha'), [true, false, false, 'u7']);
   assert.deepEqual(open('egy'), [false, true, false, 'b2']);
   assert.deepEqual(open('egy', { b2: { passed: 1 }, b3: { passed: 1 }, b4: { passed: 1 }, b5: { passed: 1 } }), [true, true, true, 'u7']);
+});
+
+test('timed readings add up, and the last tick on a mission wins', () => {
+  const a = { timed: { x: [[NOW - DAY, 40, 5, 5, 'read']] }, real: { menu: 60 }, missions: { hello: { on: 1, t: NOW - DAY, how: 'well' } } };
+  const b = { timed: { x: [[NOW, 52, 4, 5, 'read']] }, real: { menu: 40 }, missions: { hello: { on: 0, t: NOW } } };
+  const { E } = sync(a, b), s = copy(E.S());
+  assert.deepEqual(s.timed.x.map(r => r[1]), [40, 52]); assert.equal(s.real.menu, 60); assert.equal(s.missions.hello.on, 0);
 });
