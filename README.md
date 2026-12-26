@@ -88,6 +88,10 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 | `js/mystery.js` | The mysteries: 18 cases in six stages, opened by passing units and read from their papers |
 | `js/lines.js` | Lines the learner has read, for “More about this word”, meanings under words, the missing-word question and reading aloud |
 | `js/labels.js`, `js/hands.js` | Words you already know, and Lettering (six styles of writing) |
+| `js/diary.js` | The Arabic diary: writing, corrections from Claude, and past entries |
+| `js/mistakes.js`, `js/mistakes-data.js` | The mistake notebook, its short lessons, and words that get mixed up side by side. The lessons are unchecked by a teacher |
+| `js/hooks.js` | Memory hooks: the learner's own picture or phrase for a word that keeps slipping |
+| `js/partners.js`, `js/partners-data.js` | Word partners: words that go together, opposites and near-twins. Unchecked by a teacher |
 | `js/app.js` | Views (Path, Review, Library and Qur'an pages, Talk, Me) and actions; boots the app |
 | `tests/` | Automatic checks (see Tests) |
 | `windowsapp/` | Windows app: `Program.cs` (C#, .NET Framework 4.8 and WebView2, both part of Windows), installer script, icon |
