@@ -147,8 +147,8 @@ E.merge = o => {
   /* Words saved from outside the course (js/search.js): the later of two changes wins. */
   for (const [k, v] of Object.entries(o.saved || {})) { const m = (S.saved = S.saved || {})[k]; if (!m || v.t > m.t || (v.t === m.t && JSON.stringify(canon(v)) > JSON.stringify(canon(m)))) { put(S.saved, k, v); delete found['saved:' + k]; } }
   for (const [d, v] of Object.entries(o.steps || {})) put(S.steps = S.steps || {}, d, Object.assign({}, S.steps[d], v));
-  /* Ear training: the copy with more answers wins. Stories told back: the most times, and the latest day. */
-  for (const [k, v] of Object.entries(o.ears || {})) { const m = (S.ears = S.ears || {})[k]; if (!m || v.n > m.n || (v.n === m.n && v.t > m.t)) put(S.ears, k, v); }
+  /* Ear training and real-life listening: the copy with more answers wins. Stories told back: the most times, and the latest day. */
+  for (const box of ['ears', 'heard']) for (const [k, v] of Object.entries(o[box] || {})) { const m = (S[box] = S[box] || {})[k]; if (!m || v.n > m.n || (v.n === m.n && v.t > m.t)) put(S[box], k, v); }
   for (const [k, v] of Object.entries(o.retold || {})) { const m = (S.retold = S.retold || {})[k] || { n: 0, t: 0 }; put(S.retold, k, { n: Math.max(m.n, v.n), t: Math.max(m.t, v.t) }); }
   /* Calls with Claude: the latest ones. Answers against the clock and shadowing: the most times, the best, and the latest day. */
   if ((o.calls || []).length) put(S, 'calls', mergeList(S.calls, o.calls, x => x.t, 20));
@@ -524,6 +524,8 @@ E.shadowDone = id => { const all = S.shadow = S.shadow || {}, r = all[id] = all[
 /* Timed reading (js/timed.js): [when, words a minute, right, asked, 'read' or 'skim']. One idea, three ways (js/ideas.js): known last time, when, and since which day. */
 E.timedDone = (id, x) => { const all = S.timed = S.timed || {}; all[id] = (all[id] || []).concat([x]).slice(-TIMED_MAX); };
 E.ideaDone = (id, ok) => { const all = S.ideas = S.ideas || {}, was = all[id]; all[id] = { k: ok ? 1 : 0, t: Date.now(), f: was ? was.f : E.today() }; };
+/* Real-life listening (js/realears.js), the same way, with the level reached. */
+E.heardDone = (k, ok, lvl) => { const all = S.heard = S.heard || {}, r = all[k] = all[k] || { n: 0, ok: 0, h: '' }; r.n++; if (ok) r.ok++; r.h = (r.h + (ok ? '1' : '0')).slice(-40); r.lvl = lvl; r.t = Date.now(); E.studied('heard'); };
 E.retoldDone = id => { const all = S.retold = S.retold || {}, r = all[id] = all[id] || { n: 0 }; r.n++; r.t = Date.now(); };
 /* Three steps page. steps[day] marks which of words, read and say were done that day, wherever in the app they were done. */
 E.stepsOn = day => (S.steps || {})[day] || {};
