@@ -23,11 +23,12 @@ X.sums = (k = now()) => {
   }
   stuck.sort((a, b) => b.days - a.days); slipped.sort((a, b) => b.miss - a.miss);
   const list = f => { try { return f() || []; } catch (e) { return []; } };
+  const since = f => { const later = list(() => f(to)).length; return Array(Math.max(0, list(() => f(from)).length - later)).fill(0); };
   const verses = sum(Object.entries(E.qreadStats().days).filter(([d]) => d.startsWith(k)).map(([, n]) => n));
   return { k, from, to, time, secs: sum(Object.values(time)), days, met: sum(study.map(([, c]) => c.w || 0)), answers: sum(study.map(([, c]) => c.n || 0)), stuck, slipped,
     units: D.UNITS.filter(u => { const r = (s.units || {})[u.id]; return r && r.passed && !r.placed && inside(r.passed); }), cases: AL.mystery.solvedIn(from, to), verses,
     told: Object.values(s.retold || {}).filter(r => inside(r.t)).length, hifz: Object.entries(s.hifz || {}).filter(([, r]) => r.on && inside(r.t)).map(([n]) => +n),
-    missions: list(() => AL.missions.done(from, to)), timed: list(() => AL.timed.counted(from, to)), fixed: list(() => AL.mistakes.fixedSince(from)).filter(x => !x.t || inside(x.t)), diary: list(() => AL.diary.since(from)).filter(x => !x.t || inside(x.t)) };
+    missions: list(() => AL.missions.done(from, to)), timed: list(() => AL.timed.counted(from, to)), fixed: since(t => AL.mistakes.fixedSince(t)), diary: since(t => AL.diary.since(t)) };
 };
 /* The first month with anything in it. */
 const first = () => [...Object.keys(AL.hours.days()), ...Object.keys(S().days || {}), ...Object.keys(S().study || {})].map(d => d.slice(0, 7)).sort()[0] || now();

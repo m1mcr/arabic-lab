@@ -7,7 +7,7 @@ const E = AL.E, L = AL.L;
 const X = AL.hours = {};
 const KEY = 'arabic-lab-time', EVERY = 15e3, IDLE = 3 * 60e3, GAP = 90;   /* a gap longer than GAP seconds means the device was asleep */
 const PARTS = { learn: 'Lessons and reviews', read: 'Stories and listening', quran: 'Qur’an', talk: 'Talking with Claude', other: 'Everything else' };
-const WHERE = { own: 'read', photo: 'read', diary: 'learn', mistakes: 'learn', partners: 'learn', stories: 'read', mystery: 'read', timed: 'read', realread: 'read', retell: 'read', ears: 'read', listen: 'read', realears: 'read', talk: 'talk', shadow: 'learn', practice: 'learn', quranhome: 'quran', qwords: 'quran', quran: 'quran', surah: 'quran', topics: 'quran', surahwords: 'quran', byheart: 'quran', quransteps: 'quran' };
+const WHERE = { own: 'read', photo: 'read', diary: 'learn', mistakes: 'learn', partners: 'learn', stories: 'read', mystery: 'read', timed: 'read', realread: 'read', retell: 'read', ears: 'read', listen: 'read', realears: 'read', talk: 'talk', shadow: 'learn', practice: 'learn', quranhome: 'quran', qwords: 'quran', quran: 'quran', surah: 'quran', topics: 'quran', surahwords: 'quran', byheart: 'quran', similar: 'quran', quransteps: 'quran' };
 const whereNow = () => L.active() ? 'learn' : WHERE[location.hash.slice(1).split('/')[0]] || 'other';
 
 let mine = null;   /* used as it is where nothing can be stored */

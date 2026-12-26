@@ -25,7 +25,7 @@ AL.modal = (title, html, btns = [{ l: 'Close' }]) => {
 const hud = () => { $('#h-streak').textContent = E.streak(); $('#h-pts').textContent = E.measures().learned.toLocaleString(); };
 document.addEventListener('al-points', () => hud());
 
-const ROUTES = ['path', 'course', 'steps', 'plan', 'alongside', 'review', 'mistakes', 'library', 'quranhome', 'quransteps', 'mywords', 'diary', 'partners', 'practice', 'stories', 'timed', 'mystery', 'retell', 'own', 'many', 'translate', 'letters', 'write', 'build', 'sounds', 'ears', 'listen', 'realears', 'labels', 'hands', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'byheart', 'phrases', 'realread', 'books', 'shadow', 'teacher', 'talk', 'missions', 'me', 'skills', 'badges', 'appearance', 'settings', 'engine', 'start', 'search', 'photo', 'month'];
+const ROUTES = ['path', 'course', 'steps', 'plan', 'alongside', 'review', 'mistakes', 'library', 'quranhome', 'quransteps', 'mywords', 'diary', 'partners', 'practice', 'stories', 'timed', 'mystery', 'retell', 'own', 'many', 'translate', 'letters', 'write', 'build', 'sounds', 'ears', 'listen', 'realears', 'labels', 'hands', 'roots', 'verbs', 'forms', 'grammar', 'endings', 'top', 'qwords', 'quran', 'surah', 'topics', 'surahwords', 'byheart', 'similar', 'phrases', 'realread', 'books', 'shadow', 'teacher', 'talk', 'missions', 'me', 'skills', 'badges', 'appearance', 'settings', 'engine', 'start', 'search', 'photo', 'month'];
 const route = () => { const h = location.hash.slice(1).split('/')[0]; return ROUTES.includes(h) ? h : 'path'; };
 AL.render = () => {
   if (L.active()) return;
@@ -34,7 +34,7 @@ AL.render = () => {
   const top = AL.steps.links(r) ? AL.steps.q ? 'quranhome' : 'steps' : ['plan', 'alongside'].includes(r) ? 'steps' : r === 'missions' ? 'talk' : r === 'timed' ? 'library' : r === 'teacher' || r === 'mistakes' ? 'review' : r === 'course' ? 'path' : ['start', 'month'].includes(r) || ME.some(x => x[0] === r) ? 'me' : QUR.includes(r) || (r === 'practice' && AL.practice.ofQuran()) ? 'quranhome' : LIB.includes(r) || ['search', 'photo'].includes(r) ? 'library' : r;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === top));
   hud(); AL.surahWords.need();
-  const v = { path, course, steps: AL.steps.page, plan: AL.steps.planPage, alongside: AL.steps.alongside, quransteps: AL.steps.quranPage, diary: AL.diary.page, mistakes: () => AL.mistakes.page(reviewHead), partners: AL.partners.page, review, library, quranhome, mywords, practice: AL.practice.page, stories, timed: AL.timed.page, realread: AL.realread.page, missions: AL.missions.page, mystery: AL.mystery.page, labels: AL.labels.page, hands: AL.hands.page, retell: AL.retell.page, write: AL.write.page, ears: AL.ears.page, shadow: AL.shadow.page, listen: AL.listen.page, realears: AL.realears.page, own: AL.own.page, many: AL.senses.page, translate: AL.translate.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, byheart: AL.quran.heart, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings, engine: AL.coach.page, start: AL.setup.page, search: AL.search.page, photo: AL.photo.page, month: AL.month.page }[r];
+  const v = { path, course, steps: AL.steps.page, plan: AL.steps.planPage, alongside: AL.steps.alongside, quransteps: AL.steps.quranPage, diary: AL.diary.page, mistakes: () => AL.mistakes.page(reviewHead), partners: AL.partners.page, review, library, quranhome, mywords, practice: AL.practice.page, stories, timed: AL.timed.page, realread: AL.realread.page, missions: AL.missions.page, mystery: AL.mystery.page, labels: AL.labels.page, hands: AL.hands.page, retell: AL.retell.page, write: AL.write.page, ears: AL.ears.page, shadow: AL.shadow.page, listen: AL.listen.page, realears: AL.realears.page, own: AL.own.page, many: AL.senses.page, translate: AL.translate.page, qwords: AL.qwords.page, letters, build, sounds, roots, verbs, forms, grammar, endings: AL.endings.page, top: topWords, quran, surah: AL.quran.view, topics: AL.topics.page, surahwords: AL.surahWords.page, byheart: AL.quran.heart, similar: AL.similar.page, phrases, books, teacher, talk, me, skills, badges, appearance: () => AL.look.page(meHead), settings, engine: AL.coach.page, start: AL.setup.page, search: AL.search.page, photo: AL.photo.page, month: AL.month.page }[r];
   main().className = r === 'path' ? '' : 'tidy';
   main().innerHTML = v();
   if (r === 'letters') setupPad(); if (r === 'write') AL.write.setup();
@@ -188,7 +188,7 @@ const LIBG = [
 /* The Qur’an section, in the same form. #quran is the prayer page, from before the section had a page of its own (#quranhome). */
 const QURG = [
   ['Read', [['surah', 'Read the Qur’an', 'قرآن', 'With translation, word meanings and tafsir'], ['topics', 'Qur’an by topic', 'موضوع', 'Themes such as prophets and marriage'], ['quran', 'Prayer', 'صلاة', 'The words of the prayer, one by one']]],
-  ['Learn', [['quransteps', 'Three steps', '٣', 'A short daily round: learn, read, recite'], ['qwords', 'Qur’an words', '٪', 'The commonest words, and how many you know'], ['surahwords', 'Words of a surah', 'كلمات', 'Learn them before you read it'], ['byheart', 'Learn by heart', 'حفظ', 'Listen, read along, then hide the words']]],
+  ['Learn', [['quransteps', 'Three steps', '٣', 'A short daily round: learn, read, recite'], ['qwords', 'Qur’an words', '٪', 'The commonest words, and how many you know'], ['surahwords', 'Words of a surah', 'كلمات', 'Learn them before you read it'], ['byheart', 'Learn by heart', 'حفظ', 'Listen, read along, then hide the words'], ['similar', 'Similar verses', '≈', 'Tell apart verses that are nearly the same']]],
 ];
 const LIB = LIBG.flatMap(([, items]) => items.map(x => x[0])), QUR = QURG.flatMap(([, items]) => items.map(x => x[0]));
 const libHead = (r, lead) => {
@@ -430,9 +430,10 @@ function mywords() {
 }
 let suraSel = 'fatiha', wordSel = null;
 function quran() {
+  if (AL.pray.on()) return AL.pray.page();
   const open = E.unlocked('a2');
   const prayer = `<div class="sec"><h2>The words of the prayer</h2><div class="card">${wlist(D.PRAYER.map(x => wrow({ ar: x.ar, tr: x.tr, en: x.en, note: esc(x.when) })), 'long')}</div></div>`;
-  const top = libHead('quran', 'Al-Fātiḥa and al-Ikhlāṣ word by word, and everything you say in the prayer. For every surah, <a href="#surah">read the Qur’an</a>.');
+  const top = libHead('quran', 'Al-Fātiḥa and al-Ikhlāṣ word by word, and everything you say in the prayer. For every surah, <a href="#surah">read the Qur’an</a>.') + AL.pray.way();
   if (!open) return `${top}<div class="card"><h3>These two surahs open with Branch A</h3><p>You can study them word by word when you reach Unit A2 (after Unit 5 and A1). You need to read vowelled text first, or the words are just shapes.</p><button class="btn b" data-a="unit" data-u="${E.unlocked('a1') ? 'a1' : 'u5'}">Go to ${E.unlocked('a1') ? 'A1' : 'Unit 5'}</button></div>${prayer}`;
   const s = D.SURAS[suraSel];
   const w0 = wordSel ? s.ayat[wordSel[0]][wordSel[1]] : null;

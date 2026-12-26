@@ -760,6 +760,17 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 .hook{display:flex;align-items:flex-end;gap:10px;max-width:560px;margin:16px auto 0;padding:12px 16px;border-radius:14px;background:var(--yel);text-align:left}.hook>:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.hook small{display:block;color:var(--mut)}.hook input{margin-top:6px}.gmore .hook{margin:10px 0}
 .twins{list-style:none;margin:0;padding:0}.twinrow{display:grid;grid-template-columns:1fr 1fr;gap:4px 32px;padding:12px 0;border-top:1px solid var(--soft)}.twinrow:first-child{border-top:0}.twinrow>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.twinrow .ar{font-size:25px;line-height:1.6}.tidy .twinrow p{grid-column:1/-1;margin:0;font-size:14.5px}.waitl{margin-top:28px}.waitl>p{margin:0;padding:0 22px 14px}.waitl .ar{font-size:19px}
 @media(max-width:640px){.dnow{padding:16px}.mrow{flex-wrap:wrap}.mrow>div{flex-basis:100%}.mrow .fixpair{flex:1}.twinrow{gap:4px 16px}.twinrow>div{flex-direction:column;gap:0}.dent>div{padding:0 16px 16px}}
+/* Similar verses (js/similar.js), tajweed colours (js/tajweed.js) and the prayer companion (js/pray.js), from the thread “Add similar verses, tajweed and prayer help” */
+::highlight(tj-g),.tj-g{color:light-dark(#1f7a3d,#7ddc92)}::highlight(tj-k),.tj-k{color:light-dark(#8a5a00,#e3b341)}::highlight(tj-d),.tj-d{color:light-dark(#7b3fb0,#c79bff)}::highlight(tj-b),.tj-b{color:light-dark(#c2187a,#ff8ac6)}::highlight(tj-q),.tj-q{color:light-dark(#0b6fb8,#6cc0ff)}::highlight(tj-m),.tj-m{color:light-dark(#c8430c,#ff9a66)}::highlight(tj-l),.tj-l{color:light-dark(#a3122a,#ff6b78)}::highlight(tj-s),.tj-s{color:light-dark(#77716a,#a39d95)}
+.tjkey{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;margin:4px 0 10px}.tjkey button{display:grid;gap:2px;align-content:start;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.tjkey button:hover{border-color:var(--lapis2)}.tjkey button[aria-pressed=true]{border-color:var(--lapis);box-shadow:inset 0 0 0 1px var(--lapis)}.tjkey b{display:flex;justify-content:space-between;gap:10px;font-size:15px}.tjkey .ar{font-size:19px;line-height:1.4}.tjkey small{font-size:13px;line-height:1.4;color:var(--mut)}.tjw{display:block}
+.simcard{padding:6px 22px 16px}.simcard h3{margin-top:14px}.simlist{margin:0;padding:0;list-style:none}.simlist li+li{border-top:1px solid var(--line)}.simrow{display:flex;justify-content:space-between;align-items:center;gap:6px 24px;padding:12px 0;color:inherit;text-decoration:none}.simrow:hover b{text-decoration:underline}.simrow b{display:block;font-size:15px}.simrow small{font-size:13px}.simsay{flex:0 1 auto;font-family:var(--qf);font-size:24px;line-height:2}
+.quran.simset{padding-block:6px}.simset .vtop{position:static;flex-wrap:wrap;justify-content:space-between}.simset .vs{content-visibility:visible}.quran.simset .ayah{padding-left:0}.simset a.snum{color:inherit;text-decoration:none}.simset a.snum:hover{outline:1.5px solid var(--orange)}.simset .far{color:var(--mut)}.simset .diff{border-radius:8px;background:var(--gold-s);box-shadow:inset 0 -3px 0 var(--gold)}
+.simset+.row{margin-top:20px}.simnext{margin:16px 0}.simgap{display:inline-block;min-width:2.4em;margin:0 6px;border-radius:10px;background:var(--gold-s);box-shadow:inset 0 -3px 0 var(--gold);text-align:center;line-height:1.5}.simq{margin:6px 0 0}.opt .simopt{font-family:var(--qf);font-size:27px;line-height:1.9}
+@media(max-width:720px){.simrow{flex-direction:column;align-items:stretch}.simsay{text-align:right}}
+.praycard{text-align:center;padding:26px 24px}.praycard>*{margin-inline:auto}.praywhen{margin:0;font-size:14px}.prayar{margin:10px 0 6px;font-size:38px;line-height:2.1}.prayar.ofq{font-family:var(--qf)}.praycard>.tr{display:block;margin:0 0 8px;font-size:17px}.prayen{max-width:46ch;margin:0 auto 14px;font-size:20px;line-height:1.5}.prayplay{margin:0 0 6px}.praynote{text-align:center}
+.praywords{display:flex;flex-direction:row-reverse;flex-wrap:wrap;justify-content:center;gap:10px;margin:16px 0 14px;padding:0;list-style:none}.praywords li{display:grid;gap:2px;min-width:86px;padding:8px 14px;border:1px solid var(--line);border-radius:14px}.praywords .ar{font-size:24px;line-height:1.7}.praywords span+span{font-size:14px;color:var(--mut)}
+@media(max-width:720px){.prayar{font-size:30px}.praycard{padding:20px 14px}.simcard .simrow:not(:has(.simsay)){flex-direction:row;align-items:center}}
+.qpanel:has(.tjkey){max-height:min(62vh,620px);overflow:auto;overscroll-behavior:contain}
 </style>
 </head>
 <body>
@@ -809,7 +820,11 @@ nav.sub a,.seg button{padding:6px 12px;font-size:13.5px}nav.sub a[aria-current]{
 <script src="js/quran/topics.js"></script>
 <script src="js/recite.js"></script>
 <script src="js/topics.js"></script>
+<script src="js/quran/similar.js"></script>
+<script src="js/similar.js"></script>
+<script src="js/tajweed.js"></script>
 <script src="js/quran.js"></script>
+<script src="js/pray.js"></script>
 <script src="js/qwords.js"></script>
 <script src="js/senses.js"></script>
 <script src="js/surah-words.js"></script>

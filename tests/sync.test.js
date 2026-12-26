@@ -55,6 +55,7 @@ const full = () => ({
   mistakes: { q1: { t: NOW, at: NOW - DAY, k: 'verb', w: 'يذهب', r: 'أَذْهَبُ', tr: 'adhhabu', en: 'I go', why: 'x', l: 'أَنَا أَذْهَبُ', lt: '', le: 'I go', g: 'fusha', f: 'diary', e: 'm1' }, q2: { t: NOW, x: 1 } },
   fixes: { q1: { k: 1, t: NOW, f: '2026-12-21' } }, partners: { decision: { k: 1, t: NOW, f: '2026-12-21' } }, twins: { big: { k: 0, t: NOW, f: '2026-12-21' } },
   hooks: { bab: { h: 'a baby at the door', t: NOW } }, mixups: { 'bab|bayt': { n: 2, r: 1, d: '2026-12-21', t: NOW } }, slips: { 'ه>ح': { n: 3, t: NOW } },
+  similar: { v1a2b3c4: { k: 1, t: NOW, f: '2026-12-21' } }, pray: { 'a-ruku': { k: 1, t: NOW, f: '2026-12-21' }, '1:3': { k: 0, t: NOW - DAY, f: '2026-12-20' } },
   trans: { E1: { k: 1, t: NOW }, P74: { k: 0, t: NOW - DAY } },
   qread: { s: { 1: '29t029t2', 112: '000029t0' }, from: 4, ends: ['2026-12-01'] }, hifz: { 112: { on: 1, t: NOW - DAY }, 114: { on: 0, t: NOW } },
   time: { mac1: { d: { '2026-12-20': 1500 }, p: { learn: 900, quran: 600 } }, phone1: { d: { '2026-12-20': 300 }, p: { learn: 300 } } },

@@ -58,6 +58,20 @@ Which verses belong to a topic (`js/quran/topics.js`, shown on `#topics`) comes 
 
 Ours, made with AI and not checked by anyone with knowledge of the Qur'an: which of its topics are shown and how they are joined and grouped, their English names, and leaving out 13 references that didn't match their topic (listed as `OUT` in the script). The verses around a listed verse are added by the app and marked "Around it". The verses themselves are the reader's own texts, above.
 
+## Tajweed colours: Quranpedia (CC BY 4.0)
+
+Where each recitation rule applies (`js/quran/tajweed.js`) comes from the npm package `@quran.ws/tajweed-annotations` 0.3.0 (corpus 0.5.0), © 2026 Quranpedia, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): https://github.com/quranpedia/tajweed-engine . Changes: `tools/quran/tajweed.py` carries its places from the King Fahd Complex's spelling to Tanzil's, joins its rules into eight groups, colours each letter together with its marks, leaves out places where reciters differ (42:2 and 19:1) and one that looks like a mistake (the small alif of 2:72, marked as a long madd), and moves two verses (27:20 and 35:43) by one sign, because the published text differs there.
+
+The names of the rules are the usual ones. The short English explanations in `js/tajweed.js` are ours and nobody has checked them. The verses are not altered: the colours are painted over the text.
+
+## Similar verses: Quranpedia.net
+
+Which verses are alike (`js/quran/similar.js`, shown on `#similar`) comes from Quranpedia.net's similar verses, https://quranpedia.net/ , version 2026-12-25, https://quranpedia.net/dumps/similar.json.gz , on the same terms as the topics above. Only the verse numbers are used, not its notes, pictures or videos. `tools/quran/similar.py` keeps the lists whose verses share a run of wording, and splits a list that covers two passages; both are our choice. What differs is worked out in the app from the reader's own text.
+
+## Prayer line by line
+
+Al-Fātiḥa on `#quran/line` is the reader's own text, translation and word meanings. The other lines are `PRAYER` in `js/data.js`, compared with hadiths on HadeethEnc.com, which the page links to; no text is taken from it. Their English and the word meanings (`GLOSS` in `js/pray.js`) are ours and nobody has checked them.
+
 ## Not included
 
 - The recordings of Quran Foundation's reciters: they may be played and kept by the learner, but not shared from here (see above).

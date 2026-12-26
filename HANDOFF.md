@@ -118,3 +118,6 @@ An English speaker learning Arabic from zero.
 - Word partners (`js/partners.js`, #partners): an opposite or near-twin opens only once its first word is learned, because related words met together get mixed up.
 - Their progress: `diary`, `mistakes`, `hooks`, `mixups` and `slips`, newest `t` wins, `x` marks one taken out; and the boxes `fixes`, `partners` and `twins`. `E.trim` keeps 400 mistakes; diary entries past the newest 200 keep both versions but lose the translations.
 - All the Arabic in `js/mistakes-data.js` and `js/partners-data.js` is unchecked. Its keys and order never change.
+- Tajweed colours (`js/tajweed.js`, a choice under Display in the reader) paint with the browser's highlights. Never wrap single letters in elements: that breaks the joins and the text. They go off while words are hidden for learning by heart. Not yet seen on a Mac, Windows or Android.
+- Similar verses (`#similar`, `js/similar.js`): the sets are data, and everything said about a difference is worked out from the verses. Don't write reasons for a difference. Sets are named after their verses, so `similar` in the progress survives a new version of the data.
+- Prayer line by line (`#quran/line`, `js/pray.js`) is a second way through the Prayer page. Each line in `PRAYER` needs one meaning per word in `GLOSS`, or the checks fail.
