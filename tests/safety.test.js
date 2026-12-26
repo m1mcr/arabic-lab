@@ -130,7 +130,7 @@ test('what’s new shows once after an update, never to a new learner, and every
   const a = await openApp(t, { local: TWO, hash: '#path' }); await a.page.click('.notice a[href="#new"]'); await a.page.waitForSelector('h1:has-text("What’s new")');
   assert.equal(await a.page.locator('text=on your Mac and press').count(), 0, 'Mac features only show on a Mac');
   const links = await a.page.evaluate(() => window.AL.news.LIST.flatMap(x => x.items.map(i => i.to).filter(Boolean)));
-  for (const l of links) { await a.go(l); await a.page.waitForTimeout(60); assert.notEqual(await a.page.evaluate(() => [...document.querySelectorAll('#tabs a')].findIndex(x => x.hasAttribute('aria-current'))), 0, `${l} falls back to Path`); }
+  for (const l of links.filter(x => x !== '#path')) { await a.go(l); await a.page.waitForTimeout(60); assert.notEqual(await a.page.evaluate(() => [...document.querySelectorAll('#tabs a')].findIndex(x => x.hasAttribute('aria-current'))), 0, `${l} falls back to Path`); }
   await a.go('path'); await a.page.waitForTimeout(100); assert.equal(await a.page.locator('.notice').count(), 0);
   assert.deepEqual(a.errors, []);
 });

@@ -803,6 +803,10 @@ function settings() {
     <label>Voice ${sel('voice', st.voice, [['auto', 'Real recordings, else a computer voice (recommended)'], ['device', 'Device voice only'], ['claude', 'Claude voice']])}<span class="mut">Computer voice: ${esc(E.audio.name())}</span></label>
     ${E.voices().length > 1 ? `<label>Computer voice <select id="pcvoice"><option value="">Choose for me</option>${E.voices().map(v => `<option value="${esc(v.id)}"${E.voice() && E.voice().id === v.id ? ' selected' : ''}>${esc(v.name)}${v.better ? ' (higher quality)' : ''}</option>`).join('')}</select><span class="mut">Used for sentences, and for words with no recording. New Arabic voices added to this device show up here after you open the app again.</span></label><p><button class="btn sm" data-a="tryvoice">${I('play')} Hear this voice</button></p>` : ''}
     <label>Speaking speed ${sel('rate', st.rate, [[0.7, 'Slow'], [0.85, 'Steady'], [1, 'Natural']])}</label></div>
+    <div class="card"><h3>While you study</h3>
+    <label>Soft sounds ${sel('sounds', st.sounds || 'on', [['on', 'On: a quiet note after each answer'], ['off', 'Off']])}</label>
+    <label>Small animations ${sel('motion', st.motion || 'on', [['on', 'On'], ['off', 'Off']])}<span class="mut">These are always off if your device is set to reduce motion.</span></label>
+    <label>Focus mode ${sel('focus', st.focus || 'off', [['off', 'Off'], ['on', 'On: only the question on the screen']])}<span class="mut">You can also press F during a question.</span></label></div>
     <div class="card"><h3>Claude</h3>
     <label>Claude features ${sel('ai', st.ai === false ? 'off' : 'on', [['on', 'On: explanations and conversation'], ['off', 'Off']])}</label></div></div>
   ${AL.habit.settings()}

@@ -225,12 +225,14 @@ const takeOver = o => {
   for (const k of Object.keys(found)) delete found[k];
   E.merge({ app: 'arabic-lab', era, review, time }); adopt();
 };
+/* Always later than the last one, even within the same millisecond or after the clock was put back. */
+const newEra = () => Math.max(Date.now(), (S.era || 0) + 1);
 /* Starting again clears the learning, not the review answers or the hours. */
-E.reset = () => { takeOver(Object.assign(fresh(), { era: Date.now() })); E.save(); };
+E.reset = () => { takeOver(Object.assign(fresh(), { era: newEra() })); E.save(); };
 /* Go back to an earlier copy exactly as it was (js/backups.js), on every device that shares this progress. Resolves when it has been saved everywhere it can be now. */
 E.goBack = async o => {
   if (!o || o.app !== 'arabic-lab') return false;
-  takeOver(Object.assign({}, o, { era: Date.now() })); E.save(); await E.flush(); return true;
+  takeOver(Object.assign({}, o, { era: newEra() })); E.save(); await E.flush(); return true;
 };
 /* Save to the cloud now instead of in a moment: before the app closes to update. */
 E.flush = async () => { clearTimeout(saveT); await remoteSave(); };
@@ -359,6 +361,18 @@ E.grade = (id, ok, { how = 'pick', helped = false } = {}) => {
   S.items[id] = r;
   const box = KINDS[E.kindOf(id)];
   if (box) { const all = S[box] = S[box] || {}, k = id.slice(id.indexOf(':') + 1), was = all[k]; all[k] = { k: ok ? 1 : 0, t: now, f: was ? was.f : t }; }
+};
+/* Taking an answer back: called before the answer, it keeps what the answer can change and returns a function that puts it back. Only the word itself is kept
+   from items, because the rest is large and no answer touches it. */
+E.before = id => {
+  const box = KINDS[E.kindOf(id)], key = id.slice(id.indexOf(':') + 1), copy = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x)), t = E.today();
+  const small = ['points', 'earned', 'lost', 'log', 'skills', 'pairStats', 'mixups', 'slips', 'speakPasses', 'selfSpeak', 'fast'], was = small.map(k => [k, copy(S[k])]), answers = S.answers, parts = [['items', id], ['study', t], ['days', t], ['steps', t]].concat(box ? [[box, key]] : []).concat(id.startsWith('mistake:') ? [['mistakes', key]] : []).map(([b, k]) => [b, k, copy((S[b] || {})[k]), !!S[b]]);
+  return () => {
+    for (const [k, v] of was) if (v === undefined) delete S[k]; else S[k] = v;
+    S.answers = answers;
+    for (const [b, k, v, had] of parts) if (v !== undefined) (S[b] = S[b] || {})[k] = v; else if (!had) delete S[b]; else if (S[b]) delete S[b][k];
+    document.dispatchEvent(new CustomEvent('al-points', { detail: { n: 0, why: '' } }));
+  };
 };
 /* Words practised before they had a place on the schedule get one, worked out only from what was saved, so two devices agree:
    a word known last time starts at level 2, a missed one at the beginning. An answer given since then in an older version of the app, on

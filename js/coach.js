@@ -164,7 +164,7 @@ X.today = () => {
   const metOn = ids => ids.filter(id => { const r = S().items[id]; return r && r.first && !r.placed && E.today(new Date(r.first)) === E.today(); }).length;
   const lesson = (share, quran) => {
     const u = nextUnit(quran); if (!u) return; const got = metOn((E.unitItems[u.id] || []).map(x => x.id)), check = E.allLearned(u.id), want = check ? 1 : Math.max(letters() ? 1 : 0, Math.min(3, today(share / LESSON))); if (!want && !got) return;
-    out.push({ k: quran ? 'qlesson' : 'lesson', t: `Unit ${u.n}: ${u.title}`, about: check ? 'You have met everything in it, so take the checkpoint' : want > 1 ? `${want} short lessons, about ${LESSON * want} new items` : `One lesson, about ${LESSON} new items`, mins: check ? 4 : mins(LESSON * Math.max(1, want) * m.fresh.value), done: !check && got >= Math.min(LESSON * Math.max(1, want), 15) - 1, go: `data-a="go" data-k="${check ? 'check' : 'lesson'}" data-u="${u.id}"`, l: check ? 'Checkpoint' : 'Start' });
+    out.push({ k: quran ? 'qlesson' : 'lesson', u: u.id, check, n: want, t: `Unit ${u.n}: ${u.title}`, about: check ? 'You have met everything in it, so take the checkpoint' : want > 1 ? `${want} short lessons, about ${LESSON * want} new items` : `One lesson, about ${LESSON} new items`, mins: check ? 4 : mins(LESSON * Math.max(1, want) * m.fresh.value), done: !check && got >= Math.min(LESSON * Math.max(1, want), 15) - 1, go: `data-a="go" data-k="${check ? 'check' : 'lesson'}" data-u="${u.id}"`, l: check ? 'Checkpoint' : 'Start' });
   };
   lesson(s.lesson, false); lesson(s.qlesson, true);
   const cards = (k, box, t, quran) => { const got = Object.values(S()[box] || {}).filter(x => x.f === E.today()).length, want = today(k), own = quran ? 'Qur’an' : 'everyday'; if (!want && !got) return;
@@ -192,8 +192,9 @@ const planCard = full => {
   const x = X.today(), n = x.list.filter(i => !i.done && !i.extra).length;
   return `<section class="card plancard"><div class="chead"><h2>Today’s plan</h2><span class="mut">${n ? `About ${x.mins} minutes` : 'All done'}</span></div>
     ${x.heavy ? `<p class="mut">${count(E.waiting().length, 'word')} are waiting, so there are fewer new ones for now.</p>` : ''}
-    <ol class="planl">${x.list.map(i => `<li class="${i.done ? 'done' : i === x.next ? 'next' : ''}"><span class="pn" aria-hidden="true">${i.done ? I('ok') : ''}</span><span class="pt"><b>${esc(i.t)}</b>${i.done ? '' : `<small>${esc(i.about)}</small>`}</span><span class="pm">${i.done ? 'Done' : `${i.mins} min`}</span>${btn(i.go, i.done ? 'More' : esc(i.l), `sm${i === x.next ? ' p' : ''}`).replace('<button', `<button aria-label="${esc(i.done ? 'More' : i.l)}: ${esc(i.t)}"`)}</li>`).join('')}</ol>
-    ${full ? '' : AL.habit.line()}</section>`;
+    ${AL.day.button()}
+    <ol class="planl">${x.list.map(i => `<li class="${i.done ? 'done' : i === x.next ? 'next' : ''}"><span class="pn" aria-hidden="true">${i.done ? I('ok') : ''}</span><span class="pt"><b>${esc(i.t)}</b>${i.done ? '' : `<small>${esc(i.about)}</small>`}</span><span class="pm">${i.done ? 'Done' : `${i.mins} min`}</span>${btn(i.go, i.done ? 'More' : esc(i.l), 'sm').replace('<button', `<button aria-label="${esc(i.done ? 'More' : i.l)}: ${esc(i.t)}"`)}</li>`).join('')}</ol>
+    ${AL.day.left()}${full ? '' : AL.habit.line()}</section>`;
 };
 /* The check-in: what happened, what changes and why. After an automatic change it stays for a few days, until it is closed. */
 const why = (a, b, s) => {
@@ -218,7 +219,7 @@ X.checkin = () => {
 };
 /* For Path: the weekly check-in, if there is one, and today's plan, or a way to make one. */
 X.news = () => { if (!plan()) return ''; X.tick(); return X.checkin(); };
-X.card = () => plan() ? planCard() : `<section class="card nudge plancard"><div><h2>Get a plan for each day</h2><p class="mut">Four quick questions about your goals, your time and the pace you want. The app then works out how much to learn each day.</p></div><a class="btn p" href="#start">Make my plan</a></section>`;
+X.card = () => plan() ? planCard() : `<section class="card nudge plancard"><div><h2>Get a plan for each day</h2><p class="mut">Four quick questions about your goals, your time and the pace you want. The app then works out how much to learn each day.</p></div><a class="btn p" href="#start">Make my plan</a></section>${AL.day.left()}`;
 
 const seg = (label, items, cur, act) => `<div class="seg" role="group" aria-label="${label}">${items.map(([k, l]) => `<button data-coach="${act}" data-v="${k}" aria-pressed="${k === cur}">${l}</button>`).join('')}</div>`;
 function knows(m) {

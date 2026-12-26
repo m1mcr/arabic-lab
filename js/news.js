@@ -6,6 +6,12 @@ const E = AL.E, esc = E.esc, X = AL.news = {}, KEY = 'arabic-lab-news';
 /* on: the apps a feature is in, when it isn't in all of them. */
 const LIST = X.LIST = [
   { id: '2026-12-26.2', title: 'Smoother and safer', about: 'Less waiting and fewer menus, and your progress is backed up by itself.', items: [
+    { t: 'Start today', d: 'One button on Path runs your whole day, one task after another.', to: '#path' },
+    { t: 'Leave halfway', d: 'Leave a lesson or review whenever you like, and pick it up from the same question on this device.' },
+    { t: 'Undo a wrong tap', d: 'Take back an answer in lessons, reviews and flashcards.' },
+    { t: 'Focus mode', d: 'Press F, or the button in the corner, to see only the question.' },
+    { t: 'Soft sounds and small animations', d: 'A quiet note after each answer. You can turn either one off.', to: '#settings' },
+    { t: 'A faster app', d: 'It opens with less to load, pages change without starting over, and long lists draw sooner.' },
     { t: 'Automatic copies of your progress', d: 'One is kept every day you study, and you can go back to any of them.', to: '#backups' },
     { t: 'Report a problem', d: 'One button copies what went wrong, ready to paste into your chat with Claude.', do: 'report' },
     { t: 'Updates in one click', d: 'Choose Update and restart, and the new version puts itself in place.', on: ['mac'] },

@@ -501,7 +501,6 @@ test('every root family can be learnt and practised, alone and mixed', async t =
   }
   await page.click('[data-a=families]');
   await page.click('.run [data-a=quit]');
-  await page.click('.veil .btn.b', { timeout: 5000 });
   assert.equal(await page.locator('.run').count(), 0, 'a session can be left');
   await page.click('[data-a=families]');
   assert.equal((await play()).filter(x => x === 'root-of').length, 5);
@@ -1377,7 +1376,7 @@ test('a session gets easier after misses and harder after a good run, and the le
   assert.equal(await stage(), 0, 'two misses should make it easier');
   for (let i = 0; i < 5; i++) await answer(true);
   assert.ok(await stage() === 2 || await page.evaluate(() => window.AL.L.peek().again), 'five in a row should make it harder');
-  await page.evaluate(() => { document.querySelector('.run [data-a=quit]').click(); document.querySelector('.veil .btn.b').click(); });
+  await page.evaluate(() => { document.querySelector('.run [data-a=quit]').click(); window.AL.L.unfinished().forEach(x => window.AL.L.letGo(x.key)); });
   await due(page, ids, 2); await run();
   await page.click('[data-a=lift][data-v="-1"]');
   assert.equal(await stage(), 0); assert.ok(await page.isDisabled('[data-a=lift][data-v="-1"]'));
@@ -1493,7 +1492,7 @@ test('the day card welcomes people back, sets a study time and says when to stop
   assert.match(await card(), /Welcome back[\s\S]*about two minutes[\s\S]*3 days studied in all/); assert.doesNotMatch(await card(), /lost|broke|0 of 2/i);
   assert.ok(await page.evaluate(() => document.querySelector('.daycard').compareDocumentPosition(document.querySelector('.band')) & 4), 'it comes first on the page');
   await page.click('[data-habit=round]'); assert.equal(await page.evaluate(() => window.AL.L.active()), true);
-  await page.click('.runh [data-a=quit]'); await page.click('.sheet .btn.b');
+  await page.click('.runh [data-a=quit]');
   await page.evaluate(() => { const { E } = window.AL; E.waiting().slice(0, 10).forEach(id => E.grade(id, true)); E.save(); window.AL.render(); });
   assert.match(await card(), /Today counts\s[\s\S]*4 words can wait/);
   await page.evaluate(() => { const { E } = window.AL; E.waiting().forEach(id => E.grade(id, true)); E.save(); window.AL.render(); });

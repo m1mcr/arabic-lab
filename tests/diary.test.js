@@ -60,7 +60,7 @@ test('a diary entry is corrected, only real mistakes are kept, and they come bac
     assert.equal(r.gap, 1); assert.doesNotMatch(r.text, /undefined|NaN/);
     if (type === 'ask') { assert.ok(r.opts >= 3); await page.waitForTimeout(750); await page.click(`.run .opt >> nth=${r.right}`); await page.waitForSelector('.runf.ok'); }
     else { await page.fill('#dictin', r.ar); await page.waitForTimeout(750); await page.click('.run [data-a=check]'); await page.waitForSelector('.runf.ok'); }
-    await page.click('.run [data-a=quit]'); await page.click('.veil .btn.b');
+    await page.click(".run [data-a=quit]");
   }
   assert.deepEqual(errors, []);
 });
@@ -71,7 +71,7 @@ test('the notebook spots a kind that repeats, teaches it, and lets a wrong corre
   await go(page, 'mistakes');
   assert.match(await page.innerText('.mpats'), /Masculine and feminine/);
   await go(page, 'mistakes/gender'); assert.equal(await page.$$eval('.mlist .mrow', x => x.length), 2);
-  await page.click('[data-mk=lesson]'); assert.ok(await page.$('.run .gapline')); await page.click('.run [data-a=quit]'); await page.click('.veil .btn.b');
+  await page.click('[data-mk=lesson]'); assert.ok(await page.$('.run .gapline')); await page.click(".run [data-a=quit]");
   await page.click('[data-mk=drop]'); await page.click('.veil .btn.b');
   assert.equal(await page.evaluate(() => window.AL.mistakes.list().length), 1);
   assert.equal(await page.evaluate(() => window.AL.mistakes.add([{ type: 'gender', wrong: 'جديد', right: 'جَدِيدَةٌ', line: 'سَيَّارَةٌ جَدِيدَةٌ' }], { kind: 'egy' })), 1);
@@ -113,7 +113,7 @@ test('a memory hook is offered after a second miss, kept, and shown when asked f
 
 test('partners are learned five at a time, and an opposite opens only when its first word is learned', async t => {
   const { page, errors } = await openApp(t);
-  await go(page, 'partners'); await page.click('[data-pt=learn]'); assert.match(await page.innerText('.run'), /New word pair/); await page.click('.run [data-a=quit]'); await page.click('.veil .btn.b');
+  await go(page, 'partners'); await page.click('[data-pt=learn]'); assert.match(await page.innerText('.run'), /New word pair/); await page.click(".run [data-a=quit]");
   await go(page, 'partners/opposites'); assert.ok(!await page.$('[data-pt=learn2]'));
   await page.evaluate(() => { window.AL.E.S().items['adj-kabir'].lvl = 3; window.AL.E.S().items.dhahaba.lvl = 3; window.AL.render(); });
   assert.match(await page.innerText('.learnbar'), /3 ready/); await page.click('[data-pt=learn2]'); assert.match(await page.innerText('.run'), /ṣaghīrun/);
