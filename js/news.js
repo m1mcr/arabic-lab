@@ -22,7 +22,7 @@ const LIST = X.LIST = [
     { t: 'Recovers by itself', d: 'If the page crashes, the app opens it again where you were.', on: ['mac', 'windows', 'android'] },
   ] },
   { id: '2026-12-26.2', title: 'Smoother and safer', about: 'Less waiting and fewer menus, and your progress is backed up by itself.', items: [
-    { t: 'Start today', d: 'One button on Path runs your whole day, one task after another.', to: '#path' },
+    { t: 'Start today', d: 'One button on Home runs your whole day, one task after another.', to: '#path' },
     { t: 'Leave halfway', d: 'Leave a lesson or review whenever you like, and pick it up from the same question on this device.' },
     { t: 'Undo a wrong tap', d: 'Take back an answer in lessons, reviews and flashcards.' },
     { t: 'Focus mode', d: 'Press F, or the button in the corner, to see only the question.' },

@@ -158,10 +158,16 @@ const heart = () => {
 };
 
 /* ---------- the front page of the Qur'an section ---------- */
+const goalPill = () => {
+  const n = E.qreadStats().today, g = goal(), left = g - n;
+  return `<a class="qgoalp" href="#surah"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="20" fill="none" stroke="var(--pan2)" stroke-width="5"/>${n ? `<circle cx="25" cy="25" r="20" fill="none" stroke="var(--orange)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(125.7 * Math.min(1, n / g)).toFixed(1)} 126" transform="rotate(-90 25 25)"/>` : ''}<text x="25" y="30" text-anchor="middle" fill="currentColor" font-size="15" font-weight="700">${n > 99 ? '✓' : n}</text></svg><span><b>${n} of ${g} verses today</b><small>${left > 0 ? `${left} more to reach your daily goal` : 'Daily goal reached'}</small></span></a>`;
+};
+/* The whole Qur'an as a picture (js/front.js), and the verse to go on from with its translation. Its surah is fetched after the page is drawn. */
 const now = () => {
-  const at = S().quran, x = Q.surahs[at ? at.s - 1 : 0], st = E.qreadStats(), g = goal();
-  return `<div class="grid g2 qnow"><a class="card yel goon" href="${at ? url(at.s, at.a) : url(1)}"><span><small>${at ? 'Carry on reading' : 'Start reading'}</small><b>${esc(x.tr)}${at ? `, verse ${at.a}` : ''}</b></span><span class="ar" lang="ar" aria-hidden="true">${esc(x.ar)}</span></a>
-    <a class="card goon" href="#surah"><span><small>Verses read today</small><b>${st.n === ALL ? 'You have read the whole Qur’an' : `${st.today} of ${g}`}</b></span><span class="mut">${st.n.toLocaleString()} of ${ALL.toLocaleString()} in all</span></a></div>`;
+  const at = S().quran, s = at && Q.surahs[at.s - 1] ? at.s : 1, x = Q.surahs[s - 1], a = at && at.a >= 1 && at.a <= x.n ? at.a : 1, T = Q.text[s], t = trans(), src = Q.sources[t];
+  if (!T && !failed[s]) load(s).then(() => { if (/^#(quranhome|path)?$/.test(location.hash) && !AL.L.active()) AL.render(); });
+  return `<div class="qnow">${AL.front.map()}<section class="card qnext"><div><p class="k">${at ? 'Carry on reading' : 'Start reading'}</p><b>${esc(x.tr)}, verse ${a}</b>${T && t !== 'none' ? `<p class="en">${esc(T[t][a - 1].replace(/\[\d+\]/g, ''))}</p><small>${esc(src.title)}</small>` : ''}</div>
+    <div class="v" lang="ar">${T ? `${esc(T.ar[a - 1])} ﴿${num(a)}﴾` : ''}</div><a class="btn p" href="${url(s, at ? a : 0)}">Read</a></section></div>`;
 };
 const doneSoFar = () => { const n = AL.practice.quran().filter(AL.practice.known).length, h = SHORT.filter(E.hifz).length; const v = AL.similar.tally(); return { similar: v ? `${v} ${v === 1 ? 'set' : 'sets'} right` : '', qwords: n ? `${n} known` : '', byheart: h ? `${h} of ${SHORT.length} known` : '' }; };
 /* Hiding only changes how the words look; the text on the page stays exactly as published. */
@@ -416,5 +422,5 @@ const example = (s, a, i, re) => {
   const said = T[t][a - 1].replace(/\[\d+\]/g, ''), m = re && re.exec(said), from = m ? m.index + (m[1] || '').length : 0, to = m ? m.index + m[0].length : 0;
   return `<div class="ayah" lang="ar">${box.innerHTML}</div><p>${m ? `${marks(said.slice(0, from))}<mark>${marks(said.slice(from, to))}</mark>${marks(said.slice(to))}` : marks(said)}</p><small class="mut"><a href="${url(s, a)}">${esc(x.tr)} ${s}:${a}</a> · ${esc(Q.sources[t].title)}</small>`;
 };
-AL.quran = { now, ahead: s => load(s).then(() => { const w = where(); if (!(w && w.s === s)) delete failed[s]; }), one: (s, v) => going1() && run.s === s && run.v === v ? stop() : listen(s, v, true), done: doneSoFar, heart, example, texts, tafsir, size, url, byHeart, listen: s => { if (going1() && run.s === s) return stop(); const p = document.querySelector('#qverse'); return where() && single() ? listen(s, p ? +p.value : 1, true) : listen(s, s === 1 ? 1 : 0); }, view: () => { const w = where(); return w ? surah(w) : home(); }, file, load, hold };
+AL.quran = { now, goalPill, ahead: s => load(s).then(() => { const w = where(); if (!(w && w.s === s)) delete failed[s]; }), one: (s, v) => going1() && run.s === s && run.v === v ? stop() : listen(s, v, true), done: doneSoFar, heart, example, texts, tafsir, size, url, byHeart, listen: s => { if (going1() && run.s === s) return stop(); const p = document.querySelector('#qverse'); return where() && single() ? listen(s, p ? +p.value : 1, true) : listen(s, s === 1 ? 1 : 0); }, view: () => { const w = where(); return w ? surah(w) : home(); }, file, load, hold };
 })(window.AL = window.AL || {});

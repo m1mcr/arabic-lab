@@ -75,17 +75,17 @@ T.used = k => { if (k !== 'library') arranging = false; if (!all().some(x => x[0
 /* The neighbours in a page's menu, without the hidden ones. */
 T.near = (items, r) => { const { hide } = mine(); return items.filter(([k]) => k === r || !hide.includes(k)); };
 const TINT = ['practise', 'speak', 'script', 'grammar', 'texts'];
+T.groupOf = () => Object.fromEntries(groups.flatMap(([, xs], g) => xs.map((x, i) => [x[0], [TINT[g], i]])));
 const editCard = ([k, l, ar], m) => { const p = m.pin.includes(k), h = m.hide.includes(k); return `<div class="card libcard toolc${h ? ' off' : ''}"><b>${esc(l)}</b><span class="ar" aria-hidden="true">${ar}</span><span class="toolc-b"><button class="btn sm" data-tool="pin" data-k="${k}" aria-pressed="${p}" aria-label="Pin ${esc(l)}">${p ? 'Pinned' : 'Pin'}</button><button class="btn sm" data-tool="hide" data-k="${k}" aria-pressed="${h}" aria-label="Hide ${esc(l)}">${h ? 'Hidden' : 'Hide'}</button></span></div>`; };
-/* cards(groups, tints, now) is the grid in js/app.js. */
-T.page = (cards, now) => {
+/* The shelves and the groups are drawn by js/front.js. */
+T.page = now => {
   const m = mine(), head = (lead, btns) => `<header class="phead ph"><h1>Library</h1><div class="row">${btns}</div><p class="lead">${lead}</p></header>`;
   if (arranging) return `${head('Pin what you use most to the top, and hide what you never use. Search still finds hidden tools.', `${m.pin.length || m.hide.length ? '<button class="btn sm" data-tool="reset">Put everything back</button>' : ''}<button class="btn sm p" data-tool="done">Done</button>`)}
     ${groups.map(([g, xs], i) => `<section class="sec g-${TINT[i]}"><h2>${g}</h2><div class="lib" style="--n:3">${xs.map(x => editCard(x, m)).join('')}</div></section>`).join('')}`;
   const out = new Set(AL.layout.on() ? m.pin : [...m.pin, ...m.hide]), name = k => all().find(x => x[0] === k), last = recent().filter(k => !out.has(k)).slice(0, 4);
   const shown = [['Pinned', m.pin.map(name), 'pin'], ...groups.map(([g, xs], i) => [g, xs.filter(x => !out.has(x[0])), TINT[i]])].filter(([, xs]) => xs.length);
-  return `${head('Look things up, read and practise in your own time.', '<button class="btn sm" data-tool="arrange">Arrange</button>')}
-  ${last.length ? `<nav class="lately" data-b="lately" aria-label="Recently used"><span class="mut">Recently used</span>${last.map(k => `<a class="pill" href="#${k}">${esc(name(k)[1])}</a>`).join('')}</nav>` : ''}
-  ${cards(shown, shown.map(x => x[2]), now)}${m.hide.length ? `<p class="mut hidn">${m.hide.length} hidden tool${m.hide.length === 1 ? '' : 's'} · <button class="lnk" data-tool="arrange">Show</button></p>` : ''}`;
+  return `${head('Look things up, read and practise in your own time.', `${AL.front.libSwitch()}<button class="btn sm" data-tool="arrange">Arrange</button>`)}
+  ${AL.front.library(shown, now, last.length && last.map(name))}${m.hide.length ? `<p class="mut hidn">${m.hide.length} hidden tool${m.hide.length === 1 ? '' : 's'} · <button class="lnk" data-tool="arrange">Show</button></p>` : ''}`;
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-tool]'); if (!b) return; const a = b.dataset.tool, k = b.dataset.k;

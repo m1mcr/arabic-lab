@@ -139,5 +139,5 @@ X.notice = () => {
   if (!latest().length || (E.S().era && E.trouble !== 'unreadable')) return '';
   return say(E.trouble === 'unreadable' ? 'Your progress couldn’t be read' : 'Your progress is missing here', 'There are copies of it. Look at the newest one to put it back.', '<button class="btn sm p" data-bk="newest">Look at the newest</button><a class="btn sm" href="#backups">All the copies</a>');
 };
-document.addEventListener('al-trouble', () => AL.toast('This device is full, so your progress isn’t being saved. Path shows what to do.'));
+document.addEventListener('al-trouble', () => AL.toast('This device is full, so your progress isn’t being saved. Home shows what to do.'));
 })(window.AL = window.AL || {});

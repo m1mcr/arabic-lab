@@ -47,7 +47,7 @@ const next = x => {
   if (x.slipped.length) out.push([`Go back to ${n1(Math.min(x.slipped.length, 12), 'word')} that slipped`, `${x.slipped.slice(0, 3).map(s => AL.parts.mix(word(s.id).ar)).join(', ')}${x.slipped.length > 3 ? ' and others' : ''}. They come up in Review, and Practice drills them on their own.`, '#practice', 'Practise']);
   const GO = { script: ['#letters', 'Letters'], vocab: ['#mywords', 'My words'], reading: ['#stories', 'Stories'], listening: ['#ears', 'Ear training'], speaking: ['#talk', 'Talk'], writing: ['#write', 'Write'] };
   if (weak) out.push([`Give ${weak[1].toLowerCase()} some time`, `You got ${Math.round(weak[2] * 100)}% right lately, your lowest skill.`, ...GO[weak[0]]]);
-  const u = D.UNITS.find(u => E.unlocked(u.id) && !E.passed(u.id)); if (u) out.push([`Finish “${u.title}”`, 'The next unit in your course.', '#path', 'Path']);
+  const u = D.UNITS.find(u => E.unlocked(u.id) && !E.passed(u.id)); if (u) out.push([`Finish “${u.title}”`, 'The next unit in your course.', '#path', 'Home']);
   if (out.length < 3 && x.days.size < 12 && x.k === now()) out.push(['Study a little on more days', 'Ten minutes on most days beats one long sitting a week.', '#plan', 'Your plan']);
   return out.slice(0, 3);
 };
@@ -56,7 +56,7 @@ X.page = () => {
   const more = was && was.secs && !cur ? (x.secs >= was.secs ? `${AL.hours.say(x.secs - was.secs)} more than in ${name(was.k)}` : `${AL.hours.say(was.secs - x.secs)} less than in ${name(was.k)}`) : was && was.secs ? `${name(was.k)} came to ${AL.hours.say(was.secs)}` : '';
   const head = AL.parts.pageHead('<a class="crumb" href="#me">Me</a>', null, 'month', cur ? 'Your month in Arabic' : name(k, true), ''), nav = [k > first() && `<a class="btn sm" href="#month/${move(k, -1)}">← ${name(move(k, -1))}</a>`, !cur && `<a class="btn sm" href="#month/${move(k, 1)}">${name(move(k, 1))} →</a>`].filter(Boolean).join('');
   const top = nav ? `<nav class="mnav" aria-label="Other months">${nav}</nav>` : '';
-  if (!x.days.size && x.secs < 60) return `${head}${top}<div class="card"><p>Nothing to show for ${name(k)}${cur ? ' yet. Come back after your first few lessons' : ''}.</p>${cur ? '<div class="row"><a class="btn p" href="#path">Go to Path</a></div>' : ''}</div>`;
+  if (!x.days.size && x.secs < 60) return `${head}${top}<div class="card"><p>Nothing to show for ${name(k)}${cur ? ' yet. Come back after your first few lessons' : ''}.</p>${cur ? '<div class="row"><a class="btn p" href="#path">Go to Home</a></div>' : ''}</div>`;
   const did = [...x.units.map(u => [`Passed “${esc(u.title)}”`, `Unit ${u.n}`]), ...x.cases.map(c => c.whole ? [`Solved “${esc(c.t)}”`, 'Mystery'] : [`${n1(c.parts, 'part')} of “${esc(c.t)}”`, 'Mystery, not solved yet']),
     ...x.hifz.map(n => { const q = window.AL_QURAN.surahs[n - 1]; return [`Recited ${esc(q.tr)} by heart`, 'Qur’an']; }),
     x.verses && [`Read ${n1(x.verses, 'verse')} of the Qur’an`], x.told && [`Told ${n1(x.told, 'story', 'stories')} back`], x.missions.length && [`Did ${n1(x.missions.length, 'mission')}`, 'Arabic used in real life'],

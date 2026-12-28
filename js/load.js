@@ -6,6 +6,7 @@
    - mystery: the papers of the mysteries. Their names and words are in js/mystery-index.js, which every page has, because the words come back in reviews.
    - intros, topics, similar: what stands around the text in the Qur'an section.
    - timed, realears, translate, photo, video, handcheck, level: pages that nothing else is made from (handcheck also needs photo, for the camera).
+   - ink: the Ink page. Its block on Review is in js/front.js.
    - layout: Edit layout. Laying a page out is in js/layout.js, which every page has.
    Surahs have a loader of their own (AL.quran.load in js/quran.js), which ahead() uses too. */
 (function (AL) {
@@ -15,7 +16,7 @@ const FILES = {
   mystery: [['mystery-data', 'cases-data'], () => !!(D().MYSTERY || {}).whole],
   intros: [['quran/goals', 'intros'], () => !!AL.intros], topics: [['quran/topics'], () => !!Q().topics], similar: [['quran/similar'], () => !!Q().similar],
   timed: [['timed-data'], () => !!D().TIMED], realears: [['numbers', 'noise', 'realears'], () => !!AL.realears], translate: [['translate'], () => !!AL.translate], photo: [['photo'], () => !!AL.photo],
-  level: [['level-data', 'level-run'], () => !!(AL.level && AL.level.page)], handcheck: [['handcheck'], () => !!AL.handcheck], video: [['video'], () => !!AL.video], layout: [['layout-edit'], () => !!AL.layout.edit] };
+  level: [['level-data', 'level-run'], () => !!(AL.level && AL.level.page)], handcheck: [['handcheck'], () => !!AL.handcheck], video: [['video'], () => !!AL.video], ink: [['ink'], () => !!AL.ink], layout: [['layout-edit'], () => !!AL.layout.edit] };
 const going = {}, X = AL.load = {};
 X.has = k => FILES[k][1]();
 const script = X.script = f => new Promise(done => { const el = document.createElement('script'); el.src = `js/${f}.js`; el.onload = () => done(true); el.onerror = () => { el.remove(); done(false); }; el.async = false; document.head.appendChild(el); });
@@ -26,7 +27,7 @@ X.file = k => X.has(k) ? Promise.resolve(true) : going[k] = going[k] || Promise.
 /* fn once a file is in, for a button that leads to it. */
 X.then = (k, fn) => X.has(k) ? fn() : X.file(k).then(ok => ok ? fn() : AL.toast('That didn’t load. Check your connection and try again.'));
 /* The files a page can't be drawn without, by its address. A surah also needs what stands around its text. */
-const NEEDS = { teacher: ['review'], mystery: ['mystery'], topics: ['topics', 'intros'], similar: ['similar'], timed: ['timed'], realears: ['realears'], translate: ['translate'], photo: ['photo'], own: ['photo'], level: ['level'], handcheck: ['photo', 'handcheck'], video: ['video'] };
+const NEEDS = { ink: ['ink'], teacher: ['review'], mystery: ['mystery'], topics: ['topics', 'intros'], similar: ['similar'], timed: ['timed'], realears: ['realears'], translate: ['translate'], photo: ['photo'], own: ['photo'], level: ['level'], handcheck: ['photo', 'handcheck'], video: ['video'] };
 const needs = href => { const [r, s] = String(href || '').replace(/^#/, '').split('/'); return r === 'surah' ? s ? ['intros', 'similar'] : [] : NEEDS[r] || []; };
 X.missing = href => needs(href).filter(k => !X.has(k));
 X.files = list => Promise.all(list.map(X.file)).then(all => all.every(Boolean));
