@@ -802,7 +802,7 @@ test('the Qurâ€™an has its own section: a tab, a page of its own, and every Qurâ
   const { page, errors } = await openApp(t), tab = () => page.getAttribute('#tabs a[aria-current]', 'data-r'), go = h => page.evaluate(x => { location.hash = x; }, h);
   const cards = () => page.$$eval('.libcard', as => as.map(a => a.getAttribute('href')));
   await page.click('#tabs a[data-r=quranhome]'); await page.waitForSelector('.qnow');
-  assert.match(await page.innerText('.qnow'), /Start reading[^]*Al-Faatiha[^]*0 of 10/);
+  assert.match(await page.innerText('.qnow'), /Start reading[^]*Al-Faatiha/); assert.match(await page.innerText('.qgoalp'), /0 of 10/);
   const inside = await cards(); assert.deepEqual(inside, ['#surah', '#topics', '#quran', '#quransteps', '#qwords', '#surahwords', '#byheart', '#similar']);
   /* Every one of them, a surah, a topic and the Qur'an flashcards keep the Qur'an tab lit, and lead back. */
   await go('quransteps'); await page.click('[data-a=stepskip]'); await page.waitForSelector('.stepc');
@@ -1101,7 +1101,7 @@ test('a theme, light or dark, a colour and fonts can be chosen, are kept, and ca
   await page.click('[data-look=tab][data-v=colours]');
   /* A colour typed as a code, and one from the chooser, with the box left in place. */
   await page.fill('input[type=text][data-col=accent]', '#ff8800'); await page.press('input[type=text][data-col=accent]', 'Enter');
-  assert.equal(await css('.logo .ar', 'backgroundColor'), 'rgb(255, 136, 0)');
+  assert.equal(await css('.glide', 'backgroundColor'), 'rgb(255, 136, 0)');
   await page.locator('input[type=color][data-col=second]').evaluate(x => { x.id = 'same'; x.focus(); x.value = '#74324f'; x.dispatchEvent(new Event('input', { bubbles: true })); });
   assert.equal(await page.locator('#same').count(), 1, 'the chooser was drawn again while in use');
   assert.equal(await page.inputValue('input[type=text][data-col=second]'), '#74324f');

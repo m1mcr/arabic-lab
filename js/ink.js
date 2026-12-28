@@ -72,20 +72,20 @@ X.drawn = () => {
   if (wrote && document.querySelector('.wet')) { const w = wrote; setTimeout(() => { if (wrote === w) wrote = null; }, 1500); }
 };
 /* Dragging. A press that hardly moves is a press. A finger that goes up or down first scrolls the page (touch-action in the style below). */
-let drag = null, dragged = 0;
+let drag = null, dragged = false;   /* the press that ends a drag isn't a press */
 document.addEventListener('pointerdown', e => { const x = e.target.closest('.ichoose .inkw'); if (x && e.button === 0) drag = { x, id: x.dataset.w, X: e.clientX, Y: e.clientY, on: false }; });
 document.addEventListener('pointermove', e => {
   if (!drag) return; const dx = e.clientX - drag.X, dy = e.clientY - drag.Y; if (!drag.on) { if (Math.hypot(dx, dy) < 7) return; drag.on = true; drag.x.classList.add('held'); try { drag.x.setPointerCapture(e.pointerId); } catch (err) { } }
   drag.x.style.transform = `translate(${dx}px,${dy}px) scale(1.12)`; const l = $('.iline'), r = l && l.getBoundingClientRect(); if (l) l.classList.toggle('over', e.clientY > r.top - 20 && e.clientY < r.bottom + 20);
 });
 const drop = e => {
-  const d = drag; drag = null; if (!d || !d.on) return; dragged = Date.now(); const l = $('.iline'), r = l && l.getBoundingClientRect(), over = r && e.type === 'pointerup' && e.clientY > r.top - 20 && e.clientY < r.bottom + 20, was = !!d.x.closest('.iline');
+  const d = drag; drag = null; if (!d || !d.on) return; dragged = true; setTimeout(() => { dragged = false; }); const l = $('.iline'), r = l && l.getBoundingClientRect(), over = r && e.type === 'pointerup' && e.clientY > r.top - 20 && e.clientY < r.bottom + 20, was = !!d.x.closest('.iline');
   mark(); d.x.classList.remove('held'); d.x.style.transform = ''; if (l) l.classList.remove('over'); if (e.type === 'pointerup' && over !== was) swap[d.id] = !!over; AL.render();
 };
 document.addEventListener('pointerup', drop); document.addEventListener('pointercancel', drop);
 document.addEventListener('input', e => { if (e.target.id !== 'ihow') return; const v = +e.target.value; change(() => { how = v; }); });
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-ink]'); if (!b || L.active() || Date.now() - dragged < 250) return; const a = b.dataset.ink, id = b.dataset.w;
+  const b = e.target.closest('[data-ink]'); if (!b || L.active() || dragged) return; const a = b.dataset.ink, id = b.dataset.w;
   if (a === 'word') { change(() => { sel = sel === id ? null : id; }); const c = $('.iword'); if (c) c.scrollIntoView({ block: 'nearest', behavior: F.still() ? 'auto' : 'smooth' }); }
   else if (a === 'shut') { const was = sel; change(() => { sel = null; }); const to = all('.iclose .inkw').find(x => x.dataset.w === was); if (to) to.focus({ preventScroll: true }); }
   else if (a === 'flip') { const on = !b.closest('.iline'); change(() => { swap[id] = on; }); const to = all('.ichoose .inkw').find(x => x.dataset.w === id); if (to) to.focus({ preventScroll: true }); }
@@ -100,12 +100,12 @@ const css = document.createElement('style'); css.textContent = `
 #main .card.isheet.isheet.isheet{--t:var(--card);padding:20px 22px;border-radius:14px}.ipage .isheet{height:min(56vh,520px);overflow:hidden auto;scrollbar-width:none}
 .iunit{display:block;padding:7px 10px;margin:0 -10px;border-radius:12px;color:inherit;text-decoration:none;font-size:21px;line-height:1.75}.iunit .ar{font-size:inherit;line-height:inherit;margin-left:.35em}a.iunit:hover{background:var(--pan)}
 button.inkw{border:0;background:none;padding:2px 9px;border-radius:12px;font-family:var(--arf);font-size:var(--w,34px);line-height:1.6;cursor:pointer}button.inkw:hover{background:var(--pan)}
-#main .card.iclose{display:flex;flex-wrap:wrap;gap:6px 14px;padding:28px 30px;--w:clamp(30px,3.6vw,46px)}.iclose .inkw[aria-pressed=true]{background:var(--pan2)}.iclose .inkw.un{color:color-mix(in oklab,var(--ink) 34%,var(--card))}
+#main .card.isheet.isheet.isheet.iclose{display:flex;flex-wrap:wrap;gap:6px 14px;padding:28px 30px;--w:clamp(30px,3.6vw,46px)}.iclose .inkw[aria-pressed=true]{background:var(--pan2)}.iclose .inkw.un{color:color-mix(in oklab,var(--ink) 34%,var(--card))}
 #main .card.iword.iword.iword{--t:var(--hon);position:relative;margin-bottom:14px;padding:18px 24px 22px;text-align:center}.iword .btn{position:absolute;right:16px;top:16px}.ibig{display:inline-block;font-size:clamp(64px,11vw,132px);line-height:1.8}.ien{margin:0;font:700 26px var(--hf)}.iword .row{justify-content:center;align-items:center;margin:4px 0 0}.ibits{display:flex;justify-content:center;gap:26px;margin:12px 0 4px}.ibits .ar{font-size:40px;line-height:1.7}
-.ichoose{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px 24px;align-items:start}#main .card.ipool{display:flex;flex-wrap:wrap;align-content:flex-start;gap:0 6px;height:min(38vh,340px);overflow:hidden auto;--w:27px}.ichoose .inkw{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ichoose{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px 24px;align-items:start}#main .card.isheet.isheet.isheet.ipool{display:flex;flex-wrap:wrap;align-content:flex-start;gap:0 6px;height:min(38vh,340px);overflow:hidden auto;--w:27px}.ichoose .inkw{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .iline{display:flex;flex-wrap:wrap;gap:0 8px;grid-column:1;min-height:92px;align-content:flex-end;border-bottom:2.5px solid var(--orange);border-radius:12px 12px 0 0;--w:32px;transition:background .2s}.iline.over{background:var(--pan2)}.iline p,.ipool p{margin:auto}.held{position:relative;z-index:30;transition:none;cursor:grabbing}
 #main .card.iset.iset.iset{--t:var(--peach);grid-area:1/2/3/3;display:grid;gap:14px}.iset label{display:flex;justify-content:space-between}.iset input{width:100%;accent-color:var(--orange)}.iset .chips{margin:0}
-@media(max-width:860px){.ipage{flex:0 0 78vw}.ipage .isheet{height:46vh}.ichoose{grid-template-columns:minmax(0,1fr)}#main .card.iset{grid-area:auto}#main .card.ipool{height:26vh;padding:12px 14px;--w:25px}.iline{--w:28px}#main .card.iclose{padding:18px;gap:2px 6px}.ibits{gap:14px}.iword .btn{position:static;float:right}}
+@media(max-width:860px){.ipage{flex:0 0 78vw}.ipage .isheet{height:46vh}.ichoose{grid-template-columns:minmax(0,1fr)}#main .card.iset.iset.iset{grid-area:auto}#main .card.isheet.isheet.isheet.ipool{height:26vh;padding:12px 14px;--w:25px}.iline{--w:28px}#main .card.isheet.isheet.isheet.iclose{padding:18px;gap:2px 6px}.ibits{gap:14px}.iword .btn{position:static;float:right}}
 html:not([data-motion=off]) .wet{animation:ink-write 1.1s ${EASE} .25s backwards}@keyframes ink-write{from{clip-path:inset(-20% 0 -20% 100%)}to{clip-path:inset(-20% 0 -20% 0)}}@media(prefers-reduced-motion:reduce){html .wet{animation:none!important}}`;
 document.head.append(css);
 })(window.AL = window.AL || {});

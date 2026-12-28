@@ -65,6 +65,8 @@ Both are on the same [Releases page](https://github.com/m1mcr/arabic-lab/release
 | `index.html` | Page shell and all CSS (cream hybrid theme, dark mode) |
 | `js/data.js` | All course content: letters, vocab by unit (`VOCAB`), `UNITS`, `PLACEMENT`, stories, grammar, verb tables, roots, sound pairs, phrasebook, register ladder, weak verbs |
 | `js/load.js` | Loads the big files the app can open without (`js/review.js`, `js/freq-rest.js`), and what a link needs before it is pressed |
+| `js/front.js` | The Library's two views, the Qur'an as one picture, how faded a word is, and the small movements |
+| `js/ink.js` | Ink, loaded when it is opened: the learner's words on pages, one word close up, and the practice line |
 | `js/draw.js` | `AL.draw`: draws a page again by changing only what differs |
 | `js/freq.js`, `js/freq-rest.js` | `AL_FREQ`: 10,000 news words by frequency, the first 2,000 and the rest (see `FREQUENCY-SOURCES.md` for licences) |
 | `js/review.js` | `AL_REVIEW`: the native-speaker review sheet, as rows to read and as the Excel file to download; loaded when Teacher review or Talk opens |

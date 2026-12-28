@@ -48,7 +48,7 @@ AL.render = () => {
   document.querySelectorAll('nav.sub,.seg').forEach(x => { const on = x.querySelector('[aria-current],[aria-pressed=true]'); if (on && x.scrollWidth > x.clientWidth) x.scrollLeft = on.offsetLeft - x.offsetLeft - (x.clientWidth - on.offsetWidth) / 2; });
   drawHist(); if (r === 'appearance') AL.look.opened();
   if (top === 'path') document.querySelectorAll('.rail').forEach(rl => { const n = rl.querySelector('.node.cur') || [...rl.querySelectorAll('.node.done')].pop(); if (n) rl.scrollLeft = Math.max(0, n.parentElement.offsetLeft - 24); });
-  AL.front.drawn(fresh); if (r === 'ink' && AL.ink) AL.ink.drawn();
+  AL.front.drawn(fresh); AL.topics.drawn(); if (r === 'ink' && AL.ink) AL.ink.drawn();
 };
 /* To the top, or back to where you were (js/around.js). */
 window.addEventListener('hashchange', () => { AL.render(); if (!AL.load.missing(location.hash).length) AL.place.show(); });

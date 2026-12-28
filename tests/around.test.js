@@ -41,10 +41,10 @@ test('going back returns to the same place, and opening a page afresh starts at 
   await page.click('[data-a=topband] >> nth=-1'); await page.click('[data-a=topmore]'); await down(page, 4000);
   await press(page, '.crumb[href="#library"]'); await near(page, 500, 'Library, by its link');
   await page.goBack(); await near(page, 4000, 'Top 10,000, by Back'); await page.goBack(); await near(page, 500, 'Library, by Back'); await page.goForward(); await near(page, 4000, 'Top 10,000, by Forward');
-  await page.click('#tabs a[data-r=library]'); await near(page, 500, 'Library, by the menu'); await press(page, '.libcard[href="#top"]'); await near(page, 4000, 'a long list opened again');
-  await page.click('#tabs a[data-r=library]'); await near(page, 500, 'Library again'); await page.click('#tabs a[data-r=library]'); await near(page, 0, 'the menu entry of the page you are on');
+  await press(page, '#tabs a[data-r=library]'); await near(page, 500, 'Library, by the menu'); await press(page, '.libcard[href="#top"]'); await near(page, 4000, 'a long list opened again');
+  await press(page, '#tabs a[data-r=library]'); await near(page, 500, 'Library again'); await press(page, '#tabs a[data-r=library]'); await near(page, 0, 'the menu entry of the page you are on');
   /* Pages that aren't lists start at the top from the menu. */
-  await go(page, 'me'); await down(page, 300); await page.click('#tabs a[data-r=review]'); await y(page); await page.click('#tabs a[data-r=me]'); await near(page, 0, 'Me, by the menu');
+  await go(page, 'me'); await down(page, 300); await press(page, '#tabs a[data-r=review]'); await y(page); await press(page, '#tabs a[data-r=me]'); await near(page, 0, 'Me, by the menu');
 });
 test('closing a story returns to its place in the list, and the story keeps its own', async t => {
   const page = await openApp(t); await go(page, 'stories'); await page.evaluate(() => document.querySelectorAll('.shelf').forEach(d => { d.open = true; })); await y(page);
