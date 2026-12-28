@@ -20,5 +20,7 @@ Windows and Android: Arabic-lab-Windows-Setup.exe and Arabic-lab-Android.apk app
 gh release list --repo $REPO --limit 100 --json tagName --jq '.[].tagName' | grep '^build-' | sort -t- -k2 -n -r | tail -n +6 | while read t; do gh release delete "$t" --repo $REPO --yes --cleanup-tag; done
 # install it here too
 pkill -f "Arabic lab.app/Contents/MacOS/" 2>/dev/null || true
-rm -rf ~/Applications/"Arabic lab.app" && cp -R "macapp/build/Arabic lab.app" ~/Applications/
-echo "Released build $N and installed it in ~/Applications. GitHub is now adding the Windows and Android apps to it (about 5 minutes)."
+DEST="/Applications/Claude Apps"
+mkdir -p "$DEST"
+rm -rf "$DEST/Arabic lab.app" && cp -R "macapp/build/Arabic lab.app" "$DEST/"
+echo "Released build $N and installed it in $DEST. GitHub is now adding the Windows and Android apps to it (about 5 minutes)."
