@@ -53,7 +53,9 @@ test('closing a story returns to its place in the list, and the story keeps its 
 });
 test('a surah that is still loading returns to the place, not to the verse in its address', async t => {
   const page = await openApp(t); await go(page, 'surah/2/20'); await page.waitForSelector('#v20'); await page.waitForTimeout(500);
-  assert.ok(await y(page) > 500, 'the verse in the address is shown'); await down(page, 9000); const verse = () => page.evaluate(() => { const v = [...document.querySelectorAll('.vs')].find(x => x.getBoundingClientRect().bottom > 0); return v && [v.id, Math.round(v.getBoundingClientRect().top)]; });
+  assert.ok(await y(page) > 500, 'the verse in the address is shown');
+  /* Verses are measured as they come into view, which can move the page a little, so wherever it settles is the place. */
+  await page.evaluate(() => window.scrollTo(0, 9000)); await page.waitForTimeout(400); const verse = () => page.evaluate(() => { const v = [...document.querySelectorAll('.vs')].find(x => x.getBoundingClientRect().bottom > 0); return v && [v.id, Math.round(v.getBoundingClientRect().top)]; });
   const same = async (want, why) => { await page.waitForFunction(id => { const v = document.getElementById(id); return v && scrollY && v.getBoundingClientRect().top <= 1; }, want[0]).catch(() => { }); await page.waitForTimeout(400); const got = await verse(); assert.ok(got[0] === want[0] && Math.abs(got[1] - want[1]) < 3, `${why}: ${got}, not ${want}`); };
   await page.waitForTimeout(300); const was = await verse(); assert.notEqual(was[0], 'v20'); await go(page, 'library');
   await page.goBack(); await same(was, 'the surah'); slow = 300; await page.reload(); await same(was, 'after reloading'); slow = 0;
