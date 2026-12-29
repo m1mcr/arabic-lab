@@ -492,6 +492,7 @@ test('every root family can be learnt and practised, alone and mixed', async t =
     await page.click('.veil .btn.p');
     return asked;
   };
+  const day = await page.evaluate(() => window.AL.E.today());   /* the sessions may run past midnight */
   await go('roots');
   assert.equal(await page.locator('[data-a=families]').isDisabled(), true, 'mixing needs two families');
   for (const id of ['r-jls', 'r-aml']) {
@@ -506,7 +507,7 @@ test('every root family can be learnt and practised, alone and mixed', async t =
   await page.click('[data-a=families]');
   assert.equal((await play()).filter(x => x === 'root-of').length, 5);
   assert.equal(await unit(), before, 'Unit 7 is no longer than it was');
-  assert.ok(await page.evaluate(() => { const { E } = window.AL, r = E.S().items['r-jls-4']; return r.lvl === 1 && r.due > E.today(); }), 'the words come back in review');
+  assert.ok(await page.evaluate(d => { const r = window.AL.E.S().items['r-jls-4']; return r.lvl === 1 && r.due > d; }, day), 'the words come back in review');
   assert.deepEqual(errors(), []);
 });
 

@@ -48,7 +48,8 @@ test('going back returns to the same place, and opening a page afresh starts at 
 });
 test('closing a story returns to its place in the list, and the story keeps its own', async t => {
   const page = await openApp(t); await go(page, 'stories'); await page.evaluate(() => document.querySelectorAll('.shelf').forEach(d => { d.open = true; })); await y(page);
-  await down(page, 1200); const card = await page.evaluateHandle(() => [...document.querySelectorAll('.story-card [data-a=story]')].find(b => b.getBoundingClientRect().top > 100)); await card.click(); await page.waitForSelector('.sline'); await near(page, 0, 'a story');
+  /* Pressed from inside the page: when a click has to be tried again, the test tool scrolls the list first. */
+  await down(page, 1200); const card = await page.evaluateHandle(() => [...document.querySelectorAll('.story-card [data-a=story]')].find(b => b.getBoundingClientRect().top > 100)); await card.evaluate(b => b.click()); await page.waitForSelector('.sline'); await near(page, 0, 'a story');
   await down(page, 200); await page.click('.crumb[data-a=storyback]'); await near(page, 1200, 'the list of stories');
 });
 test('a surah that is still loading returns to the place, not to the verse in its address', async t => {
