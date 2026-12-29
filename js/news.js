@@ -1,10 +1,18 @@
-/* Arabic lab: What's new (#new, linked from Me, Settings). After an update a card on Path says what changed, until it is opened or closed.
+/* Arabic lab: What's new (#new, linked from Me, Settings). After an update a card on Home says what changed, until it is opened or closed.
    To add an update: put a new entry at the TOP of LIST with a new id (the day, then .2, .3 for later ones that day), and give each feature
    its name, one plain sentence, and the page to try it on. Say only what the update really does. */
 (function (AL) {
 const E = AL.E, esc = E.esc, X = AL.news = {}, KEY = 'arabic-lab-news';
 /* on: the apps a feature is in, when it isn't in all of them. */
 const LIST = X.LIST = [
+  { id: '2026-12-28', title: 'A new look', about: 'Softer, smoother and easier to move around, with everything still where you left it.', items: [
+    { t: 'A menu along the top', d: 'On a computer the menu is one bar at the top, so pages have more room. Path is now called Home.', to: '#path' },
+    { t: 'Ink', d: 'Your words, as dark as you remember them. Go in to one word and its letters, or slide the faded ones down to a line and practise them.', to: '#ink' },
+    { t: 'The whole Qur’an at a glance', d: 'Every surah as a bar or every verse as a dot, coloured in as you read, with the verse you stopped at and its translation.', to: '#quranhome' },
+    { t: 'Qur’an by topic', d: 'See where the Qur’an speaks about each theme and subject. Point at one to light up its verses.', to: '#topics' },
+    { t: 'Shelves or groups', d: 'See the Library as books on shelves, or as groups with a description of each tool.', to: '#library' },
+    { t: 'Indigo and paper', d: 'A new theme in Appearance.', to: '#appearance' },
+  ] },
   { id: '2026-12-26.5', title: 'Lay the app out your way', about: 'Your own order, sizes and blocks, kept through every update.', items: [
     { t: 'Edit layout', d: 'At the foot of the main pages. Drag blocks, resize, rename or hide them, and bring in blocks from other pages.', to: '#path' },
     { t: 'Your own menu', d: 'Put the menu in your order and hide what you don’t use. It’s in Edit layout, under Menu.' },
@@ -22,7 +30,7 @@ const LIST = X.LIST = [
     { t: 'Recovers by itself', d: 'If the page crashes, the app opens it again where you were.', on: ['mac', 'windows', 'android'] },
   ] },
   { id: '2026-12-26.2', title: 'Smoother and safer', about: 'Less waiting and fewer menus, and your progress is backed up by itself.', items: [
-    { t: 'Start today', d: 'One button on Path runs your whole day, one task after another.', to: '#path' },
+    { t: 'Start today', d: 'One button on Home runs your whole day, one task after another.', to: '#path' },
     { t: 'Leave halfway', d: 'Leave a lesson or review whenever you like, and pick it up from the same question on this device.' },
     { t: 'Undo a wrong tap', d: 'Take back an answer in lessons, reviews and flashcards.' },
     { t: 'Focus mode', d: 'Press F, or the button in the corner, to see only the question.' },

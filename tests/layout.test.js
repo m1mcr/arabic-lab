@@ -56,6 +56,7 @@ test('every block that can be moved is on its page and in the list, and a page n
 });
 test('a block is dragged with the mouse, stays there after reloading, and nothing on the page can be pressed meanwhile', async t => {
   const page = await openApp(t, wide); await go(page, 'me'); await edit(page); assert.deepEqual(await shown(page), ['tiles', 'hours', 'level', 'days']);
+  await page.evaluate(() => window.scrollTo(0, 100));   /* clear of the bar at the bottom */
   await drag(page, '[data-bk=level] .bk-t', { sel: '[data-bk=tiles]', x: .5, y: .1 }); assert.deepEqual(await shown(page), ['level', 'tiles', 'hours', 'days']); assert.equal(await page.$('.bk-ghost'), null);
   await drag(page, '[data-bi=units]', { sel: '[data-bi=kept]', x: .2, y: .5 }); assert.deepEqual(await cards(page, 'tiles'), ['units', 'kept', 'learned', 'streak']);
   await drag(page, '[data-bk=hours] .bk-t', { sel: '[data-bk=level]', x: .5, y: .1 }, false); await page.keyboard.press('Escape'); await page.mouse.up(); assert.deepEqual(await shown(page), ['level', 'tiles', 'hours', 'days'], 'Escape puts it back');
@@ -103,7 +104,7 @@ test('the menu is put in order, and the number keys follow it, except in the Mac
 });
 test('in the Library, hiding a tool here and in Arrange is the same thing', async t => {
   const page = await openApp(t, wide); await go(page, 'library'); await edit(page); await tool(page, 'chide', 'practise', 'diary'); await tool(page, 'cdown', 'practise', 'mywords'); await tool(page, 'down', 'practise'); await done(page);
-  assert.deepEqual(await page.evaluate(() => AL.E.S().settings.tools.hide), ['diary']); assert.match(await page.innerText('.hidn'), /^1 hidden tool/); assert.deepEqual((await cards(page, 'practise')).slice(0, 2), ['practice', 'mywords']); assert.deepEqual((await shown(page)).slice(0, 2), ['speak', 'practise']);
+  assert.deepEqual(await page.evaluate(() => AL.E.S().settings.tools.hide), ['diary']); assert.match(await page.innerText('.hidn'), /^1 hidden tool/); assert.deepEqual((await cards(page, 'practise')).slice(0, 2), ['practice', 'mywords']); assert.deepEqual((await shown(page)).slice(0, 2), ['script', 'practise']);
   await edit(page); await tool(page, 'chide', 'practise', 'diary'); await page.click('[data-lay=undo]'); await done(page); assert.deepEqual(await page.evaluate(() => AL.E.S().settings.tools.hide), ['diary'], 'undone'); await page.click('.phead [data-tool=arrange]'); assert.ok(await page.$('.toolc'));
 });
 test('with a finger a block moves by its dots, every page fits a phone, and leaving for another page ends or follows the editing', async t => {

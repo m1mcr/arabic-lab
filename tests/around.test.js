@@ -41,19 +41,22 @@ test('going back returns to the same place, and opening a page afresh starts at 
   await page.click('[data-a=topband] >> nth=-1'); await page.click('[data-a=topmore]'); await down(page, 4000);
   await press(page, '.crumb[href="#library"]'); await near(page, 500, 'Library, by its link');
   await page.goBack(); await near(page, 4000, 'Top 10,000, by Back'); await page.goBack(); await near(page, 500, 'Library, by Back'); await page.goForward(); await near(page, 4000, 'Top 10,000, by Forward');
-  await page.click('#tabs a[data-r=library]'); await near(page, 500, 'Library, by the menu'); await press(page, '.libcard[href="#top"]'); await near(page, 4000, 'a long list opened again');
-  await page.click('#tabs a[data-r=library]'); await near(page, 500, 'Library again'); await page.click('#tabs a[data-r=library]'); await near(page, 0, 'the menu entry of the page you are on');
+  await press(page, '#tabs a[data-r=library]'); await near(page, 500, 'Library, by the menu'); await press(page, '.libcard[href="#top"]'); await near(page, 4000, 'a long list opened again');
+  await press(page, '#tabs a[data-r=library]'); await near(page, 500, 'Library again'); await press(page, '#tabs a[data-r=library]'); await near(page, 0, 'the menu entry of the page you are on');
   /* Pages that aren't lists start at the top from the menu. */
-  await go(page, 'me'); await down(page, 300); await page.click('#tabs a[data-r=review]'); await y(page); await page.click('#tabs a[data-r=me]'); await near(page, 0, 'Me, by the menu');
+  await go(page, 'me'); await down(page, 300); await press(page, '#tabs a[data-r=review]'); await y(page); await press(page, '#tabs a[data-r=me]'); await near(page, 0, 'Me, by the menu');
 });
 test('closing a story returns to its place in the list, and the story keeps its own', async t => {
   const page = await openApp(t); await go(page, 'stories'); await page.evaluate(() => document.querySelectorAll('.shelf').forEach(d => { d.open = true; })); await y(page);
-  await down(page, 1200); const card = await page.evaluateHandle(() => [...document.querySelectorAll('.story-card [data-a=story]')].find(b => b.getBoundingClientRect().top > 100)); await card.click(); await page.waitForSelector('.sline'); await near(page, 0, 'a story');
+  /* Pressed from inside the page: when a click has to be tried again, the test tool scrolls the list first. */
+  await down(page, 1200); const card = await page.evaluateHandle(() => [...document.querySelectorAll('.story-card [data-a=story]')].find(b => b.getBoundingClientRect().top > 100)); await card.evaluate(b => b.click()); await page.waitForSelector('.sline'); await near(page, 0, 'a story');
   await down(page, 200); await page.click('.crumb[data-a=storyback]'); await near(page, 1200, 'the list of stories');
 });
 test('a surah that is still loading returns to the place, not to the verse in its address', async t => {
   const page = await openApp(t); await go(page, 'surah/2/20'); await page.waitForSelector('#v20'); await page.waitForTimeout(500);
-  assert.ok(await y(page) > 500, 'the verse in the address is shown'); await down(page, 9000); const verse = () => page.evaluate(() => { const v = [...document.querySelectorAll('.vs')].find(x => x.getBoundingClientRect().bottom > 0); return v && [v.id, Math.round(v.getBoundingClientRect().top)]; });
+  assert.ok(await y(page) > 500, 'the verse in the address is shown');
+  /* Verses are measured as they come into view, which can move the page a little, so wherever it settles is the place. */
+  await page.evaluate(() => window.scrollTo(0, 9000)); await page.waitForTimeout(400); const verse = () => page.evaluate(() => { const v = [...document.querySelectorAll('.vs')].find(x => x.getBoundingClientRect().bottom > 0); return v && [v.id, Math.round(v.getBoundingClientRect().top)]; });
   const same = async (want, why) => { await page.waitForFunction(id => { const v = document.getElementById(id); return v && scrollY && v.getBoundingClientRect().top <= 1; }, want[0]).catch(() => { }); await page.waitForTimeout(400); const got = await verse(); assert.ok(got[0] === want[0] && Math.abs(got[1] - want[1]) < 3, `${why}: ${got}, not ${want}`); };
   await page.waitForTimeout(300); const was = await verse(); assert.notEqual(was[0], 'v20'); await go(page, 'library');
   await page.goBack(); await same(was, 'the surah'); slow = 300; await page.reload(); await same(was, 'after reloading'); slow = 0;

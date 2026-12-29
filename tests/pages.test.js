@@ -492,6 +492,7 @@ test('every root family can be learnt and practised, alone and mixed', async t =
     await page.click('.veil .btn.p');
     return asked;
   };
+  const day = await page.evaluate(() => window.AL.E.today());   /* the sessions may run past midnight */
   await go('roots');
   assert.equal(await page.locator('[data-a=families]').isDisabled(), true, 'mixing needs two families');
   for (const id of ['r-jls', 'r-aml']) {
@@ -506,7 +507,7 @@ test('every root family can be learnt and practised, alone and mixed', async t =
   await page.click('[data-a=families]');
   assert.equal((await play()).filter(x => x === 'root-of').length, 5);
   assert.equal(await unit(), before, 'Unit 7 is no longer than it was');
-  assert.ok(await page.evaluate(() => { const { E } = window.AL, r = E.S().items['r-jls-4']; return r.lvl === 1 && r.due > E.today(); }), 'the words come back in review');
+  assert.ok(await page.evaluate(d => { const r = window.AL.E.S().items['r-jls-4']; return r.lvl === 1 && r.due > d; }, day), 'the words come back in review');
   assert.deepEqual(errors(), []);
 });
 
@@ -802,7 +803,7 @@ test('the Qurâ€™an has its own section: a tab, a page of its own, and every Qurâ
   const { page, errors } = await openApp(t), tab = () => page.getAttribute('#tabs a[aria-current]', 'data-r'), go = h => page.evaluate(x => { location.hash = x; }, h);
   const cards = () => page.$$eval('.libcard', as => as.map(a => a.getAttribute('href')));
   await page.click('#tabs a[data-r=quranhome]'); await page.waitForSelector('.qnow');
-  assert.match(await page.innerText('.qnow'), /Start reading[^]*Al-Faatiha[^]*0 of 10/);
+  assert.match(await page.innerText('.qnow'), /Start reading[^]*Al-Faatiha/); assert.match(await page.innerText('.qgoalp'), /0 of 10/);
   const inside = await cards(); assert.deepEqual(inside, ['#surah', '#topics', '#quran', '#quransteps', '#qwords', '#surahwords', '#byheart', '#similar']);
   /* Every one of them, a surah, a topic and the Qur'an flashcards keep the Qur'an tab lit, and lead back. */
   await go('quransteps'); await page.click('[data-a=stepskip]'); await page.waitForSelector('.stepc');
@@ -1101,7 +1102,7 @@ test('a theme, light or dark, a colour and fonts can be chosen, are kept, and ca
   await page.click('[data-look=tab][data-v=colours]');
   /* A colour typed as a code, and one from the chooser, with the box left in place. */
   await page.fill('input[type=text][data-col=accent]', '#ff8800'); await page.press('input[type=text][data-col=accent]', 'Enter');
-  assert.equal(await css('.logo .ar', 'backgroundColor'), 'rgb(255, 136, 0)');
+  assert.equal(await css('.glide', 'backgroundColor'), 'rgb(255, 136, 0)');
   await page.locator('input[type=color][data-col=second]').evaluate(x => { x.id = 'same'; x.focus(); x.value = '#74324f'; x.dispatchEvent(new Event('input', { bubbles: true })); });
   assert.equal(await page.locator('#same').count(), 1, 'the chooser was drawn again while in use');
   assert.equal(await page.inputValue('input[type=text][data-col=second]'), '#74324f');

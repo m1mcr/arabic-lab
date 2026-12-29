@@ -23,9 +23,10 @@ const THEMES = {
   rose: { name: 'Damascus rose', about: 'Pink and plum', paper: ['#fdf4f4', '#1b1114'], ink: ['#3b2027', '#f4e4e6'], accent: '#c43d62', second: '#74324f', gold: '#dda23a' },
   night: { name: 'Night sky', about: 'Violet and indigo', paper: ['#f4f4fc', '#0f1020'], ink: ['#21214a', '#e6e6fa'], accent: '#6a55d6', second: '#343a8c', gold: '#efb93c' },
   henna: { name: 'Saffron and henna', about: 'Warm browns', paper: ['#fff8e6', '#1c140c'], ink: ['#3a2413', '#f5e9d6'], accent: '#b8501c', second: '#7a3b1d', gold: '#e8a90f' },
+  indigo: { name: 'Indigo and paper', about: 'Ink on pale paper', paper: ['#d9e0ef', '#141b41'], ink: ['#1b2453', '#e9ecf8'], accent: '#e8532f', second: '#3a4a9c', gold: '#f2c46a' },
   plain: { name: 'Plain', about: 'White, grey and blue', paper: ['#ffffff', '#141517'], ink: ['#1d1f22', '#ececee'], accent: '#2563c9', second: '#3f4753', gold: '#d9a53a' },
   contrast: { name: 'High contrast', about: 'Easiest to see', paper: ['#ffffff', '#000000'], ink: ['#000000', '#ffffff'], accent: ['#a82c08', '#ff9166'], second: '#0b3d91', gold: '#ffc21a',
-    fixed: [{ line: '#6a6a6a', mut: '#333333', 'btn-line': '#6a6a6a' }, { line: '#9a9a9a', mut: '#dcdcdc', 'btn-line': '#9a9a9a' }] },
+    fixed: [{ line: '#6a6a6a', mut: '#333333', 'btn-line': '#6a6a6a', edge: '#6a6a6a' }, { line: '#9a9a9a', mut: '#dcdcdc', 'btn-line': '#9a9a9a', edge: '#9a9a9a' }] },
 };
 const PARTS = {
   accent: ['Main colour', 'Buttons and highlights'], second: ['Second colour', 'The banner, links and progress'], gold: ['Third colour', 'Points and where you are'],
@@ -81,14 +82,14 @@ const colours = (theme, own = {}) => {
 const FONTS = {
   ui: { dm: ['DM Sans', 'The original', "'DM Sans',system-ui,sans-serif"], nunito: ['Nunito', 'Round and friendly', "Nunito,system-ui,sans-serif"], literata: ['Literata', 'Like a book', "Literata,Georgia,serif"],
     andika: ['Andika', 'Clear letters for learners', "Andika,system-ui,sans-serif"], system: ['Your device’s font', 'The one your other apps use', "system-ui,-apple-system,sans-serif"] },
-  ar: { naskh: ['Noto Naskh', 'The original', "'Noto Naskh Arabic','Geeza Pro','Arabic Typesetting',serif"], amiri: ['Amiri', 'Like a printed book', "Amiri,'Noto Naskh Arabic','Geeza Pro',serif"],
-    scheherazade: ['Scheherazade', 'Open, with clear marks', "'Scheherazade New','Noto Naskh Arabic','Geeza Pro',serif"], kufi: ['Noto Kufi', 'Modern, like signs and screens', "'Noto Kufi Arabic','Geeza Pro',sans-serif"] },
+  ar: { scheherazade: ['Scheherazade', 'The app’s own, with clear marks', "'Scheherazade New','Noto Naskh Arabic','Geeza Pro',serif"], naskh: ['Noto Naskh', 'Sturdy and even', "'Noto Naskh Arabic','Geeza Pro','Arabic Typesetting',serif"],
+    amiri: ['Amiri', 'Like a printed book', "Amiri,'Noto Naskh Arabic','Geeza Pro',serif"], kufi: ['Noto Kufi', 'Modern, like signs and screens', "'Noto Kufi Arabic','Geeza Pro',sans-serif"] },
   qf: { quran: ['Amiri Quran', 'The original', "'Amiri Quran','Noto Naskh Arabic',serif"], amiri: ['Amiri', 'Lighter, with closer lines', "Amiri,'Amiri Quran',serif"],
     scheherazade: ['Scheherazade', 'Open, with clear marks', "'Scheherazade New','Amiri Quran',serif"], naskh: ['Noto Naskh', 'Plain and even', "'Noto Naskh Arabic','Amiri Quran',serif"] },
 };
 const FILES = { nunito: 'Nunito', literata: 'Literata', andika: 'Andika', amiri: 'Amiri', scheherazade: 'Scheherazade New', kufi: 'Noto Kufi Arabic',
   ruqaa: 'Aref Ruqaa', nastaliq: 'Noto Nastaliq Urdu', rakkas: 'Rakkas', playpen: 'Playpen Sans Arabic' };   /* these four only for the Lettering page */
-const FIRST = { ui: 'dm', ar: 'naskh', qf: 'quran' };
+const FIRST = { ui: 'dm', ar: 'scheherazade', qf: 'quran' };
 const VARS = { ui: '--uif', ar: '--arf', qf: '--qf' };
 const fontOf = (l, k) => Object.hasOwn(FONTS[k], l[k] || '') ? l[k] : FIRST[k];
 const asked = {};
@@ -111,7 +112,7 @@ const apply = () => {
   if (now !== was) {
     was = now;
     for (const [k, v] of Object.entries(colours(themeOf(l.theme), ownOf(l)))) vars['--' + k] = v;
-    for (const k in FONTS) { const f = fontOf(l, k); if (f !== FIRST[k]) { vars[VARS[k]] = FONTS[k][f][2]; loadFont(f); } }
+    for (const k in FONTS) { const f = fontOf(l, k); if (f !== FIRST[k]) { vars[VARS[k]] = FONTS[k][f][2]; if (k === 'ui') vars['--hf'] = FONTS.ui[f][2]; loadFont(f); } }   /* titles follow a font you choose for English */
     set.filter(k => !(k in vars)).forEach(k => root.style.removeProperty(k));
     set = Object.keys(vars); set.forEach(k => root.style.setProperty(k, vars[k]));
     if (['light', 'dark'].includes(l.mode)) root.dataset.mode = l.mode; else delete root.dataset.mode;
@@ -206,7 +207,11 @@ const again = () => { root.classList.add('recolour'); clearTimeout(fading); fadi
 if (root) {
   apply();
   /* The web fonts, asked for from here so that a slow or missing connection never holds the page back. */
-  const web = document.querySelector('#webfonts'); if (web) web.rel = 'stylesheet';
+  const web = document.querySelector('#webfonts'); if (web) {
+    /* With no connection, the two the app is drawn in come from its own files. */
+    web.onerror = () => { loadFont('literata'); if (fontOf(look(), 'ar') === FIRST.ar) loadFont('scheherazade'); };
+    web.rel = 'stylesheet';
+  }
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { apply(); redraw(); });
   new MutationObserver(() => { apply(); redraw(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   document.addEventListener('al-save', apply); document.addEventListener('al-remote', apply);

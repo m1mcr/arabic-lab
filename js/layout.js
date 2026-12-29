@@ -11,19 +11,19 @@ const E = AL.E, esc = E.esc, X = AL.layout = {}, has = (o, k) => Object.prototyp
 /* Each page's blocks, in the order they are written: name, usual width, and 'lend' if other pages can show it too.
    The rest of a page (its heading, notices, a choice at the top) stays where it is. */
 const PAGES = X.PAGES = {
-  path: ['Path', { plan: ['Today’s plan', 6], next: ['Next lesson', 6], track: ['Your path', 12], check: ['Progress check', 4], word: ['Word of the day', 4, 'lend'], story: ['Story or mystery', 4, 'lend'] }],
+  path: ['Home', { plan: ['Today’s plan', 6], next: ['Next lesson', 6], track: ['Your path', 12], check: ['Progress check', 4], word: ['Word of the day', 4, 'lend'], story: ['Story or mystery', 4, 'lend'] }],
   steps: ['Three steps', { week: ['This week', 12], round: ['Today’s steps', 12] }],
   alongside: ['Alongside', { goal: ['What you’re learning for', 6], grammar: ['Just enough grammar', 6], watch: ['Watch or listen', 6], teach: ['Teach someone else', 6], about: ['Why three steps', 12] }],
   quransteps: ['Three steps with the Qur’an', { week: ['This week', 12], round: ['Today’s steps', 12], pace: ['Your plan', 12], about: ['How this round works', 12] }],
-  review: ['Review', { due: ['Due today', 12, 'lend'], practice: ['Extra practice', 12, 'lend'], sticking: ['Is it sticking?', 12, 'lend'], weak: ['Your trickiest items', 12, 'lend'] }],
-  library: ['Library', { lately: ['Recently used', 12, 'lend'], pin: ['Pinned', 12], practise: ['Practise', 12], speak: ['Listen and speak', 12], script: ['Script and sounds', 12], grammar: ['Grammar', 12], texts: ['Words and texts', 12] }],
-  quranhome: ['Qur’an', { now: ['Reading now', 12, 'lend'], texts: ['Read', 12], script: ['Learn', 12] }],
+  review: ['Review', { due: ['Due today', 12, 'lend'], ink: ['Ink', 12, 'lend'], practice: ['Extra practice', 12, 'lend'], sticking: ['Is it sticking?', 12, 'lend'], weak: ['Your trickiest items', 12, 'lend'] }],
+  library: ['Library', { lately: ['Recently used', 12, 'lend'], pin: ['Pinned', 12], practise: ['Practise', 12], script: ['Script and sounds', 12], speak: ['Listen and speak', 6], grammar: ['Grammar', 6], texts: ['Words and texts', 8], carry: ['Carry on', 4, 'lend'] }],
+  quranhome: ['Qur’an', { now: ['Reading now', 12, 'lend'], texts: ['Read', 4], script: ['Learn', 8] }],
   talk: ['Talk', { missions: ['Missions', 12, 'lend'], tutor: ['Before your tutor call', 12] }],
   me: ['Me', { tiles: ['At a glance', 12, 'lend'], hours: ['Your hours', 12, 'lend'], level: ['Your level', 12, 'lend'], days: ['Last 21 days', 12, 'lend'] }],
   skills: ['Skills', { six: ['Your six skills', 12, 'lend'], can: ['What you can do', 12, 'lend'], far: ['Level check', 12, 'lend'], checks: ['Retention and honesty', 12, 'lend'] }],
   badges: ['Badges', { badges: ['Badges', 12, 'lend'], points: ['Points history', 12, 'lend'] }],
 };
-/* The menu, in its first order. Path and Me always show: one is where the app opens, the other holds the settings. */
+/* The menu, in its first order. Home (its key is path) and Me always show: one is where the app opens, the other holds the settings. */
 const MENU = X.MENU = ['path', 'steps', 'review', 'library', 'quranhome', 'talk', 'me']; X.FIXED = ['path', 'me'];
 const WIDTHS = X.WIDTHS = [[4, '⅓'], [6, '½'], [8, '⅔'], [12, 'Full']];
 

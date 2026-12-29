@@ -485,7 +485,7 @@ L.onClick = async e => {
   if (a === 'say') { E.initTTS(); const ok = await E.say(b.dataset.t, !!b.dataset.slow); if (!ok) AL.toast(AL.noVoice()); return true; }
   if (a === 'quit' && R.mode === 'place') { const done = R.place.passed.length; AL.modal('Stop the test?', `<p>${done ? 'You will be placed on what you have passed so far.' : 'You will start from the first unit. You can take the test later from Me → Settings.'}</p>`, [{ l: 'Keep going' }, { l: 'Stop here', c: 'b', fn: () => { R.steps.length = R.i; R.i = R.steps.length; draw(); } }]); return true; }
   if (a === 'undo') { L.undo(); return true; }
-  if (a === 'quit' && canKeep(R)) { const kept = keepPlace(); R = null; E.quiet(); draw(); if (AL.day) AL.day.stop(); AL.render(); if (kept) AL.toast('Your place is kept. Pick it up from Path.'); return true; }
+  if (a === 'quit' && canKeep(R)) { const kept = keepPlace(); R = null; E.quiet(); draw(); if (AL.day) AL.day.stop(); AL.render(); if (kept) AL.toast('Your place is kept. Pick it up from Home.'); return true; }
   if (a === 'quit') { AL.modal('Leave this ' + (R.mode === 'check' ? 'checkpoint' : 'session') + '?', `<p>What you have answered so far is saved. ${R.mode === 'check' ? 'The checkpoint won’t count.' : ''}</p>`, [{ l: 'Keep going' }, { l: 'Leave', c: 'b', fn: () => { R = null; draw(); if (AL.day) AL.day.stop(); AL.render(); } }]); return true; }
   if (a === 'next') { if (st.kind === 'teach') E.learn(st.it.id); R.i++; R.undo = null; R.state = 'ask'; R.answer = null; R.tries = 0; draw(); return true; }
   if (a === 'dunno' && R.mode === 'place' && R.state === 'ask') { st.shownAt = 0; grade(false); return true; }
