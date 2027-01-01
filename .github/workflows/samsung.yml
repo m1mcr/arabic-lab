@@ -11,50 +11,49 @@ env:
 jobs:
   galaxy:
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {api: 36, n: same-build32, app: 32, gpu: swiftshader_indirect, mem: 6144, lcd: 1}
-          - {api: 36, n: same-build31, app: 31, gpu: swiftshader_indirect, mem: 6144, lcd: 1}
-          - {api: 35, n: pixel-build32, app: 32, gpu: swiftshader_indirect, mem: 4096, lcd: 0}
-          - {api: 36, n: lavapipe, app: 32, gpu: lavapipe, mem: 4096, lcd: 1}
-          - {api: 36, n: swangle, app: 32, gpu: swangle_indirect, mem: 4096, lcd: 1}
-          - {api: 36, n: noapp, app: 0, gpu: swiftshader_indirect, mem: 4096, lcd: 1}
-          - {api: 34, n: api34, app: 32, gpu: swiftshader_indirect, mem: 4096, lcd: 1}
+        api: [36, 35]
+        group: [pages, film, modes, sizes]
     env:
       IMG: system-images;android-${{ matrix.api }};google_apis;x86_64
+      GROUP: ${{ matrix.group }}
     steps:
       - uses: actions/checkout@v7
-      - name: app
+      - name: Get the released app and check it is the released file
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [ ${{ matrix.app }} = 0 ] || gh release download build-${{ matrix.app }} -p '*.apk' -O /tmp/app.apk
+          gh release download build-32 -p '*.apk' -O /tmp/app.apk
+          echo "4f8cef9f956ea2323d0795bd6e8f7a42bc67bfd533a7dadc85a7897f60ced7b2  /tmp/app.apk" | sha256sum -c
       - name: Get the phone
         run: |
           (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator platform-tools "$IMG" > /tmp/sdk.log || { tail -c 2000 /tmp/sdk.log; exit 1; }
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n galaxy -k "$IMG" -d pixel_7
-          f="$ANDROID_AVD_HOME/galaxy.avd/config.ini"; [ ${{ matrix.lcd }} = 0 ] || sed -i '/^hw.lcd/d;/^hw.keyboard *=/d;/^skin/d' "$f"
-          [ ${{ matrix.lcd }} = 0 ] || printf 'hw.lcd.width=1080\nhw.lcd.height=2340\nhw.lcd.density=480\nhw.keyboard=no\n' >> "$f"
+          f="$ANDROID_AVD_HOME/galaxy.avd/config.ini"; sed -i '/^hw.lcd/d;/^hw.keyboard *=/d;/^skin/d' "$f"
+          printf 'hw.lcd.width=1080\nhw.lcd.height=2340\nhw.lcd.density=480\nhw.keyboard=no\n' >> "$f"
+          sudo apt-get install -qq -y imagemagick ffmpeg > /dev/null
       - name: Start it
         run: |
           sudo chmod 666 /dev/kvm
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          nohup bash -c 'ulimit -c 0; "$0" "$@"; echo "EMULATOR ENDED $?"' "$ANDROID_HOME/emulator/emulator" -avd galaxy -no-window -no-audio -no-boot-anim -no-snapshot -cores 4 -memory ${{ matrix.mem }} -gpu ${{ matrix.gpu }} > /tmp/emulator.log 2>&1 < /dev/null &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd galaxy -no-window -no-audio -no-boot-anim -no-snapshot -cores 4 -memory 4096 -gpu swangle_indirect > /tmp/emulator.log 2>&1 < /dev/null &
           for i in $(seq 80); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0; sleep 3; done
           tail -40 /tmp/emulator.log; exit 1
-      - name: Try
+      - name: Use the app
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          "$ANDROID_HOME/emulator/emulator" -version | head -1
-          P=io.github.m1mcr.arabiclab; [ -f /tmp/app.apk ] && adb install -r /tmp/app.apk
-          sleep 15
-          if [ -f /tmp/app.apk ]; then adb shell am start -W -n $P/.MainActivity; else adb shell am start -W -a android.settings.SETTINGS; fi
-          for i in $(seq 10); do sleep 5; adb shell pidof $P || echo none; done
-          timeout 20 adb exec-out screencap -p > /tmp/s.png; ls -l /tmp/s.png
-          echo "RESULT ${{ matrix.n }} $(grep -a 'EMULATOR ENDED' /tmp/emulator.log || echo alive)"
-          adb logcat -d | grep -iE "chromium|RenderThread|gralloc|FATAL" | tail -15
-          tail -5 /tmp/emulator.log
+          npm ci --silent
+          node tools/samsung/run.js
+      - name: If the phone stopped
+        if: failure()
+        run: tail -60 /tmp/emulator.log; free -m; sudo dmesg | tail -15
+      - name: Pictures, as text
+        if: always()
+        run: |
+          shopt -s nullglob; cd shots && mkdir -p out && for f in *.png; do convert "$f" -quality 88 "out/${f%.png}.jpg"; done
+          for f in *.mp4; do [ -f "$f" ] && ffmpeg -loglevel error -y -i "$f" -vf scale=720:-2 -c:v libx264 -crf 27 -pix_fmt yuv420p -an "out/$f"; done
+          ls -l out; tar cf /tmp/o.tar -C out .; sha256sum /tmp/o.tar; echo B64START; base64 -w 4000 /tmp/o.tar; echo B64END
