@@ -8,7 +8,8 @@ const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1 << 28 }), sh = c => 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync('shots', { recursive: true });
 const shot = n => fs.writeFileSync(`shots/${n}.png`, adb('exec-out', 'screencap', '-p'));
-const part = async (name, f) => { try { await f(); console.log('done', name); } catch (e) { console.log('PART FAILED', name, String(e).slice(0, 600)); try { shot('zz-failed-' + name); } catch (_) { } } };
+const GROUP = process.env.GROUP, IN = { setup: 'pages', lesson: 'pages', film: 'film', audit: 'sizes', 'every page': 'sizes', ultra: 'sizes', dark: 'modes', sideways: 'modes', 'big text': 'modes', 'swipe bar': 'modes', keyboard: 'modes', sheet: 'modes' };
+const part = async (name, f) => { if ((IN[name] || 'pages') !== GROUP) return; try { await f(); console.log('done', name); } catch (e) { console.log('PART FAILED', name, String(e).slice(0, 600)); try { shot('zz-failed-' + name); } catch (_) { } } };
 let device, p;
 const start = async () => { for (let n = 0; ; n++) try {
   sh(`am start -W -n ${PKG}/.MainActivity`); const pid = sh(`pidof ${PKG}`).trim();
@@ -34,7 +35,7 @@ const audit = async tag => { for (const h of ['path', 'steps', 'review', 'librar
   for (const c of ['cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton', 'settings put global window_animation_scale 1']) try { sh(c); } catch (e) { console.log(c, 'no'); }
   adb('install', '-r', '/tmp/app.apk');
   console.log('phone:', sh('getprop ro.build.version.release').trim(), sh('wm size').trim(), sh('wm density').trim(), sh(`dumpsys package ${PKG} | grep -m2 version`).trim(), sh('dumpsys webviewupdate | grep -m1 -i current').trim());
-  await wait(8000); [device] = await _android.devices({ omitDriverInstall: true });
+  await wait(20000); [device] = await _android.devices({ omitDriverInstall: true });
   const t0 = Date.now(); p = await start(); console.log('first opening ms (software graphics)', Date.now() - t0); await wait(3500); at = top(); console.log('page at', at, await p.evaluate(() => `${innerWidth}x${innerHeight} at ${devicePixelRatio} ${navigator.userAgent}`));
   shot('01-first-opening');
   await part('setup', async () => { await tap('[data-setup=skip]'); shot('02-after-skip'); await tap('[data-a=zero]'); shot('03-home-new'); });
@@ -42,7 +43,7 @@ const audit = async tag => { for (const h of ['path', 'steps', 'review', 'librar
     await p.evaluate(() => { const b = [...document.querySelectorAll('#main button,#main a')].find(e => e.offsetHeight && /^(start|begin)/i.test(e.innerText.trim())); if (b) b.id = 'go1'; }); await tap('#go1'); shot('04-lesson');
     for (let i = 0; i < 3; i++) { await p.evaluate(() => { const b = [...document.querySelectorAll('#layer button')].filter(e => e.offsetHeight && !e.disabled); const c = b.find(e => /continue|next|got it|start|begin/i.test(e.innerText)) || b.find(e => e.matches('.opt,.choice,[data-o]')); document.querySelectorAll('#nx').forEach(e => e.removeAttribute('id')); if (c) c.id = 'nx'; }); await tap('#nx'); shot('05-lesson-' + (i + 1)); }
   });
-  sh(`am force-stop ${PKG}`); await wait(800); p = await start();
+  if (GROUP === 'pages') { sh(`am force-stop ${PKG}`); await wait(800); p = await start(); }
   /* A learner some way in. Made up, and only on this phone. */
   await p.evaluate(() => { const { E, D } = AL; E.applyPlacement(D.UNITS.slice(0, 6).map(u => u.id)); E.award(120, 'Example'); D.UNITS[6].id && E.unitItems(D.UNITS[6].id).slice(0, 8).forEach(x => E.learn(x.id || x)); E.save(); AL.render(); }).catch(e => console.log('sample', String(e).slice(0, 300)));
   await go('path'); shot('10-home');
@@ -50,7 +51,7 @@ const audit = async tag => { for (const h of ['path', 'steps', 'review', 'librar
   for (const h of ['surah', 'stories', 'topics', 'translate', 'settings', 'appearance', 'letters', 'roots', 'phrases']) await part(h, async () => { await go(h); shot('12-' + h); });
   await part('keyboard', async () => { await go('translate'); await tap('#trin'); await wait(2500); shot('13-keyboard'); console.log('with the keyboard:', await p.evaluate(() => { const r = document.querySelector('#trin').getBoundingClientRect(); return JSON.stringify([innerHeight, r.top, r.bottom, document.activeElement.id]); })); sh('input text "Good%smorning"'); await wait(1000); shot('13-keyboard-typed'); sh('input keyevent 4'); await wait(1200); });
   await part('sheet', async () => { await go('settings'); await tap('.card [data-save=open]'); shot('14-where-to-save'); sh('input keyevent 4'); await wait(800); });
-  await audit('S size 360dp');
+  await part('audit', () => audit('S size 360dp'));
   await part('every page', async () => console.log('EVERY PAGE problems:', JSON.stringify(await visit(p))));
   await part('film', async () => {
     await go('path'); sh('input keyevent 3'); await wait(1500); shot('20-phone-home');

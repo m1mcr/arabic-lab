@@ -7,12 +7,19 @@ on:
 permissions:
   contents: read
 env:
-  IMG: system-images;android-36;google_apis;x86_64
   ANDROID_AVD_HOME: /tmp/avd
 jobs:
   galaxy:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [36, 35]
+        group: [pages, film, modes, sizes]
+    env:
+      IMG: system-images;android-${{ matrix.api }};google_apis;x86_64
+      GROUP: ${{ matrix.group }}
     steps:
       - uses: actions/checkout@v7
       - name: Get the released app and check it is the released file
@@ -33,7 +40,7 @@ jobs:
         run: |
           sudo chmod 666 /dev/kvm
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          nohup "$ANDROID_HOME/emulator/emulator" -avd galaxy -no-window -no-audio -no-boot-anim -no-snapshot -cores 4 -memory 4096 -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 < /dev/null &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd galaxy -no-window -no-audio -no-boot-anim -no-snapshot -cores 4 -memory 6144 -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 < /dev/null &
           for i in $(seq 80); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0; sleep 3; done
           tail -40 /tmp/emulator.log; exit 1
       - name: Use the app
@@ -41,9 +48,12 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           npm ci --silent
           node tools/samsung/run.js
+      - name: If the phone stopped
+        if: failure()
+        run: tail -60 /tmp/emulator.log; free -m; sudo dmesg | tail -15
       - name: Pictures, as text
         if: always()
         run: |
-          cd shots && mkdir -p out && for f in *.png; do convert "$f" -quality 88 "out/${f%.png}.jpg"; done
+          shopt -s nullglob; cd shots && mkdir -p out && for f in *.png; do convert "$f" -quality 88 "out/${f%.png}.jpg"; done
           for f in *.mp4; do [ -f "$f" ] && ffmpeg -loglevel error -y -i "$f" -vf scale=720:-2 -c:v libx264 -crf 27 -pix_fmt yuv420p -an "out/$f"; done
           ls -l out; tar cf /tmp/o.tar -C out .; sha256sum /tmp/o.tar; echo B64START; base64 -w 4000 /tmp/o.tar; echo B64END
